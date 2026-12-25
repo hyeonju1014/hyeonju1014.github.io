@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>프라임물화 학습실</title>
 <!-- deployed-head:start -->
-<meta name="description" content="노현주 선생님 1~3단원 · 공식 카드 12 · 퀴즈 12 · 보어 원자 모형·화학 결합과 전기 전도성·연직상방 v-t 실험실">
+<meta name="description" content="노현주 선생님 1~3단원 · 공식 카드 12 · 퀴즈 12 · 함정 비교 · 짝맞추기 · 계산 연습 · 1분 요약 · 보어 원자 모형·화학 결합과 전기 전도성·연직상방 v-t 실험실">
 <meta name="theme-color" content="#F6F2FC">
 <link rel="canonical" href="https://hyeonju1014.github.io/prime/">
 <!-- Open Graph / KakaoTalk · Facebook -->
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="노현주 선생님 물리·화학 학습실">
 <meta property="og:title" content="노현주 선생님 프라임물화 학습실">
-<meta property="og:description" content="노현주 선생님 1~3단원 · 공식 카드 12 · 퀴즈 12 · 보어 원자 모형·화학 결합과 전기 전도성·연직상방 v-t 실험실">
+<meta property="og:description" content="노현주 선생님 1~3단원 · 공식 카드 12 · 퀴즈 12 · 함정 비교 · 짝맞추기 · 계산 연습 · 1분 요약 · 보어 원자 모형·화학 결합과 전기 전도성·연직상방 v-t 실험실">
 <meta property="og:url" content="https://hyeonju1014.github.io/prime/">
 <meta property="og:image" content="https://hyeonju1014.github.io/og/prime.png">
 <meta property="og:image:type" content="image/png">
@@ -23,7 +23,7 @@
 <!-- Twitter / X · 메신저 미리보기 -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="노현주 선생님 프라임물화 학습실">
-<meta name="twitter:description" content="노현주 선생님 1~3단원 · 공식 카드 12 · 퀴즈 12 · 보어 원자 모형·화학 결합과 전기 전도성·연직상방 v-t 실험실">
+<meta name="twitter:description" content="노현주 선생님 1~3단원 · 공식 카드 12 · 퀴즈 12 · 함정 비교 · 짝맞추기 · 계산 연습 · 1분 요약 · 보어 원자 모형·화학 결합과 전기 전도성·연직상방 v-t 실험실">
 <meta name="twitter:image" content="https://hyeonju1014.github.io/og/prime.png">
 <!-- 아이콘 -->
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -98,6 +98,159 @@ input[type=range]{width:100%;min-height:36px;accent-color:var(--accent-fill)}
 .lchip.active{background:var(--accent-fill);color:#FFFFFF;border-style:solid;border-color:var(--accent-fill)}
 .labp{display:none}.labp.active{display:block}
 .note{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--accent-soft);border-left:4px solid var(--accent-fill);font-size:13.5px}
+
+/* ===== 2줄 4+3 탭 바 (물리길라잡이 학습실 최신 UX) — 12열 그리드, 가로 스크롤 없음 ===== */
+nav{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;margin-bottom:14px;min-width:0}
+.tab{grid-column:span 3;min-width:0;min-height:48px;padding:0 6px;border:1px solid var(--line2);background:var(--panel);color:var(--soft);border-radius:14px;font-family:"Jua",sans-serif;font-size:clamp(12px,3.6vw,16.5px);cursor:pointer;white-space:nowrap;transition:background .15s,transform .1s}
+.tab:nth-child(n+5){grid-column:span 4}
+.tab:active{transform:scale(.97)}
+@media(min-width:760px){.tab{padding:0 15px}}
+.tab.active{background:var(--accent-fill);color:#FFFFFF;border-color:var(--accent-fill)}
+
+.frow{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none;min-width:0}
+.frow::-webkit-scrollbar{display:none}
+.uchip{flex:0 0 auto;min-height:42px;padding:0 15px;border-radius:999px;border:1px dashed var(--line2);background:var(--panel);color:var(--soft);font-family:"Pretendard",sans-serif;font-size:14px;font-weight:700;cursor:pointer}
+.uchip.active{background:var(--accent-fill);color:#FFFFFF;border-style:solid;border-color:var(--accent-fill)}
+.labtitle{font-family:"Jua",sans-serif;font-size:21px;color:var(--accent)}
+.labbar{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:8px;margin-bottom:12px}
+.mstrip{display:flex;gap:8px;overflow-x:auto;min-width:0;white-space:nowrap;padding:2px 2px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.mstrip::-webkit-scrollbar{display:none}
+.mstrip .lchip{flex:0 0 auto;white-space:nowrap;padding:0 15px;min-height:46px;font-size:14.5px}
+.mstrip .lchip:active{transform:scale(.97)}
+.lchip{min-height:48px;padding:4px 6px;border-radius:12px;border:1.5px dashed var(--line2);background:var(--panel);color:var(--soft);font-family:"Pretendard",sans-serif;font-size:clamp(12px,3.4vw,14px);font-weight:700;line-height:1.25;cursor:pointer}
+.lchip.active{background:var(--accent-fill);color:#FFFFFF;border-style:solid;border-color:var(--accent-fill)}
+.labp{display:none}.labp.active{display:block}
+.emode{display:none}.emode.active{display:block}
+.sgrp2{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:640px){.sgrp2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.note{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--accent-soft);border-left:4px solid var(--accent-fill);font-size:13.5px}
+
+/* ===== 추가 기능 1 · 함정 비교 카드 ===== */
+.trapgrid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:760px){.trapgrid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+.trap{background:var(--panel);border:1.5px solid var(--line2);border-bottom:6px solid var(--rail);border-radius:var(--r);padding:13px 12px 12px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;min-width:0}
+.trapTop{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px}
+.trapTitle{font-family:"Jua",sans-serif;font-size:19px;color:var(--chalk);line-height:1.3}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.cmpCol{background:var(--cell);border:1.5px dashed var(--line2);border-radius:12px;padding:9px 9px 10px;min-width:0}
+.cmpCol h4{margin:0 0 4px;font-family:"Jua",sans-serif;font-size:15px;font-weight:400;color:var(--accent2);line-height:1.25}
+.cmpCol.b h4{color:var(--accent)}
+.cmpCol p{margin:0;font-size:12.5px;color:var(--soft);line-height:1.45;word-break:keep-all}
+.cmpCol .mf{font-family:"JetBrains Mono","Pretendard",sans-serif;font-size:12px;font-weight:700;color:var(--chalk);display:block;margin-bottom:3px;line-height:1.4}
+.trapR{display:none;background:var(--warn-soft);border-left:4px solid var(--warn-fill);border-radius:10px;padding:9px 11px;font-size:13.5px;line-height:1.55}
+.trap.open .trapR{display:block}
+.trapR b{color:var(--warn)}
+.trapBtn{min-height:44px;padding:0 14px;border-radius:999px;border:1px dashed #DDA294;background:var(--warn-soft);color:var(--warn);font-family:"Pretendard",sans-serif;font-size:13.5px;font-weight:700;cursor:pointer;align-self:flex-start}
+.trapBtn:active{transform:scale(.97)}
+.trap.open .trapBtn{background:var(--panel);color:var(--soft);border-color:var(--line2)}
+
+/* ===== 추가 기능 2 · 단위·기호 짝 맞추기 ===== */
+.mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mtile{min-height:68px;padding:6px 4px;border-radius:12px;border:1.5px solid var(--line2);background:var(--paper);color:var(--chalk);font-family:"Pretendard",sans-serif;font-size:clamp(12px,3.4vw,14px);font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.25;word-break:keep-all;transition:background .15s,border-color .15s,transform .12s;min-width:0}
+.mtile.sym{font-family:"JetBrains Mono","Pretendard",sans-serif;font-size:clamp(11.5px,3.1vw,13px);color:var(--accent2);border-style:dashed}
+.mtile:active{transform:scale(.96)}
+.mtile.sel{background:var(--accent-fill);color:#FFFFFF;border-color:var(--accent-fill);transform:scale(.97)}
+.mtile.ok{background:var(--ok-fill);color:#FFFFFF;border-color:var(--ok-fill);border-style:solid;cursor:default}
+.mtile.bad{background:var(--warn-fill);color:#FFFFFF;border-color:var(--warn-fill);animation:mshake .32s}
+@keyframes mshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.mmsg{min-height:24px;margin:12px 0 4px;font-size:14px;font-weight:700;color:var(--soft)}
+.mmsg.ok{color:var(--accent)}
+
+/* ===== 추가 기능 3 · 계산 연습기 ===== */
+.calcTop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.streak{font-family:"Jua",sans-serif;font-size:16px;color:var(--accent)}
+.streak b{color:var(--accent2);font-size:23px;font-family:"JetBrains Mono",sans-serif}
+.cq{font-size:clamp(17px,4.3vw,20px);font-weight:700;line-height:1.55;margin:2px 0 14px}
+.cq b{color:var(--accent);font-family:"JetBrains Mono","Pretendard",sans-serif}
+.cinrow{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.cin{flex:1 1 130px;min-width:0;min-height:52px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line2);background:var(--paper);color:var(--chalk);font-family:"JetBrains Mono","Pretendard",sans-serif;font-size:20px;font-weight:700;text-align:right}
+.cin:focus{outline:2px solid var(--accent-fill);outline-offset:1px}
+.cin:disabled{opacity:.6}
+.cunit{display:flex;align-items:center;padding:0 12px;border-radius:12px;background:var(--accent-soft);border:1px dashed var(--accent-line);font-family:"JetBrains Mono","Pretendard",sans-serif;font-weight:700;color:var(--accent2);font-size:15px;min-height:52px;white-space:nowrap}
+.cbtns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.cbtns .gbtn:active{transform:scale(.97)}
+.chint{display:none;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--accent-soft);border-left:4px solid var(--accent-fill);font-size:14px}
+.chint.show{display:block}
+.chint .csF{font-family:"JetBrains Mono","Pretendard",sans-serif;color:var(--accent);font-weight:700}
+.cfb{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--accent-soft);border-left:4px solid var(--accent-fill);font-size:14.5px;display:none;line-height:1.55}
+.cfb.show{display:block}
+.cfb.ok{border-left-color:var(--ok-fill)}
+.cfb.no{border-left-color:var(--warn-fill)}
+.cfb strong{color:var(--accent)}
+.cfb.no strong{color:var(--warn)}
+.csteps{margin:8px 0 0;padding:10px 12px;border-radius:10px;background:#FFFFFF;border:1px solid var(--line);font-family:"JetBrains Mono","Pretendard",sans-serif;font-size:14px;line-height:1.75;color:var(--chalk)}
+
+/* ===== 추가 기능 4 · 시험 전 1분 요약 ===== */
+.csgrid{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}
+@media(min-width:760px){.csgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.csHead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.csTitle{font-family:"Jua",sans-serif;font-size:20px;color:var(--accent)}
+.csCnt{font-family:"JetBrains Mono",sans-serif;font-size:13px;font-weight:700;color:var(--accent2)}
+.csList{margin:0 0 12px;padding:0 0 0 18px;font-size:14px;line-height:1.65;color:var(--soft)}
+.csList li{margin-bottom:3px}
+.csList b{color:var(--chalk)}
+.csF{font-family:"JetBrains Mono","Pretendard",sans-serif;color:var(--accent);font-weight:700;font-size:13.5px}
+.cstable{width:100%;border-collapse:collapse;font-size:13px;margin:0 0 14px;table-layout:fixed}
+.cstable th,.cstable td{border:1px solid var(--line2);padding:7px 5px;text-align:center;vertical-align:middle;word-break:keep-all}
+.cstable th{background:var(--accent-soft);font-family:"Jua",sans-serif;font-weight:400;color:var(--accent);font-size:14px}
+.cstable td:first-child{font-family:"JetBrains Mono","Pretendard",sans-serif;font-weight:700;color:var(--chalk);background:var(--cell)}
+.cstable .hl{color:var(--accent2);font-weight:700}
+.csSub{font-family:"Jua",sans-serif;font-size:15px;color:var(--accent2);margin:0 0 8px}
+.csCheck{display:flex;flex-direction:column;gap:8px}
+.csi{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 11px;border-radius:12px;background:var(--cell);border:1.5px dashed var(--line2);cursor:pointer;font-size:14px;line-height:1.45}
+.csi:active{transform:scale(.99)}
+.csi input{flex:0 0 auto;width:22px;height:22px;margin:0;accent-color:var(--accent-fill);pointer-events:none}
+.csi span{min-width:0}
+.csi.checked{background:var(--accent-soft);border-style:solid;border-color:var(--accent-line);color:var(--soft)}
+.csi.checked span{text-decoration:line-through;text-decoration-color:rgba(20,48,38,.45)}
+
+/* ===== 파스텔 테두리 리듬 — 5색 순환 (배경·잉크·기능은 그대로) ===== */
+:root{--pastel-mint:#6BC4A6;--pastel-mint-wash:#ECF9F4;--pastel-sky:#74B5DE;--pastel-sky-wash:#EDF6FC;--pastel-amber:#E0B654;--pastel-amber-wash:#FCF6E6;--pastel-coral:#E5947B;--pastel-coral-wash:#FDF0EC;--pastel-lav:#AA91DF;--pastel-lav-wash:#F4EFFC}
+
+/* 공식 카드: 5색 순환 테두리 + 태그/힌트 알약 테두리 */
+.grid .slot:nth-child(5n+1){--pb:var(--pastel-mint);--pb-wash:var(--pastel-mint-wash)}
+.grid .slot:nth-child(5n+2){--pb:var(--pastel-sky);--pb-wash:var(--pastel-sky-wash)}
+.grid .slot:nth-child(5n+3){--pb:var(--pastel-amber);--pb-wash:var(--pastel-amber-wash)}
+.grid .slot:nth-child(5n+4){--pb:var(--pastel-coral);--pb-wash:var(--pastel-coral-wash)}
+.grid .slot:nth-child(5n+5){--pb:var(--pastel-lav);--pb-wash:var(--pastel-lav-wash)}
+.grid .slot .face{border:2px solid var(--pb,var(--line2))}
+.grid .slot .top{gap:6px;align-items:center;flex-wrap:wrap}
+.grid .slot .top .tag,.grid .slot .top .hint{display:inline-flex;align-items:center;min-height:20px;padding:0 6px;border:1px solid var(--pb,var(--line2));border-radius:999px;background:var(--pb-wash,var(--panel));line-height:1.25}
+
+/* 함정 비교 카드: 4색 순환 테두리 + 헤더 칩 테두리 */
+.trapgrid .trap:nth-child(4n+1){--pb:var(--pastel-mint);--pb-wash:var(--pastel-mint-wash)}
+.trapgrid .trap:nth-child(4n+2){--pb:var(--pastel-sky);--pb-wash:var(--pastel-sky-wash)}
+.trapgrid .trap:nth-child(4n+3){--pb:var(--pastel-amber);--pb-wash:var(--pastel-amber-wash)}
+.trapgrid .trap:nth-child(4n+4){--pb:var(--pastel-coral);--pb-wash:var(--pastel-coral-wash)}
+.trapgrid .trap{border:2px solid var(--pb,var(--line2))}
+.trap .trapTop{flex-wrap:wrap}
+.trap .trapTop .tag,.trap .trapTop .hint{display:inline-flex;align-items:center;min-height:20px;padding:0 6px;border:1px solid var(--pb,var(--line2));border-radius:999px;background:var(--pb-wash,var(--panel));line-height:1.25}
+
+/* 단위 짝 맞추기: 4열 순환 테두리 (.sel/.ok/.bad 상태가 항상 우선) */
+.mgrid .mtile:nth-child(4n+1){--pb:var(--pastel-mint)}
+.mgrid .mtile:nth-child(4n+2){--pb:var(--pastel-sky)}
+.mgrid .mtile:nth-child(4n+3){--pb:var(--pastel-amber)}
+.mgrid .mtile:nth-child(4n+4){--pb:var(--pastel-coral)}
+.mgrid .mtile:not(.sel):not(.ok):not(.bad){border-color:var(--pb,var(--line2))}
+
+/* 메인 탭 알약: 5색 순환 (활성 탭은 기존 민트 채움 유지) */
+nav .tab{border-width:2px}
+nav .tab:nth-child(5n+1):not(.active){border-color:var(--pastel-mint)}
+nav .tab:nth-child(5n+2):not(.active){border-color:var(--pastel-sky)}
+nav .tab:nth-child(5n+3):not(.active){border-color:var(--pastel-amber)}
+nav .tab:nth-child(5n+4):not(.active){border-color:var(--pastel-coral)}
+nav .tab:nth-child(5n+5):not(.active){border-color:var(--pastel-lav)}
+
+/* 섹션 패널: 탭마다 고유한 2px 파스텔 테두리 */
+#t-quiz .panel{border:2px solid var(--pastel-sky)}
+#t-lab .panel{border:2px solid var(--pastel-mint)}
+#t-lab .labp[data-lab="2"] .panel{border-color:var(--pastel-sky)}
+#t-match .panel{border:2px solid var(--pastel-lav)}
+#t-calc .panel{border:2px solid var(--pastel-amber)}
+#cs1{border:2px solid var(--pastel-mint)}
+#cs2{border:2px solid var(--pastel-coral)}
+
+#cs3{border:2px solid var(--pastel-amber)}
 </style>
 </head>
 <body>
@@ -109,13 +262,16 @@ input[type=range]{width:100%;min-height:36px;accent-color:var(--accent-fill)}
     </div>
     <div class="pill"><div class="n" id="mNum">0/0</div><div class="l">외운 공식</div></div>
   </header>
-  <nav>
-    <button class="tab active" data-t="cards" type="button">공식 카드</button>
-    <button class="tab" data-t="quiz" type="button">퀴즈</button>
+    <nav aria-label="학습 메뉴">
+    <button class="tab active" data-t="cards" type="button">공식카드</button>
     <button class="tab" data-t="lab" type="button">실험실</button>
+    <button class="tab" data-t="trap" type="button">함정 비교</button>
+    <button class="tab" data-t="quiz" type="button">퀴즈</button>
+    <button class="tab" data-t="calc" type="button">계산 연습</button>
+    <button class="tab" data-t="match" type="button">짝 맞추기</button>
+    <button class="tab" data-t="cheat" type="button">1분 요약</button>
   </nav>
   <section class="sec active" id="t-cards"><div class="frow" id="cfbar" role="tablist" aria-label="단원 선택"></div><div class="grid" id="cg"></div></section>
-  <section class="sec" id="t-quiz"><div class="frow" id="qfbar" role="tablist" aria-label="퀴즈 단원 선택"></div><div class="panel" id="qs"></div></section>
   <section class="sec" id="t-lab">
     <div class="labbar" id="lfbar" role="tablist" aria-label="실험실 단원 선택" style="--n:3">
       <button type="button" class="lchip" data-lab="1">1단원 · 원자 모형</button>
@@ -185,6 +341,130 @@ input[type=range]{width:100%;min-height:36px;accent-color:var(--accent-fill)}
         <div class="sgrp">
           <div class="si"><label>처음 위로 던진 속도 v₀ <span id="lv0">20 m/s</span></label><input id="rv0" type="range" min="0" max="30" step="5" value="20"></div>
           <div class="si"><label>관찰 시간 t <span id="lt">4 s</span></label><input id="rt" type="range" min="1" max="6" step="0.5" value="4"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="sec" id="t-trap">
+    <div class="frow" id="tfbar" role="tablist" aria-label="함정 비교 단원 선택"></div>
+    <div class="trapgrid" id="trapList"></div>
+  </section>
+  <section class="sec" id="t-quiz"><div class="frow" id="qfbar" role="tablist" aria-label="퀴즈 단원 선택"></div><div class="panel" id="qs"></div></section>
+  <section class="sec" id="t-calc">
+    <div class="frow" id="kfbar" role="tablist" aria-label="계산 연습 단원 선택"></div>
+    <div class="panel">
+      <div class="calcTop"><span class="tag" id="cTag"></span><span class="streak">연속 정답 <b id="cStreak">0</b></span></div>
+      <div class="cq" id="cQ"></div>
+      <div class="cinrow">
+        <input class="cin" id="cIn" type="text" inputmode="decimal" autocomplete="off" placeholder="답 입력" aria-label="답 입력">
+        <span class="cunit" id="cUnit"></span>
+        <button class="pbtn" id="cCheck" type="button">확인</button>
+      </div>
+      <div class="cbtns">
+        <button class="gbtn" id="cHint" type="button">힌트 보기</button>
+        <button class="gbtn" id="cNew" type="button">새 문제</button>
+      </div>
+      <div class="chint" id="cHintBox"></div>
+      <div class="cfb" id="cFb"></div>
+    </div>
+  </section>
+  <section class="sec" id="t-match">
+    <div class="frow" id="mbar" role="tablist" aria-label="짝 맞추기 단원 선택"></div>
+    <div class="panel">
+      <div class="labtitle">기호 짝 맞추기</div>
+      <div class="sub" style="margin-bottom:12px">이름 타일과 기호 타일을 번갈아 눌러 <b id="mTotal">12쌍</b>을 모두 맞혀 보세요! 첫 타일을 누르면 시간이 시작돼요.</div>
+      <div class="stats">
+        <div class="st"><div class="sl">맞힌 짝</div><div class="sv" id="mPairs">0/12</div></div>
+        <div class="st"><div class="sl">시도 횟수</div><div class="sv" id="mTries">0</div></div>
+        <div class="st"><div class="sl">경과 시간</div><div class="sv" id="mTime">0.0초</div></div>
+        <div class="st"><div class="sl">남은 짝</div><div class="sv" id="mLeft">12</div></div>
+      </div>
+      <div class="mgrid" id="mGrid"></div>
+      <div class="mmsg" id="mmsg" aria-live="polite"></div>
+      <div class="qa" style="justify-content:flex-start">
+        <button class="gbtn" id="mReset" type="button">섞기 · 다시 시작</button>
+      </div>
+    </div>
+  </section>
+  <section class="sec" id="t-cheat">
+    <div class="frow" id="csfbar" role="tablist" aria-label="1분 요약 단원 선택"></div>
+    <div class="csgrid">
+      <div class="panel cs" id="cs1" data-unit="1단원">
+        <div class="csHead"><div class="csTitle">1단원 · 물질의 구성 입자</div><span class="csCnt">0/5</span></div>
+        <ul class="csList">
+          <li><b>원자번호</b> = 양성자 수 = 중성 원자의 전자 수</li>
+          <li><b>질량수</b> = 양성자 수 + 중성자 수 → 중성자 수 = 질량수 − 원자번호</li>
+          <li><b>동위원소</b> 양성자 수 같음 · 중성자 수 다름 → 질량수만 다름</li>
+          <li><b>전자 배치</b> K껍질 2개 · L껍질 8개 · M껍질 18개 (안쪽부터 차례로)</li>
+          <li><b>주기율표</b> 같은 족 = 원자가전자 수 같음 · 같은 주기 = 전자 껍질 수 같음</li>
+        </ul>
+        <table class="cstable">
+          <thead><tr><th>입자</th><th>전하</th><th>질량수에 포함?</th></tr></thead>
+          <tbody>
+            <tr><td>양성자 p⁺</td><td class="hl">+1</td><td>O</td></tr>
+            <tr><td>중성자 n</td><td>0</td><td class="hl">O</td></tr>
+            <tr><td>전자 e⁻</td><td>−1</td><td>X</td></tr>
+          </tbody>
+        </table>
+        <div class="csSub">시험 전 체크리스트</div>
+        <div class="csCheck">
+          <label class="csi"><input type="checkbox" data-k="p_cs_1"><span>원자번호 = 양성자 수 = 중성 원자의 전자 수</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_2"><span>질량수 = 양성자 수 + 중성자 수 → 중성자 수 = 질량수 − 원자번호</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_3"><span>동위원소는 양성자 수(원자번호)는 같고 중성자 수만 달라 질량수가 다르다</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_4"><span>전자 배치: K 2 → L 8 → M 18 순서, 원자번호 18까지는 M껍질에 8개까지</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_5"><span>같은 족 = 원자가전자 수 같음(화학적 성질 비슷) / 같은 주기 = 전자 껍질 수 같음</span></label>
+        </div>
+      </div>
+      <div class="panel cs" id="cs2" data-unit="2단원">
+        <div class="csHead"><div class="csTitle">2단원 · 화학 결합</div><span class="csCnt">0/5</span></div>
+        <ul class="csList">
+          <li><b>이온 결합</b> 금속 + 비금속 · 전자를 주고받아 이온이 됨 <span class="csF">NaCl, MgCl₂</span></li>
+          <li><b>공유 결합</b> 비금속 + 비금속 · 전자쌍을 공유 <span class="csF">H₂O, CO₂</span></li>
+          <li><b>금속 결합</b> 금속 양이온 + 자유 전자 <span class="csF">Cu</span> → 전도성·전성</li>
+          <li><b>전기 전도성</b> 이온 결합 고체 X · 액체/수용액 O · 금속 고체 O</li>
+          <li><b>전해질</b> 물에 녹아 이온으로 나뉨(NaCl) · <b>비전해질</b> 분자 상태로 녹음(설탕)</li>
+        </ul>
+        <table class="cstable">
+          <thead><tr><th>물질</th><th>결합</th><th>고체</th><th>수용액</th></tr></thead>
+          <tbody>
+            <tr><td>NaCl</td><td>이온 결합</td><td>X</td><td class="hl">O</td></tr>
+            <tr><td>설탕</td><td>공유 결합</td><td>X</td><td>X</td></tr>
+            <tr><td>Cu</td><td>금속 결합</td><td class="hl">O</td><td>—</td></tr>
+          </tbody>
+        </table>
+        <div class="csSub">시험 전 체크리스트</div>
+        <div class="csCheck">
+          <label class="csi"><input type="checkbox" data-k="p_cs_6"><span>금속 + 비금속 = 이온 결합, 비금속 + 비금속 = 공유 결합</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_7"><span>이온 결합 물질은 고체 X, 액체·수용액에서 이온이 자유롭게 이동해 전기 O</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_8"><span>금속은 자유 전자 때문에 고체에서도 전기가 통하고 전성이 있다</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_9"><span>설탕물은 분자 상태로 녹아 이온이 없어 전기가 통하지 않는다 (비전해질)</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_10"><span>NaCl 1개는 Na⁺ 1개 + Cl⁻ 1개로 나뉜다 (CaCl₂는 이온 3개)</span></label>
+        </div>
+      </div>
+      <div class="panel cs" id="cs3" data-unit="3단원">
+        <div class="csHead"><div class="csTitle">3단원 · 여러 가지 운동</div><span class="csCnt">0/5</span></div>
+        <ul class="csList">
+          <li><b>자유 낙하</b> <span class="csF">v = gt</span> · <span class="csF">h = ½gt²</span> (v₀ = 0, g = 10 m/s²)</li>
+          <li><b>연직 상방 운동</b> 최고점 <span class="csF">t = v₀ ÷ g</span> · <span class="csF">H = v₀² ÷ 2g</span> · 총 걸린 시간 2v₀ ÷ g</li>
+          <li><b>등가속도 직선 운동</b> <span class="csF">v = v₀ + at</span> · <span class="csF">2aΔx = v² − v₀²</span></li>
+          <li><b>v-t 그래프</b> 기울기 = 가속도 · 넓이 = 변위 (t축 아래는 음의 변위)</li>
+          <li><b>최고점</b> 속도 v = 0 · 가속도 a = g = 10 m/s² (아래 방향)</li>
+        </ul>
+        <table class="cstable">
+          <thead><tr><th>운동</th><th>속도</th><th>변위(높이)</th></tr></thead>
+          <tbody>
+            <tr><td>자유 낙하</td><td class="hl">v = gt</td><td class="hl">h = ½gt²</td></tr>
+            <tr><td>연직 상방</td><td>v = v₀ − gt</td><td>h = v₀t − ½gt²</td></tr>
+            <tr><td>최고점</td><td>v = 0</td><td>H = v₀² ÷ 2g</td></tr>
+          </tbody>
+        </table>
+        <div class="csSub">시험 전 체크리스트</div>
+        <div class="csCheck">
+          <label class="csi"><input type="checkbox" data-k="p_cs_11"><span>공기 저항이 없으면 질량과 관계없이 모든 물체가 a = g = 10 m/s²로 낙하</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_12"><span>자유 낙하: v = gt, h = ½gt² (v₀ = 0)</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_13"><span>연직 상방: 최고점 도달 시간 t = v₀ ÷ g, 최고점 높이 H = v₀² ÷ 2g</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_14"><span>최고점에서 속도는 0이지만 가속도는 g = 10 m/s²(아래 방향)로 계속 작용</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_15"><span>v-t 그래프의 기울기 = 가속도, 넓이 = 변위</span></label>
         </div>
       </div>
     </div>
@@ -549,6 +829,325 @@ function applyQuizFilter() {
 
 applyCardFilter();
 applyQuizFilter();
+
+
+/* ============================================================
+   추가 기능 · 함정 비교 / 짝 맞추기 / 계산 연습 / 1분 요약
+   (물리길라잡이 학습실 최신 UX 기준)
+   ============================================================ */
+
+const TRAPS=[
+  {tag:'1단원 · 물질의 구성 입자', title:'원자번호 Z vs 질량수 A',
+    a:{h:'원자번호 Z', f:'양성자 수 = 중성 원자의 전자 수', p:'원소의 종류를 정하는 번호 · 주기율표에서 원소가 놓인 자리'},
+    b:{h:'질량수 A', f:'A = 양성자 수 + 중성자 수', p:'원자핵을 이루는 입자(양성자 + 중성자)의 총수'},
+    trap:'원자번호 11인 나트륨은 <b>양성자 11개 = 전자 11개</b>, 질량수 23은 <b>양성자 11개 + 중성자 12개</b>예요. 질량수를 원자번호나 전자 수로 착각하면 함정!'},
+  {tag:'1단원 · 물질의 구성 입자', title:'동위원소 — 같은 것 vs 다른 것',
+    a:{h:'같은 것', f:'양성자 수 = 원자번호 (전자 수도 같음)', p:'화학적 성질이 거의 같음'},
+    b:{h:'다른 것', f:'중성자 수 → 질량수가 다름', p:'탄소-12(중성자 6) vs 탄소-14(중성자 8)'},
+    trap:'"동위원소는 화학적 성질이 완전히 다르다" 또는 "중성자 수가 같다"는 함정! 동위원소는 <b>양성자 수(원자번호)가 같고 중성자 수만 달라</b> 질량수가 다른 원자예요.'},
+  {tag:'1단원 · 물질의 구성 입자', title:'족 vs 주기',
+    a:{h:'같은 족 (세로줄)', f:'원자가전자 수가 같음', p:'화학적 성질이 비슷 (예: 1족 Li, Na)'},
+    b:{h:'같은 주기 (가로줄)', f:'전자 껍질 수가 같음', p:'전자 배치의 껍질 수가 같음'},
+    trap:'"같은 주기 = 원자가전자 수 같음"은 함정! <b>세로줄(족)이 같아야 원자가전자 수가 같고</b>, 가로줄(주기)이 같으면 전자 껍질 수가 같아요.'},
+  {tag:'2단원 · 화학 결합', title:'이온 결합 vs 공유 결합',
+    a:{h:'이온 결합', f:'금속 + 비금속 · 전자를 주고받음', p:'양이온과 음이온이 정전기적 인력으로 결합 (NaCl, MgCl₂)'},
+    b:{h:'공유 결합', f:'비금속 + 비금속 · 전자쌍을 공유', p:'분자로 존재 (H₂O, CO₂)'},
+    trap:'"금속이 들어가면 항상 공유 결합"이라고 하면 함정! NaCl은 금속 Na + 비금속 Cl → <b>이온 결합</b>, H₂O는 비금속 + 비금속 → <b>공유 결합</b>이에요.'},
+  {tag:'2단원 · 화학 결합', title:'이온 결합 물질 — 고체 vs 액체·수용액',
+    a:{h:'고체 상태', f:'이온이 제자리에 고정 → 전기 X', p:'이온이 이동할 수 없어 전류가 흐르지 않음'},
+    b:{h:'액체 · 수용액', f:'이온이 자유롭게 이동 → 전기 O', p:'녹거나 물에 녹으면 전하를 나르는 이온이 자유로움'},
+    trap:'"이온 결합 물질은 어느 상태에서든 전기가 통한다"는 틀림! <b>고체는 X, 액체·수용액은 O</b>예요. 반면 구리(Cu) 같은 금속은 <b>자유 전자</b> 때문에 고체에서도 통해요.'},
+  {tag:'2단원 · 화학 결합', title:'전해질 vs 비전해질',
+    a:{h:'전해질', f:'물에 녹아 이온으로 나뉨', p:'NaCl, HCl, NaOH 수용액 → 전기 O'},
+    b:{h:'비전해질', f:'분자 상태로 녹음', p:'설탕, 에탄올 수용액 → 이온이 없어 전기 X'},
+    trap:'"물에 녹기만 하면 다 전해질"은 함정! 설탕은 물에 잘 녹아도 <b>분자 상태</b>로 녹아 이온이 없어요. 그래서 설탕물은 전기가 통하지 않아요.'},
+  {tag:'3단원 · 여러 가지 운동', title:'자유 낙하 — 질량 vs 낙하',
+    a:{h:'공기 저항이 있을 때', f:'무거운 물체가 먼저 떨어짐', p:'공기 저항은 가벼운 물체에 상대적으로 더 크게 작용'},
+    b:{h:'공기 저항이 없을 때', f:'모든 물체가 a = g = 10 m/s²', p:'무게 W = mg여도 a = W ÷ m = g로 질량과 무관'},
+    trap:'"무거운 물체가 먼저 떨어진다"는 공기 저항이 있을 때 이야기! <b>진공에서는 깃털과 쇠구슬이 동시에</b> 떨어져요. 가속도는 모두 g = 10 m/s²예요.'},
+  {tag:'3단원 · 여러 가지 운동', title:'연직 상방 운동 — 최고점의 속도 vs 가속도',
+    a:{h:'최고점의 속도', f:'v = 0 (잠깐 멈춤)', p:'올라가다 멈춘 뒤 다시 내려오기 시작'},
+    b:{h:'최고점의 가속도', f:'a = g = 10 m/s² (아래 방향)', p:'중력이 계속 작용해 속도를 아래로 바꿈'},
+    trap:'최고점에서 공이 멈추므로 "가속도도 0"이라고 하면 함정! <b>속도만 0이고 가속도는 계속 아래로 g = 10 m/s²</b>예요.'}
+];
+
+let curTrapUnit='전체';
+function renderTrap(){
+  renderUnitBar('tfbar',curTrapUnit,u=>{curTrapUnit=u;renderTrap();});
+  const list=document.getElementById('trapList');
+  list.innerHTML='';
+  TRAPS.forEach(t=>{
+    if(curTrapUnit!=='전체'&&unitOf(t.tag)!==curTrapUnit)return;
+    const card=document.createElement('article');
+    card.className='trap';
+    card.innerHTML=`<div class="trapTop"><span class="tag">${t.tag}</span><span class="hint">오개념 체크</span></div>
+      <div class="trapTitle">${t.title}</div>
+      <div class="cmp">
+        <div class="cmpCol"><h4>${t.a.h}</h4><span class="mf">${t.a.f}</span><p>${t.a.p}</p></div>
+        <div class="cmpCol b"><h4>${t.b.h}</h4><span class="mf">${t.b.f}</span><p>${t.b.p}</p></div>
+      </div>
+      <div class="trapR"><b>함정 포인트</b> · ${t.trap}</div>
+      <button type="button" class="trapBtn" aria-expanded="false">탭해서 함정 포인트 보기</button>`;
+    const btn=card.querySelector('.trapBtn');
+    btn.onclick=()=>{const open=card.classList.toggle('open');btn.setAttribute('aria-expanded',open?'true':'false');btn.textContent=open?'함정 포인트 접기':'탭해서 함정 포인트 보기';};
+    list.appendChild(card);
+  });
+}
+
+const PAIRS=[
+  {id:1,u:1,name:'양성자',sym:'p⁺'},
+  {id:2,u:1,name:'중성자',sym:'n'},
+  {id:3,u:1,name:'전자',sym:'e⁻'},
+  {id:4,u:1,name:'원자번호',sym:'Z'},
+  {id:5,u:2,name:'염화 나트륨',sym:'NaCl'},
+  {id:6,u:2,name:'물',sym:'H₂O'},
+  {id:7,u:2,name:'구리',sym:'Cu'},
+  {id:8,u:2,name:'나트륨 이온',sym:'Na⁺'},
+  {id:9,u:3,name:'속도 · 속력',sym:'m/s'},
+  {id:10,u:3,name:'가속도',sym:'m/s²'},
+  {id:11,u:3,name:'높이 · 이동 거리',sym:'m'},
+  {id:12,u:3,name:'시간',sym:'s'}
+];
+
+let curMatchUnit='전체';
+const mActive=()=>curMatchUnit==='전체'?PAIRS:PAIRS.filter(p=>p.u+'단원'===curMatchUnit);
+let mTiles=[],mSel=[],mMatched=0,mAttempts=0,mLock=false,mStart=0,mEnd=0;
+function mShuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function mElapsed(){if(!mStart)return 0;return ((mEnd||Date.now())-mStart)/1000;}
+function mFmtT(s){return s<60?s.toFixed(1)+'초':Math.floor(s/60)+'분 '+(s%60).toFixed(1)+'초';}
+function mSetMsg(txt,ok){const el=document.getElementById('mmsg');el.textContent=txt;el.className='mmsg'+(ok?' ok':'');}
+function mStats(){
+  const n=mActive().length;
+  document.getElementById('mPairs').textContent=mMatched+'/'+n;
+  document.getElementById('mTries').textContent=String(mAttempts);
+  document.getElementById('mTime').textContent=mFmtT(mElapsed());
+  document.getElementById('mLeft').textContent=String(n-mMatched);
+}
+function mRender(){
+  const g=document.getElementById('mGrid');g.innerHTML='';
+  mTiles.forEach((t,i)=>{
+    const b=document.createElement('button');
+    b.type='button';
+    b.className='mtile'+(t.side==='sym'?' sym':'')+(t.sel?' sel':'')+(t.ok?' ok':'')+(t.bad?' bad':'');
+    b.disabled=!!t.ok;
+    b.textContent=t.label;
+    b.setAttribute('aria-label',(t.side==='sym'?'단위·기호 ':'이름 ')+t.label+(t.ok?' (맞힘)':''));
+    b.onclick=()=>mPick(i);
+    g.appendChild(b);
+  });
+}
+function mPick(i){
+  const t=mTiles[i];
+  if(mLock||t.ok)return;
+  if(!mStart){mStart=Date.now();mEnd=0;}
+  if(t.sel){t.sel=false;mSel=mSel.filter(k=>k!==i);mRender();mStats();return;}
+  if(mSel.length>=2)return;
+  mSel.push(i);t.sel=true;mRender();
+  if(mSel.length<2){mStats();return;}
+  mAttempts++;
+  const a=mTiles[mSel[0]],b=mTiles[mSel[1]];
+  if(a.pid===b.pid){
+    a.ok=b.ok=true;a.sel=b.sel=false;mMatched++;mSel=[];
+    mRender();mStats();
+    const nm=a.side==='name'?a.label:b.label, sy=a.side==='sym'?a.label:b.label;
+    mSetMsg(nm+' ↔ '+sy+' 짝!',true);
+    if(mMatched===mActive().length){
+      mEnd=Date.now();mStats();
+      mSetMsg(mActive().length+'쌍 완성! 시도 '+mAttempts+'번 · '+mFmtT(mElapsed()),true);
+    }
+  }else{
+    mLock=true;a.bad=b.bad=true;mRender();mStats();
+    mSetMsg('짝이 아니에요. 다시 기억해 보세요.',false);
+    setTimeout(()=>{a.bad=b.bad=false;a.sel=b.sel=false;mSel=[];mLock=false;mRender();},560);
+  }
+}
+function mReset(){
+  renderUnitBar('mbar',curMatchUnit,u=>{curMatchUnit=u;mReset();});
+  const ps=mActive();
+  const tot=document.getElementById('mTotal');if(tot)tot.textContent=ps.length+'쌍';
+  mTiles=mShuffle(ps.flatMap(p=>[{pid:p.id,side:'name',label:p.name},{pid:p.id,side:'sym',label:p.sym}]).map(t=>({pid:t.pid,side:t.side,label:t.label,sel:false,ok:false,bad:false})));
+  mSel=[];mMatched=0;mAttempts=0;mLock=false;mStart=0;mEnd=0;
+  mRender();mStats();
+  mSetMsg('첫 타일을 누르면 시간이 시작돼요.',false);
+}
+document.getElementById('mReset').onclick=mReset;
+setInterval(()=>{
+  if(mStart&&!mEnd&&mMatched<mActive().length&&document.getElementById('t-match').classList.contains('active')){
+    document.getElementById('mTime').textContent=mFmtT(mElapsed());
+  }
+},250);
+
+const CALC_TPL=[
+  {id:'p_c1',unit:'1단원',topic:'중성자 수',
+    make(){
+      const Z=rnd(1,18), N=rnd(1,20), A=Z+N, ans=A-Z;
+      return {q:`원자번호 <b>${Z}</b>, 질량수 <b>${A}</b>인 중성 원자의 <b>중성자 수</b>는?`, unit:'개', ans, tol:0.01,
+        hint:'중성자 수 = 질량수 − 양성자 수(원자번호)',
+        steps:['중성자 수 = 질량수 − 원자번호',`= ${A} − ${Z}`,`= ${nf(ans)}개`]};
+    }},
+  {id:'p_c2',unit:'1단원',topic:'원자가전자 수',
+    make(){
+      const el=ELEMENTS[rnd(2,17)], sh=['K','L','M'].slice(0,el.shells.length).map((n,i)=>n+' '+el.shells[i]).join(' · '), ans=el.val;
+      return {q:`원자번호 <b>${el.z}</b>인 ${el.name}(${el.sym}) 원자의 <b>원자가전자 수</b>는?`, unit:'개', ans, tol:0.01,
+        hint:'안쪽 껍질부터 K 2 · L 8 · M 18 순서로 채우고, 가장 바깥 껍질의 전자가 원자가전자',
+        steps:[`${el.sym} 전자 배치: ${sh}`,`가장 바깥 껍질의 전자 = ${ans}개`]};
+    }},
+  {id:'p_c3',unit:'1단원',topic:'질량수',
+    make(){
+      const Z=rnd(1,18), N=rnd(1,20), ans=Z+N;
+      return {q:`양성자 수가 <b>${Z}</b>개, 중성자 수가 <b>${N}</b>개인 원자의 <b>질량수</b>는?`, unit:'', ans, tol:0.01,
+        hint:'질량수 = 양성자 수 + 중성자 수',
+        steps:['질량수 = 양성자 수 + 중성자 수',`= ${Z} + ${N}`,`= ${nf(ans)}`]};
+    }},
+  {id:'p_c4',unit:'2단원',topic:'이온 결합 · 이온 수 비',
+    make(){
+      const ion=pickOne([['Mg²⁺',2],['Ca²⁺',2],['Al³⁺',3],['Na⁺',1]]), ans=ion[1];
+      return {q:`<b>${ion[0]}</b> 1개와 <b>Cl⁻</b>가 전기적으로 중성이 되도록 결합할 때, 필요한 <b>Cl⁻의 수</b>는?`, unit:'개', ans, tol:0.01,
+        hint:'양전하의 총합 = 음전하의 총합 (전기적 중성)',
+        steps:[`${ion[0]}의 전하 = +${ion[1]}`,`Cl⁻의 전하 = −1`,`+${ion[1]} + (−1) × x = 0 → x = ${ans}`,`= ${ans}개`]};
+    }},
+  {id:'p_c5',unit:'2단원',topic:'수용액 속 이온의 총수',
+    make(){
+      const t=pickOne([{f:'NaCl',n:2,ions:'Na⁺ 1개 + Cl⁻ 1개'},{f:'CaCl₂',n:3,ions:'Ca²⁺ 1개 + Cl⁻ 2개'},{f:'MgCl₂',n:3,ions:'Mg²⁺ 1개 + Cl⁻ 2개'},{f:'HCl',n:2,ions:'H⁺ 1개 + Cl⁻ 1개'},{f:'NaOH',n:2,ions:'Na⁺ 1개 + OH⁻ 1개'},{f:'AlCl₃',n:4,ions:'Al³⁺ 1개 + Cl⁻ 3개'}]);
+      return {q:`<b>${t.f}</b> 1개가 물에 녹아 생기는 <b>이온의 총 개수</b>는?`, unit:'개', ans:t.n, tol:0.01,
+        hint:'화학식 속 양이온 수 + 음이온 수',
+        steps:[`${t.f} → ${t.ions}`,`이온의 총 개수 = ${t.n}개`]};
+    }},
+  {id:'p_c6',unit:'2단원',topic:'안정한 이온이 되기 위해 얻는 전자',
+    make(){
+      const val=pickOne([5,6,7]), ans=8-val;
+      return {q:`원자가전자가 <b>${val}개</b>인 비금속 원자가 안정한 이온이 되기 위해 <b>얻는 전자 수</b>는?`, unit:'개', ans, tol:0.01,
+        hint:'최바깥 껍질에 전자가 8개가 되도록 채워요 (옥텟 규칙)',
+        steps:['최바깥 껍질 전자 8개가 되도록',`8 − ${val} = ${ans}`,`= ${ans}개`]};
+    }},
+  {id:'p_c7',unit:'3단원',topic:'자유 낙하 · 속력',
+    make(){
+      const g=10, t=rnd(1,6), ans=g*t;
+      return {q:`물체를 가만히 놓아 <b>자유 낙하</b>시켰다. <b>${t}초</b> 후 물체의 속력 v는? (단, 중력 가속도 <b>g = ${g} m/s²</b>)`, unit:'m/s', ans, tol:0.01,
+        hint:'v = gt (자유 낙하는 v₀ = 0)',
+        steps:['v = gt',`= ${g} × ${t}`,`= ${nf(ans)} m/s`]};
+    }},
+  {id:'p_c8',unit:'3단원',topic:'자유 낙하 · 낙하 거리',
+    make(){
+      const g=10, t=rnd(1,5), ans=0.5*g*t*t;
+      return {q:`물체를 가만히 놓아 <b>자유 낙하</b>시켰다. <b>${t}초</b> 동안 떨어진 거리 h는? (단, 중력 가속도 <b>g = ${g} m/s²</b>)`, unit:'m', ans, tol:0.01,
+        hint:'h = ½gt² (v₀ = 0)',
+        steps:['h = ½gt²',`= ½ × ${g} × ${t}²`,`= 5 × ${t*t}`,`= ${nf(ans)} m`]};
+    }},
+  {id:'p_c9',unit:'3단원',topic:'연직 상방 · 최고점 높이',
+    make(){
+      const g=10, v0=rnd(1,6)*10, ans=v0*v0/(2*g);
+      return {q:`물체를 <b>v₀ = ${v0} m/s</b>로 연직 위로 던졌다. 물체가 올라갈 수 있는 <b>최고점 높이 H</b>는? (단, 중력 가속도 <b>g = ${g} m/s²</b>, 공기 저항 없음)`, unit:'m', ans, tol:0.051,
+        hint:'H = v₀² ÷ 2g',
+        steps:['H = v₀² ÷ 2g',`= ${v0}² ÷ (2 × ${g})`,`= ${v0*v0} ÷ ${2*g}`,`= ${nf(ans)} m`]};
+    }},
+  {id:'p_c10',unit:'3단원',topic:'연직 상방 · 최고점 도달 시간',
+    make(){
+      const g=10, v0=rnd(1,14)*5, ans=v0/g;
+      return {q:`물체를 <b>v₀ = ${v0} m/s</b>로 연직 위로 던졌다. 물체가 <b>최고점에 도달하는 시간 t</b>는? (단, 중력 가속도 <b>g = ${g} m/s²</b>, 공기 저항 없음)`, unit:'s', ans, tol:0.051,
+        hint:'최고점에서 v = 0 → t = v₀ ÷ g',
+        steps:['v = v₀ − gt = 0','t = v₀ ÷ g',`= ${v0} ÷ ${g}`,`= ${nf(ans)} s`]};
+    }}
+];
+
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pickOne=a=>a[Math.floor(Math.random()*a.length)];
+const nf=x=>String(Math.round(x*100)/100);
+let curCalcUnit='전체', lastTplId='', cQ=null, cSolved=false, cStreak=0;
+function calcUnitBar(){
+  renderUnitBar('kfbar',curCalcUnit,u=>{curCalcUnit=u;newCalc();});
+}
+function newCalc(){
+  const pool=CALC_TPL.filter(t=>curCalcUnit==='전체'||t.unit===curCalcUnit);
+  let t=pickOne(pool), guard=0;
+  while(pool.length>1&&t.id===lastTplId&&guard++<10)t=pickOne(pool);
+  lastTplId=t.id;
+  cQ=t.make();cSolved=false;
+  document.getElementById('cTag').textContent=t.unit+' · '+t.topic;
+  document.getElementById('cQ').innerHTML=cQ.q;
+  const cu=document.getElementById('cUnit');
+  cu.textContent=cQ.unit||'';
+  cu.style.display=cQ.unit?'':'none';
+  const inp=document.getElementById('cIn');
+  inp.value='';inp.disabled=false;
+  const chk=document.getElementById('cCheck');
+  chk.disabled=false;chk.textContent='확인';
+  const hb=document.getElementById('cHintBox');
+  hb.innerHTML='<b>힌트</b> · <span class="csF">'+cQ.hint+'</span>';
+  hb.classList.remove('show');
+  document.getElementById('cHint').textContent='힌트 보기';
+  const fb=document.getElementById('cFb');
+  fb.className='cfb';fb.innerHTML='';
+  calcUnitBar();
+}
+function calcFb(ok,html){
+  const fb=document.getElementById('cFb');
+  fb.className='cfb show '+(ok?'ok':'no');
+  fb.innerHTML=html;
+}
+function checkCalc(){
+  if(cSolved||!cQ)return;
+  const inp=document.getElementById('cIn');
+  const raw=inp.value.trim().replace(',','.').replace(/[^0-9.\-]/g,'');
+  if(raw===''||raw==='-'||raw==='.'||!isFinite(Number(raw))){
+    calcFb(false,'숫자로 답을 입력해 주세요.');
+    return;
+  }
+  const val=Number(raw);
+  const tol=cQ.tol||0.051;
+  if(Math.abs(val-cQ.ans)<=tol){
+    cSolved=true;cStreak++;
+    document.getElementById('cStreak').textContent=String(cStreak);
+    inp.disabled=true;
+    const chk=document.getElementById('cCheck');
+    chk.disabled=true;chk.textContent='정답!';
+    calcFb(true,'<strong>정답!</strong> '+nf(cQ.ans)+' '+(cQ.unit||'')+'<div class="csteps">'+cQ.steps.map(s=>'<div>'+s+'</div>').join('')+'</div>');
+  }else{
+    cStreak=0;
+    document.getElementById('cStreak').textContent='0';
+    calcFb(false,'아직 답이 아니에요. 공식을 떠올리고 다시 계산해 보세요. 막히면 <b>힌트 보기</b>!');
+  }
+}
+document.getElementById('cCheck').onclick=checkCalc;
+document.getElementById('cNew').onclick=newCalc;
+document.getElementById('cHint').onclick=()=>{
+  const hb=document.getElementById('cHintBox');
+  const on=hb.classList.toggle('show');
+  document.getElementById('cHint').textContent=on?'힌트 숨기기':'힌트 보기';
+};
+document.getElementById('cIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();checkCalc();}});
+
+const csBoxes=Array.from(document.querySelectorAll('#t-cheat input[data-k]'));
+function csGet(k){try{return localStorage.getItem(k)==='1'}catch(e){return false}}
+function csSet(k,v){try{v?localStorage.setItem(k,'1'):localStorage.removeItem(k)}catch(e){}}
+function csUpd(){
+  csBoxes.forEach(b=>{
+    const on=b.checked;
+    const row=b.closest('.csi');
+    if(row)row.classList.toggle('checked',on);
+  });
+  document.querySelectorAll('#t-cheat .cs').forEach(p=>{
+    const all=p.querySelectorAll('input[data-k]'), done=p.querySelectorAll('input[data-k]:checked');
+    const cnt=p.querySelector('.csCnt'); if(cnt)cnt.textContent=done.length+'/'+all.length;
+  });
+}
+csBoxes.forEach(b=>{
+  b.checked=csGet(b.dataset.k);
+  b.addEventListener('change',()=>{csSet(b.dataset.k,b.checked);csUpd();});
+});
+csUpd();
+let curCheatUnit='전체';
+function applyCheatFilter(){
+  document.querySelectorAll('#t-cheat .cs').forEach(p=>{p.style.display=(curCheatUnit==='전체'||curCheatUnit===p.dataset.unit)?'':'none';});
+  renderUnitBar('csfbar',curCheatUnit,u=>{curCheatUnit=u;applyCheatFilter();});
+}
+applyCheatFilter();
+
+/* ===== 초기 렌더 및 탭 연동 ===== */
+renderTrap();
+mReset();
+newCalc();
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{ if(b.dataset.t==='match')mStats(); }));
 
 </script>
 </body>

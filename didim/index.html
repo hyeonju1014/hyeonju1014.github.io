@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>디딤물리 학습실</title>
 <!-- deployed-head:start -->
-<meta name="description" content="노현주 선생님 1~2단원 · 공식 카드 10 · 퀴즈 10 · 등가속도 v-t 그래프·힘의 합성과 분해 실험실">
+<meta name="description" content="노현주 선생님 1~2단원 · 공식 카드 10 · 퀴즈 10 · 함정 비교 · 짝맞추기 · 계산 연습 · 1분 요약 · 등가속도 v-t 그래프·힘의 합성과 분해 실험실">
 <meta name="theme-color" content="#F0F7FD">
 <link rel="canonical" href="https://hyeonju1014.github.io/didim/">
 <!-- Open Graph / KakaoTalk · Facebook -->
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="노현주 선생님 물리·화학 학습실">
 <meta property="og:title" content="노현주 선생님 디딤물리 학습실">
-<meta property="og:description" content="노현주 선생님 1~2단원 · 공식 카드 10 · 퀴즈 10 · 등가속도 v-t 그래프·힘의 합성과 분해 실험실">
+<meta property="og:description" content="노현주 선생님 1~2단원 · 공식 카드 10 · 퀴즈 10 · 함정 비교 · 짝맞추기 · 계산 연습 · 1분 요약 · 등가속도 v-t 그래프·힘의 합성과 분해 실험실">
 <meta property="og:url" content="https://hyeonju1014.github.io/didim/">
 <meta property="og:image" content="https://hyeonju1014.github.io/og/didim.png">
 <meta property="og:image:type" content="image/png">
@@ -23,7 +23,7 @@
 <!-- Twitter / X · 메신저 미리보기 -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="노현주 선생님 디딤물리 학습실">
-<meta name="twitter:description" content="노현주 선생님 1~2단원 · 공식 카드 10 · 퀴즈 10 · 등가속도 v-t 그래프·힘의 합성과 분해 실험실">
+<meta name="twitter:description" content="노현주 선생님 1~2단원 · 공식 카드 10 · 퀴즈 10 · 함정 비교 · 짝맞추기 · 계산 연습 · 1분 요약 · 등가속도 v-t 그래프·힘의 합성과 분해 실험실">
 <meta name="twitter:image" content="https://hyeonju1014.github.io/og/didim.png">
 <!-- 아이콘 -->
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -104,6 +104,159 @@ input[type=range]{width:100%;min-height:36px;accent-color:var(--accent-fill)}
 .lchip.active{background:var(--accent-fill);color:#FFFFFF;border-style:solid;border-color:var(--accent-fill)}
 .labp{display:none}.labp.active{display:block}
 .note{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--accent-soft);border-left:4px solid var(--accent-fill);font-size:13.5px}
+
+/* ===== 2줄 4+3 탭 바 (물리길라잡이 학습실 최신 UX) — 12열 그리드, 가로 스크롤 없음 ===== */
+nav{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;margin-bottom:14px;min-width:0}
+.tab{grid-column:span 3;min-width:0;min-height:48px;padding:0 6px;border:1px solid var(--line2);background:var(--panel);color:var(--soft);border-radius:14px;font-family:"Jua",sans-serif;font-size:clamp(12px,3.6vw,16.5px);cursor:pointer;white-space:nowrap;transition:background .15s,transform .1s}
+.tab:nth-child(n+5){grid-column:span 4}
+.tab:active{transform:scale(.97)}
+@media(min-width:760px){.tab{padding:0 15px}}
+.tab.active{background:var(--accent-fill);color:#FFFFFF;border-color:var(--accent-fill)}
+
+.frow{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none;min-width:0}
+.frow::-webkit-scrollbar{display:none}
+.uchip{flex:0 0 auto;min-height:42px;padding:0 15px;border-radius:999px;border:1px dashed var(--line2);background:var(--panel);color:var(--soft);font-family:"Pretendard",sans-serif;font-size:14px;font-weight:700;cursor:pointer}
+.uchip.active{background:var(--accent-fill);color:#FFFFFF;border-style:solid;border-color:var(--accent-fill)}
+.labtitle{font-family:"Jua",sans-serif;font-size:21px;color:var(--accent)}
+.labbar{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:8px;margin-bottom:12px}
+.mstrip{display:flex;gap:8px;overflow-x:auto;min-width:0;white-space:nowrap;padding:2px 2px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.mstrip::-webkit-scrollbar{display:none}
+.mstrip .lchip{flex:0 0 auto;white-space:nowrap;padding:0 15px;min-height:46px;font-size:14.5px}
+.mstrip .lchip:active{transform:scale(.97)}
+.lchip{min-height:48px;padding:4px 6px;border-radius:12px;border:1.5px dashed var(--line2);background:var(--panel);color:var(--soft);font-family:"Pretendard",sans-serif;font-size:clamp(12px,3.4vw,14px);font-weight:700;line-height:1.25;cursor:pointer}
+.lchip.active{background:var(--accent-fill);color:#FFFFFF;border-style:solid;border-color:var(--accent-fill)}
+.labp{display:none}.labp.active{display:block}
+.emode{display:none}.emode.active{display:block}
+.sgrp2{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:640px){.sgrp2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.note{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--accent-soft);border-left:4px solid var(--accent-fill);font-size:13.5px}
+
+/* ===== 추가 기능 1 · 함정 비교 카드 ===== */
+.trapgrid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:760px){.trapgrid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+.trap{background:var(--panel);border:1.5px solid var(--line2);border-bottom:6px solid var(--rail);border-radius:var(--r);padding:13px 12px 12px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;min-width:0}
+.trapTop{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px}
+.trapTitle{font-family:"Jua",sans-serif;font-size:19px;color:var(--chalk);line-height:1.3}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.cmpCol{background:var(--cell);border:1.5px dashed var(--line2);border-radius:12px;padding:9px 9px 10px;min-width:0}
+.cmpCol h4{margin:0 0 4px;font-family:"Jua",sans-serif;font-size:15px;font-weight:400;color:var(--accent2);line-height:1.25}
+.cmpCol.b h4{color:var(--accent)}
+.cmpCol p{margin:0;font-size:12.5px;color:var(--soft);line-height:1.45;word-break:keep-all}
+.cmpCol .mf{font-family:"JetBrains Mono","Pretendard",sans-serif;font-size:12px;font-weight:700;color:var(--chalk);display:block;margin-bottom:3px;line-height:1.4}
+.trapR{display:none;background:var(--warn-soft);border-left:4px solid var(--warn-fill);border-radius:10px;padding:9px 11px;font-size:13.5px;line-height:1.55}
+.trap.open .trapR{display:block}
+.trapR b{color:var(--warn)}
+.trapBtn{min-height:44px;padding:0 14px;border-radius:999px;border:1px dashed #DDA294;background:var(--warn-soft);color:var(--warn);font-family:"Pretendard",sans-serif;font-size:13.5px;font-weight:700;cursor:pointer;align-self:flex-start}
+.trapBtn:active{transform:scale(.97)}
+.trap.open .trapBtn{background:var(--panel);color:var(--soft);border-color:var(--line2)}
+
+/* ===== 추가 기능 2 · 단위·기호 짝 맞추기 ===== */
+.mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mtile{min-height:68px;padding:6px 4px;border-radius:12px;border:1.5px solid var(--line2);background:var(--paper);color:var(--chalk);font-family:"Pretendard",sans-serif;font-size:clamp(12px,3.4vw,14px);font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.25;word-break:keep-all;transition:background .15s,border-color .15s,transform .12s;min-width:0}
+.mtile.sym{font-family:"JetBrains Mono","Pretendard",sans-serif;font-size:clamp(11.5px,3.1vw,13px);color:var(--accent2);border-style:dashed}
+.mtile:active{transform:scale(.96)}
+.mtile.sel{background:var(--accent-fill);color:#FFFFFF;border-color:var(--accent-fill);transform:scale(.97)}
+.mtile.ok{background:var(--ok-fill);color:#FFFFFF;border-color:var(--ok-fill);border-style:solid;cursor:default}
+.mtile.bad{background:var(--warn-fill);color:#FFFFFF;border-color:var(--warn-fill);animation:mshake .32s}
+@keyframes mshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.mmsg{min-height:24px;margin:12px 0 4px;font-size:14px;font-weight:700;color:var(--soft)}
+.mmsg.ok{color:var(--accent)}
+
+/* ===== 추가 기능 3 · 계산 연습기 ===== */
+.calcTop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.streak{font-family:"Jua",sans-serif;font-size:16px;color:var(--accent)}
+.streak b{color:var(--accent2);font-size:23px;font-family:"JetBrains Mono",sans-serif}
+.cq{font-size:clamp(17px,4.3vw,20px);font-weight:700;line-height:1.55;margin:2px 0 14px}
+.cq b{color:var(--accent);font-family:"JetBrains Mono","Pretendard",sans-serif}
+.cinrow{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.cin{flex:1 1 130px;min-width:0;min-height:52px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line2);background:var(--paper);color:var(--chalk);font-family:"JetBrains Mono","Pretendard",sans-serif;font-size:20px;font-weight:700;text-align:right}
+.cin:focus{outline:2px solid var(--accent-fill);outline-offset:1px}
+.cin:disabled{opacity:.6}
+.cunit{display:flex;align-items:center;padding:0 12px;border-radius:12px;background:var(--accent-soft);border:1px dashed var(--accent-line);font-family:"JetBrains Mono","Pretendard",sans-serif;font-weight:700;color:var(--accent2);font-size:15px;min-height:52px;white-space:nowrap}
+.cbtns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.cbtns .gbtn:active{transform:scale(.97)}
+.chint{display:none;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--accent-soft);border-left:4px solid var(--accent-fill);font-size:14px}
+.chint.show{display:block}
+.chint .csF{font-family:"JetBrains Mono","Pretendard",sans-serif;color:var(--accent);font-weight:700}
+.cfb{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--accent-soft);border-left:4px solid var(--accent-fill);font-size:14.5px;display:none;line-height:1.55}
+.cfb.show{display:block}
+.cfb.ok{border-left-color:var(--ok-fill)}
+.cfb.no{border-left-color:var(--warn-fill)}
+.cfb strong{color:var(--accent)}
+.cfb.no strong{color:var(--warn)}
+.csteps{margin:8px 0 0;padding:10px 12px;border-radius:10px;background:#FFFFFF;border:1px solid var(--line);font-family:"JetBrains Mono","Pretendard",sans-serif;font-size:14px;line-height:1.75;color:var(--chalk)}
+
+/* ===== 추가 기능 4 · 시험 전 1분 요약 ===== */
+.csgrid{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}
+@media(min-width:760px){.csgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.csHead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.csTitle{font-family:"Jua",sans-serif;font-size:20px;color:var(--accent)}
+.csCnt{font-family:"JetBrains Mono",sans-serif;font-size:13px;font-weight:700;color:var(--accent2)}
+.csList{margin:0 0 12px;padding:0 0 0 18px;font-size:14px;line-height:1.65;color:var(--soft)}
+.csList li{margin-bottom:3px}
+.csList b{color:var(--chalk)}
+.csF{font-family:"JetBrains Mono","Pretendard",sans-serif;color:var(--accent);font-weight:700;font-size:13.5px}
+.cstable{width:100%;border-collapse:collapse;font-size:13px;margin:0 0 14px;table-layout:fixed}
+.cstable th,.cstable td{border:1px solid var(--line2);padding:7px 5px;text-align:center;vertical-align:middle;word-break:keep-all}
+.cstable th{background:var(--accent-soft);font-family:"Jua",sans-serif;font-weight:400;color:var(--accent);font-size:14px}
+.cstable td:first-child{font-family:"JetBrains Mono","Pretendard",sans-serif;font-weight:700;color:var(--chalk);background:var(--cell)}
+.cstable .hl{color:var(--accent2);font-weight:700}
+.csSub{font-family:"Jua",sans-serif;font-size:15px;color:var(--accent2);margin:0 0 8px}
+.csCheck{display:flex;flex-direction:column;gap:8px}
+.csi{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 11px;border-radius:12px;background:var(--cell);border:1.5px dashed var(--line2);cursor:pointer;font-size:14px;line-height:1.45}
+.csi:active{transform:scale(.99)}
+.csi input{flex:0 0 auto;width:22px;height:22px;margin:0;accent-color:var(--accent-fill);pointer-events:none}
+.csi span{min-width:0}
+.csi.checked{background:var(--accent-soft);border-style:solid;border-color:var(--accent-line);color:var(--soft)}
+.csi.checked span{text-decoration:line-through;text-decoration-color:rgba(20,48,38,.45)}
+
+/* ===== 파스텔 테두리 리듬 — 5색 순환 (배경·잉크·기능은 그대로) ===== */
+:root{--pastel-mint:#6BC4A6;--pastel-mint-wash:#ECF9F4;--pastel-sky:#74B5DE;--pastel-sky-wash:#EDF6FC;--pastel-amber:#E0B654;--pastel-amber-wash:#FCF6E6;--pastel-coral:#E5947B;--pastel-coral-wash:#FDF0EC;--pastel-lav:#AA91DF;--pastel-lav-wash:#F4EFFC}
+
+/* 공식 카드: 5색 순환 테두리 + 태그/힌트 알약 테두리 */
+.grid .slot:nth-child(5n+1){--pb:var(--pastel-mint);--pb-wash:var(--pastel-mint-wash)}
+.grid .slot:nth-child(5n+2){--pb:var(--pastel-sky);--pb-wash:var(--pastel-sky-wash)}
+.grid .slot:nth-child(5n+3){--pb:var(--pastel-amber);--pb-wash:var(--pastel-amber-wash)}
+.grid .slot:nth-child(5n+4){--pb:var(--pastel-coral);--pb-wash:var(--pastel-coral-wash)}
+.grid .slot:nth-child(5n+5){--pb:var(--pastel-lav);--pb-wash:var(--pastel-lav-wash)}
+.grid .slot .face{border:2px solid var(--pb,var(--line2))}
+.grid .slot .top{gap:6px;align-items:center;flex-wrap:wrap}
+.grid .slot .top .tag,.grid .slot .top .hint{display:inline-flex;align-items:center;min-height:20px;padding:0 6px;border:1px solid var(--pb,var(--line2));border-radius:999px;background:var(--pb-wash,var(--panel));line-height:1.25}
+
+/* 함정 비교 카드: 4색 순환 테두리 + 헤더 칩 테두리 */
+.trapgrid .trap:nth-child(4n+1){--pb:var(--pastel-mint);--pb-wash:var(--pastel-mint-wash)}
+.trapgrid .trap:nth-child(4n+2){--pb:var(--pastel-sky);--pb-wash:var(--pastel-sky-wash)}
+.trapgrid .trap:nth-child(4n+3){--pb:var(--pastel-amber);--pb-wash:var(--pastel-amber-wash)}
+.trapgrid .trap:nth-child(4n+4){--pb:var(--pastel-coral);--pb-wash:var(--pastel-coral-wash)}
+.trapgrid .trap{border:2px solid var(--pb,var(--line2))}
+.trap .trapTop{flex-wrap:wrap}
+.trap .trapTop .tag,.trap .trapTop .hint{display:inline-flex;align-items:center;min-height:20px;padding:0 6px;border:1px solid var(--pb,var(--line2));border-radius:999px;background:var(--pb-wash,var(--panel));line-height:1.25}
+
+/* 단위 짝 맞추기: 4열 순환 테두리 (.sel/.ok/.bad 상태가 항상 우선) */
+.mgrid .mtile:nth-child(4n+1){--pb:var(--pastel-mint)}
+.mgrid .mtile:nth-child(4n+2){--pb:var(--pastel-sky)}
+.mgrid .mtile:nth-child(4n+3){--pb:var(--pastel-amber)}
+.mgrid .mtile:nth-child(4n+4){--pb:var(--pastel-coral)}
+.mgrid .mtile:not(.sel):not(.ok):not(.bad){border-color:var(--pb,var(--line2))}
+
+/* 메인 탭 알약: 5색 순환 (활성 탭은 기존 민트 채움 유지) */
+nav .tab{border-width:2px}
+nav .tab:nth-child(5n+1):not(.active){border-color:var(--pastel-mint)}
+nav .tab:nth-child(5n+2):not(.active){border-color:var(--pastel-sky)}
+nav .tab:nth-child(5n+3):not(.active){border-color:var(--pastel-amber)}
+nav .tab:nth-child(5n+4):not(.active){border-color:var(--pastel-coral)}
+nav .tab:nth-child(5n+5):not(.active){border-color:var(--pastel-lav)}
+
+/* 섹션 패널: 탭마다 고유한 2px 파스텔 테두리 */
+#t-quiz .panel{border:2px solid var(--pastel-sky)}
+#t-lab .panel{border:2px solid var(--pastel-mint)}
+#t-lab .labp[data-lab="2"] .panel{border-color:var(--pastel-sky)}
+#t-match .panel{border:2px solid var(--pastel-lav)}
+#t-calc .panel{border:2px solid var(--pastel-amber)}
+#cs1{border:2px solid var(--pastel-mint)}
+#cs2{border:2px solid var(--pastel-coral)}
+
+#cs3{border:2px solid var(--pastel-amber)}
 </style>
 </head>
 <body>
@@ -115,13 +268,16 @@ input[type=range]{width:100%;min-height:36px;accent-color:var(--accent-fill)}
     </div>
     <div class="pill"><div class="n" id="mNum">0/0</div><div class="l">외운 공식</div></div>
   </header>
-  <nav>
-    <button class="tab active" data-t="cards" type="button">공식 카드</button>
-    <button class="tab" data-t="quiz" type="button">퀴즈</button>
+    <nav aria-label="학습 메뉴">
+    <button class="tab active" data-t="cards" type="button">공식카드</button>
     <button class="tab" data-t="lab" type="button">실험실</button>
+    <button class="tab" data-t="trap" type="button">함정 비교</button>
+    <button class="tab" data-t="quiz" type="button">퀴즈</button>
+    <button class="tab" data-t="calc" type="button">계산 연습</button>
+    <button class="tab" data-t="match" type="button">짝 맞추기</button>
+    <button class="tab" data-t="cheat" type="button">1분 요약</button>
   </nav>
   <section class="sec active" id="t-cards"><div class="frow" id="cfbar" role="tablist" aria-label="단원 선택"></div><div class="grid" id="cg"></div></section>
-  <section class="sec" id="t-quiz"><div class="frow" id="qfbar" role="tablist" aria-label="퀴즈 단원 선택"></div><div class="panel" id="qs"></div></section>
   <section class="sec" id="t-lab">
     <div class="labbar" id="lfbar" role="tablist" aria-label="실험실 단원 선택" style="--n:2">
       <button type="button" class="lchip active" data-lab="1">1단원 · v-t 그래프</button>
@@ -182,6 +338,104 @@ input[type=range]{width:100%;min-height:36px;accent-color:var(--accent-fill)}
             <div class="si"><label>힘의 크기 F <span id="dd_lf">40 N</span></label><input id="dd_f" type="range" min="10" max="60" step="5" value="40"></div>
             <div class="si"><label>각도 θ <span id="dd_lt">30°</span></label><input id="dd_th" type="range" min="0" max="90" step="5" value="30"></div>
           </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="sec" id="t-trap">
+    <div class="frow" id="tfbar" role="tablist" aria-label="함정 비교 단원 선택"></div>
+    <div class="trapgrid" id="trapList"></div>
+  </section>
+  <section class="sec" id="t-quiz"><div class="frow" id="qfbar" role="tablist" aria-label="퀴즈 단원 선택"></div><div class="panel" id="qs"></div></section>
+  <section class="sec" id="t-calc">
+    <div class="frow" id="kfbar" role="tablist" aria-label="계산 연습 단원 선택"></div>
+    <div class="panel">
+      <div class="calcTop"><span class="tag" id="cTag"></span><span class="streak">연속 정답 <b id="cStreak">0</b></span></div>
+      <div class="cq" id="cQ"></div>
+      <div class="cinrow">
+        <input class="cin" id="cIn" type="text" inputmode="decimal" autocomplete="off" placeholder="답 입력" aria-label="답 입력">
+        <span class="cunit" id="cUnit"></span>
+        <button class="pbtn" id="cCheck" type="button">확인</button>
+      </div>
+      <div class="cbtns">
+        <button class="gbtn" id="cHint" type="button">힌트 보기</button>
+        <button class="gbtn" id="cNew" type="button">새 문제</button>
+      </div>
+      <div class="chint" id="cHintBox"></div>
+      <div class="cfb" id="cFb"></div>
+    </div>
+  </section>
+  <section class="sec" id="t-match">
+    <div class="frow" id="mbar" role="tablist" aria-label="짝 맞추기 단원 선택"></div>
+    <div class="panel">
+      <div class="labtitle">단위 짝 맞추기</div>
+      <div class="sub" style="margin-bottom:12px">물리량 타일과 단위 타일을 번갈아 눌러 <b id="mTotal">7쌍</b>을 모두 맞혀 보세요! 첫 타일을 누르면 시간이 시작돼요.</div>
+      <div class="stats">
+        <div class="st"><div class="sl">맞힌 짝</div><div class="sv" id="mPairs">0/7</div></div>
+        <div class="st"><div class="sl">시도 횟수</div><div class="sv" id="mTries">0</div></div>
+        <div class="st"><div class="sl">경과 시간</div><div class="sv" id="mTime">0.0초</div></div>
+        <div class="st"><div class="sl">남은 짝</div><div class="sv" id="mLeft">7</div></div>
+      </div>
+      <div class="mgrid" id="mGrid"></div>
+      <div class="mmsg" id="mmsg" aria-live="polite"></div>
+      <div class="qa" style="justify-content:flex-start">
+        <button class="gbtn" id="mReset" type="button">섞기 · 다시 시작</button>
+      </div>
+    </div>
+  </section>
+  <section class="sec" id="t-cheat">
+    <div class="frow" id="csfbar" role="tablist" aria-label="1분 요약 단원 선택"></div>
+    <div class="csgrid">
+      <div class="panel cs" id="cs1" data-unit="1단원">
+        <div class="csHead"><div class="csTitle">1단원 · 운동</div><span class="csCnt">0/5</span></div>
+        <ul class="csList">
+          <li><b>속력</b> = 이동 거리 ÷ 시간 · <b>속도</b> = 변위 ÷ 시간 (방향 있는 벡터)</li>
+          <li><b>가속도</b> <span class="csF">a = (v − v₀) ÷ t</span> [m/s²]</li>
+          <li><b>등가속도 평균 속도</b> <span class="csF"><span class="vbar">v</span> = (v₀ + v) ÷ 2</span><br><b>변위</b> <span class="csF" style="white-space:nowrap">Δx = <span class="vbar">v</span> × t</span></li>
+          <li><b>등가속도 직선 운동</b> <span class="csF">v = v₀ + at</span> · <span class="csF">Δx = v₀t + ½at²</span></li>
+          <li><b>자유 낙하</b> v₀ = 0, a = g = 10 m/s²인 등가속도 직선 운동</li>
+        </ul>
+        <table class="cstable">
+          <thead><tr><th>그래프</th><th>기울기</th><th>넓이</th></tr></thead>
+          <tbody>
+            <tr><td>x-t</td><td class="hl">속도</td><td>의미 없음</td></tr>
+            <tr><td>v-t</td><td class="hl">가속도</td><td class="hl">변위 (부호 포함)</td></tr>
+            <tr><td>a-t</td><td>—</td><td>속도 변화량 Δv</td></tr>
+          </tbody>
+        </table>
+        <div class="csSub">시험 전 체크리스트</div>
+        <div class="csCheck">
+          <label class="csi"><input type="checkbox" data-k="d_cs_1"><span>평균 속력은 '이동 거리 ÷ 시간', 평균 속도는 '변위 ÷ 시간'</span></label>
+          <label class="csi"><input type="checkbox" data-k="d_cs_2"><span>왕복해 제자리로 오면 변위 0 → 평균 속도 0 (평균 속력은 0이 아님)</span></label>
+          <label class="csi"><input type="checkbox" data-k="d_cs_3"><span>x-t 기울기 = 속도, v-t 기울기 = 가속도, v-t 넓이 = 변위</span></label>
+          <label class="csi"><input type="checkbox" data-k="d_cs_4"><span>등가속도: <span class="vbar">v</span> = (v₀ + v) ÷ 2, Δx = <span class="vbar">v</span> × t, Δx = v₀t + ½at²</span></label>
+          <label class="csi"><input type="checkbox" data-k="d_cs_5"><span>자유 낙하는 v₀ = 0, 가속도 g = 10 m/s²인 등가속도 직선 운동</span></label>
+        </div>
+      </div>
+      <div class="panel cs" id="cs2" data-unit="2단원">
+        <div class="csHead"><div class="csTitle">2단원 · 뉴턴의 운동법칙</div><span class="csCnt">0/5</span></div>
+        <ul class="csList">
+          <li><b>뉴턴 제1법칙</b> ΣF = 0 → 정지 또는 등속도 직선 운동 (관성: 질량이 클수록 큼)</li>
+          <li><b>뉴턴 제2법칙</b> <span class="csF">ΣF = ma</span> [N] · <span class="csF">a = ΣF ÷ m</span></li>
+          <li><b>뉴턴 제3법칙</b> <span class="csF">F<sub>AB</sub> = −F<sub>BA</sub></span> (서로 다른 물체 → 상쇄 X)</li>
+          <li><b>중력(무게)</b> <span class="csF">W = mg</span> · <b>탄성력</b> <span class="csF">F = kx</span> (변형 반대 방향)</li>
+          <li><b>힘의 합성</b> 같은 방향 F₁ + F₂ · 반대 방향 |F₁ − F₂| · 직각 √(F₁² + F₂²)</li>
+        </ul>
+        <table class="cstable">
+          <thead><tr><th>힘</th><th>공식</th><th>방향</th></tr></thead>
+          <tbody>
+            <tr><td>무게(중력)</td><td class="hl">W = mg</td><td>아래(지구 중심)</td></tr>
+            <tr><td>탄성력</td><td class="hl">F = kx</td><td>변형 반대</td></tr>
+            <tr><td>알짜힘</td><td class="hl">ΣF = ma</td><td>가속도 방향</td></tr>
+          </tbody>
+        </table>
+        <div class="csSub">시험 전 체크리스트</div>
+        <div class="csCheck">
+          <label class="csi"><input type="checkbox" data-k="d_cs_6"><span>알짜힘 ΣF = ma, 가속도 방향 = 알짜힘 방향</span></label>
+          <label class="csi"><input type="checkbox" data-k="d_cs_7"><span>작용·반작용은 서로 다른 물체에 작용 → 절대 상쇄되지 않음</span></label>
+          <label class="csi"><input type="checkbox" data-k="d_cs_8"><span>질량(kg)은 어디서나 같고, 무게(N) = mg는 장소에 따라 변함</span></label>
+          <label class="csi"><input type="checkbox" data-k="d_cs_9"><span>알짜힘 0 → 정지 또는 등속도 직선 운동 (운동을 계속하려는 힘은 필요 없음)</span></label>
+          <label class="csi"><input type="checkbox" data-k="d_cs_10"><span>중력 g = 10 m/s², 탄성력 F = kx는 변형 반대 방향</span></label>
         </div>
       </div>
     </div>
@@ -387,6 +641,307 @@ function applyQuizFilter() {
 
 applyCardFilter();
 applyQuizFilter();
+
+
+/* ============================================================
+   추가 기능 · 함정 비교 / 짝 맞추기 / 계산 연습 / 1분 요약
+   (물리길라잡이 학습실 최신 UX 기준)
+   ============================================================ */
+
+const TRAPS=[
+  {tag:'1단원 · 운동', title:'평균 속력 vs 평균 속도',
+    a:{h:'평균 속력', f:'이동 거리 ÷ 시간', p:'방향 없는 스칼라 · 실제로 움직인 경로 전체의 길이'},
+    b:{h:'평균 속도', f:'변위 ÷ 시간', p:'방향 있는 벡터 · 출발점에서 도착점까지'},
+    trap:'왕복해서 제자리로 돌아오면 <b>변위 = 0</b> → 평균 속도 = 0. 하지만 이동 거리는 그대로 남아 <b>평균 속력은 0보다 크다</b>. "제자리로 오면 둘 다 0"이라고 답하면 함정!'},
+  {tag:'1단원 · 운동', title:'속력 vs 가속도',
+    a:{h:'속력', f:'v [m/s]', p:'얼마나 빠르게 움직이는가'},
+    b:{h:'가속도', f:'a = (v − v₀) ÷ t [m/s²]', p:'속도가 얼마나 빨리 변하는가'},
+    trap:'위로 던진 공의 최고점에서 <b>순간 속도 v = 0이어도 가속도 a = 10 m/s²(아래 방향)</b>. 속력이 그대로여도 방향이 바뀌면 가속도 ≠ 0이에요.'},
+  {tag:'1단원 · 운동', title:'x-t 그래프 vs v-t 그래프',
+    a:{h:'x-t 그래프', f:'기울기 = 속도', p:'세로값은 위치! 기울기가 일정하면 등속도 운동'},
+    b:{h:'v-t 그래프', f:'기울기 = 가속도 · 넓이 = 변위', p:'t축 아래 넓이는 음의 변위 · 이동 거리는 넓이의 절댓값 합'},
+    trap:'x-t 그래프의 <b>넓이는 아무 의미가 없다</b>. v-t 그래프의 넓이는 이동 거리가 아니라 <b>부호를 포함한 변위</b>예요. 그래프가 t축을 넘어가면 둘이 달라져요!'},
+  {tag:'1단원 · 운동', title:'평균 속도 공식 vs 모든 운동',
+    a:{h:'등가속도일 때만', f:'<span class="vbar">v</span> = (v₀ + v) ÷ 2', p:'가속도가 일정한 직선 운동에서만 성립'},
+    b:{h:'항상 성립', f:'Δx = <span class="vbar">v</span> × t', p:'평균 속도의 정의: 변위 = 평균 속도 × 시간'},
+    trap:'"(v₀ + v) ÷ 2"를 <b>가속도가 변하는 운동</b>에 쓰면 함정! 이 식은 등가속도 운동에서만 맞아요. Δx = <span class="vbar">v</span> × t는 항상 성립!'},
+  {tag:'2단원 · 뉴턴의 운동법칙', title:'작용·반작용 vs 힘의 평형',
+    a:{h:'작용·반작용', f:'F<sub>AB</sub> = −F<sub>BA</sub>', p:'서로 다른 두 물체에 작용 → 상쇄되지 않음'},
+    b:{h:'힘의 평형', f:'ΣF = 0', p:'한 물체에 작용하는 두 힘 → 운동 상태 변화 없음'},
+    trap:'"크기 같고 방향이 반대이면 항상 평형"은 틀림! <b>작용점이 같은 물체인지</b>부터 확인하세요. 다른 물체면 작용·반작용(상쇄 X), 같은 물체면 힘의 평형(상쇄 O)이에요.'},
+  {tag:'2단원 · 뉴턴의 운동법칙', title:'질량(kg) vs 무게(N)',
+    a:{h:'질량 m', f:'단위 kg', p:'물체 고유의 양 · 장소가 바뀌어도 변하지 않음'},
+    b:{h:'무게 W', f:'W = mg [N]', p:'지구가 당기는 중력의 크기 · 장소(중력 가속도)에 따라 변함'},
+    trap:'달에서 질량은 그대로 <b>60 kg</b>이지만 무게는 약 1/6(<b>100 N</b>)이에요. 무게를 물으면 단위는 반드시 <b>N</b>, "달에서도 무게가 같다"는 함정!'},
+  {tag:'2단원 · 뉴턴의 운동법칙', title:'관성 vs 힘',
+    a:{h:'관성', f:'ΣF = 0 → 정지 또는 등속도 직선 운동', p:'운동 상태를 그대로 유지하려는 성질 · 질량이 클수록 큼'},
+    b:{h:'힘', f:'ΣF = ma', p:'운동 상태(속도)를 바꾸는 원인 · 알짜힘이 있을 때만 가속도 발생'},
+    trap:'등속도 직선 운동 중인 물체의 <b>알짜힘은 0</b>! "계속 움직이려면 힘이 필요하다"는 함정이에요. 관성은 힘이 아니에요.'},
+  {tag:'2단원 · 뉴턴의 운동법칙', title:'두 힘의 합력 vs 크기 합',
+    a:{h:'평행사변형법', f:'R = √(F₁² + F₂² + 2F₁F₂ cosθ)', p:'사잇각 θ에 따라 합력의 크기가 달라짐'},
+    b:{h:'직각(θ = 90°)일 때', f:'R = √(F₁² + F₂²)', p:'3 N과 4 N이 직각이면 합력은 5 N'},
+    trap:'3 N과 4 N의 합력은 <b>항상 7 N이 아니다</b>! 같은 방향이면 7 N, 직각이면 5 N, 반대 방향이면 1 N이에요. 합력의 크기는 <b>사잇각</b>에 따라 달라져요.'}
+];
+
+let curTrapUnit='전체';
+function renderTrap(){
+  renderUnitBar('tfbar',curTrapUnit,u=>{curTrapUnit=u;renderTrap();});
+  const list=document.getElementById('trapList');
+  list.innerHTML='';
+  TRAPS.forEach(t=>{
+    if(curTrapUnit!=='전체'&&unitOf(t.tag)!==curTrapUnit)return;
+    const card=document.createElement('article');
+    card.className='trap';
+    card.innerHTML=`<div class="trapTop"><span class="tag">${t.tag}</span><span class="hint">오개념 체크</span></div>
+      <div class="trapTitle">${t.title}</div>
+      <div class="cmp">
+        <div class="cmpCol"><h4>${t.a.h}</h4><span class="mf">${t.a.f}</span><p>${t.a.p}</p></div>
+        <div class="cmpCol b"><h4>${t.b.h}</h4><span class="mf">${t.b.f}</span><p>${t.b.p}</p></div>
+      </div>
+      <div class="trapR"><b>함정 포인트</b> · ${t.trap}</div>
+      <button type="button" class="trapBtn" aria-expanded="false">탭해서 함정 포인트 보기</button>`;
+    const btn=card.querySelector('.trapBtn');
+    btn.onclick=()=>{const open=card.classList.toggle('open');btn.setAttribute('aria-expanded',open?'true':'false');btn.textContent=open?'함정 포인트 접기':'탭해서 함정 포인트 보기';};
+    list.appendChild(card);
+  });
+}
+
+const PAIRS=[
+  {id:1,u:1,name:'속도 · 속력',sym:'m/s'},
+  {id:2,u:1,name:'가속도',sym:'m/s²'},
+  {id:3,u:1,name:'변위 · 이동 거리',sym:'m'},
+  {id:4,u:1,name:'시간',sym:'s'},
+  {id:5,u:2,name:'힘 · 무게',sym:'N'},
+  {id:6,u:2,name:'질량',sym:'kg'},
+  {id:7,u:2,name:'용수철 상수',sym:'N/m'}
+];
+
+let curMatchUnit='전체';
+const mActive=()=>curMatchUnit==='전체'?PAIRS:PAIRS.filter(p=>p.u+'단원'===curMatchUnit);
+let mTiles=[],mSel=[],mMatched=0,mAttempts=0,mLock=false,mStart=0,mEnd=0;
+function mShuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function mElapsed(){if(!mStart)return 0;return ((mEnd||Date.now())-mStart)/1000;}
+function mFmtT(s){return s<60?s.toFixed(1)+'초':Math.floor(s/60)+'분 '+(s%60).toFixed(1)+'초';}
+function mSetMsg(txt,ok){const el=document.getElementById('mmsg');el.textContent=txt;el.className='mmsg'+(ok?' ok':'');}
+function mStats(){
+  const n=mActive().length;
+  document.getElementById('mPairs').textContent=mMatched+'/'+n;
+  document.getElementById('mTries').textContent=String(mAttempts);
+  document.getElementById('mTime').textContent=mFmtT(mElapsed());
+  document.getElementById('mLeft').textContent=String(n-mMatched);
+}
+function mRender(){
+  const g=document.getElementById('mGrid');g.innerHTML='';
+  mTiles.forEach((t,i)=>{
+    const b=document.createElement('button');
+    b.type='button';
+    b.className='mtile'+(t.side==='sym'?' sym':'')+(t.sel?' sel':'')+(t.ok?' ok':'')+(t.bad?' bad':'');
+    b.disabled=!!t.ok;
+    b.textContent=t.label;
+    b.setAttribute('aria-label',(t.side==='sym'?'단위·기호 ':'이름 ')+t.label+(t.ok?' (맞힘)':''));
+    b.onclick=()=>mPick(i);
+    g.appendChild(b);
+  });
+}
+function mPick(i){
+  const t=mTiles[i];
+  if(mLock||t.ok)return;
+  if(!mStart){mStart=Date.now();mEnd=0;}
+  if(t.sel){t.sel=false;mSel=mSel.filter(k=>k!==i);mRender();mStats();return;}
+  if(mSel.length>=2)return;
+  mSel.push(i);t.sel=true;mRender();
+  if(mSel.length<2){mStats();return;}
+  mAttempts++;
+  const a=mTiles[mSel[0]],b=mTiles[mSel[1]];
+  if(a.pid===b.pid){
+    a.ok=b.ok=true;a.sel=b.sel=false;mMatched++;mSel=[];
+    mRender();mStats();
+    const nm=a.side==='name'?a.label:b.label, sy=a.side==='sym'?a.label:b.label;
+    mSetMsg(nm+' ↔ '+sy+' 짝!',true);
+    if(mMatched===mActive().length){
+      mEnd=Date.now();mStats();
+      mSetMsg(mActive().length+'쌍 완성! 시도 '+mAttempts+'번 · '+mFmtT(mElapsed()),true);
+    }
+  }else{
+    mLock=true;a.bad=b.bad=true;mRender();mStats();
+    mSetMsg('짝이 아니에요. 다시 기억해 보세요.',false);
+    setTimeout(()=>{a.bad=b.bad=false;a.sel=b.sel=false;mSel=[];mLock=false;mRender();},560);
+  }
+}
+function mReset(){
+  renderUnitBar('mbar',curMatchUnit,u=>{curMatchUnit=u;mReset();});
+  const ps=mActive();
+  const tot=document.getElementById('mTotal');if(tot)tot.textContent=ps.length+'쌍';
+  mTiles=mShuffle(ps.flatMap(p=>[{pid:p.id,side:'name',label:p.name},{pid:p.id,side:'sym',label:p.sym}]).map(t=>({pid:t.pid,side:t.side,label:t.label,sel:false,ok:false,bad:false})));
+  mSel=[];mMatched=0;mAttempts=0;mLock=false;mStart=0;mEnd=0;
+  mRender();mStats();
+  mSetMsg('첫 타일을 누르면 시간이 시작돼요.',false);
+}
+document.getElementById('mReset').onclick=mReset;
+setInterval(()=>{
+  if(mStart&&!mEnd&&mMatched<mActive().length&&document.getElementById('t-match').classList.contains('active')){
+    document.getElementById('mTime').textContent=mFmtT(mElapsed());
+  }
+},250);
+
+const CALC_TPL=[
+  {id:'d_c1',unit:'1단원',topic:'등가속도 평균 속도',
+    make(){
+      const v0=rnd(0,10)*2, v=v0+rnd(1,5)*2, ans=(v0+v)/2;
+      return {q:`등가속도로 움직이는 물체가 <b>v₀ = ${v0} m/s</b>에서 <b>v = ${v} m/s</b>가 되었다. 이 동안의 <b>평균 속도 <span class="vbar">v</span></b>는?`, unit:'m/s', ans, tol:0.01,
+        hint:'<span class="vbar">v</span> = (v₀ + v) ÷ 2',
+        steps:['<span class="vbar">v</span> = (v₀ + v) ÷ 2',`= (${v0} + ${v}) ÷ 2`,`= ${nf(ans)} m/s`]};
+    }},
+  {id:'d_c2',unit:'1단원',topic:'평균 가속도',
+    make(){
+      const v0=rnd(0,12), a=rnd(1,6), t=rnd(2,6), v=v0+a*t;
+      return {q:`<b>v₀ = ${v0} m/s</b>로 움직이던 물체가 <b>${t}초</b> 후 <b>v = ${v} m/s</b>가 되었다. 이 동안의 <b>평균 가속도 a</b>는?`, unit:'m/s²', ans:a, tol:0.01,
+        hint:'a = (v − v₀) ÷ t',
+        steps:['a = (v − v₀) ÷ t',`= (${v} − ${v0}) ÷ ${t}`,`= ${nf(a)} m/s²`]};
+    }},
+  {id:'d_c3',unit:'1단원',topic:'등가속도 변위',
+    make(){
+      const v0=rnd(0,8)*2, a=rnd(1,4)*2, t=rnd(2,5), ans=v0*t+a*t*t/2;
+      return {q:`<b>v₀ = ${v0} m/s</b>인 물체가 <b>a = ${a} m/s²</b>의 가속도로 <b>${t}초</b> 동안 등가속도 운동했다. 이 사이의 <b>변위 Δx</b>는?`, unit:'m', ans, tol:0.01,
+        hint:'Δx = v₀t + ½at²',
+        steps:['Δx = v₀t + ½at²',`= ${v0} × ${t} + ½ × ${a} × ${t}²`,`= ${v0*t} + ${a*t*t/2}`,`= ${nf(ans)} m`]};
+    }},
+  {id:'d_c4',unit:'1단원',topic:'자유 낙하 속력',
+    make(){
+      const g=10, t=rnd(1,6), ans=g*t;
+      return {q:`물체를 가만히 놓아 <b>자유 낙하</b>시켰다. <b>${t}초</b> 후 물체의 속력 v는? (단, 중력 가속도 <b>g = ${g} m/s²</b>)`, unit:'m/s', ans, tol:0.01,
+        hint:'v = gt (자유 낙하는 v₀ = 0)',
+        steps:['v = gt',`= ${g} × ${t}`,`= ${nf(ans)} m/s`]};
+    }},
+  {id:'d_c5',unit:'2단원',topic:'뉴턴 제2법칙 · 알짜힘',
+    make(){
+      const m=rnd(1,10), a=rnd(1,5), ans=m*a;
+      return {q:`질량 <b>${m} kg</b>인 물체에 <b>${a} m/s²</b>의 가속도가 생겼다. 물체에 작용한 <b>알짜힘 ΣF</b>는?`, unit:'N', ans, tol:0.01,
+        hint:'ΣF = ma',
+        steps:['ΣF = ma',`= ${m} × ${a}`,`= ${nf(ans)} N`]};
+    }},
+  {id:'d_c6',unit:'2단원',topic:'중력(무게)',
+    make(){
+      const g=10, m=rnd(1,20), ans=m*g;
+      return {q:`질량 <b>${m} kg</b>인 물체의 <b>무게(중력) W</b>는? (단, 중력 가속도 <b>g = ${g} m/s²</b>)`, unit:'N', ans, tol:0.051,
+        hint:'W = mg',
+        steps:['W = mg',`= ${m} × ${g}`,`= ${nf(ans)} N`]};
+    }},
+  {id:'d_c7',unit:'2단원',topic:'탄성력',
+    make(){
+      const k=rnd(1,10)*5, x=pickOne([0.1,0.2,0.3,0.4,0.5]), ans=k*x;
+      return {q:`용수철 상수 <b>k = ${k} N/m</b>인 용수철을 <b>${x} m</b>만큼 늘렸을 때 <b>탄성력 F</b>의 크기는?`, unit:'N', ans, tol:0.051,
+        hint:'F = kx',
+        steps:['F = kx',`= ${k} × ${x}`,`= ${nf(ans)} N`]};
+    }},
+  {id:'d_c8',unit:'2단원',topic:'직교하는 두 힘의 합력',
+    make(){
+      const tri=pickOne([[3,4,5],[6,8,10],[5,12,13],[9,12,15],[8,15,17]]);
+      const fx=tri[0], fy=tri[1], ans=tri[2];
+      return {q:`한 물체에 <b>x축 방향 ${fx} N</b>, <b>y축 방향 ${fy} N</b>의 두 힘이 직각으로 작용한다. 두 힘의 <b>합력 R</b>의 크기는?`, unit:'N', ans, tol:0.051,
+        hint:'R = √(Fₓ² + Fᵧ²) (직각일 때 피타고라스)',
+        steps:['R = √(Fₓ² + Fᵧ²)',`= √(${fx}² + ${fy}²)`,`= √${fx*fx+fy*fy}`,`= ${nf(ans)} N`]};
+    }}
+];
+
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pickOne=a=>a[Math.floor(Math.random()*a.length)];
+const nf=x=>String(Math.round(x*100)/100);
+let curCalcUnit='전체', lastTplId='', cQ=null, cSolved=false, cStreak=0;
+function calcUnitBar(){
+  renderUnitBar('kfbar',curCalcUnit,u=>{curCalcUnit=u;newCalc();});
+}
+function newCalc(){
+  const pool=CALC_TPL.filter(t=>curCalcUnit==='전체'||t.unit===curCalcUnit);
+  let t=pickOne(pool), guard=0;
+  while(pool.length>1&&t.id===lastTplId&&guard++<10)t=pickOne(pool);
+  lastTplId=t.id;
+  cQ=t.make();cSolved=false;
+  document.getElementById('cTag').textContent=t.unit+' · '+t.topic;
+  document.getElementById('cQ').innerHTML=cQ.q;
+  const cu=document.getElementById('cUnit');
+  cu.textContent=cQ.unit||'';
+  cu.style.display=cQ.unit?'':'none';
+  const inp=document.getElementById('cIn');
+  inp.value='';inp.disabled=false;
+  const chk=document.getElementById('cCheck');
+  chk.disabled=false;chk.textContent='확인';
+  const hb=document.getElementById('cHintBox');
+  hb.innerHTML='<b>힌트</b> · <span class="csF">'+cQ.hint+'</span>';
+  hb.classList.remove('show');
+  document.getElementById('cHint').textContent='힌트 보기';
+  const fb=document.getElementById('cFb');
+  fb.className='cfb';fb.innerHTML='';
+  calcUnitBar();
+}
+function calcFb(ok,html){
+  const fb=document.getElementById('cFb');
+  fb.className='cfb show '+(ok?'ok':'no');
+  fb.innerHTML=html;
+}
+function checkCalc(){
+  if(cSolved||!cQ)return;
+  const inp=document.getElementById('cIn');
+  const raw=inp.value.trim().replace(',','.').replace(/[^0-9.\-]/g,'');
+  if(raw===''||raw==='-'||raw==='.'||!isFinite(Number(raw))){
+    calcFb(false,'숫자로 답을 입력해 주세요.');
+    return;
+  }
+  const val=Number(raw);
+  const tol=cQ.tol||0.051;
+  if(Math.abs(val-cQ.ans)<=tol){
+    cSolved=true;cStreak++;
+    document.getElementById('cStreak').textContent=String(cStreak);
+    inp.disabled=true;
+    const chk=document.getElementById('cCheck');
+    chk.disabled=true;chk.textContent='정답!';
+    calcFb(true,'<strong>정답!</strong> '+nf(cQ.ans)+' '+(cQ.unit||'')+'<div class="csteps">'+cQ.steps.map(s=>'<div>'+s+'</div>').join('')+'</div>');
+  }else{
+    cStreak=0;
+    document.getElementById('cStreak').textContent='0';
+    calcFb(false,'아직 답이 아니에요. 공식을 떠올리고 다시 계산해 보세요. 막히면 <b>힌트 보기</b>!');
+  }
+}
+document.getElementById('cCheck').onclick=checkCalc;
+document.getElementById('cNew').onclick=newCalc;
+document.getElementById('cHint').onclick=()=>{
+  const hb=document.getElementById('cHintBox');
+  const on=hb.classList.toggle('show');
+  document.getElementById('cHint').textContent=on?'힌트 숨기기':'힌트 보기';
+};
+document.getElementById('cIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();checkCalc();}});
+
+const csBoxes=Array.from(document.querySelectorAll('#t-cheat input[data-k]'));
+function csGet(k){try{return localStorage.getItem(k)==='1'}catch(e){return false}}
+function csSet(k,v){try{v?localStorage.setItem(k,'1'):localStorage.removeItem(k)}catch(e){}}
+function csUpd(){
+  csBoxes.forEach(b=>{
+    const on=b.checked;
+    const row=b.closest('.csi');
+    if(row)row.classList.toggle('checked',on);
+  });
+  document.querySelectorAll('#t-cheat .cs').forEach(p=>{
+    const all=p.querySelectorAll('input[data-k]'), done=p.querySelectorAll('input[data-k]:checked');
+    const cnt=p.querySelector('.csCnt'); if(cnt)cnt.textContent=done.length+'/'+all.length;
+  });
+}
+csBoxes.forEach(b=>{
+  b.checked=csGet(b.dataset.k);
+  b.addEventListener('change',()=>{csSet(b.dataset.k,b.checked);csUpd();});
+});
+csUpd();
+let curCheatUnit='전체';
+function applyCheatFilter(){
+  document.querySelectorAll('#t-cheat .cs').forEach(p=>{p.style.display=(curCheatUnit==='전체'||curCheatUnit===p.dataset.unit)?'':'none';});
+  renderUnitBar('csfbar',curCheatUnit,u=>{curCheatUnit=u;applyCheatFilter();});
+}
+applyCheatFilter();
+
+/* ===== 초기 렌더 및 탭 연동 ===== */
+renderTrap();
+mReset();
+newCalc();
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{ if(b.dataset.t==='match')mStats(); }));
 
 </script>
 </body>
