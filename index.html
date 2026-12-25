@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>노현주 선생님 물리·화학 학습실</title>
+<meta name="description" content="노현주 선생님의 물리·화학 교재 4종 학습실 — 물리길라잡이 · 디딤물리 · 엘리트물리학 · 프라임물화. 공식 카드, 퀴즈, 가상 실험실을 한곳에서.">
+<meta name="theme-color" content="#EFF7F3">
+<link rel="canonical" href="https://hyeonju1014.github.io/">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="노현주 선생님 물리·화학 학습실">
+<meta property="og:title" content="노현주 선생님 물리·화학 학습실">
+<meta property="og:description" content="물리길라잡이 · 디딤물리 · 엘리트물리학 · 프라임물화 — 공식 카드·퀴즈·가상 실험실 4종 학습실을 한곳에서!">
+<meta property="og:url" content="https://hyeonju1014.github.io/">
+<meta property="og:image" content="https://hyeonju1014.github.io/og/home.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="노현주 선생님 물리·화학 학습실 미리보기 카드">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="노현주 선생님 물리·화학 학습실">
+<meta name="twitter:description" content="물리길라잡이 · 디딤물리 · 엘리트물리학 · 프라임물화 — 공식 카드·퀴즈·가상 실험실 4종 학습실을 한곳에서!">
+<meta name="twitter:image" content="https://hyeonju1014.github.io/og/home.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<style>
+:root{
+  --bg:#EFF7F3; --bg2:#E6F2F8; --panel:#FFFFFF; --ink:#15302A; --soft:#44635A; --dim:#5E7C72;
+  --line:#C9E0D5; --line2:#AEcec1; --accent:#0E8366; --shadow:0 10px 26px rgba(18,80,62,.10); --r:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  margin:0; min-height:100vh; color:var(--ink); line-height:1.55;
+  font-family:"Pretendard","Pretendard Variable","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(900px 420px at 85% -10%, #D9F1E8 0%, rgba(217,241,232,0) 70%),
+    radial-gradient(700px 380px at 0% 20%, #E2EEFB 0%, rgba(226,238,251,0) 70%),
+    linear-gradient(180deg,#F2F9F6 0%,#ECF5F1 100%);
+  background-attachment:fixed;
+}
+.wrap{max-width:960px;margin:0 auto;padding:28px 16px 48px}
+.hero{text-align:center;padding:18px 8px 8px}
+.badge{
+  display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);
+  color:var(--soft);font-weight:700;font-size:14px;padding:7px 14px;border-radius:999px;box-shadow:0 4px 12px rgba(18,80,62,.06)
+}
+.badge i{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block}
+h1{margin:16px 0 10px;font-family:"Jua","Pretendard",sans-serif;font-weight:400;line-height:1.2}
+h1 .who{display:block;font-size:clamp(20px,4.6vw,26px);color:var(--soft);margin-bottom:4px}
+h1 .what{display:block;font-size:clamp(32px,7.6vw,52px);color:#0D6B54;letter-spacing:-.5px}
+.lead{margin:0 auto;max-width:560px;color:var(--soft);font-size:clamp(15px,3.6vw,18px)}
+.lead b{color:#0D6B54}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:30px 4px 12px}
+.sec-head h2{font-family:"Jua",sans-serif;font-weight:400;font-size:22px;margin:0;color:var(--ink)}
+.sec-head span{font-size:13px;color:var(--dim)}
+.grid{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:740px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{
+  --c:#0E8366; --cbg:#DDF4EA; --cl:#9FD8C2; --cd:#0D6B54;
+  position:relative;display:flex;flex-direction:column;text-decoration:none;color:inherit;
+  background:var(--panel);border:1.5px solid var(--line);border-bottom:6px solid var(--c);
+  border-radius:var(--r);padding:18px 18px 16px;box-shadow:var(--shadow);
+  transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+.card:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(18,80,62,.14);border-color:var(--cl)}
+.card:active{transform:scale(.985)}
+.card:focus-visible{outline:3px solid var(--c);outline-offset:3px}
+.card.guide{--c:#0E8366;--cbg:#DDF4EA;--cl:#9FD8C2;--cd:#0D6B54}
+.card.didim{--c:#1B74B8;--cbg:#DCEEFB;--cl:#9CC9EC;--cd:#14639B}
+.card.elite{--c:#8A6100;--cbg:#FBF2DA;--cl:#E0C780;--cd:#7E5900}
+.card.prime{--c:#6D3FE0;--cbg:#EDE5FC;--cl:#C4AEF0;--cd:#5B32C9}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.chip{background:var(--cbg);border:1px dashed var(--cl);color:var(--cd);font-weight:700;font-size:12.5px;padding:4px 10px;border-radius:999px}
+.count{font-size:12.5px;color:var(--dim);font-weight:600}
+.card h3{font-family:"Jua",sans-serif;font-weight:400;font-size:clamp(23px,5vw,27px);margin:12px 0 4px;color:var(--cd);line-height:1.25}
+.desc{margin:0 0 12px;color:var(--soft);font-size:14.5px}
+.card ul{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:7px}
+.card li{position:relative;padding-left:20px;font-size:14px;color:#2C4A41}
+.card li::before{content:"";position:absolute;left:4px;top:.55em;width:8px;height:8px;border-radius:50%;background:var(--c);opacity:.85}
+.go{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;background:var(--c);color:#fff;font-weight:700;font-size:14.5px;padding:9px 16px;border-radius:12px}
+.go span{font-size:16px;line-height:1}
+.note{
+  margin:22px 0 0;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px;
+  color:var(--soft);font-size:13.5px;box-shadow:0 4px 12px rgba(18,80,62,.05)
+}
+.note b{color:var(--ink)}
+footer{margin-top:26px;text-align:center;color:var(--dim);font-size:12.5px}
+footer .dot{margin:0 6px;opacity:.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="badge"><i aria-hidden="true"></i>노현주 선생님 · 물리 · 화학</div>
+    <h1><span class="who">노현주 선생님</span><span class="what">물리·화학 학습실</span></h1>
+    <p class="lead">교재 4종의 <b>공식 카드 · 퀴즈 · 가상 실험실</b>을<br>한곳에서 언제든 열어 보세요!</p>
+  </header>
+
+  <div class="sec-head">
+    <h2>교재별 학습실</h2>
+    <span>카드를 누르면 바로 열려요</span>
+  </div>
+
+  <main class="grid">
+    <a class="card guide" href="/guide/">
+      <div class="top"><span class="chip">물리 · 1~2단원</span><span class="count">공식 카드 11 · 퀴즈 10</span></div>
+      <h3>물리길라잡이 학습실</h3>
+      <p class="desc">운동 그래프부터 여러 가지 힘까지, 공식 카드·퀴즈와 알찬 실험실을 함께 담은 학습실이에요.</p>
+      <ul>
+        <li>운동 그래프 실험실 — x-t · v-t · a-t · 3개 함께</li>
+        <li>여러 가지 힘 실험실 7종 — 움직 도르래·힘의 합성·힘의 분해·만유인력·중력·탄성력·마찰력</li>
+        <li>함정 비교 · 단위 짝 맞추기 · 계산 연습 · 1분 요약</li>
+      </ul>
+      <span class="go">학습실 열기 <span aria-hidden="true">→</span></span>
+    </a>
+
+    <a class="card didim" href="/didim/">
+      <div class="top"><span class="chip">물리 · 1~2단원</span><span class="count">공식 카드 10 · 퀴즈 10</span></div>
+      <h3>디딤물리 학습실</h3>
+      <p class="desc">v-t 그래프의 기울기와 넓이를 읽고, 힘의 합성과 분해를 직접 움직여 보며 익혀요.</p>
+      <ul>
+        <li>등가속도 v-t 그래프 실험실</li>
+        <li>힘의 합성(평행사변형) · 힘의 분해 실험실</li>
+        <li>공식 카드 10 · 퀴즈 10</li>
+      </ul>
+      <span class="go">학습실 열기 <span aria-hidden="true">→</span></span>
+    </a>
+
+    <a class="card elite" href="/elite/">
+      <div class="top"><span class="chip">물리 · 1~2단원</span><span class="count">공식 카드 10 · 퀴즈 10</span></div>
+      <h3>엘리트물리학 학습실</h3>
+      <p class="desc">빗면 힘 분해, 돌림힘 평형, 포물선 던지기까지 직접 조작하며 원리를 확인해요.</p>
+      <ul>
+        <li>빗면 힘 분해 · 돌림힘 균형 실험실</li>
+        <li>포물선 던지기 실험실</li>
+        <li>공식 카드 10 · 퀴즈 10</li>
+      </ul>
+      <span class="go">학습실 열기 <span aria-hidden="true">→</span></span>
+    </a>
+
+    <a class="card prime" href="/prime/">
+      <div class="top"><span class="chip">물화 · 1~3단원</span><span class="count">공식 카드 12 · 퀴즈 12</span></div>
+      <h3>프라임물화 학습실</h3>
+      <p class="desc">보어 원자 모형과 화학 결합, 연직 상방 운동 v-t 그래프까지 폭넓게 다뤄요.</p>
+      <ul>
+        <li>보어 원자 모형 빌더</li>
+        <li>결합 종류 &amp; 전기 전도성 실험기</li>
+        <li>연직 위로 던진 물체 · 자유 낙하 v-t 실험실</li>
+      </ul>
+      <span class="go">학습실 열기 <span aria-hidden="true">→</span></span>
+    </a>
+  </main>
+
+  <p class="note"><b>학습 기록 안내</b> — 외운 공식 체크와 퀴즈 기록은 지금 쓰는 브라우저에만 저장돼요. 같은 기기·같은 브라우저에서 다시 열면 그대로 이어집니다. (카카오톡 안에서 연 경우에는 카카오톡 브라우저에 따로 저장돼요.)</p>
+
+  <footer>노현주 선생님 물리·화학 학습실<span class="dot">·</span>물리길라잡이 · 디딤물리 · 엘리트물리학 · 프라임물화</footer>
+</div>
+</body>
+</html>

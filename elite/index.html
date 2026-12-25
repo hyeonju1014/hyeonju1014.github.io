@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>엘리트물리학 학습실</title>
+<!-- deployed-head:start -->
+<meta name="description" content="노현주 선생님 1~2단원 · 공식 카드 10 · 퀴즈 10 · 빗면 힘 분해·돌림힘 평형·포물선 운동 실험실">
+<meta name="theme-color" content="#FCF9F1">
+<link rel="canonical" href="https://hyeonju1014.github.io/elite/">
+<!-- Open Graph / KakaoTalk · Facebook -->
+<meta property="og:locale" content="ko_KR">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="노현주 선생님 물리·화학 학습실">
+<meta property="og:title" content="노현주 선생님 엘리트물리학 학습실">
+<meta property="og:description" content="노현주 선생님 1~2단원 · 공식 카드 10 · 퀴즈 10 · 빗면 힘 분해·돌림힘 평형·포물선 운동 실험실">
+<meta property="og:url" content="https://hyeonju1014.github.io/elite/">
+<meta property="og:image" content="https://hyeonju1014.github.io/og/elite.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="노현주 선생님 엘리트물리학 학습실 미리보기 카드">
+<!-- Twitter / X · 메신저 미리보기 -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="노현주 선생님 엘리트물리학 학습실">
+<meta name="twitter:description" content="노현주 선생님 1~2단원 · 공식 카드 10 · 퀴즈 10 · 빗면 힘 분해·돌림힘 평형·포물선 운동 실험실">
+<meta name="twitter:image" content="https://hyeonju1014.github.io/og/elite.png">
+<!-- 아이콘 -->
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<!-- 웹 폰트 (피클 앱 밖 브라우저에서도 동일한 타이포그래피) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<style id="deployed-font-fallback">html body{font-family:"Pretendard","Pretendard Variable","Apple SD Gothic Neo","Noto Sans KR",sans-serif}</style>
+<!-- deployed-head:end -->
+<style>
+:root{--bg:#FCF9F1;--panel:#FFFFFF;--panel2:#FBF3DF;--line:#EADDC2;--line2:#D6BF94;--rail:#B8860B;--chalk:#222938;--soft:#58533F;--dim:#6A6350;--accent:#7E5900;--accent-fill:#8A6100;--accent-soft:#FBF2DA;--accent-line:#E0C780;--accent2:#1D6488;--ok-fill:#14776B;--warn:#A93A24;--warn-fill:#B8442E;--warn-soft:#FBE4DD;--ink:#222938;--paper:#FFFDF7;--cell:#FCF6E8;--shadow:0 8px 22px rgba(90,70,20,.10);--r:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background-color:var(--bg);background-image:linear-gradient(180deg,#F8F2E4 0%,#FDFBF5 45%,#FCF9F1 100%);background-attachment:fixed;color:var(--chalk);font-family:"Pretendard",sans-serif;line-height:1.5;overflow-x:hidden;min-height:100vh}
+.wrap{max-width:960px;margin:0 auto;padding:16px 16px calc(88px + env(safe-area-inset-bottom))}
+header{background:var(--panel);border:1px solid var(--line);border-bottom:6px solid var(--rail);border-radius:var(--r);padding:14px 16px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:var(--shadow);margin-bottom:14px}
+h1{font-family:"Jua",sans-serif;font-size:clamp(22px,5vw,28px);font-weight:400;margin:0}
+.sub{font-size:13px;color:var(--soft);margin:4px 0 0}
+.pill{text-align:right;background:var(--accent-soft);border:1px dashed var(--accent-line);border-radius:14px;padding:8px 12px;min-width:78px}
+.pill .n{font-family:"Jua",sans-serif;font-size:20px;color:var(--accent);line-height:1.1}.pill .l{font-size:11px;color:var(--soft)}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.tab{min-height:48px;border:1px solid var(--line2);background:var(--panel);color:var(--soft);border-radius:14px;font-family:"Jua",sans-serif;font-size:17px;cursor:pointer}
+.tab.active{background:var(--accent-fill);color:#FFFFFF;border-color:var(--accent-fill)}
+.sec{display:none}.sec.active{display:block}
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.slot{perspective:1100px;min-height:212px}
+.fc{position:relative;width:100%;min-height:212px;transform-style:preserve-3d;transition:transform .42s cubic-bezier(.22,1,.36,1);cursor:pointer}
+.fc.flipped{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--panel);border:1.5px solid var(--line);border-bottom:5px solid var(--rail);border-radius:var(--r);padding:16px 18px 14px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:var(--shadow)}
+.back{transform:rotateY(180deg);background:var(--panel2);border-color:var(--accent-line);border-bottom-color:var(--rail)}
+.top{display:flex;justify-content:space-between;font-size:12px}.tag{color:var(--accent2);font-weight:700}.hint{color:var(--dim)}
+.ftitle{font-family:"Jua",sans-serif;font-size:21px;margin:10px 0 4px}.fprompt{font-size:14.5px;color:var(--soft);margin:0}
+.formula{font-family:"JetBrains Mono","Pretendard",sans-serif;font-size:clamp(17px,4vw,21px);font-weight:700;color:var(--accent);text-align:center;margin:8px 0 6px;padding:10px;background:var(--accent-soft);border:1px dashed var(--accent-line);border-radius:12px;line-height:1.45}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;font-size:.85em;line-height:1.15}
+.frac .num{border-bottom:2px solid var(--accent);padding:0 5px 2px}.frac .den{padding:2px 5px 0}
+.tip{font-size:13.5px;margin:0}.bot{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.kbtn{min-height:44px;padding:0 13px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);color:var(--chalk);font-size:13px;font-weight:700;cursor:pointer}
+.kbtn.done{background:var(--ok-fill);color:#FFFFFF;border-color:var(--ok-fill)}
+.panel{background:var(--panel);border:1.5px solid var(--line);border-bottom:6px solid var(--rail);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.qh{display:flex;justify-content:space-between;margin-bottom:10px}.qp{font-family:"Jua",sans-serif;font-size:17px;color:var(--accent)}.qs{font-size:13.5px;color:var(--soft);font-weight:600}
+.qq{font-size:clamp(18px,4.2vw,21px);font-weight:700;margin:4px 0 16px;line-height:1.42}
+.ox{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.oxb{min-height:80px;border-radius:16px;border:2px solid var(--line2);background:var(--paper);color:var(--chalk);font-family:"Jua",sans-serif;font-size:40px;cursor:pointer}
+.oxb.ok,.cb.ok{background:var(--ok-fill);color:#FFFFFF;border-color:var(--ok-fill)}
+.oxb.no,.cb.no{background:var(--warn-fill);color:#FFFFFF;border-color:var(--warn-fill)}
+.cl{display:grid;gap:10px}.cb{min-height:50px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line2);background:var(--paper);color:var(--chalk);font-size:15.5px;font-weight:600;text-align:left;cursor:pointer}
+.stamp{position:absolute;top:12px;right:16px;font-family:"Jua",sans-serif;font-size:52px;opacity:0;transform:scale(1.5) rotate(-12deg);transition:.22s ease;pointer-events:none}
+.stamp.show{opacity:.92;transform:scale(1) rotate(-10deg)}.stamp.ok{color:var(--ok-fill)}.stamp.no{color:var(--warn-fill)}
+.fb{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--accent-soft);border-left:4px solid var(--accent-fill);font-size:14.5px;display:none}.fb.show{display:block}
+.qa{display:flex;justify-content:flex-end;gap:10px;margin-top:14px;flex-wrap:wrap}
+.pbtn{min-height:46px;padding:0 20px;border:none;border-radius:12px;background:var(--accent-fill);color:#FFFFFF;font-family:"Jua",sans-serif;font-size:17px;cursor:pointer}
+.gbtn{min-height:46px;padding:0 16px;border:1.5px solid var(--line2);border-radius:12px;background:var(--panel);color:var(--chalk);font-size:14.5px;font-weight:700;cursor:pointer}
+.cbox{background:var(--paper);border:1.5px solid var(--line2);border-radius:14px;overflow:hidden;margin:10px 0 14px}
+canvas{display:block;width:100%;height:auto}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
+@media(min-width:640px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.st{background:var(--cell);border:1px dashed var(--line2);border-radius:12px;padding:10px 12px}.sl{font-size:12px;color:var(--soft)}.sv{font-family:"JetBrains Mono",sans-serif;font-size:16.5px;font-weight:700;color:var(--accent2)}
+.sgrp{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:640px){.sgrp{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.si label{display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;margin-bottom:4px}.si span{color:var(--accent);font-family:"JetBrains Mono",sans-serif}
+.gfix{display:flex;align-items:center;min-height:44px;padding:0 12px;border:1.5px solid var(--line2);border-radius:12px;background:var(--panel2);color:var(--chalk);font-size:14px;font-weight:700}
+input[type=range]{width:100%;min-height:36px;accent-color:var(--accent-fill)}
+.foot{margin-top:16px;text-align:center;font-size:12.5px;color:var(--dim)}
+
+.frow{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none;min-width:0}
+.frow::-webkit-scrollbar{display:none}
+.uchip{flex:0 0 auto;min-height:42px;padding:0 15px;border-radius:999px;border:1px dashed var(--line2);background:var(--panel);color:var(--soft);font-family:"Pretendard",sans-serif;font-size:14px;font-weight:700;cursor:pointer}
+.uchip.active{background:var(--accent-fill);color:#FFFFFF;border-style:solid;border-color:var(--accent-fill)}
+.labtitle{font-family:"Jua",sans-serif;font-size:21px;color:var(--accent)}
+.labbar{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:8px;margin-bottom:12px}
+.lchip{min-height:48px;padding:4px 6px;border-radius:12px;border:1.5px dashed var(--line2);background:var(--panel);color:var(--soft);font-family:"Pretendard",sans-serif;font-size:clamp(12px,3.4vw,14px);font-weight:700;line-height:1.25;cursor:pointer}
+.lchip.active{background:var(--accent-fill);color:#FFFFFF;border-style:solid;border-color:var(--accent-fill)}
+.labp{display:none}.labp.active{display:block}
+.emode{display:none}.emode.active{display:block}
+.note{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--accent-soft);border-left:4px solid var(--accent-fill);font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>엘리트물리학 학습실</h1>
+      <p class="sub">노현주 선생님 · 1~2단원 공식 10 · 퀴즈 10 · 단원별 실험실</p>
+    </div>
+    <div class="pill"><div class="n" id="mNum">0/0</div><div class="l">외운 공식</div></div>
+  </header>
+  <nav>
+    <button class="tab active" data-t="cards" type="button">공식 카드</button>
+    <button class="tab" data-t="quiz" type="button">퀴즈</button>
+    <button class="tab" data-t="lab" type="button">실험실</button>
+  </nav>
+  <section class="sec active" id="t-cards"><div class="frow" id="cfbar" role="tablist" aria-label="단원 선택"></div><div class="grid" id="cg"></div></section>
+  <section class="sec" id="t-quiz"><div class="frow" id="qfbar" role="tablist" aria-label="퀴즈 단원 선택"></div><div class="panel" id="qs"></div></section>
+  <section class="sec" id="t-lab">
+    <div class="labbar" id="lfbar" role="tablist" aria-label="실험실 단원 선택" style="--n:2">
+      <button type="button" class="lchip" data-lab="1">1단원 · 빗면·돌림힘</button>
+      <button type="button" class="lchip active" data-lab="2">2단원 · 포물선</button>
+    </div>
+    <div class="labp" data-lab="1">
+      <div class="panel">
+        <div class="labtitle">빗면 힘 분해 &amp; 돌림힘 실험실</div>
+        <div class="sub">빗면 위 물체의 중력을 나란한 성분과 수직인 성분으로 나누고, 지레의 돌림힘 평형도 확인해 보세요.</div>
+        <div class="labbar" id="e_mode" role="tablist" aria-label="실험 종류 선택" style="--n:2">
+          <button type="button" class="lchip active" data-m="inc">빗면 힘 분해</button>
+          <button type="button" class="lchip" data-m="tor">돌림힘 균형</button>
+        </div>
+        <div class="emode active" data-m="inc">
+          <div class="cbox"><canvas id="iv" width="760" height="420"></canvas></div>
+          <div class="stats">
+            <div class="st"><div class="sl">무게 mg</div><div class="sv" id="i_s0">0</div></div>
+            <div class="st"><div class="sl">빗면 나란 성분 mg sinθ</div><div class="sv" id="i_s1">0</div></div>
+            <div class="st"><div class="sl">빗면 수직 성분 mg cosθ</div><div class="sv" id="i_s2">0</div></div>
+            <div class="st"><div class="sl">마찰 없을 때 가속도 a = g sinθ</div><div class="sv" id="i_s3">0</div></div>
+          </div>
+          <div class="sgrp">
+            <div class="si"><label>경사각 θ <span id="i_lt">30°</span></label><input id="i_rt" type="range" min="5" max="60" step="5" value="30"></div>
+            <div class="si"><label>질량 m <span id="i_lm">2 kg</span></label><input id="i_rm" type="range" min="0.5" max="10" step="0.5" value="2"></div>
+            <div class="si"><label>중력 가속도 g <span id="i_lg">10 m/s²</span></label><div class="gfix">g = 10 m/s² · 고정</div></div>
+          </div>
+        </div>
+        <div class="emode" data-m="tor">
+          <div class="cbox"><canvas id="tv" width="760" height="420"></canvas></div>
+          <div class="stats">
+            <div class="st"><div class="sl">왼쪽 돌림힘 τ₁ = F₁ × r₁</div><div class="sv" id="t_s1">0</div></div>
+            <div class="st"><div class="sl">필요한 오른쪽 힘 F₂ = F₁r₁ ÷ r₂</div><div class="sv" id="t_s2">0</div></div>
+            <div class="st"><div class="sl">오른쪽 돌림힘 τ₂ = F₂ × r₂</div><div class="sv" id="t_s3">0</div></div>
+            <div class="st"><div class="sl">평형 상태</div><div class="sv" id="t_s4">0</div></div>
+          </div>
+          <div class="sgrp">
+            <div class="si"><label>왼쪽 힘 F₁ <span id="t_lf">20 N</span></label><input id="t_rf" type="range" min="5" max="50" step="5" value="20"></div>
+            <div class="si"><label>왼쪽 팔 길이 r₁ <span id="t_l1">2 m</span></label><input id="t_r1" type="range" min="0.5" max="4" step="0.5" value="2"></div>
+            <div class="si"><label>오른쪽 팔 길이 r₂ <span id="t_l2">1 m</span></label><input id="t_r2" type="range" min="0.5" max="4" step="0.5" value="1"></div>
+          </div>
+        </div>
+        <div class="note" id="e_note"></div>
+      </div>
+    </div>
+    <div class="labp active" data-lab="2">
+      <div class="panel">
+        <div class="labtitle">포물선 던지기 실험실</div>
+        <div class="sub">수평은 등속도, 연직은 자유 낙하! 최고점에서도 속력은 v₀cosθ로 남아 있어요.</div>
+        <div class="cbox"><canvas id="pv" width="760" height="350"></canvas></div>
+        <div class="stats">
+          <div class="st"><div class="sl">최고점 높이 H</div><div class="sv" id="ph">0</div></div>
+          <div class="st"><div class="sl">체공 시간 T</div><div class="sv" id="pt">0</div></div>
+          <div class="st"><div class="sl">수평 거리 R</div><div class="sv" id="pr">0</div></div>
+          <div class="st"><div class="sl">최고점 속력</div><div class="sv" id="pvt">0</div></div>
+        </div>
+        <div class="sgrp">
+          <div class="si"><label>발사 속력 v₀ <span id="lv0">20 m/s</span></label><input id="rv0" type="range" min="8" max="30" step="1" value="20"></div>
+          <div class="si"><label>발사 각도 θ <span id="la">45°</span></label><input id="ra" type="range" min="15" max="80" step="5" value="45"></div>
+          <div class="si"><label>중력 가속도 g <span id="lg">10 m/s²</span></label><div class="gfix">g = 10 m/s² · 고정</div></div>
+        </div>
+        <div class="qa"><button class="gbtn" id="prst" type="button">처음으로</button><button class="pbtn" id="pplay" type="button">발사!</button></div>
+      </div>
+    </div>
+  </section>
+  <p class="foot">엘리트물리학 학생·학부모 공유용 학습실</p>
+</div>
+<script>
+const CARDS=[
+  {id:'e1_1',tag:'1단원 · 힘과 물체의 평형',t:'힘의 평형 · 돌림힘 평형',p:'이동도 회전도 하지 않을 두 조건은?',f:'ΣF<sub>x</sub>=0, ΣF<sub>y</sub>=0, Στ=0',tip:'알짜힘이 0이어도 짝힘이면 회전해요! 돌림힘 τ = rFsinθ.'},
+  {id:'e1_2',tag:'1단원 · 힘과 물체의 평형',t:'직교 성분 분해',p:'빗면에서 무게 mg의 빗면 나란/수직 성분은?',f:'mg sinθ &nbsp;·&nbsp; mg cosθ',tip:'빗면 아래로 미끄러지게 하는 힘이 mg sinθ, 수직 항력은 mg cosθ.'},
+  {id:'e1_3',tag:'1단원 · 힘과 물체의 평형',t:'돌림힘 (토크)',p:'돌림힘의 크기는 무엇으로 정해질까?',f:'τ = rF sinθ',tip:'회전축에서 힘의 작용선까지 수직 거리(r sinθ)를 힘에 곱해요! 시계 방향은 (−)로 약속하기도 해요.'},
+  {id:'e1_4',tag:'1단원 · 힘과 물체의 평형',t:'세 힘의 평형',p:'세 힘이 평형일 때 한 힘은 나머지 둘의?',f:'F₃ = −(F₁ + F₂)',tip:'두 힘의 합력과 크기가 같고 방향이 반대! 벡터를 이어 그리면 삼각형이 닫혀요.'},
+  {id:'e2_1',tag:'2단원 · 물체의 운동과 뉴턴 법칙',t:'연결된 두 물체 · 도르래',p:'도르래의 가속도 a와 줄 장력 T는?',f:'a = <span class="frac"><span class="num">(m₂−m₁)g</span><span class="den">m₁+m₂</span></span> &nbsp; T = <span class="frac"><span class="num">2m₁m₂g</span><span class="den">m₁+m₂</span></span>',tip:'전체로 먼저 가속도 a를 구하고, 한 물체만 떼어 보면 T가 바로 풀려요. (g = 10 m/s²)'},
+  {id:'e2_2',tag:'2단원 · 물체의 운동과 뉴턴 법칙',t:'등가속도 관계식',p:'그래프와 식을 잇는 핵심 공식은?',f:'v=v₀+at · 2aΔx=v²−v₀²',tip:'x-t 기울기 = v, v-t 기울기 = a, v-t 넓이 = 변위 Δx.'},
+  {id:'e2_3',tag:'2단원 · 물체의 운동과 뉴턴 법칙',t:'수평 던지기',p:'높이 H에서 v₀로 수평 던지기!',f:'t₁=√(2H/g) &nbsp;·&nbsp; R=v₀t₁',tip:'연직은 자유 낙하(g = 10 m/s²), 수평은 등속도! 자유 낙하와 바닥 도달 시간 동일.'},
+  {id:'e2_4',tag:'2단원 · 물체의 운동과 뉴턴 법칙',t:'비스듬히 던지기',p:'최대 도달 거리는 몇 도일 때?',f:'R = <span class="frac"><span class="num">v₀²sin2θ</span><span class="den">g</span></span> &nbsp; H = <span class="frac"><span class="num">v₀²sin²θ</span><span class="den">2g</span></span>',tip:'θ=45°일 때 R 최대! 최고점 속력은 v₀cosθ, 가속도는 아래로 g = 10 m/s².'},
+  {id:'e2_5',tag:'2단원 · 물체의 운동과 뉴턴 법칙',t:'관성 법칙 · 뉴턴 제2법칙',p:'알짜힘, 질량, 가속도의 관계는?',f:'ΣF = ma',tip:'같은 알짜힘이면 질량이 2배일 때 가속도는 1/2이에요.'},
+  {id:'e2_6',tag:'2단원 · 물체의 운동과 뉴턴 법칙',t:'작용 · 반작용 법칙',p:'두 물체가 서로 미는 힘의 크기와 방향은?',f:'F<sub>AB</sub> = −F<sub>BA</sub>',tip:'크기는 같고 방향은 반대, 하지만 서로 다른 물체에 작용하므로 상쇄되지 않아요.'}
+];
+const QUIZ=[
+  {tag:'1단원',type:'ox',q:'물체에 작용하는 알짜힘이 0이면 어떤 경우에도 회전하지 않는다.',a:'X',e:'짝힘처럼 작용선이 다르면 알짜힘은 0이어도 회전해요!'},
+  {tag:'1단원',type:'mc',q:'질량 m인 물체가 기울기 θ인 빗면에 놓일 때 빗면 아래 방향 중력 성분은?',o:['mg','mg cosθ','mg sinθ','mg tanθ'],a:2,e:'빗면과 나란한 성분은 mg sinθ, 수직 성분은 mg cosθ예요.'},
+  {tag:'1단원',type:'mc',q:'길이 2 m인 막대 끝에 힘 F = 10 N을 막대와 수직으로 작용시킬 때 회전축 기준 돌림힘은?',o:['5 N·m','10 N·m','20 N·m','40 N·m'],a:2,e:'τ = rF sinθ = 2 × 10 × sin90° = 20 N·m예요.'},
+  {tag:'1단원',type:'ox',q:'세 힘이 평형이면 어느 한 힘의 크기는 나머지 두 힘의 합력과 같다.',a:'O',e:'F₁ + F₂ + F₃ = 0이므로 F₃ = −(F₁ + F₂), 크기는 나머지 두 힘의 합력과 같아요.'},
+  {tag:'2단원',type:'mc',q:'비스듬히 던진 물체의 최고점에서 속도와 가속도의 크기는?',o:['0, 0','v₀cosθ, 0','v₀cosθ, g','v₀sinθ, g'],a:2,e:'수평 속도 v₀cosθ는 그대로 남고 중력 가속도 g = 10 m/s²는 계속 작용해요.'},
+  {tag:'2단원',type:'mc',q:'같은 높이에서 던질 때 수평 도달 거리가 최대가 되는 각도는?',o:['30°','45°','60°','75°'],a:1,e:'sin2θ = 1이 되는 θ = 45°일 때 R이 최대예요.'},
+  {tag:'2단원',type:'ox',q:'도르래에 연결된 1 kg과 3 kg 물체를 놓으면 가속도는 5 m/s²이다. (g=10)',a:'O',e:'a = (3−1)×10 / (1+3) = 20 / 4 = 5 m/s² 맞아요!'},
+  {tag:'2단원',type:'ox',q:'수평으로 던진 공은 같은 높이에서 자유 낙하시킨 공보다 늦게 바닥에 닿는다.',a:'X',e:'연직 운동은 둘 다 자유 낙하라서 동시에 닿아요!'},
+  {tag:'2단원',type:'mc',q:'질량 2 kg 물체에 12 N의 알짜힘이 작용할 때 가속도는?',o:['2 m/s²','4 m/s²','6 m/s²','24 m/s²'],a:2,e:'a = ΣF/m = 12 / 2 = 6 m/s²예요.'},
+  {tag:'2단원',type:'ox',q:'등가속도 직선 운동에서 v-t 그래프의 넓이는 변위와 같다.',a:'O',e:'v-t 그래프와 시간축 사이의 (부호 포함) 넓이가 변위 Δx예요.'}
+];
+const kGet=id=>{try{return localStorage.getItem('e_k_'+id)==='1'}catch(e){return false}};
+const kSet=(id,v)=>{try{v?localStorage.setItem('e_k_'+id,'1'):localStorage.removeItem('e_k_'+id)}catch(e){}};
+const updM=()=>document.getElementById('mNum').textContent=CARDS.filter(c=>kGet(c.id)).length+'/'+CARDS.length;
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('active',s.id==='t-'+b.dataset.t));if(b.dataset.t==='lab')labRefresh();});
+const cg=document.getElementById('cg');
+CARDS.forEach(c=>{const d=kGet(c.id),s=document.createElement('div');s.className='slot';s.innerHTML=`<div class="fc"><div class="face"><div><div class="top"><span class="tag">${c.tag}</span><span class="hint">탭해서 공식 보기</span></div><div class="ftitle">${c.t}</div><p class="fprompt">${c.p}</p></div><div class="bot"><span style="font-size:12px;color:var(--dim)">앞면</span><button type="button" class="kbtn ${d?'done':''}">${d?'O 알겠어요':'알겠어요'}</button></div></div><div class="face back"><div><div class="top"><span class="tag">${c.tag}</span><span class="hint">다시 누르면 앞면</span></div><div class="formula">${c.f}</div><p class="tip">${c.tip}</p></div><div class="bot"><span style="font-size:12px;color:var(--accent)">핵심 팁</span><button type="button" class="kbtn ${d?'done':''}">${d?'O 알겠어요':'알겠어요'}</button></div></div></div>`;const fc=s.querySelector('.fc');fc.onclick=e=>{if(e.target.closest('.kbtn'))return;fc.classList.toggle('flipped')};s.querySelectorAll('.kbtn').forEach(kb=>kb.onclick=e=>{e.stopPropagation();const n=!kGet(c.id);kSet(c.id,n);s.querySelectorAll('.kbtn').forEach(x=>{x.classList.toggle('done',n);x.textContent=n?'O 알겠어요':'알겠어요'});updM()});cg.appendChild(s)});
+let ql=QUIZ.slice(),qi=0,qsc=0,qw=[],qa=false;
+function rQ(){const st=document.getElementById('qs');if(qi>=ql.length){const p=Math.round(qsc/ql.length*100);st.innerHTML=`<div style="text-align:center;padding:18px"><div style="font-family:'Jua',sans-serif;font-size:44px;color:var(--accent)">${qsc} / ${ql.length}</div><p>정답률 ${p}% · ${p>=80?'완벽해요! 큰 O!':'빗금 친 문제만 한 번 더!'}</p><div class="qa" style="justify-content:center">${qw.length?'<button class="gbtn" id="rw">틀린 문제 다시</button>':''}<button class="pbtn" id="rs">처음부터</button></div></div>`;const rw=document.getElementById('rw');if(rw)rw.onclick=()=>{ql=qw.slice();qi=0;qsc=0;qw=[];rQ()};document.getElementById('rs').onclick=()=>{applyQuizFilter()};return}
+const it=ql[qi];qa=false;const ui=it.type==='ox'?`<div class="ox"><button class="oxb" data-v="O">O</button><button class="oxb" data-v="X">X</button></div>`:`<div class="cl">${it.o.map((x,i)=>`<button class="cb" data-i="${i}">${i+1}. ${x}</button>`).join('')}</div>`;
+st.innerHTML=`<div class="stamp" id="sp"></div><div class="qh"><div class="qp">문제 ${qi+1} / ${ql.length}</div><div class="qs">맞힌 개수 ${qsc}</div></div><div class="tag">${it.tag}</div><div class="qq">${it.q}</div>${ui}<div class="fb" id="fb"></div><div class="qa"><button class="pbtn" id="nx" style="display:none">${qi===ql.length-1?'결과 보기':'다음 문제'}</button></div>`;
+const fin=ok=>{qa=true;ok?qsc++:qw.push(it);const sp=document.getElementById('sp');sp.textContent=ok?'O':'/';sp.className='stamp show '+(ok?'ok':'no');const fb=document.getElementById('fb');fb.innerHTML=`<strong>${ok?'정답!':'다시 확인!'}</strong> ${it.e}`;fb.classList.add('show');document.getElementById('nx').style.display='inline-block'};
+if(it.type==='ox')st.querySelectorAll('.oxb').forEach(b=>b.onclick=()=>{if(qa)return;const ok=b.dataset.v===it.a;b.classList.add(ok?'ok':'no');if(!ok)st.querySelector(`.oxb[data-v="${it.a}"]`).classList.add('ok');fin(ok)});
+else st.querySelectorAll('.cb').forEach(b=>b.onclick=()=>{if(qa)return;const ok=+b.dataset.i===it.a;b.classList.add(ok?'ok':'no');if(!ok)st.querySelector(`.cb[data-i="${it.a}"]`).classList.add('ok');fin(ok)});
+document.getElementById('nx').onclick=()=>{qi++;rQ()}}
+const pv=document.getElementById('pv'),pc=pv.getContext('2d'),rv0=document.getElementById('rv0'),ra=document.getElementById('ra');let ptm=0,raf=null,ts0=null;
+const gp=()=>{const v0=+rv0.value,d=+ra.value,r=d*Math.PI/180,g=10,vx=v0*Math.cos(r),vy=v0*Math.sin(r),T=2*vy/g,H=vy*vy/(2*g),R=vx*T;return{v0,d,g,vx,vy,T,H,R}};
+function drawP(t){const p=gp();document.getElementById('lv0').textContent=p.v0+' m/s';document.getElementById('la').textContent=p.d+'°';document.getElementById('lg').textContent='10 m/s²';document.getElementById('ph').textContent=p.H.toFixed(1)+' m';document.getElementById('pt').textContent=p.T.toFixed(2)+' s';document.getElementById('pr').textContent=p.R.toFixed(1)+' m';document.getElementById('pvt').textContent=p.vx.toFixed(1)+' m/s';const W=pv.width,H=pv.height,pl=50,pr=30,pt=30,pb=38,pw=W-pl-pr,ph=H-pt-pb,mR=Math.max(92,p.v0*p.v0/p.g*1.08),mH=Math.max(46,p.v0*p.v0/(2*p.g)*1.18),xo=x=>pl+x/mR*pw,yo=y=>pt+ph-y/mH*ph;pc.clearRect(0,0,W,H);pc.fillStyle='#FFFDF7';pc.fillRect(0,0,W,H);pc.strokeStyle='#5A6276';pc.lineWidth=2;pc.beginPath();pc.moveTo(pl,pt+ph);pc.lineTo(pl+pw,pt+ph);pc.moveTo(pl,pt);pc.lineTo(pl,pt+ph);pc.stroke();pc.save();pc.setLineDash([7,7]);pc.strokeStyle='rgba(126,89,0,.45)';pc.lineWidth=2.5;pc.beginPath();for(let i=0;i<=80;i++){const tt=p.T*i/80,xx=p.vx*tt,yy=p.vy*tt-.5*p.g*tt*tt;i?pc.lineTo(xo(xx),yo(yy)):pc.moveTo(xo(xx),yo(yy))}pc.stroke();pc.restore();const tc=Math.min(Math.max(t,0),p.T),bx=p.vx*tc,by=Math.max(0,p.vy*tc-.5*p.g*tc*tc),vy=p.vy-p.g*tc,cx=xo(bx),cy=yo(by);pc.strokeStyle='#8A6100';pc.lineWidth=3.5;pc.beginPath();for(let i=0;i<=40;i++){const tt=tc*i/40,xx=p.vx*tt,yy=p.vy*tt-.5*p.g*tt*tt;i?pc.lineTo(xo(xx),yo(yy)):pc.moveTo(xo(xx),yo(yy))}pc.stroke();pc.strokeStyle='#1D6488';pc.lineWidth=3;pc.beginPath();pc.moveTo(cx,cy);pc.lineTo(cx+p.vx*2.4,cy);pc.stroke();pc.strokeStyle='#B8442E';pc.beginPath();pc.moveTo(cx,cy);pc.lineTo(cx,cy-vy*2.4);pc.stroke();pc.fillStyle='#8A6100';pc.beginPath();pc.arc(cx,cy,8,0,6.283);pc.fill();pc.fillStyle='#1D6488';pc.font='12.5px Pretendard,sans-serif';pc.fillText('vx(일정)',pl+10,pt+14);pc.fillStyle='#B8442E';pc.fillText('vy(변화)',pl+76,pt+14)}
+const stp=()=>{if(raf){cancelAnimationFrame(raf);raf=null}ts0=null;};
+document.getElementById('pplay').onclick=()=>{stp();const p=gp();ptm=0;const f=ts=>{if(!ts0)ts0=ts;ptm=(ts-ts0)/1000;drawP(ptm);if(ptm<p.T)raf=requestAnimationFrame(f);else stp()};raf=requestAnimationFrame(f)};
+document.getElementById('prst').onclick=()=>{stp();ptm=0;drawP(0)};
+[rv0,ra].forEach(e=>e.oninput=()=>{stp();ptm=gp().T/2;drawP(ptm)});
+updM();rQ();ptm=gp().T/2;drawP(ptm);
+
+/* ===== 실험실 1단원: 빗면 힘 분해 & 돌림힘 ===== */
+function arrow2(c,x1,y1,x2,y2,color,lw,hl){c.strokeStyle=color;c.fillStyle=color;c.lineWidth=lw;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();const a=Math.atan2(y2-y1,x2-x1);hl=hl||14;c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-hl*Math.cos(a-.42),y2-hl*Math.sin(a-.42));c.lineTo(x2-hl*Math.cos(a+.42),y2-hl*Math.sin(a+.42));c.closePath();c.fill();}
+function arcArrow(c,cx,cy,r,a0,a1,ccw,color){c.strokeStyle=color;c.fillStyle=color;c.lineWidth=3;c.beginPath();c.arc(cx,cy,r,a0,a1,ccw);c.stroke();const s=ccw?-1:1;const ex=cx+r*Math.cos(a1),ey=cy+r*Math.sin(a1);const ang=Math.atan2(s*Math.cos(a1),-s*Math.sin(a1));c.beginPath();c.moveTo(ex+10*Math.cos(ang),ey+10*Math.sin(ang));c.lineTo(ex+10*Math.cos(ang+2.5),ey+10*Math.sin(ang+2.5));c.lineTo(ex+10*Math.cos(ang-2.5),ey+10*Math.sin(ang-2.5));c.closePath();c.fill();}
+const iv=document.getElementById('iv'),ic=iv.getContext('2d');
+const i_rt=document.getElementById('i_rt'),i_rm=document.getElementById('i_rm');
+let eMode='inc';
+function drawInc(){
+  const th=+i_rt.value,m=+i_rm.value,g=10,rad=th*Math.PI/180;
+  const Wt=m*g,par=Wt*Math.sin(rad),perp=Wt*Math.cos(rad),acc=g*Math.sin(rad);
+  document.getElementById('i_lt').textContent=th+'°';
+  document.getElementById('i_lm').textContent=m+' kg';
+  document.getElementById('i_lg').textContent='10 m/s²';
+  document.getElementById('i_s0').textContent=Wt.toFixed(1)+' N';
+  document.getElementById('i_s1').textContent=par.toFixed(1)+' N';
+  document.getElementById('i_s2').textContent=perp.toFixed(1)+' N';
+  document.getElementById('i_s3').textContent=acc.toFixed(2)+' m/s²';
+  document.getElementById('e_note').innerHTML='<strong>빗면 힘 분해:</strong> 빗면과 나란한 성분은 mg sinθ = '+m+'×'+(Math.round(g*10)/10)+'×sin'+th+'° = <strong>'+par.toFixed(1)+' N</strong>, 빗면에 수직인 성분은 mg cosθ = <strong>'+perp.toFixed(1)+' N</strong>이에요.'+(th<90?' 마찰이 없으면 물체는 a = g sinθ = '+acc.toFixed(2)+' m/s²로 미끄러져요.':'');
+  const c=ic,W=iv.width,H=iv.height;
+  c.clearRect(0,0,W,H);c.fillStyle='#FFFDF7';c.fillRect(0,0,W,H);
+  const A={x:110,y:340};
+  const L=Math.min(430,285/Math.max(Math.sin(rad),0.1));
+  const B={x:A.x+L*Math.cos(rad),y:A.y};
+  const C={x:B.x,y:A.y-L*Math.sin(rad)};
+  /* 바닥 */
+  c.strokeStyle='#5A6276';c.lineWidth=2.5;
+  c.beginPath();c.moveTo(40,340);c.lineTo(720,340);c.stroke();
+  /* 빗면 삼각형 */
+  c.beginPath();c.moveTo(A.x,A.y);c.lineTo(B.x,B.y);c.lineTo(C.x,C.y);c.closePath();
+  c.fillStyle='rgba(184,134,11,.10)';c.fill();
+  c.strokeStyle='#4A5168';c.lineWidth=2.5;c.stroke();
+  /* 경사각 호 */
+  c.strokeStyle='rgba(138,97,0,.9)';c.lineWidth=2.5;
+  c.beginPath();c.arc(A.x,A.y,48,-rad,0);c.stroke();
+  c.fillStyle='#8A6100';c.font='bold 18px Pretendard,sans-serif';c.textAlign='center';
+  c.fillText('θ='+th+'°',A.x+72*Math.cos(rad/2),A.y-72*Math.sin(rad/2)+6);
+  /* 물체 */
+  const M={x:(A.x+C.x)/2,y:(A.y+C.y)/2},nx=-Math.sin(rad),ny=-Math.cos(rad);
+  const bw=88,bh=46;
+  const P={x:M.x+nx*(bh/2),y:M.y+ny*(bh/2)};
+  c.save();c.translate(P.x,P.y);c.rotate(-rad);
+  c.fillStyle='#FBF2DA';c.strokeStyle='#8A6100';c.lineWidth=2.5;
+  c.beginPath();c.rect(-bw/2,-bh/2,bw,bh);c.fill();c.stroke();
+  c.fillStyle='#222938';c.font='bold 18px Pretendard,sans-serif';c.textAlign='center';
+  c.fillText(m+' kg',0,6);
+  c.restore();
+  /* 힘 벡터: mg, mg sinθ, mg cosθ */
+  const sc=Math.min(115/Wt,Math.max(52,342-P.y)/Wt);
+  const tG={x:P.x,y:P.y+Wt*sc};
+  const tP={x:P.x-Math.cos(rad)*par*sc,y:P.y+Math.sin(rad)*par*sc};
+  const tN={x:P.x+Math.sin(rad)*perp*sc,y:P.y+Math.cos(rad)*perp*sc};
+  c.save();c.setLineDash([5,5]);c.strokeStyle='rgba(34,41,56,.38)';c.lineWidth=2;
+  c.beginPath();c.moveTo(tP.x,tP.y);c.lineTo(tG.x,tG.y);c.moveTo(tN.x,tN.y);c.lineTo(tG.x,tG.y);c.stroke();c.restore();
+  arrow2(c,P.x,P.y,tG.x,tG.y,'#B8442E',4.5,16);
+  arrow2(c,P.x,P.y,tP.x,tP.y,'#8A6100',4.5,14);
+  arrow2(c,P.x,P.y,tN.x,tN.y,'#1D6488',4.5,14);
+  /* 작은 화살표 라벨 */
+  c.font='bold 15px Pretendard,sans-serif';
+  c.fillStyle='#B8442E';c.textAlign='left';c.fillText('mg',tG.x+10,Math.min(tG.y+4,H-10));
+  c.fillStyle='#8A6100';c.textAlign='right';c.fillText('mg sinθ',Math.max(tP.x-6,90),Math.min(tP.y+6,H-10));
+  c.fillStyle='#1D6488';c.textAlign='left';c.fillText('mg cosθ',tN.x+8,Math.min(tN.y+4,H-10));
+  /* 범례 (오른쪽 위) */
+  c.textAlign='left';c.font='15px Pretendard,sans-serif';
+  const legend=[['#B8442E','mg = '+Wt.toFixed(1)+' N'],['#8A6100','mg sinθ = '+par.toFixed(1)+' N'],['#1D6488','mg cosθ = '+perp.toFixed(1)+' N']];
+  legend.forEach((l,i)=>{const y=44+i*28;c.fillStyle=l[0];c.beginPath();c.arc(558,y-5,6,0,6.283);c.fill();c.fillStyle='#2E3445';c.fillText(l[1],572,y);});
+  /* 하단 공식 */
+  c.fillStyle='#3D4354';c.font='15px Pretendard,sans-serif';c.textAlign='left';
+  c.fillText('mg sinθ = m·g·sinθ = '+m+' × '+(Math.round(g*10)/10)+' × sin'+th+'° = '+par.toFixed(1)+' N',24,378);
+  c.fillText('mg cosθ = m·g·cosθ = '+m+' × '+(Math.round(g*10)/10)+' × cos'+th+'° = '+perp.toFixed(1)+' N',24,404);
+}
+const tv=document.getElementById('tv'),tc2=tv.getContext('2d');
+const t_rf=document.getElementById('t_rf'),t_r1=document.getElementById('t_r1'),t_r2=document.getElementById('t_r2');
+function drawTor(){
+  const f1=+t_rf.value,r1=+t_r1.value,r2=+t_r2.value;
+  const f2=f1*r1/r2,tau1=f1*r1,tau2=f2*r2;
+  document.getElementById('t_lf').textContent=f1+' N';
+  document.getElementById('t_l1').textContent=r1+' m';
+  document.getElementById('t_l2').textContent=r2+' m';
+  document.getElementById('t_s1').textContent=tau1.toFixed(1)+' N·m';
+  document.getElementById('t_s2').textContent=f2.toFixed(1)+' N';
+  document.getElementById('t_s3').textContent=tau2.toFixed(1)+' N·m';
+  document.getElementById('t_s4').textContent='평형 (τ₁ = τ₂)';
+  document.getElementById('e_note').innerHTML='<strong>돌림힘 평형:</strong> 왼쪽 돌림힘 τ₁ = F₁ × r₁ = '+f1+' × '+r1+' = <strong>'+tau1.toFixed(1)+' N·m</strong>(반시계)이므로, 오른쪽은 τ₂ = τ₁이 되도록 F₂ = F₁r₁ ÷ r₂ = '+f1+'×'+r1+' ÷ '+r2+' = <strong>'+f2.toFixed(1)+' N</strong>(시계)이 필요해요.';
+  const c=tc2,W=tv.width,H=tv.height;
+  c.clearRect(0,0,W,H);c.fillStyle='#FFFDF7';c.fillRect(0,0,W,H);
+  const cx=380,beamY=246,pxm=60;
+  const x1=cx-r1*pxm,x2=cx+r2*pxm;
+  /* 바닥과 받침점 */
+  c.strokeStyle='#5A6276';c.lineWidth=2.5;
+  c.beginPath();c.moveTo(50,340);c.lineTo(710,340);c.stroke();
+  c.beginPath();c.moveTo(cx,beamY);c.lineTo(cx-24,340);c.lineTo(cx+24,340);c.closePath();
+  c.fillStyle='#FBF2DA';c.fill();c.strokeStyle='#222938';c.lineWidth=2.5;c.stroke();
+  c.fillStyle='#4A5168';c.font='bold 13px Pretendard,sans-serif';c.textAlign='center';
+  c.fillText('받침점',cx,336);
+  /* 막대 */
+  c.strokeStyle='#8A6100';c.lineWidth=12;c.lineCap='round';
+  c.beginPath();c.moveTo(x1,beamY);c.lineTo(x2,beamY);c.stroke();
+  c.fillStyle='#222938';c.beginPath();c.arc(cx,beamY,9,0,6.283);c.fill();
+  /* 팔 길이 치수선 */
+  c.strokeStyle='rgba(34,41,56,.42)';c.lineWidth=1.5;
+  c.save();c.setLineDash([4,4]);
+  c.beginPath();c.moveTo(x1,beamY-30);c.lineTo(x1,beamY+8);c.moveTo(x2,beamY-30);c.lineTo(x2,beamY+8);c.stroke();c.restore();
+  arrow2(c,x1,beamY-22,cx,beamY-22,'rgba(29,100,136,.9)',2,10);
+  arrow2(c,x2,beamY-22,cx,beamY-22,'rgba(184,68,46,.9)',2,10);
+  c.font='bold 16px Pretendard,sans-serif';
+  c.fillStyle='#1D6488';c.textAlign='center';c.fillText('r₁ = '+r1+' m',Math.max((x1+cx)/2,x1+30),beamY-32);
+  c.fillStyle='#B8442E';c.fillText('r₂ = '+r2+' m',Math.min((x2+cx)/2,x2-30),beamY-32);
+  /* 추와 힘 화살표 */
+  const drawLoad=(x,f,color,label,fill,textCol)=>{
+    const w=Math.max(46,Math.min(96,34+f*1.15)),bh=44,bt=beamY+10;
+    c.fillStyle=fill;c.strokeStyle=color;c.lineWidth=2.5;
+    c.beginPath();c.rect(x-w/2,bt,w,bh);c.fill();c.stroke();
+    c.fillStyle=textCol;c.font='bold 16px Pretendard,sans-serif';c.textAlign='center';
+    c.fillText(label,x,bt+28);
+    arrow2(c,x,bt+bh,x,bt+bh+44,color,4.5,14);
+    c.fillStyle=color;c.font='bold 17px Pretendard,sans-serif';
+    c.fillText((Math.round(f*10)/10)+' N',x,bt+bh+66);
+  };
+  drawLoad(x1,f1,'#1D6488','F₁','#D9EDF7','#12465F');
+  drawLoad(x2,f2,'#B8442E','F₂','#FBE2DB','#8A2E1C');
+  /* 회전 방향 표시 */
+  arcArrow(c,cx,beamY,38,Math.PI+0.65,Math.PI-0.65,true,'#1D6488');
+  arcArrow(c,cx,beamY,38,-0.65,0.65,false,'#B8442E');
+  /* 상단 상태 */
+  c.textAlign='left';c.font='bold 18px Pretendard,sans-serif';c.fillStyle='#8A6100';
+  c.fillText('τ₁ = τ₂ → 지레 평형!',24,36);
+  c.font='15px Pretendard,sans-serif';c.fillStyle='#3D4354';
+  c.fillText('τ₁ = F₁ × r₁ = '+tau1.toFixed(1)+' N·m (반시계)  ·  τ₂ = F₂ × r₂ = '+tau2.toFixed(1)+' N·m (시계)',24,60);
+  c.fillText('F₁r₁ = F₂r₂  →  F₂ = F₁ × r₁ ÷ r₂ = '+f1+' × '+r1+' ÷ '+r2+' = '+f2.toFixed(1)+' N',24,396);
+}
+[i_rt,i_rm].forEach(e=>e.oninput=drawInc);
+[t_rf,t_r1,t_r2].forEach(e=>e.oninput=drawTor);
+document.querySelectorAll('#e_mode .lchip').forEach(b=>b.onclick=()=>{
+  eMode=b.dataset.m;
+  document.querySelectorAll('#e_mode .lchip').forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('.emode').forEach(p=>p.classList.toggle('active',p.dataset.m===eMode));
+  labRefresh();
+});
+let curLab='2';
+function labRefresh(){if(curLab==='2'){drawP(ptm);}else{if(eMode==='inc')drawInc();else drawTor();}}
+document.querySelectorAll('#lfbar .lchip').forEach(b=>b.onclick=()=>{
+  curLab=b.dataset.lab;
+  document.querySelectorAll('#lfbar .lchip').forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('#t-lab .labp').forEach(p=>p.classList.toggle('active',p.dataset.lab===curLab));
+  labRefresh();
+});
+drawInc();drawTor();
+
+// Unit filters (auto-derived from tag prefix like '1단원')
+const unitOf = s => { const m = (s || '').match(/^(\d+단원)/); return m ? m[1] : '기타'; };
+const allUnits = Array.from(new Set([...CARDS.map(c => unitOf(c.tag)), ...QUIZ.map(q => unitOf(q.tag))])).sort();
+const filterOptions = ['전체', ...allUnits];
+let curCardUnit = '전체', curQuizUnit = '전체';
+
+function renderUnitBar(elId, activeVal, onPick) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  el.innerHTML = '';
+  filterOptions.forEach(u => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'uchip' + (activeVal === u ? ' active' : '');
+    b.textContent = u;
+    b.onclick = () => onPick(u);
+    el.appendChild(b);
+  });
+}
+
+function applyCardFilter() {
+  Array.from(cg.children).forEach((slot, idx) => {
+    const u = unitOf(CARDS[idx].tag);
+    slot.style.display = (curCardUnit === '전체' || u === curCardUnit) ? '' : 'none';
+  });
+  renderUnitBar('cfbar', curCardUnit, u => { curCardUnit = u; applyCardFilter(); });
+}
+
+function applyQuizFilter() {
+  const filtered = curQuizUnit === '전체' ? QUIZ : QUIZ.filter(q => unitOf(q.tag) === curQuizUnit);
+  ql = filtered.slice();
+  qi = 0; qsc = 0; qw = [];
+  renderUnitBar('qfbar', curQuizUnit, u => { curQuizUnit = u; applyQuizFilter(); });
+  rQ();
+}
+
+applyCardFilter();
+applyQuizFilter();
+
+</script>
+</body>
+</html>

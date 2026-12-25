@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>프라임물화 학습실</title>
+<!-- deployed-head:start -->
+<meta name="description" content="노현주 선생님 1~3단원 · 공식 카드 12 · 퀴즈 12 · 보어 원자 모형·화학 결합과 전기 전도성·연직상방 v-t 실험실">
+<meta name="theme-color" content="#F6F2FC">
+<link rel="canonical" href="https://hyeonju1014.github.io/prime/">
+<!-- Open Graph / KakaoTalk · Facebook -->
+<meta property="og:locale" content="ko_KR">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="노현주 선생님 물리·화학 학습실">
+<meta property="og:title" content="노현주 선생님 프라임물화 학습실">
+<meta property="og:description" content="노현주 선생님 1~3단원 · 공식 카드 12 · 퀴즈 12 · 보어 원자 모형·화학 결합과 전기 전도성·연직상방 v-t 실험실">
+<meta property="og:url" content="https://hyeonju1014.github.io/prime/">
+<meta property="og:image" content="https://hyeonju1014.github.io/og/prime.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="노현주 선생님 프라임물화 학습실 미리보기 카드">
+<!-- Twitter / X · 메신저 미리보기 -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="노현주 선생님 프라임물화 학습실">
+<meta name="twitter:description" content="노현주 선생님 1~3단원 · 공식 카드 12 · 퀴즈 12 · 보어 원자 모형·화학 결합과 전기 전도성·연직상방 v-t 실험실">
+<meta name="twitter:image" content="https://hyeonju1014.github.io/og/prime.png">
+<!-- 아이콘 -->
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<!-- 웹 폰트 (피클 앱 밖 브라우저에서도 동일한 타이포그래피) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<style id="deployed-font-fallback">html body{font-family:"Pretendard","Pretendard Variable","Apple SD Gothic Neo","Noto Sans KR",sans-serif}</style>
+<!-- deployed-head:end -->
+<style>
+:root{--bg:#F6F2FC;--panel:#FFFFFF;--panel2:#F1EAFC;--line:#E3D7F4;--line2:#C6B1E9;--rail:#9C7CF0;--chalk:#261C3B;--soft:#544970;--dim:#675D82;--accent:#5B32C9;--accent-fill:#6D3FE0;--accent-soft:#EDE5FC;--accent-line:#C4AEF0;--accent2:#0A766C;--ok-fill:#0D7F72;--warn:#B53752;--warn-fill:#BE3B57;--warn-soft:#FBE3E9;--ink:#261C3B;--paper:#FBF8FF;--cell:#F5F0FE;--shadow:0 8px 22px rgba(60,30,110,.10);--r:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background-color:var(--bg);background-image:linear-gradient(180deg,#EFE8FB 0%,#F9F6FE 45%,#F6F2FC 100%);background-attachment:fixed;color:var(--chalk);font-family:"Pretendard",sans-serif;line-height:1.5;overflow-x:hidden;min-height:100vh}
+.wrap{max-width:960px;margin:0 auto;padding:16px 16px calc(88px + env(safe-area-inset-bottom))}
+header{background:var(--panel);border:1px solid var(--line);border-bottom:6px solid var(--rail);border-radius:var(--r);padding:14px 16px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:var(--shadow);margin-bottom:14px}
+h1{font-family:"Jua",sans-serif;font-size:clamp(22px,5vw,28px);font-weight:400;margin:0}
+.sub{font-size:13px;color:var(--soft);margin:4px 0 0}
+.pill{text-align:right;background:var(--accent-soft);border:1px dashed var(--accent-line);border-radius:14px;padding:8px 12px;min-width:78px}
+.pill .n{font-family:"Jua",sans-serif;font-size:20px;color:var(--accent);line-height:1.1}.pill .l{font-size:11px;color:var(--soft)}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.tab{min-height:48px;border:1px solid var(--line2);background:var(--panel);color:var(--soft);border-radius:14px;font-family:"Jua",sans-serif;font-size:17px;cursor:pointer}
+.tab.active{background:var(--accent-fill);color:#FFFFFF;border-color:var(--accent-fill)}
+.sec{display:none}.sec.active{display:block}
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.slot{perspective:1100px;min-height:210px}
+.fc{position:relative;width:100%;min-height:210px;transform-style:preserve-3d;transition:transform .42s cubic-bezier(.22,1,.36,1);cursor:pointer}
+.fc.flipped{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--panel);border:1.5px solid var(--line);border-bottom:5px solid var(--rail);border-radius:var(--r);padding:16px 18px 14px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:var(--shadow)}
+.back{transform:rotateY(180deg);background:var(--panel2);border-color:var(--accent-line);border-bottom-color:var(--rail)}
+.top{display:flex;justify-content:space-between;font-size:12px}.tag{color:var(--accent2);font-weight:700}.hint{color:var(--dim)}
+.ftitle{font-family:"Jua",sans-serif;font-size:21px;margin:10px 0 4px}.fprompt{font-size:14.5px;color:var(--soft);margin:0}
+.formula{font-family:"JetBrains Mono","Pretendard",sans-serif;font-size:clamp(17px,4.1vw,21px);font-weight:700;color:var(--accent);text-align:center;margin:8px 0 6px;padding:10px;background:var(--accent-soft);border:1px dashed var(--accent-line);border-radius:12px;line-height:1.45}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;font-size:.86em;line-height:1.15}
+.frac .num{border-bottom:2px solid var(--accent);padding:0 5px 2px}.frac .den{padding:2px 5px 0}
+.tip{font-size:13.5px;margin:0}.bot{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.kbtn{min-height:44px;padding:0 13px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);color:var(--chalk);font-size:13px;font-weight:700;cursor:pointer}
+.kbtn.done{background:var(--ok-fill);color:#FFFFFF;border-color:var(--ok-fill)}
+.panel{background:var(--panel);border:1.5px solid var(--line);border-bottom:6px solid var(--rail);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.qh{display:flex;justify-content:space-between;margin-bottom:10px}.qp{font-family:"Jua",sans-serif;font-size:17px;color:var(--accent)}.qs{font-size:13.5px;color:var(--soft);font-weight:600}
+.qq{font-size:clamp(18px,4.2vw,21px);font-weight:700;margin:4px 0 16px;line-height:1.42}
+.ox{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.oxb{min-height:80px;border-radius:16px;border:2px solid var(--line2);background:var(--paper);color:var(--chalk);font-family:"Jua",sans-serif;font-size:40px;cursor:pointer}
+.oxb.ok,.cb.ok{background:var(--ok-fill);color:#FFFFFF;border-color:var(--ok-fill)}
+.oxb.no,.cb.no{background:var(--warn-fill);color:#FFFFFF;border-color:var(--warn-fill)}
+.cl{display:grid;gap:10px}.cb{min-height:50px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line2);background:var(--paper);color:var(--chalk);font-size:15.5px;font-weight:600;text-align:left;cursor:pointer}
+.stamp{position:absolute;top:12px;right:16px;font-family:"Jua",sans-serif;font-size:52px;opacity:0;transform:scale(1.5) rotate(-12deg);transition:.22s ease;pointer-events:none}
+.stamp.show{opacity:.92;transform:scale(1) rotate(-10deg)}.stamp.ok{color:var(--ok-fill)}.stamp.no{color:var(--warn-fill)}
+.fb{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--accent-soft);border-left:4px solid var(--accent-fill);font-size:14.5px;display:none}.fb.show{display:block}
+.qa{display:flex;justify-content:flex-end;gap:10px;margin-top:14px;flex-wrap:wrap}
+.pbtn{min-height:46px;padding:0 20px;border:none;border-radius:12px;background:var(--accent-fill);color:#FFFFFF;font-family:"Jua",sans-serif;font-size:17px;cursor:pointer}
+.gbtn{min-height:46px;padding:0 16px;border:1.5px solid var(--line2);border-radius:12px;background:var(--panel);color:var(--chalk);font-size:14.5px;font-weight:700;cursor:pointer}
+.cbox{background:var(--paper);border:1.5px solid var(--line2);border-radius:14px;overflow:hidden;margin:10px 0 14px}
+canvas{display:block;width:100%;height:auto}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
+@media(min-width:640px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.st{background:var(--cell);border:1px dashed var(--line2);border-radius:12px;padding:10px 12px}.sl{font-size:12px;color:var(--soft)}.sv{font-family:"JetBrains Mono",sans-serif;font-size:16.5px;font-weight:700;color:var(--accent2)}
+.sgrp{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:640px){.sgrp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.si label{display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;margin-bottom:4px}.si span{color:var(--accent);font-family:"JetBrains Mono",sans-serif}
+input[type=range]{width:100%;min-height:36px;accent-color:var(--accent-fill)}
+.foot{margin-top:16px;text-align:center;font-size:12.5px;color:var(--dim)}
+
+.frow{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none;min-width:0}
+.frow::-webkit-scrollbar{display:none}
+.uchip{flex:0 0 auto;min-height:42px;padding:0 15px;border-radius:999px;border:1px dashed var(--line2);background:var(--panel);color:var(--soft);font-family:"Pretendard",sans-serif;font-size:14px;font-weight:700;cursor:pointer}
+.uchip.active{background:var(--accent-fill);color:#FFFFFF;border-style:solid;border-color:var(--accent-fill)}
+.labtitle{font-family:"Jua",sans-serif;font-size:21px;color:var(--accent)}
+.labbar{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:8px;margin-bottom:12px}
+.lchip{min-height:48px;padding:4px 6px;border-radius:12px;border:1.5px dashed var(--line2);background:var(--panel);color:var(--soft);font-family:"Pretendard",sans-serif;font-size:clamp(12px,3.4vw,14px);font-weight:700;line-height:1.25;cursor:pointer}
+.lchip.active{background:var(--accent-fill);color:#FFFFFF;border-style:solid;border-color:var(--accent-fill)}
+.labp{display:none}.labp.active{display:block}
+.note{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--accent-soft);border-left:4px solid var(--accent-fill);font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>프라임물화 학습실</h1>
+      <p class="sub">노현주 선생님 · 1~3단원 공식 12 · 퀴즈 12 · 단원별 실험실</p>
+    </div>
+    <div class="pill"><div class="n" id="mNum">0/0</div><div class="l">외운 공식</div></div>
+  </header>
+  <nav>
+    <button class="tab active" data-t="cards" type="button">공식 카드</button>
+    <button class="tab" data-t="quiz" type="button">퀴즈</button>
+    <button class="tab" data-t="lab" type="button">실험실</button>
+  </nav>
+  <section class="sec active" id="t-cards"><div class="frow" id="cfbar" role="tablist" aria-label="단원 선택"></div><div class="grid" id="cg"></div></section>
+  <section class="sec" id="t-quiz"><div class="frow" id="qfbar" role="tablist" aria-label="퀴즈 단원 선택"></div><div class="panel" id="qs"></div></section>
+  <section class="sec" id="t-lab">
+    <div class="labbar" id="lfbar" role="tablist" aria-label="실험실 단원 선택" style="--n:3">
+      <button type="button" class="lchip" data-lab="1">1단원 · 원자 모형</button>
+      <button type="button" class="lchip" data-lab="2">2단원 · 결합·전도성</button>
+      <button type="button" class="lchip active" data-lab="3">3단원 · 낙하 v-t</button>
+    </div>
+    <div class="labp" data-lab="1">
+      <div class="panel">
+        <div class="labtitle">보어 원자 모형 빌더</div>
+        <div class="sub">원자번호 Z를 바꿔 보며 K·L·M 껍질에 전자가 채워지는 모습과 원소의 주기·족을 확인해 보세요.</div>
+        <div class="cbox"><canvas id="bv" width="760" height="420"></canvas></div>
+        <div class="stats">
+          <div class="st"><div class="sl">원소 기호 · 이름</div><div class="sv" id="b_s1">0</div></div>
+          <div class="st"><div class="sl">전자 배치 (K·L·M)</div><div class="sv" id="b_s2">0</div></div>
+          <div class="st"><div class="sl">주기 · 족</div><div class="sv" id="b_s3">0</div></div>
+          <div class="st"><div class="sl">원자가전자 수</div><div class="sv" id="b_s4">0</div></div>
+        </div>
+        <div class="si">
+          <label>원자번호 Z <span id="b_lz">6 · 탄소(C)</span></label>
+          <input id="b_rz" type="range" min="1" max="18" step="1" value="6">
+        </div>
+        <div class="note" id="b_note"></div>
+      </div>
+    </div>
+    <div class="labp" data-lab="2">
+      <div class="panel">
+        <div class="labtitle">결합 종류 &amp; 전기 전도성 실험기</div>
+        <div class="sub">물질과 상태를 바꿔 보며 이온·자유 전자의 이동과 전구 켜짐을 확인해 보세요.</div>
+        <div class="cbox"><canvas id="kv" width="760" height="420"></canvas></div>
+        <div class="stats">
+          <div class="st"><div class="sl">결합 종류</div><div class="sv" id="k_s1">0</div></div>
+          <div class="st"><div class="sl">전하 운반 입자</div><div class="sv" id="k_s2">0</div></div>
+          <div class="st"><div class="sl">전기 전도성</div><div class="sv" id="k_s3">0</div></div>
+          <div class="st"><div class="sl">상태</div><div class="sv" id="k_s4">0</div></div>
+        </div>
+        <div class="si" style="margin-bottom:12px">
+          <label>물질 선택 <span id="k_lsub">NaCl</span></label>
+          <div class="labbar" id="k_subbar" role="tablist" aria-label="물질 선택" style="--n:4;margin:6px 0 0">
+            <button type="button" class="lchip active" data-sub="nacl">NaCl</button>
+            <button type="button" class="lchip" data-sub="h2o">H₂O</button>
+            <button type="button" class="lchip" data-sub="cu">구리 Cu</button>
+            <button type="button" class="lchip" data-sub="sugar">설탕</button>
+          </div>
+        </div>
+        <div class="si">
+          <label>상태 선택 <span id="k_lstate">고체</span></label>
+          <div class="labbar" id="k_statebar" role="tablist" aria-label="상태 선택" style="--n:3;margin:6px 0 0">
+            <button type="button" class="lchip active" data-state="solid">고체</button>
+            <button type="button" class="lchip" data-state="liquid">액체</button>
+            <button type="button" class="lchip" data-state="aq">수용액</button>
+          </div>
+        </div>
+        <div class="note" id="k_note"></div>
+      </div>
+    </div>
+    <div class="labp active" data-lab="3">
+      <div class="panel">
+        <div class="labtitle">연직 위로 던진 물체 · 자유 낙하 v-t</div>
+        <div class="sub">처음 속도 v₀를 0으로 두면 자유 낙하, 양수로 두면 연직 상방 운동이에요! (g=10 m/s²)</div>
+        <div class="cbox"><canvas id="cv" width="760" height="340"></canvas></div>
+        <div class="stats">
+          <div class="st"><div class="sl">최고점 시각</div><div class="sv" id="s1">0 s</div></div>
+          <div class="st"><div class="sl">최고점 높이</div><div class="sv" id="s2">0 m</div></div>
+          <div class="st"><div class="sl">체공 시간</div><div class="sv" id="s3">0 s</div></div>
+          <div class="st"><div class="sl">t초 후 속도</div><div class="sv" id="s4">0 m/s</div></div>
+        </div>
+        <div class="sgrp">
+          <div class="si"><label>처음 위로 던진 속도 v₀ <span id="lv0">20 m/s</span></label><input id="rv0" type="range" min="0" max="30" step="5" value="20"></div>
+          <div class="si"><label>관찰 시간 t <span id="lt">4 s</span></label><input id="rt" type="range" min="1" max="6" step="0.5" value="4"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <p class="foot">프라임물화 학생·학부모 공유용 학습실</p>
+</div>
+<script>
+const CARDS=[
+  {id:'p1_1',tag:'1단원 · 물질의 구성 입자',t:'원자번호와 질량수',p:'중성 원자에서 양성자 수와 같은 두 가지는?',f:'질량수 = 양성자 수 + 중성자 수',tip:'원자번호 = 양성자 수 = (중성 원자의) 전자 수!'},
+  {id:'p1_2',tag:'1단원 · 물질의 구성 입자',t:'동위원소',p:'동위원소는 무엇이 같고 무엇이 다를까?',f:'양성자 수 같음 · 중성자 수 다름',tip:'전자 수가 같아서 화학적 성질은 거의 같고 질량수만 달라요.'},
+  {id:'p1_3',tag:'1단원 · 물질의 구성 입자',t:'원소의 주기율',p:'같은 족 원소들은 무엇이 같을까?',f:'같은 족 = 원자가전자 수 같음',tip:'주기율표에서 세로줄(족)이 같으면 원자가전자 수가 같아 화학적 성질이 비슷해요.'},
+  {id:'p1_4',tag:'1단원 · 물질의 구성 입자',t:'전자 배치 (껍질)',p:'전자 껍질은 안쪽부터 몇 개씩 채워질까?',f:'K껍질 2개 · L껍질 8개 · M껍질 18개',tip:'안쪽 껍질부터 차례로! 원자번호 18까지는 M껍질에 8개까지만 들어가고, 가장 바깥 껍질 전자가 원자가전자예요.'},
+  {id:'p2_1',tag:'2단원 · 화학 결합',t:'이온 결합 vs 공유 결합',p:'금속 + 비금속이 만나면 어떤 결합?',f:'금속+비금속 = 이온 · 비금속+비금속 = 공유',tip:'이온 결합은 전자를 주고받고, 공유 결합은 전자쌍을 공유해요.'},
+  {id:'p2_2',tag:'2단원 · 화학 결합',t:'전기 전도성',p:'이온 결합 물질이 전기가 통하는 상태는?',f:'고체 X &nbsp;·&nbsp; 액체 / 수용액 O',tip:'고체에선 이온이 고정돼 안 통하지만, 녹으면 자유롭게 이동해요!'},
+  {id:'p2_3',tag:'2단원 · 화학 결합',t:'금속 결합',p:'구리(Cu) 같은 금속은 어떻게 결합할까?',f:'금속 양이온 + 자유 전자',tip:'자유 전자가 자유롭게 이동하므로 고체에서도 전기가 잘 통하고 전성이 있어요.'},
+  {id:'p2_4',tag:'2단원 · 화학 결합',t:'전해질과 수용액의 전도성',p:'설탕물은 왜 전기가 통하지 않을까?',f:'전해질 = 물에 녹아 이온으로 나뉨',tip:'설탕은 분자 상태로 녹아 이온이 없어요. NaCl 수용액은 이온이 자유롭게 이동해 전기가 통해요.'},
+  {id:'p3_1',tag:'3단원 · 여러 가지 운동',t:'자유 낙하 운동',p:'진공에서 깃털과 쇠구슬을 동시에 놓으면?',f:'v = gt &nbsp;·&nbsp; y = <span class="frac"><span class="num">1</span><span class="den">2</span></span>gt²',tip:'질량과 상관없이 똑같은 가속도 g = 10 m/s²로 떨어져 동시에 닿아요.'},
+  {id:'p3_2',tag:'3단원 · 여러 가지 운동',t:'연직 위로 던진 물체',p:'최고점에 도달하는 시각과 높이는?',f:'t = <span class="frac"><span class="num">v₀</span><span class="den">g</span></span> &nbsp;·&nbsp; H = <span class="frac"><span class="num">v₀²</span><span class="den">2g</span></span>',tip:'올라갈 때와 내려올 때 시간과 속력이 대칭이에요. (g = 10 m/s²)'},
+  {id:'p3_3',tag:'3단원 · 여러 가지 운동',t:'등가속도 직선 운동',p:'시간 t를 모를 때 쓰는 식은?',f:'v = v₀ + at &nbsp;·&nbsp; 2aΔx = v² − v₀²',tip:'자유 낙하·연직 상방 운동도 모두 가속도가 일정한 등가속도 직선 운동이에요.'},
+  {id:'p3_4',tag:'3단원 · 여러 가지 운동',t:'v-t 그래프 해석',p:'v-t 그래프의 기울기와 넓이는?',f:'기울기 = 가속도 &nbsp;·&nbsp; 넓이 = 변위',tip:'연직 상방 운동의 v-t 그래프는 기울기 −g(g = 10 m/s²)인 직선! t축 위 넓이는 올라간 높이, 아래 넓이는 내려온 높이예요.'}
+];
+const QUIZ=[
+  {tag:'1단원',type:'ox',q:'동위원소는 양성자 수는 같고 중성자 수가 달라 질량수가 다른 원자들이다.',a:'O',e:'양성자 수가 같아 원자번호와 화학적 성질이 같아요.'},
+  {tag:'1단원',type:'mc',q:'원자번호 11인 나트륨(Na) 원자의 전자 수는?',o:['10개','11개','12개','23개'],a:1,e:'중성 원자에서 원자번호 = 양성자 수 = 전자 수 = 11이에요.'},
+  {tag:'1단원',type:'ox',q:'같은 족에 속한 원소들은 원자가전자 수가 같다.',a:'O',e:'주기율표 세로줄(족)이 같으면 원자가전자 수가 같아 화학적 성질이 비슷해요.'},
+  {tag:'2단원',type:'ox',q:'염화 나트륨(NaCl)은 고체 상태에서도 전기가 잘 통한다.',a:'X',e:'고체에선 이온이 이동할 수 없어서 전기가 통하지 않아요!'},
+  {tag:'2단원',type:'mc',q:'물(H₂O) 분자 속 수소와 산소 사이의 결합 종류는?',o:['이온 결합','공유 결합','금속 결합','수소 결합'],a:1,e:'비금속과 비금속이 전자쌍을 공유하는 공유 결합이에요.'},
+  {tag:'2단원',type:'mc',q:'고체 구리(Cu)에 전기가 잘 통하는 까닭은?',o:['이온이 이동하기 때문에','자유 전자가 이동하기 때문에','분자가 진동하기 때문에','전자가 모두 고정되어 있기 때문에'],a:1,e:'금속에는 자유 전자가 있어 고체 상태에서도 전류가 잘 흘러요.'},
+  {tag:'2단원',type:'ox',q:'설탕을 물에 녹이면 수용액에서 전기가 통한다.',a:'X',e:'설탕은 물에 이온으로 나뉘지 않아 전하를 나르는 입자가 없어요.'},
+  {tag:'3단원',type:'mc',q:'v₀ = 20 m/s로 연직 위로 던진 공의 최고점 도달 시각은? (g=10)',o:['1초','2초','3초','4초'],a:1,e:'t = v₀ / g = 20 / 10 = 2초예요.'},
+  {tag:'3단원',type:'ox',q:'공기 저항이 없을 때, 수평으로 던진 공과 자유 낙하시킨 공은 동시에 바닥에 닿는다.',a:'O',e:'연직 방향으로는 둘 다 자유 낙하 운동이라 시간이 같아요!'},
+  {tag:'3단원',type:'mc',q:'자유 낙하하는 물체가 3초 후 가지는 속력은? (g=10)',o:['10 m/s','20 m/s','30 m/s','45 m/s'],a:2,e:'v = gt = 10 × 3 = 30 m/s예요.'},
+  {tag:'3단원',type:'mc',q:'자유 낙하하는 물체가 2초 동안 떨어진 거리는? (g=10, v₀=0)',o:['10 m','20 m','30 m','40 m'],a:1,e:'h = ½gt² = ½ × 10 × 2² = 20 m예요.'},
+  {tag:'3단원',type:'ox',q:'연직 위로 던진 공은 최고점에서 잠깐 멈추므로 가속도도 0이 된다.',a:'X',e:'최고점에서 속도는 0이지만 중력 가속도 g = 10 m/s²는 계속 아래로 작용해요.'}
+];
+const kGet=id=>{try{return localStorage.getItem('p_k_'+id)==='1'}catch(e){return false}};
+const kSet=(id,v)=>{try{v?localStorage.setItem('p_k_'+id,'1'):localStorage.removeItem('p_k_'+id)}catch(e){}};
+const updM=()=>document.getElementById('mNum').textContent=CARDS.filter(c=>kGet(c.id)).length+'/'+CARDS.length;
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('active',s.id==='t-'+b.dataset.t));if(b.dataset.t==='lab')labRefresh();else stopCondAnim();});
+const cg=document.getElementById('cg');
+CARDS.forEach(c=>{const d=kGet(c.id),s=document.createElement('div');s.className='slot';s.innerHTML=`<div class="fc"><div class="face"><div><div class="top"><span class="tag">${c.tag}</span><span class="hint">탭해서 공식 보기</span></div><div class="ftitle">${c.t}</div><p class="fprompt">${c.p}</p></div><div class="bot"><span style="font-size:12px;color:var(--dim)">앞면</span><button type="button" class="kbtn ${d?'done':''}">${d?'O 알겠어요':'알겠어요'}</button></div></div><div class="face back"><div><div class="top"><span class="tag">${c.tag}</span><span class="hint">다시 누르면 앞면</span></div><div class="formula">${c.f}</div><p class="tip">${c.tip}</p></div><div class="bot"><span style="font-size:12px;color:var(--accent)">핵심 팁</span><button type="button" class="kbtn ${d?'done':''}">${d?'O 알겠어요':'알겠어요'}</button></div></div></div>`;const fc=s.querySelector('.fc');fc.onclick=e=>{if(e.target.closest('.kbtn'))return;fc.classList.toggle('flipped')};s.querySelectorAll('.kbtn').forEach(kb=>kb.onclick=e=>{e.stopPropagation();const n=!kGet(c.id);kSet(c.id,n);s.querySelectorAll('.kbtn').forEach(x=>{x.classList.toggle('done',n);x.textContent=n?'O 알겠어요':'알겠어요'});updM()});cg.appendChild(s)});
+let ql=QUIZ.slice(),qi=0,qsc=0,qw=[],qa=false;
+function rQ(){const st=document.getElementById('qs');if(qi>=ql.length){const p=Math.round(qsc/ql.length*100);st.innerHTML=`<div style="text-align:center;padding:18px"><div style="font-family:'Jua',sans-serif;font-size:44px;color:var(--accent)">${qsc} / ${ql.length}</div><p>정답률 ${p}% · ${p>=80?'완벽해요! 큰 O!':'빗금 친 문제만 한 번 더!'}</p><div class="qa" style="justify-content:center">${qw.length?'<button class="gbtn" id="rw">틀린 문제 다시</button>':''}<button class="pbtn" id="rs">처음부터</button></div></div>`;const rw=document.getElementById('rw');if(rw)rw.onclick=()=>{ql=qw.slice();qi=0;qsc=0;qw=[];rQ()};document.getElementById('rs').onclick=()=>{applyQuizFilter()};return}
+const it=ql[qi];qa=false;const ui=it.type==='ox'?`<div class="ox"><button class="oxb" data-v="O">O</button><button class="oxb" data-v="X">X</button></div>`:`<div class="cl">${it.o.map((x,i)=>`<button class="cb" data-i="${i}">${i+1}. ${x}</button>`).join('')}</div>`;
+st.innerHTML=`<div class="stamp" id="sp"></div><div class="qh"><div class="qp">문제 ${qi+1} / ${ql.length}</div><div class="qs">맞힌 개수 ${qsc}</div></div><div class="tag">${it.tag}</div><div class="qq">${it.q}</div>${ui}<div class="fb" id="fb"></div><div class="qa"><button class="pbtn" id="nx" style="display:none">${qi===ql.length-1?'결과 보기':'다음 문제'}</button></div>`;
+const fin=ok=>{qa=true;ok?qsc++:qw.push(it);const sp=document.getElementById('sp');sp.textContent=ok?'O':'/';sp.className='stamp show '+(ok?'ok':'no');const fb=document.getElementById('fb');fb.innerHTML=`<strong>${ok?'정답!':'다시 확인!'}</strong> ${it.e}`;fb.classList.add('show');document.getElementById('nx').style.display='inline-block'};
+if(it.type==='ox')st.querySelectorAll('.oxb').forEach(b=>b.onclick=()=>{if(qa)return;const ok=b.dataset.v===it.a;b.classList.add(ok?'ok':'no');if(!ok)st.querySelector(`.oxb[data-v="${it.a}"]`).classList.add('ok');fin(ok)});
+else st.querySelectorAll('.cb').forEach(b=>b.onclick=()=>{if(qa)return;const ok=+b.dataset.i===it.a;b.classList.add(ok?'ok':'no');if(!ok)st.querySelector(`.cb[data-i="${it.a}"]`).classList.add('ok');fin(ok)});
+document.getElementById('nx').onclick=()=>{qi++;rQ()}}
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),rv0=document.getElementById('rv0'),rt=document.getElementById('rt');
+function draw(){const v0=+rv0.value,T=+rt.value,g=10;document.getElementById('lv0').textContent=v0+' m/s';document.getElementById('lt').textContent=T+' s';const tTop=v0/g,H=v0*v0/(2*g),tTot=2*v0/g,ve=v0-g*T;document.getElementById('s1').textContent=v0===0?'—':tTop.toFixed(1)+' s';document.getElementById('s2').textContent=H.toFixed(1)+' m';document.getElementById('s3').textContent=v0===0?'자유 낙하':tTot.toFixed(1)+' s';document.getElementById('s4').textContent=ve.toFixed(1)+' m/s';const W=cv.width,Ch=cv.height,pl=58,pr=24,pt=24,pb=40,pw=W-pl-pr,ph=Ch-pt-pb,vMin=-60,vMax=35,xo=t=>pl+t/6*pw,yo=v=>pt+(vMax-v)/(vMax-vMin)*ph,y0=yo(0);ctx.clearRect(0,0,W,Ch);ctx.fillStyle='#FBF8FF';ctx.fillRect(0,0,W,Ch);ctx.fillStyle='rgba(13,148,136,.22)';ctx.beginPath();ctx.moveTo(xo(0),y0);ctx.lineTo(xo(0),yo(v0));ctx.lineTo(xo(T),yo(ve));ctx.lineTo(xo(T),y0);ctx.closePath();ctx.fill();ctx.strokeStyle='#4E4370';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(pl,y0);ctx.lineTo(pl+pw,y0);ctx.moveTo(pl,pt);ctx.lineTo(pl,pt+ph);ctx.stroke();ctx.fillStyle='#5D5275';ctx.font='13px Pretendard,sans-serif';ctx.textAlign='center';for(let t=0;t<=6;t++)ctx.fillText(t+'s',xo(t),pt+ph+20);ctx.strokeStyle='#6D3FE0';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(xo(0),yo(v0));ctx.lineTo(xo(T),yo(ve));ctx.stroke();if(v0>0&&tTop<T){ctx.fillStyle='#BE3B57';ctx.beginPath();ctx.arc(xo(tTop),y0,6,0,6.283);ctx.fill();ctx.fillText('최고점 '+tTop.toFixed(1)+'s',xo(tTop),y0-12)}}
+[rv0,rt].forEach(e=>e.oninput=draw);updM();rQ();draw();
+
+/* ===== 실험실 1단원: 보어 원자 모형 빌더 ===== */
+const ELEMENTS=[
+  {z:1,sym:'H',name:'수소',period:1,group:1,val:1,shells:[1]},
+  {z:2,sym:'He',name:'헬륨',period:1,group:18,val:2,shells:[2]},
+  {z:3,sym:'Li',name:'리튬',period:2,group:1,val:1,shells:[2,1]},
+  {z:4,sym:'Be',name:'베릴륨',period:2,group:2,val:2,shells:[2,2]},
+  {z:5,sym:'B',name:'붕소',period:2,group:13,val:3,shells:[2,3]},
+  {z:6,sym:'C',name:'탄소',period:2,group:14,val:4,shells:[2,4]},
+  {z:7,sym:'N',name:'질소',period:2,group:15,val:5,shells:[2,5]},
+  {z:8,sym:'O',name:'산소',period:2,group:16,val:6,shells:[2,6]},
+  {z:9,sym:'F',name:'플루오린',period:2,group:17,val:7,shells:[2,7]},
+  {z:10,sym:'Ne',name:'네온',period:2,group:18,val:8,shells:[2,8]},
+  {z:11,sym:'Na',name:'나트륨',period:3,group:1,val:1,shells:[2,8,1]},
+  {z:12,sym:'Mg',name:'마그네슘',period:3,group:2,val:2,shells:[2,8,2]},
+  {z:13,sym:'Al',name:'알루미늄',period:3,group:13,val:3,shells:[2,8,3]},
+  {z:14,sym:'Si',name:'규소',period:3,group:14,val:4,shells:[2,8,4]},
+  {z:15,sym:'P',name:'인',period:3,group:15,val:5,shells:[2,8,5]},
+  {z:16,sym:'S',name:'황',period:3,group:16,val:6,shells:[2,8,6]},
+  {z:17,sym:'Cl',name:'염소',period:3,group:17,val:7,shells:[2,8,7]},
+  {z:18,sym:'Ar',name:'아르곤',period:3,group:18,val:8,shells:[2,8,8]}
+];
+const NEUTRONS=[0,2,4,5,6,6,7,8,10,10,12,12,14,14,16,16,18,22];
+const bv=document.getElementById('bv'),bc=bv.getContext('2d'),b_rz=document.getElementById('b_rz');
+function drawBohr(){
+  const z=+b_rz.value,el=ELEMENTS[z-1];
+  document.getElementById('b_lz').textContent=z+' · '+el.name+'('+el.sym+')';
+  document.getElementById('b_s1').textContent=el.sym+' · '+el.name;
+  document.getElementById('b_s2').textContent=['K','L','M'].slice(0,el.shells.length).map((n,i)=>n+' '+el.shells[i]).join(' · ');
+  document.getElementById('b_s3').textContent=el.period+'주기 · '+el.group+'족';
+  document.getElementById('b_s4').textContent=el.val+'개';
+  let extra='';
+  if(el.group===18)extra=' 18족(비활성 기체)은 최외각 껍질이 다 채워져 화학 반응을 거의 하지 않아요.';
+  else if(el.group===1)extra=' 1족(알칼리 금속)은 원자가전자 1개를 잃고 +1 이온이 되기 쉬워요.';
+  else if(el.group===17)extra=' 17족(할로젠)은 전자 1개를 얻어 −1 이온이 되기 쉬워요.';
+  document.getElementById('b_note').innerHTML='<strong>'+el.sym+'('+el.name+')</strong>: 양성자 '+z+'개, 중성자 '+NEUTRONS[z-1]+'개, 전자 '+z+'개 → K껍질 '+el.shells[0]+'개'+(el.shells[1]!=null?', L껍질 '+el.shells[1]+'개':'')+(el.shells[2]!=null?', M껍질 '+el.shells[2]+'개':'')+'. 가장 바깥 껍질 전자(원자가전자)는 '+el.val+'개예요.'+extra;
+  const c=bc,W=bv.width,H=bv.height;
+  c.clearRect(0,0,W,H);c.fillStyle='#FBF8FF';c.fillRect(0,0,W,H);
+  const cx=290,cy=210,R=[60,115,170];
+  for(let i=0;i<el.shells.length;i++){
+    c.strokeStyle='rgba(38,28,59,.22)';c.lineWidth=2;
+    c.beginPath();c.arc(cx,cy,R[i],0,6.283);c.stroke();
+    c.fillStyle='#4E4370';c.font='bold 15px Pretendard,sans-serif';c.textAlign='right';
+    c.fillText(['K','L','M'][i]+' ('+el.shells[i]+')',cx-R[i]-16,cy+5);
+  }
+  c.fillStyle='#F5C55C';c.strokeStyle='#261C3B';c.lineWidth=2.5;
+  c.beginPath();c.arc(cx,cy,30,0,6.283);c.fill();c.stroke();
+  c.fillStyle='#261C3B';c.font='bold 20px Pretendard,sans-serif';c.textAlign='center';
+  c.fillText('+'+z,cx,cy+7);
+  el.shells.forEach((n,i)=>{
+    for(let k=0;k<n;k++){
+      const a=-Math.PI/2+k*(2*Math.PI/n);
+      const ex=cx+R[i]*Math.cos(a),ey=cy+R[i]*Math.sin(a);
+      c.fillStyle='#5AD2C2';c.strokeStyle='#0C5C54';c.lineWidth=2;
+      c.beginPath();c.arc(ex,ey,9,0,6.283);c.fill();c.stroke();
+      c.fillStyle='#0C3F3A';c.font='bold 12px Pretendard,sans-serif';c.textAlign='center';
+      c.fillText('−',ex,ey+4);
+    }
+  });
+  c.textAlign='left';
+  c.fillStyle='#5B32C9';c.font='bold 26px Pretendard,sans-serif';c.fillText(String(z),548,118);
+  c.fillStyle='#261C3B';c.font='bold 72px "Jua",Pretendard,sans-serif';c.fillText(el.sym,540,206);
+  c.font='bold 30px Pretendard,sans-serif';c.fillText(el.name,540,250);
+  c.font='18px Pretendard,sans-serif';c.fillStyle='#0A766C';
+  c.fillText(el.period+'주기 · '+el.group+'족',540,288);
+  c.fillText('원자가전자 '+el.val+'개',540,316);
+  c.fillStyle='#5D5275';c.font='15px Pretendard,sans-serif';
+  c.fillText('양성자 '+z+' · 중성자 '+NEUTRONS[z-1],540,346);
+}
+b_rz.oninput=drawBohr;
+
+/* ===== 실험실 2단원: 결합 종류 & 전기 전도성 실험기 ===== */
+const COND={
+  nacl:{name:'NaCl (염화 나트륨)',bond:'이온 결합',carrier:'이온 (Na⁺, Cl⁻)'},
+  h2o:{name:'H₂O (물)',bond:'공유 결합',carrier:'없음 (중성 분자)'},
+  cu:{name:'구리 (Cu)',bond:'금속 결합',carrier:'자유 전자'},
+  sugar:{name:'설탕 (C₁₂H₂₂O₁₁)',bond:'공유 결합',carrier:'없음 (중성 분자)'}
+};
+const STATES={solid:'고체',liquid:'액체',aq:'수용액'};
+const CONDUCT={
+  nacl:{solid:false,liquid:true,aq:true},
+  h2o:{solid:false,liquid:false,aq:false},
+  cu:{solid:true,liquid:true,aq:false},
+  sugar:{solid:false,liquid:false,aq:false}
+};
+const EXPLAIN={
+  nacl:{solid:'NaCl 고체: Na⁺와 Cl⁻가 제자리에 고정되어 전하를 나를 수 없어요 → 전기가 통하지 않아요.',liquid:'NaCl 액체(용융): 열로 녹이면 Na⁺, Cl⁻ 이온이 자유롭게 이동할 수 있어 전기가 통해요.',aq:'NaCl 수용액: 물에 녹아 Na⁺, Cl⁻ 이온으로 나뉘어 자유롭게 이동 → 전기가 통해요.'},
+  h2o:{solid:'H₂O 고체(얼음): 물 분자가 제자리에 고정 → 전기가 통하지 않아요.',liquid:'H₂O 액체(물): 물 분자는 전기적으로 중성이라 전하를 나르지 못해 전기가 거의 통하지 않아요.',aq:'H₂O 수용액: 물에 물이 녹은 상태 그대로(분자 상태) → 전기가 거의 통하지 않아요.'},
+  cu:{solid:'Cu 고체: 금속 원자가 내놓은 자유 전자가 자유롭게 이동 → 전기가 잘 통해요.',liquid:'Cu 액체(용융): 녹은 금속에서도 자유 전자가 자유롭게 이동 → 전기가 통해요.',aq:'Cu 수용액: 구리는 물에 녹지 않아 수용액 상태로 만들 수 없어요 → 전기가 통하지 않아요.'},
+  sugar:{solid:'설탕 고체: 설탕 분자가 제자리에 고정 → 전기가 통하지 않아요.',liquid:'설탕 액체(용융): 녹아도 분자 상태 그대로라 전하를 나를 입자가 없어요 → 전기가 통하지 않아요.',aq:'설탕 수용액: 물에 녹아도 분자 상태로 흩어져 이온이 없어요 → 전기가 통하지 않아요.'}
+};
+const kv=document.getElementById('kv'),kc=kv.getContext('2d');
+let kSub='nacl',kState='solid',kParts=[],kTick=0,condAnim=null;
+function initCond(){
+  kParts=[];kTick=0;
+  const X0=258,X1=522,Y0=314,Y1=356;
+  const cols=[268,344,428,510],rows=[322,352];
+  if(kSub==='nacl'){
+    if(kState==='solid'){
+      cols.forEach((x,i)=>rows.forEach((y,j)=>kParts.push({t:(i+j)%2?'cl':'na',x:x,y:y,baseX:x,baseY:y})));
+    }else{
+      for(let i=0;i<16;i++)kParts.push({t:i%2?'cl':'na',x:X0+Math.random()*(X1-X0),y:Y0+Math.random()*(Y1-Y0),vx:(Math.random()-.5)*1.5,vy:(Math.random()-.5)*1.5});
+    }
+  }else if(kSub==='h2o'){
+    if(kState==='solid'){
+      cols.forEach(x=>rows.forEach(y=>kParts.push({t:'mol',label:'H₂O',col:'100,170,235',x:x,y:y,baseX:x,baseY:y})));
+    }else{
+      for(let i=0;i<12;i++)kParts.push({t:'mol',label:'H₂O',col:'100,170,235',x:X0+16+Math.random()*(X1-X0-32),y:Y0+Math.random()*(Y1-Y0),vx:(Math.random()-.5)*1.4,vy:(Math.random()-.5)*1.1});
+    }
+  }else if(kSub==='sugar'){
+    if(kState==='solid'){
+      cols.forEach(x=>rows.forEach(y=>kParts.push({t:'mol',label:'설탕',col:'240,190,90',x:x,y:y,baseX:x,baseY:y})));
+    }else{
+      for(let i=0;i<14;i++)kParts.push({t:'mol',label:'설탕',col:'240,190,90',x:X0+16+Math.random()*(X1-X0-32),y:Y0+Math.random()*(Y1-Y0),vx:(Math.random()-.5)*1.6,vy:(Math.random()-.5)*1.2});
+    }
+  }else if(kSub==='cu'){
+    if(kState!=='aq'){
+      cols.forEach(x=>rows.forEach(y=>kParts.push({t:'cuion',x:x,y:y,baseX:x,baseY:y})));
+      for(let i=0;i<20;i++)kParts.push({t:'e',x:X0+8+Math.random()*(X1-X0-16),y:Y0+Math.random()*(Y1-Y0),vx:(Math.random()-.5)*4.4,vy:(Math.random()-.5)*4.4});
+    }
+  }
+  kParts.forEach(p=>{p.ph=Math.random()*6.28;});
+}
+function stepParts(){
+  kTick+=0.08;
+  const X0=258,X1=522,Y0=314,Y1=356;
+  const conductive=CONDUCT[kSub][kState];
+  kParts.forEach(p=>{
+    if(p.t==='e'){
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<X0||p.x>X1){p.vx=-p.vx;p.x=Math.min(Math.max(p.x,X0),X1);}
+      if(p.y<Y0||p.y>Y1){p.vy=-p.vy;p.y=Math.min(Math.max(p.y,Y0),Y1);}
+      if(Math.random()<0.05){p.vx=(Math.random()-.5)*4.6;p.vy=(Math.random()-.5)*4.6;}
+      return;
+    }
+    if(p.baseX!=null){
+      if(p.t==='cuion'){const amp=kState==='liquid'?2.4:0.8;p.x=p.baseX+Math.sin(kTick*3+p.ph)*amp;p.y=p.baseY+Math.cos(kTick*2.6+p.ph)*amp;}
+      return;
+    }
+    const bias=conductive?((p.t==='na')?-0.7:(p.t==='cl'?0.7:0)):0;
+    p.x+=p.vx+bias;p.y+=p.vy;
+    if(p.x<X0+4){p.x=X0+4;p.vx=Math.abs(p.vx);}
+    if(p.x>X1-4){p.x=X1-4;p.vx=-Math.abs(p.vx);}
+    if(p.y<Y0+4){p.y=Y0+4;p.vy=Math.abs(p.vy);}
+    if(p.y>Y1-2){p.y=Y1-2;p.vy=-Math.abs(p.vy);}
+  });
+}
+function drawCond(){
+  const conductive=CONDUCT[kSub][kState];
+  document.getElementById('k_lsub').textContent=COND[kSub].name;
+  document.getElementById('k_lstate').textContent=STATES[kState];
+  document.getElementById('k_s1').textContent=COND[kSub].bond;
+  document.getElementById('k_s2').textContent=COND[kSub].carrier;
+  document.getElementById('k_s3').textContent=conductive?'통함 O':'불통 X';
+  document.getElementById('k_s4').textContent=STATES[kState];
+  document.getElementById('k_note').innerHTML='<strong>'+COND[kSub].name+' · '+STATES[kState]+':</strong> '+EXPLAIN[kSub][kState];
+  const c=kc,W=kv.width,H=kv.height;
+  c.clearRect(0,0,W,H);c.fillStyle='#FBF8FF';c.fillRect(0,0,W,H);
+  const B={l:228,r:552,t:232,b:374};
+  /* 액체 채우기 */
+  if(kState!=='solid'){
+    let fill='rgba(64,140,220,.16)';
+    if(kSub==='nacl')fill=kState==='aq'?'rgba(13,148,136,.16)':'rgba(190,59,87,.14)';
+    else if(kSub==='sugar')fill='rgba(214,158,38,.16)';
+    c.fillStyle=fill;c.fillRect(B.l+6,292,B.r-B.l-12,B.b-292-4);
+    c.strokeStyle='rgba(38,28,59,.35)';c.lineWidth=2;
+    c.beginPath();c.moveTo(B.l+6,292);c.lineTo(B.r-6,292);c.stroke();
+  }
+  if(kSub==='cu'&&kState==='aq'){
+    c.fillStyle='#B87333';
+    [[268,356],[308,360],[356,354],[440,358],[478,354],[512,358]].forEach(p=>{c.beginPath();c.arc(p[0],p[1],10,0,6.283);c.fill();});
+  }
+  /* 입자들 */
+  kParts.forEach(p=>{
+    if(p.t==='na'||p.t==='cl'){
+      c.fillStyle=p.t==='na'?'#F59B8E':'#7FDDD0';
+      c.beginPath();c.arc(p.x,p.y,15,0,6.283);c.fill();
+      c.fillStyle='#261C3B';c.font='bold 14px Pretendard,sans-serif';c.textAlign='center';
+      c.fillText(p.t==='na'?'Na⁺':'Cl⁻',p.x,p.y+5);
+    }else if(p.t==='mol'){
+      c.fillStyle='rgba('+p.col+',.92)';
+      c.beginPath();c.arc(p.x,p.y,15,0,6.283);c.fill();
+      c.fillStyle='#261C3B';c.font='bold 13px Pretendard,sans-serif';c.textAlign='center';
+      c.fillText(p.label,p.x,p.y+4);
+    }else if(p.t==='cuion'){
+      c.fillStyle='#F59B8E';
+      c.beginPath();c.arc(p.x,p.y,14,0,6.283);c.fill();
+      c.fillStyle='#261C3B';c.font='bold 16px Pretendard,sans-serif';c.textAlign='center';
+      c.fillText('+',p.x,p.y+5);
+    }else if(p.t==='e'){
+      c.fillStyle='#D9930A';
+      c.beginPath();c.arc(p.x,p.y,5,0,6.283);c.fill();
+    }
+  });
+  /* 비커 */
+  c.strokeStyle='#3F3460';c.lineWidth=3;
+  c.beginPath();c.moveTo(B.l,B.t);c.lineTo(B.l,B.b);c.lineTo(B.r,B.b);c.lineTo(B.r,B.t);c.stroke();
+  /* 전극 */
+  const E1=318,E2=482;
+  c.fillStyle='#B8C0D6';c.strokeStyle='#261C3B';c.lineWidth=2;
+  c.fillRect(E1-8,168,16,192);c.strokeRect(E1-8,168,16,192);
+  c.fillRect(E2-8,168,16,192);c.strokeRect(E2-8,168,16,192);
+  c.fillStyle='#3F3460';c.font='bold 14px Pretendard,sans-serif';c.textAlign='left';
+  c.fillText('− 극 (음극)',E1+12,214);c.fillText('+ 극 (양극)',E2+12,214);
+  /* 전선 */
+  c.strokeStyle='#3F3460';c.lineWidth=3.5;c.lineJoin='round';c.lineCap='round';
+  c.beginPath();c.moveTo(80,190);c.lineTo(80,92);c.lineTo(372,92);c.stroke();
+  c.beginPath();c.moveTo(428,92);c.lineTo(E2,92);c.lineTo(E2,168);c.stroke();
+  c.beginPath();c.moveTo(E1,168);c.lineTo(E1,140);c.lineTo(40,140);c.lineTo(40,304);c.lineTo(80,304);c.lineTo(80,288);c.stroke();
+  /* 건전지 */
+  c.fillStyle='#6D3FE0';c.strokeStyle='#261C3B';c.lineWidth=2.5;
+  c.fillRect(58,200,44,78);c.strokeRect(58,200,44,78);
+  c.fillStyle='#261C3B';c.fillRect(72,190,16,10);c.fillRect(72,278,16,10);
+  c.font='bold 22px Pretendard,sans-serif';c.textAlign='center';c.fillStyle='#261C3B';
+  c.fillText('+',80,184);c.fillText('−',80,310);
+  /* 전구 */
+  const bx=400,by=92,br=28;
+  c.fillStyle='#8C93AB';c.fillRect(bx-13,by+br-4,26,12);
+  if(conductive){
+    c.fillStyle='rgba(245,180,40,.30)';c.beginPath();c.arc(bx,by,54,0,6.283);c.fill();
+    c.fillStyle='#F7C24E';c.beginPath();c.arc(bx,by,br,0,6.283);c.fill();
+    c.strokeStyle='#261C3B';c.lineWidth=2.5;
+    c.beginPath();c.moveTo(bx-12,by+12);c.lineTo(bx-6,by-4);c.lineTo(bx,by+8);c.lineTo(bx+6,by-4);c.lineTo(bx+12,by+12);c.stroke();
+    c.strokeStyle='#C98A00';c.lineWidth=2.5;
+    for(let i=0;i<8;i++){const a=i*Math.PI/4;c.beginPath();c.moveTo(bx+38*Math.cos(a),by+38*Math.sin(a));c.lineTo(bx+48*Math.cos(a),by+48*Math.sin(a));c.stroke();}
+  }else{
+    c.fillStyle='rgba(38,28,59,.06)';c.beginPath();c.arc(bx,by,br,0,6.283);c.fill();
+    c.strokeStyle='rgba(38,28,59,.45)';c.lineWidth=2.5;c.beginPath();c.arc(bx,by,br,0,6.283);c.stroke();
+    c.strokeStyle='rgba(38,28,59,.35)';c.lineWidth=2;
+    c.beginPath();c.moveTo(bx-12,by+12);c.lineTo(bx-6,by-4);c.lineTo(bx,by+8);c.lineTo(bx+6,by-4);c.lineTo(bx+12,by+12);c.stroke();
+  }
+  /* 상단 상태 */
+  c.textAlign='left';c.font='bold 17px Pretendard,sans-serif';c.fillStyle='#261C3B';
+  c.fillText('물질: '+COND[kSub].name+' · '+STATES[kState],24,30);
+  c.textAlign='right';c.font='bold 17px Pretendard,sans-serif';c.fillStyle=conductive?'#0A766C':'#BE3B57';
+  c.fillText(conductive?'전구 켜짐 · 전기 통함':'전구 꺼짐 · 전기 불통',740,30);
+  /* 하단 힌트 */
+  let hint='전하를 자유롭게 나를 입자가 없어요.';
+  if(kSub==='cu'&&kState==='aq')hint='구리는 물에 녹지 않아 수용액을 만들 수 없어요.';
+  else if(conductive&&kSub==='nacl')hint='Na⁺는 (−)극 쪽으로, Cl⁻는 (+)극 쪽으로 이동하며 전류를 흘려요!';
+  else if(conductive&&kSub==='cu')hint='자유 전자(−)가 전선과 금속 속을 자유롭게 이동해요!';
+  c.font='15px Pretendard,sans-serif';c.fillStyle='#4E4370';c.textAlign='left';
+  c.fillText(hint,24,404);
+}
+function condLoop(){
+  if(curLab!=='2'||!document.getElementById('t-lab').classList.contains('active')){condAnim=null;return;}
+  stepParts();drawCond();condAnim=requestAnimationFrame(condLoop);
+}
+function startCondAnim(){if(condAnim==null)condAnim=requestAnimationFrame(condLoop);}
+function stopCondAnim(){if(condAnim!=null){cancelAnimationFrame(condAnim);condAnim=null;}}
+document.querySelectorAll('#k_subbar .lchip').forEach(b=>b.onclick=()=>{
+  kSub=b.dataset.sub;
+  document.querySelectorAll('#k_subbar .lchip').forEach(x=>x.classList.toggle('active',x===b));
+  initCond();drawCond();
+});
+document.querySelectorAll('#k_statebar .lchip').forEach(b=>b.onclick=()=>{
+  kState=b.dataset.state;
+  document.querySelectorAll('#k_statebar .lchip').forEach(x=>x.classList.toggle('active',x===b));
+  initCond();drawCond();
+});
+let curLab='3';
+function labRefresh(){
+  if(curLab==='3'){stopCondAnim();draw();}
+  else if(curLab==='1'){stopCondAnim();drawBohr();}
+  else{initCond();drawCond();startCondAnim();}
+}
+document.querySelectorAll('#lfbar .lchip').forEach(b=>b.onclick=()=>{
+  curLab=b.dataset.lab;
+  document.querySelectorAll('#lfbar .lchip').forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('#t-lab .labp').forEach(p=>p.classList.toggle('active',p.dataset.lab===curLab));
+  labRefresh();
+});
+drawBohr();initCond();drawCond();
+
+// Unit filters (auto-derived from tag prefix like '1단원')
+const unitOf = s => { const m = (s || '').match(/^(\d+단원)/); return m ? m[1] : '기타'; };
+const allUnits = Array.from(new Set([...CARDS.map(c => unitOf(c.tag)), ...QUIZ.map(q => unitOf(q.tag))])).sort();
+const filterOptions = ['전체', ...allUnits];
+let curCardUnit = '전체', curQuizUnit = '전체';
+
+function renderUnitBar(elId, activeVal, onPick) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  el.innerHTML = '';
+  filterOptions.forEach(u => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'uchip' + (activeVal === u ? ' active' : '');
+    b.textContent = u;
+    b.onclick = () => onPick(u);
+    el.appendChild(b);
+  });
+}
+
+function applyCardFilter() {
+  Array.from(cg.children).forEach((slot, idx) => {
+    const u = unitOf(CARDS[idx].tag);
+    slot.style.display = (curCardUnit === '전체' || u === curCardUnit) ? '' : 'none';
+  });
+  renderUnitBar('cfbar', curCardUnit, u => { curCardUnit = u; applyCardFilter(); });
+}
+
+function applyQuizFilter() {
+  const filtered = curQuizUnit === '전체' ? QUIZ : QUIZ.filter(q => unitOf(q.tag) === curQuizUnit);
+  ql = filtered.slice();
+  qi = 0; qsc = 0; qw = [];
+  renderUnitBar('qfbar', curQuizUnit, u => { curQuizUnit = u; applyQuizFilter(); });
+  rQ();
+}
+
+applyCardFilter();
+applyQuizFilter();
+
+</script>
+</body>
+</html>
