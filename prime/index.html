@@ -88,15 +88,20 @@ canvas{display:block;width:100%;height:auto}
 input[type=range]{width:100%;min-height:36px;accent-color:var(--accent-fill)}
 .foot{margin-top:16px;text-align:center;font-size:12.5px;color:var(--dim)}
 
-.frow{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none;min-width:0}
-.frow::-webkit-scrollbar{display:none}
-.uchip{flex:0 0 auto;min-height:42px;padding:0 15px;border-radius:999px;border:1px dashed var(--line2);background:var(--panel);color:var(--soft);font-family:"Pretendard",sans-serif;font-size:14px;font-weight:700;cursor:pointer}
+/* 단원 필터 알약 — 줄바꿈(wrap)이라 390px·320px 모두 가로 넘침 0 */
+.frow{display:flex;flex-wrap:wrap;gap:6px;padding:2px 2px 10px;min-width:0}
+.uchip{flex:0 0 auto;min-height:44px;padding:0 11px;border-radius:999px;border:1px dashed var(--line2);background:var(--panel);color:var(--soft);font-family:"Pretendard",sans-serif;font-size:13px;font-weight:700;cursor:pointer}
+.uchip:active{transform:scale(.97)}
 .uchip.active{background:var(--accent-fill);color:#FFFFFF;border-style:solid;border-color:var(--accent-fill)}
 .labtitle{font-family:"Jua",sans-serif;font-size:21px;color:var(--accent)}
 .labbar{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:8px;margin-bottom:12px}
 .lchip{min-height:48px;padding:4px 6px;border-radius:12px;border:1.5px dashed var(--line2);background:var(--panel);color:var(--soft);font-family:"Pretendard",sans-serif;font-size:clamp(12px,3.4vw,14px);font-weight:700;line-height:1.25;cursor:pointer}
 .lchip.active{background:var(--accent-fill);color:#FFFFFF;border-style:solid;border-color:var(--accent-fill)}
 .labp{display:none}.labp.active{display:block}
+/* 실험실 단원 선택 알약 — 줄바꿈(wrap)이라 390px·320px 모두 가로 넘침 0 */
+.lwrap{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;min-width:0}
+.lwrap .lchip{flex:1 1 auto;min-width:max-content;min-height:46px;padding:4px 12px;border-radius:999px;white-space:nowrap;line-height:1.2}
+.lwrap .lchip:active{transform:scale(.97)}
 .note{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--accent-soft);border-left:4px solid var(--accent-fill);font-size:13.5px}
 
 /* ===== 2줄 4+3 탭 바 (물리길라잡이 학습실 최신 UX) — 12열 그리드, 가로 스크롤 없음 ===== */
@@ -109,10 +114,6 @@ nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bo
 .wbadge{position:absolute;top:-5px;right:-4px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--warn-fill);color:#FFFFFF;font-family:"JetBrains Mono",sans-serif;font-size:11px;line-height:19px;font-weight:700;text-align:center;box-shadow:0 0 0 2px var(--bg);pointer-events:none}
 .wbadge[hidden]{display:none}
 
-.frow{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none;min-width:0}
-.frow::-webkit-scrollbar{display:none}
-.uchip{flex:0 0 auto;min-height:42px;padding:0 15px;border-radius:999px;border:1px dashed var(--line2);background:var(--panel);color:var(--soft);font-family:"Pretendard",sans-serif;font-size:14px;font-weight:700;cursor:pointer}
-.uchip.active{background:var(--accent-fill);color:#FFFFFF;border-style:solid;border-color:var(--accent-fill)}
 .labtitle{font-family:"Jua",sans-serif;font-size:21px;color:var(--accent)}
 .labbar{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:8px;margin-bottom:12px}
 .mstrip{display:flex;gap:8px;overflow-x:auto;min-width:0;white-space:nowrap;padding:2px 2px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -148,7 +149,7 @@ nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bo
 
 /* ===== 추가 기능 2 · 단위·기호 짝 맞추기 ===== */
 .mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.mtile{min-height:68px;padding:6px 4px;border-radius:12px;border:1.5px solid var(--line2);background:var(--paper);color:var(--chalk);font-family:"Pretendard",sans-serif;font-size:clamp(12px,3.4vw,14px);font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.25;word-break:keep-all;transition:background .15s,border-color .15s,transform .12s;min-width:0}
+.mtile{min-height:68px;padding:6px 4px;border-radius:12px;border:1.5px solid var(--line2);background:var(--paper);color:var(--chalk);font-family:"Pretendard",sans-serif;font-size:clamp(12px,3.4vw,14px);font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.25;word-break:keep-all;overflow-wrap:anywhere;transition:background .15s,border-color .15s,transform .12s;min-width:0}
 .mtile.sym{font-family:"JetBrains Mono","Pretendard",sans-serif;font-size:clamp(11.5px,3.1vw,13px);color:var(--accent2);border-style:dashed}
 .mtile:active{transform:scale(.96)}
 .mtile.sel{background:var(--accent-fill);color:#FFFFFF;border-color:var(--accent-fill);transform:scale(.97)}
@@ -246,12 +247,16 @@ nav .tab:nth-child(4n+4):not(.active){border-color:var(--pastel-coral)}
 #t-quiz .panel{border:2px solid var(--pastel-sky)}
 #t-lab .panel{border:2px solid var(--pastel-mint)}
 #t-lab .labp[data-lab="2"] .panel{border-color:var(--pastel-sky)}
+#t-lab .labp[data-lab="4"] .panel{border-color:var(--pastel-amber)}
+#t-lab .labp[data-lab="5"] .panel{border-color:var(--pastel-lav)}
 #t-match .panel{border:2px solid var(--pastel-lav)}
 #t-calc .panel{border:2px solid var(--pastel-amber)}
 #cs1{border:2px solid var(--pastel-mint)}
 #cs2{border:2px solid var(--pastel-coral)}
 
 #cs3{border:2px solid var(--pastel-amber)}
+#cs4{border:2px solid var(--pastel-sky)}
+#cs5{border:2px solid var(--pastel-lav)}
 
 /* ===== 추가 기능 5 · 스마트 오답 노트 ===== */
 #t-wrong .panel{border:2px solid var(--pastel-coral)}
@@ -292,7 +297,7 @@ nav .tab:nth-child(4n+4):not(.active){border-color:var(--pastel-coral)}
   <header>
     <div>
       <h1>프라임물화 학습실</h1>
-      <p class="sub">노현주 선생님 · 1~3단원 공식 12 · 퀴즈 12 · 단원별 실험실</p>
+      <p class="sub">노현주 선생님 · 1~5단원 공식 20 · 퀴즈 20 · 단원별 실험실</p>
     </div>
     <div class="pill"><div class="n" id="mNum">0/0</div><div class="l">외운 공식</div></div>
   </header>
@@ -308,10 +313,12 @@ nav .tab:nth-child(4n+4):not(.active){border-color:var(--pastel-coral)}
   </nav>
   <section class="sec active" id="t-cards"><div class="frow" id="cfbar" role="tablist" aria-label="단원 선택"></div><div class="grid" id="cg"></div></section>
   <section class="sec" id="t-lab">
-    <div class="labbar" id="lfbar" role="tablist" aria-label="실험실 단원 선택" style="--n:3">
+    <div class="lwrap" id="lfbar" role="tablist" aria-label="실험실 단원 선택">
       <button type="button" class="lchip" data-lab="1">1단원 · 원자 모형</button>
       <button type="button" class="lchip" data-lab="2">2단원 · 결합·전도성</button>
       <button type="button" class="lchip active" data-lab="3">3단원 · 낙하 v-t</button>
+      <button type="button" class="lchip" data-lab="4">4단원 · 힘과 운동</button>
+      <button type="button" class="lchip" data-lab="5">5단원 · 몰과 기체</button>
     </div>
     <div class="labp" data-lab="1">
       <div class="panel">
@@ -377,6 +384,61 @@ nav .tab:nth-child(4n+4):not(.active){border-color:var(--pastel-coral)}
           <div class="si"><label>처음 위로 던진 속도 v₀ <span id="lv0">20 m/s</span></label><input id="rv0" type="range" min="0" max="30" step="5" value="20"></div>
           <div class="si"><label>관찰 시간 t <span id="lt">4 s</span></label><input id="rt" type="range" min="1" max="6" step="0.5" value="4"></div>
         </div>
+      </div>
+    </div>
+    <div class="labp" data-lab="4">
+      <div class="panel">
+        <div class="labtitle">F = ma · 무게 · 탄성력 실험실</div>
+        <div class="sub">질량과 알짜힘을 바꿔 가속도·속도 화살표를 확인하고, 무게(지구·달)와 탄성력(훅의 법칙)까지 비교해 보세요. (g = 10 m/s²)</div>
+        <div class="cbox"><canvas id="fv" width="760" height="360"></canvas></div>
+        <div class="stats">
+          <div class="st"><div class="sl" id="f_l1">알짜힘 F</div><div class="sv" id="f_s1">0 N</div></div>
+          <div class="st"><div class="sl" id="f_l2">질량 m</div><div class="sv" id="f_s2">0 kg</div></div>
+          <div class="st"><div class="sl" id="f_l3">가속도 a = F ÷ m</div><div class="sv" id="f_s3">0 m/s²</div></div>
+          <div class="st"><div class="sl" id="f_l4">지금 속도 v = at</div><div class="sv" id="f_s4">0 m/s</div></div>
+        </div>
+        <div class="si" style="margin-bottom:12px">
+          <label>실험 모드 <span id="f_lmode">F = ma (가속도)</span></label>
+          <div class="labbar" id="f_modebar" role="tablist" aria-label="실험 모드 선택" style="--n:3;margin:6px 0 0">
+            <button type="button" class="lchip active" data-mode="ma">F = ma</button>
+            <button type="button" class="lchip" data-mode="wt">무게</button>
+            <button type="button" class="lchip" data-mode="sp">탄성력</button>
+          </div>
+        </div>
+        <div class="sgrp">
+          <div class="si" id="f_mrow"><label>질량 m <span id="f_lm">2 kg</span></label><input id="f_rm" type="range" min="1" max="20" step="1" value="2"></div>
+          <div class="si" id="f_frow"><label>알짜힘 F <span id="f_lf">6 N</span></label><input id="f_rf" type="range" min="0" max="30" step="1" value="6"></div>
+          <div class="si" id="f_krow" style="display:none"><label>용수철 상수 k <span id="f_lk">20 N/m</span></label><input id="f_rk" type="range" min="10" max="100" step="10" value="20"></div>
+          <div class="si" id="f_xrow" style="display:none"><label>늘어난 길이 x <span id="f_lx">20 cm (0.20 m)</span></label><input id="f_rx" type="range" min="0" max="50" step="5" value="20"></div>
+        </div>
+        <div class="note" id="f_note"></div>
+      </div>
+    </div>
+    <div class="labp" data-lab="5">
+      <div class="panel">
+        <div class="labtitle">몰 · 기체 부피 · 아보가드로 수 변환기</div>
+        <div class="sub">물질과 질량을 바꿔 몰 수, 분자 수(×6.02×10²³), 0°C·1기압 기체 부피(1몰 = 22.4 L)를 실시간으로 확인해 보세요.</div>
+        <div class="cbox"><canvas id="mv" width="760" height="400"></canvas></div>
+        <div class="stats">
+          <div class="st"><div class="sl">몰 수 n</div><div class="sv" id="m_s1">0 mol</div></div>
+          <div class="st"><div class="sl">분자 수 (= n × 6.02×10²³)</div><div class="sv" id="m_s2">0 개</div></div>
+          <div class="st"><div class="sl">기체 부피 (0°C·1기압)</div><div class="sv" id="m_s3">0 L</div></div>
+          <div class="st"><div class="sl">질량 ÷ 몰질량</div><div class="sv" id="m_s4">0</div></div>
+        </div>
+        <div class="si" style="margin-bottom:12px">
+          <label>물질 선택 <span id="m_lsub">H₂O (물)</span></label>
+          <div class="labbar" id="m_subbar" role="tablist" aria-label="물질 선택" style="--n:4;margin:6px 0 0">
+            <button type="button" class="lchip active" data-sub="h2o">H₂O</button>
+            <button type="button" class="lchip" data-sub="co2">CO₂</button>
+            <button type="button" class="lchip" data-sub="ch4">CH₄</button>
+            <button type="button" class="lchip" data-sub="o2">O₂</button>
+          </div>
+        </div>
+        <div class="si">
+          <label>질량 m <span id="m_lmass">18 g</span></label>
+          <input id="m_rw" type="range" min="0" max="54" step="1" value="18">
+        </div>
+        <div class="note" id="m_note"></div>
       </div>
     </div>
   </section>
@@ -511,6 +573,62 @@ nav .tab:nth-child(4n+4):not(.active){border-color:var(--pastel-coral)}
           <label class="csi"><input type="checkbox" data-k="p_cs_15"><span>v-t 그래프의 기울기 = 가속도, 넓이 = 변위</span></label>
         </div>
       </div>
+      <!-- 6~12단원 1분 요약은 이 자리에 <div class="panel cs" id="cs6" data-unit="6단원"> 패널만 추가하면 필터에 자동으로 붙는다 -->
+      <div class="panel cs" id="cs4" data-unit="4단원">
+        <div class="csHead"><div class="csTitle">4단원 · 힘과 운동</div><span class="csCnt">0/5</span></div>
+        <ul class="csList">
+          <li><b>힘</b> 크기·방향·작용점(힘의 3요소) · 단위 <span class="csF">N</span> (1 N = 1 kg·m/s²)</li>
+          <li><b>알짜힘</b> 같은 방향은 더하기, 반대 방향은 빼기(큰 힘의 방향), 나란하지 않으면 평행사변형법 · <span class="csF">R = 2F cos(θ/2)</span></li>
+          <li><b>뉴턴의 운동 법칙</b> 제1법칙(관성) · 제2법칙 <span class="csF">F = ma</span> · 제3법칙(작용·반작용)</li>
+          <li><b>여러 가지 힘</b> 중력 <span class="csF">F = mg</span> · 탄성력 <span class="csF">F = kx</span> · 수직 항력 <span class="csF">N = mg</span></li>
+          <li><b>마찰력·장력</b> 정지 마찰력 = 외부힘 · 운동 마찰력은 수직 항력에 비례(일정) · 장력은 줄의 어느 점에서나 같음</li>
+        </ul>
+        <table class="cstable">
+          <thead><tr><th>힘</th><th>크기</th><th>방향 · 특징</th></tr></thead>
+          <tbody>
+            <tr><td>중력</td><td class="hl">F = mg</td><td>연직 아래 · 질량은 어디서나 같음</td></tr>
+            <tr><td>탄성력</td><td class="hl">F = kx</td><td>원래 모양으로 되돌아가려는 방향</td></tr>
+            <tr><td>수직 항력</td><td class="hl">N = mg</td><td>접촉면에 수직인 윗방향 (정지·등속)</td></tr>
+            <tr><td>마찰력</td><td>정지: 외력 / 운동: 비례</td><td>미끄러지려는 방향의 반대</td></tr>
+            <tr><td>장력</td><td>어느 점에서나 같음</td><td>줄이 물체를 끌어당기는 힘</td></tr>
+          </tbody>
+        </table>
+        <div class="csSub">시험 전 체크리스트</div>
+        <div class="csCheck">
+          <label class="csi"><input type="checkbox" data-k="p_cs_16"><span>힘의 3요소는 크기·방향·작용점, 단위는 N (1 N = 1 kg·m/s²)</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_17"><span>알짜힘이 0이면 정지 또는 등속 직선 운동, 0이 아니면 가속도 운동을 한다</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_18"><span>F = ma — 가속도는 알짜힘에 비례하고 질량에 반비례한다</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_19"><span>작용·반작용은 서로 다른 두 물체 사이의 힘(합성 불가) / 한 물체에 작용하면 힘의 평형</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_20"><span>중력 F = mg(달 g = 10/6) · 탄성력 F = kx(x는 m) · 정지 마찰력 = 외부힘 · 장력은 줄의 어느 점에서나 같다</span></label>
+        </div>
+      </div>
+      <div class="panel cs" id="cs5" data-unit="5단원">
+        <div class="csHead"><div class="csTitle">5단원 · 화학의 언어와 기본 법칙</div><span class="csCnt">0/5</span></div>
+        <ul class="csList">
+          <li><b>화학식 4종</b> 분자식 · 실험식(가장 간단한 정수비, C₆H₆ → CH) · 시성식(작용기) · 구조식(결합선 1개 = 전자쌍 1개)</li>
+          <li><b>원자량</b> ¹²C 원자 1개의 질량을 12로 정한 상대적 질량(단위 없음) · 평균 원자량 = Σ(질량수 × 존재비) ÷ 100 → Cl 35.5</li>
+          <li><b>화학식량</b> 분자량 = 원자량의 합 · <span class="csF">실험식량 × n = 분자량</span> · 몰질량 = 화학식량 + g/mol</li>
+          <li><b>몰</b> <span class="csF">1 mol = 6.02×10²³개</span> · 몰 수 = 질량 ÷ 몰질량 · 0°C, 1기압 기체 1몰 = 22.4 L</li>
+          <li><b>기본 법칙</b> 질량 보존 · 일정 성분비(화합물만) · 기체 반응의 법칙(부피비 정수비) → 아보가드로의 분자설·법칙으로 설명</li>
+        </ul>
+        <table class="cstable">
+          <thead><tr><th>법칙</th><th>내용</th><th>핵심</th></tr></thead>
+          <tbody>
+            <tr><td>질량 보존</td><td>반응 전후 질량의 합이 같음</td><td class="hl">원자의 종류·수 불변</td></tr>
+            <tr><td>일정 성분비</td><td>성분 원소의 질량비가 항상 일정</td><td class="hl">화합물에만 성립</td></tr>
+            <tr><td>기체 반응</td><td>기체 부피 사이에 일정한 정수비 (2 : 1 : 2)</td><td>온도·압력 일정</td></tr>
+            <tr><td>아보가드로</td><td>22.4 L 속에 6.02×10²³개 분자</td><td class="hl">부피비 = 몰비</td></tr>
+          </tbody>
+        </table>
+        <div class="csSub">시험 전 체크리스트</div>
+        <div class="csCheck">
+          <label class="csi"><input type="checkbox" data-k="p_cs_21"><span>실험식은 원자(이온) 수의 가장 간단한 정수비 — 금속·원자 결정·이온 결합 물질은 실험식으로만 나타낸다</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_22"><span>원자량·분자량·실험식량은 단위가 없고, 몰질량만 g/mol을 붙인다</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_23"><span>평균 원자량은 동위 원소 존재비의 가중 평균 (Cl 35×0.75 + 37×0.25 = 35.5)</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_24"><span>1몰 = 6.02×10²³개 · 몰 수 = 질량 ÷ 몰질량 · 0°C, 1기압 기체 1몰 = 22.4 L (종류 무관)</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_25"><span>질량 보존(원자 종류·수 불변) · 일정 성분비(화합물만) · 기체 반응의 법칙은 아보가드로의 분자설·법칙으로 설명</span></label>
+        </div>
+      </div>
     </div>
   </section>
   <p class="foot">프라임물화 학생·학부모 공유용 학습실</p>
@@ -529,7 +647,18 @@ const CARDS=[
   {id:'p3_1',tag:'3단원 · 여러 가지 운동',t:'자유 낙하 운동',p:'진공에서 깃털과 쇠구슬을 동시에 놓으면?',f:'v = gt &nbsp;·&nbsp; y = <span class="frac"><span class="num">1</span><span class="den">2</span></span>gt²',tip:'질량과 상관없이 똑같은 가속도 g = 10 m/s²로 떨어져 동시에 닿아요.'},
   {id:'p3_2',tag:'3단원 · 여러 가지 운동',t:'연직 위로 던진 물체',p:'최고점에 도달하는 시각과 높이는?',f:'t = <span class="frac"><span class="num">v₀</span><span class="den">g</span></span> &nbsp;·&nbsp; H = <span class="frac"><span class="num">v₀²</span><span class="den">2g</span></span>',tip:'올라갈 때와 내려올 때 시간과 속력이 대칭이에요. (g = 10 m/s²)'},
   {id:'p3_3',tag:'3단원 · 여러 가지 운동',t:'등가속도 직선 운동',p:'시간 t를 모를 때 쓰는 식은?',f:'v = v₀ + at &nbsp;·&nbsp; 2aΔx = v² − v₀²',tip:'자유 낙하·연직 상방 운동도 모두 가속도가 일정한 등가속도 직선 운동이에요.'},
-  {id:'p3_4',tag:'3단원 · 여러 가지 운동',t:'v-t 그래프 해석',p:'v-t 그래프의 기울기와 넓이는?',f:'기울기 = 가속도 &nbsp;·&nbsp; 넓이 = 변위',tip:'연직 상방 운동의 v-t 그래프는 기울기 −g(g = 10 m/s²)인 직선! t축 위 넓이는 올라간 높이, 아래 넓이는 내려온 높이예요.'}
+  {id:'p3_4',tag:'3단원 · 여러 가지 운동',t:'v-t 그래프 해석',p:'v-t 그래프의 기울기와 넓이는?',f:'기울기 = 가속도 &nbsp;·&nbsp; 넓이 = 변위',tip:'연직 상방 운동의 v-t 그래프는 기울기 −g(g = 10 m/s²)인 직선! t축 위 넓이는 올라간 높이, 아래 넓이는 내려온 높이예요.'},
+  /* ===== 4단원 · 힘과 운동 (핵심공식 카드 7포인트를 4장으로 묶음) ===== */
+  {id:'p4_1',tag:'4단원 · 힘과 운동',t:'힘의 합성 (알짜힘)',p:'두 힘이 나란하지 않을 때 알짜힘은 어떻게 구할까?',f:'F = F₁ + F₂ &nbsp;·&nbsp; F = F₁ − F₂ &nbsp;·&nbsp; R = 2F cos(θ/2)',tip:'힘의 3요소 = 크기·방향·작용점 (1 N = 1 kg·m/s²). 나란하지 않으면 평행사변형의 대각선이 알짜힘! 크기가 같은 두 힘은 각이 120°일 때 합력이 F예요.'},
+  {id:'p4_2',tag:'4단원 · 힘과 운동',t:'뉴턴의 운동 법칙',p:'관성 · 가속도 · 작용·반작용을 한 줄로 정리하면?',f:'F = ma &nbsp;·&nbsp; 알짜힘 0 → 정지 / 등속 직선',tip:'제1법칙(관성): 알짜힘이 0이면 운동 상태가 변하지 않아요. 제3법칙(작용·반작용): 서로 다른 두 물체 사이에서 크기 같고 방향 반대, 동시에! 한 물체에 작용하면 힘의 평형이에요.'},
+  {id:'p4_3',tag:'4단원 · 힘과 운동',t:'중력과 무게',p:'지구와 달에서 질량과 무게는 각각 어떻게 될까?',f:'F = mg &nbsp;·&nbsp; F = G <span class="frac"><span class="num">m₁m₂</span><span class="den">r²</span></span>',tip:'질량은 어디서나 같고, 무게만 장소에 따라 달라요. 달 표면 g = 10/6 m/s² → 12 kg의 무게는 20 N! 중력은 거리의 제곱에 반비례해요.'},
+  {id:'p4_4',tag:'4단원 · 힘과 운동',t:'탄성력 · 수직 항력 · 마찰력 · 장력',p:'용수철, 책상 위 물체, 마찰, 줄의 힘의 크기는?',f:'F = kx &nbsp;·&nbsp; N = mg &nbsp;·&nbsp; 정지 마찰력 = 외부힘',tip:'훅의 법칙에서 x는 m 단위! 수직 항력은 정지·등속일 때 mg, 위에서 F를 누르면 mg + F. 운동 마찰력은 수직 항력에 비례해 일정하고, 장력은 줄의 어느 점에서나 같아요.'},
+  /* ===== 5단원 · 화학의 언어와 기본 법칙 (핵심공식 카드 7포인트를 4장으로 묶음) ===== */
+  {id:'p5_1',tag:'5단원 · 화학의 언어와 기본 법칙',t:'화학식 4종',p:'분자식 · 실험식 · 시성식 · 구조식은 어떻게 다를까?',f:'C₆H₁₂O₆ 분자식 &nbsp;·&nbsp; C₆H₆ → CH 실험식',tip:'실험식은 원자 수를 가장 간단한 정수비로! 금속(Cu)·원자 결정(C, SiO₂)·이온 결합 물질(NaCl)은 실험식으로만 나타내요. 구조식의 공유 결합선 1개 = 전자쌍 1개.'},
+  {id:'p5_2',tag:'5단원 · 화학의 언어와 기본 법칙',t:'원자량 · 분자량 · 실험식량',p:'상대적 질량인 원자량과 분자량은 어떻게 구할까?',f:'분자량 = 원자량의 합 &nbsp;·&nbsp; 실험식량 × n = 분자량',tip:'¹²C 원자 1개의 질량을 12로 정한 상대적 질량 → 단위 없음! 평균 원자량 = Σ(질량수 × 존재비) ÷ 100 → Cl 35×0.75 + 37×0.25 = 35.5.'},
+  {id:'p5_3',tag:'5단원 · 화학의 언어와 기본 법칙',t:'몰과 아보가드로수',p:'1몰에는 몇 개가 들어 있고, 몰 수는 어떻게 구할까?',f:'1 mol = 6.02×10²³개 &nbsp;·&nbsp; 몰 수 = <span class="frac"><span class="num">질량(g)</span><span class="den">몰질량(g/mol)</span></span>',tip:'몰질량은 화학식량에 g/mol을 붙인 값! "산소 원자 32 g"은 2몰, "산소 분자(O₂) 32 g"은 1몰이에요.'},
+  {id:'p5_4',tag:'5단원 · 화학의 언어와 기본 법칙',t:'기체의 부피와 화학의 기본 법칙',p:'0°C, 1기압에서 기체 1몰의 부피와 기본 법칙은?',f:'1 mol = 22.4 L &nbsp;·&nbsp; 부피비 = 분자 수 비 = 몰비',tip:'질량 보존(원자의 종류·수 불변) · 일정 성분비(화합물만) · 기체 반응의 법칙(부피비 정수비)은 아보가드로의 분자설·법칙으로 설명해요!'}
+  /* 6~12단원 공식 카드는 여기에 {id:'p6_1',tag:'6단원 · ...',t:'',p:'',f:'',tip:''} 형식으로 이어 붙인다 */
 ];
 const QUIZ=[
   {tag:'1단원',type:'ox',q:'동위원소는 양성자 수는 같고 중성자 수가 달라 질량수가 다른 원자들이다.',a:'O',e:'양성자 수가 같아 원자번호와 화학적 성질이 같아요.'},
@@ -543,7 +672,18 @@ const QUIZ=[
   {tag:'3단원',type:'ox',q:'공기 저항이 없을 때, 수평으로 던진 공과 자유 낙하시킨 공은 동시에 바닥에 닿는다.',a:'O',e:'연직 방향으로는 둘 다 자유 낙하 운동이라 시간이 같아요!'},
   {tag:'3단원',type:'mc',q:'자유 낙하하는 물체가 3초 후 가지는 속력은? (g=10)',o:['10 m/s','20 m/s','30 m/s','45 m/s'],a:2,e:'v = gt = 10 × 3 = 30 m/s예요.'},
   {tag:'3단원',type:'mc',q:'자유 낙하하는 물체가 2초 동안 떨어진 거리는? (g=10, v₀=0)',o:['10 m','20 m','30 m','40 m'],a:1,e:'h = ½gt² = ½ × 10 × 2² = 20 m예요.'},
-  {tag:'3단원',type:'ox',q:'연직 위로 던진 공은 최고점에서 잠깐 멈추므로 가속도도 0이 된다.',a:'X',e:'최고점에서 속도는 0이지만 중력 가속도 g = 10 m/s²는 계속 아래로 작용해요.'}
+  {tag:'3단원',type:'ox',q:'연직 위로 던진 공은 최고점에서 잠깐 멈추므로 가속도도 0이 된다.',a:'X',e:'최고점에서 속도는 0이지만 중력 가속도 g = 10 m/s²는 계속 아래로 작용해요.'},
+  /* ===== 4단원 · 힘과 운동 (O/X 2 + 5지선다 2) ===== */
+  {tag:'4단원',type:'ox',q:'지구가 사과를 당기는 힘과 책상이 사과를 떠받치는 힘은 작용·반작용 관계이다.',a:'X',e:'두 힘은 모두 사과 한 물체에 작용하므로 힘의 평형이에요. 작용·반작용은 지구↔사과, 책상↔사과처럼 서로 다른 두 물체 사이의 힘이에요.'},
+  {tag:'4단원',type:'ox',q:'버스가 갑자기 출발하면 승객은 관성 때문에 진행 방향의 반대로 넘어진다.',a:'O',e:'승객은 관성으로 그 자리에 남으려 하므로 버스가 나아가는 방향의 반대로 넘어져요.'},
+  {tag:'4단원',type:'mc',q:'마찰이 없는 수평면에서 질량 2 kg인 물체에 6 N의 알짜힘이 작용할 때 가속도는?',o:['2 m/s²','3 m/s²','4 m/s²','12 m/s²'],a:1,e:'a = F ÷ m = 6 ÷ 2 = 3 m/s²이에요.'},
+  {tag:'4단원',type:'mc',q:'지구에서 질량 12 kg인 물체를 달 표면(g = 10/6 m/s²)으로 가져갔을 때 질량과 무게는?',o:['2 kg, 20 N','12 kg, 20 N','12 kg, 120 N','72 kg, 20 N'],a:1,e:'질량은 어디서나 12 kg 그대로, 무게 = mg = 12 × 10/6 = 20 N이에요.'},
+  /* ===== 5단원 · 화학의 언어와 기본 법칙 (O/X 2 + 5지선다 2) ===== */
+  {tag:'5단원',type:'ox',q:'에타인(C₂H₂)의 실험식은 C₂H₂이다.',a:'X',e:'원자 수비 1 : 1로 가장 간단히 줄인 CH가 실험식이에요.'},
+  {tag:'5단원',type:'ox',q:'설탕물에도 일정 성분비의 법칙이 성립한다.',a:'X',e:'일정 성분비의 법칙은 화합물에만 성립해요. 설탕물은 혼합물이라 성분비가 일정하지 않아요.'},
+  {tag:'5단원',type:'mc',q:'염소는 ³⁵Cl(75%)과 ³⁷Cl(25%)로 이루어져 있다. 염소의 평균 원자량은?',o:['35','35.5','36','37'],a:1,e:'35 × 0.75 + 37 × 0.25 = 35.5예요.'},
+  {tag:'5단원',type:'mc',q:'0°C, 1기압에서 CO₂ 22 g이 차지하는 부피는? (CO₂의 몰질량 = 44 g/mol)',o:['5.6 L','11.2 L','22.4 L','44.8 L'],a:1,e:'22 g ÷ 44 g/mol = 0.5몰 → 0.5 × 22.4 = 11.2 L예요.'}
+  /* 6~12단원 퀴즈는 여기에 {tag:'6단원',type:'ox'|'mc',q:'',o:[],a:0,e:''} 형식으로 이어 붙인다 */
 ];
 const kGet=id=>{try{return localStorage.getItem('p_k_'+id)==='1'}catch(e){return false}};
 const kSet=(id,v)=>{try{v?localStorage.setItem('p_k_'+id,'1'):localStorage.removeItem('p_k_'+id)}catch(e){}};
@@ -824,9 +964,12 @@ document.querySelectorAll('#k_statebar .lchip').forEach(b=>b.onclick=()=>{
 });
 let curLab='3';
 function labRefresh(){
-  if(curLab==='3'){stopCondAnim();draw();}
-  else if(curLab==='1'){stopCondAnim();drawBohr();}
-  else{initCond();drawCond();startCondAnim();}
+  if(curLab==='3'){stopCondAnim();stopForceAnim();stopMolAnim();draw();}
+  else if(curLab==='1'){stopCondAnim();stopForceAnim();stopMolAnim();drawBohr();}
+  else if(curLab==='2'){stopForceAnim();stopMolAnim();initCond();drawCond();startCondAnim();}
+  else if(curLab==='4'){stopCondAnim();stopMolAnim();fT0=performance.now();forceUpdate();if(fMode==='ma')startForceAnim();}
+  else if(curLab==='5'){stopCondAnim();stopForceAnim();molUpdate();startMolAnim();}
+  else{stopCondAnim();draw();}
 }
 document.querySelectorAll('#lfbar .lchip').forEach(b=>b.onclick=()=>{
   curLab=b.dataset.lab;
@@ -836,17 +979,337 @@ document.querySelectorAll('#lfbar .lchip').forEach(b=>b.onclick=()=>{
 });
 drawBohr();initCond();drawCond();
 
-// Unit filters (auto-derived from tag prefix like '1단원')
+/* ===== 실험실 4단원: F = ma · 무게 · 탄성력 실험실 ===== */
+const fv=document.getElementById('fv'),fx=fv.getContext('2d');
+const fRm=document.getElementById('f_rm'),fRf=document.getElementById('f_rf'),fRk=document.getElementById('f_rk'),fRx=document.getElementById('f_rx');
+let fMode='ma',fT0=performance.now(),forceAnim=null;
+const fmt4=(x,d=2)=>String(+Number(x).toFixed(d));
+function fSetText(id,txt){document.getElementById(id).textContent=txt;}
+function fArrow(c,x1,y1,x2,y2,col,w){
+  c.strokeStyle=col;c.fillStyle=col;c.lineWidth=w;c.lineCap='round';
+  c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();
+  const an=Math.atan2(y2-y1,x2-x1),h=w*2.6+8;
+  c.beginPath();c.moveTo(x2,y2);
+  c.lineTo(x2-h*Math.cos(an-0.42),y2-h*Math.sin(an-0.42));
+  c.lineTo(x2-h*Math.cos(an+0.42),y2-h*Math.sin(an+0.42));
+  c.closePath();c.fill();
+}
+function forceTime(){const T=3;return ((performance.now()-fT0)/1000%T+T)%T;}
+function forceInfo(){
+  const fm=+fRm.value,fF=+fRf.value,fk=+fRk.value,fxcm=+fRx.value;
+  fSetText('f_lm',fm+' kg');fSetText('f_lf',fF+' N');fSetText('f_lk',fk+' N/m');fSetText('f_lx',fxcm+' cm ('+fmt4(fxcm/100,2)+' m)');
+  const show=(id,on)=>{document.getElementById(id).style.display=on?'':'none';};
+  show('f_mrow',fMode!=='sp');show('f_frow',fMode==='ma');show('f_krow',fMode==='sp');show('f_xrow',fMode==='sp');
+  const note=document.getElementById('f_note');
+  if(fMode==='ma'){
+    const a=fF/fm;
+    fSetText('f_lmode','F = ma (가속도)');
+    fSetText('f_l1','알짜힘 F');fSetText('f_s1',fF+' N');
+    fSetText('f_l2','질량 m');fSetText('f_s2',fm+' kg');
+    fSetText('f_l3','가속도 a = F ÷ m');fSetText('f_s3',fmt4(a,2)+' m/s²');
+    note.innerHTML='<strong>F = ma:</strong> a = F ÷ m = '+fF+' ÷ '+fm+' = '+fmt4(a,2)+' m/s². '+(fF===0?'알짜힘이 0이면 가속도도 0 → 정지(또는 등속 직선 운동)를 유지해요!':'알짜힘이 일정하면 속도가 매초 '+fmt4(a,2)+' m/s씩 일정하게 변해요(v = at).')+' 질량 '+fm+' kg인 물체의 무게는 W = mg = '+(fm*10)+' N (g = 10 m/s²).';
+  }else if(fMode==='wt'){
+    const we=fm*10,wm=fm*10/6;
+    fSetText('f_lmode','무게 F = mg (지구·달)');
+    fSetText('f_l1','질량 m (어디서나 같음)');fSetText('f_s1',fm+' kg');
+    fSetText('f_l2','지구에서 무게 (g = 10 m/s²)');fSetText('f_s2',fmt4(we,1)+' N');
+    fSetText('f_l3','달에서 무게 (g = 10/6 m/s²)');fSetText('f_s3',fmt4(wm,1)+' N');
+    fSetText('f_l4','지구 무게 ÷ 달 무게');fSetText('f_s4','6배');
+    note.innerHTML='<strong>F = mg:</strong> 질량은 장소가 달라져도 '+fm+' kg 그대로! 무게는 중력 가속도에 비례하므로 지구에서 '+fmt4(we,1)+' N, 달에서 '+fmt4(wm,1)+' N (달 표면 g = 10/6 m/s², 지구의 1/6)이에요.';
+  }else{
+    const xm=fxcm/100,F=fk*xm;
+    fSetText('f_lmode','탄성력 F = kx (훅의 법칙)');
+    fSetText('f_l1','용수철 상수 k');fSetText('f_s1',fk+' N/m');
+    fSetText('f_l2','늘어난 길이 x (m 단위!)');fSetText('f_s2',fmt4(xm,2)+' m');
+    fSetText('f_l3','탄성력 F = kx');fSetText('f_s3',fmt4(F,1)+' N');
+    fSetText('f_l4','탄성력 방향');fSetText('f_s4','← 원래 모양으로');
+    note.innerHTML='<strong>F = kx (훅의 법칙):</strong> x는 반드시 m 단위! '+fk+' N/m × '+fmt4(xm,2)+' m = '+fmt4(F,1)+' N. 용수철이 늘어나면 원래 모양으로 되돌아가려는 방향(←)으로 탄성력이 작용해요.';
+  }
+}
+function drawForce(t){
+  const c=fx,W=fv.width,H=fv.height;
+  c.clearRect(0,0,W,H);c.fillStyle='#FBF8FF';c.fillRect(0,0,W,H);
+  const fm=+fRm.value,fF=+fRf.value,fk=+fRk.value,fxcm=+fRx.value;
+  if(fMode==='ma'){
+    const a=fF/fm,T=3,tt=(t==null?0:t),gy=292;
+    fSetText('f_l4','지금 속도 v = at ('+tt.toFixed(1)+' s)');
+    fSetText('f_s4',fmt4(a*tt,2)+' m/s');
+    c.strokeStyle='#4E4370';c.lineWidth=3;c.beginPath();c.moveTo(24,gy);c.lineTo(500,gy);c.stroke();
+    c.strokeStyle='rgba(78,67,112,.35)';c.lineWidth=1.5;
+    for(let x=40;x<496;x+=18){c.beginPath();c.moveTo(x,gy);c.lineTo(x-9,gy+11);c.stroke();}
+    const bw=52+fm*3.2,bh=46,top=gy-10-bh;
+    const x0=58,x1=470-bw;
+    const prog=fF>0?(tt/T)*(tt/T):0;
+    const bx=x0+(x1-x0)*prog;
+    c.fillStyle='#EDE5FC';c.strokeStyle='#6D3FE0';c.lineWidth=2.5;
+    c.beginPath();c.roundRect(bx,top,bw,bh,9);c.fill();c.stroke();
+    c.fillStyle='#261C3B';c.font='bold 17px Pretendard,sans-serif';c.textAlign='center';
+    c.fillText('m = '+fm+' kg',bx+bw/2,top+bh/2+6);
+    [bx+14,bx+bw-14].forEach(wx=>{
+      c.fillStyle='#4E4370';c.beginPath();c.arc(wx,gy-9,9,0,6.283);c.fill();
+      c.fillStyle='#FBF8FF';c.beginPath();c.arc(wx,gy-9,3.5,0,6.283);c.fill();
+    });
+    if(fF>0){
+      const fl=18+(fF/30)*84;
+      fArrow(c,bx+bw+6,top+bh/2,bx+bw+6+fl,top+bh/2,'#6D3FE0',5);
+      c.fillStyle='#5B32C9';c.font='bold 19px Pretendard,sans-serif';c.textAlign='left';
+      c.fillText('F = '+fF+' N',bx+bw+10,top+bh/2-14);
+    }
+    if(a>0&&tt>0.02){
+      const vl=12+(tt/T)*88,ay=top-24;
+      fArrow(c,bx+bw/2,ay,bx+bw/2+vl,ay,'#0A766C',5);
+      c.fillStyle='#0A766C';c.font='bold 19px Pretendard,sans-serif';c.textAlign='left';
+      c.fillText('v = '+fmt4(a*tt,2)+' m/s',bx+bw/2+8,ay-12);
+    }else{
+      c.fillStyle='#675D82';c.font='bold 17px Pretendard,sans-serif';c.textAlign='left';
+      c.fillText(fF===0?'F = 0 → 정지 (관성)':'v = 0 m/s',bx+bw/2,top-30);
+    }
+    const gx0=596,gx1=742,gyt=64,gyb=286,vmax=Math.max(a*3,1e-9);
+    c.strokeStyle='#4E4370';c.lineWidth=2.5;
+    c.beginPath();c.moveTo(gx0,gyb);c.lineTo(gx1+8,gyb);c.moveTo(gx0,gyb);c.lineTo(gx0,gyt-8);c.stroke();
+    c.fillStyle='#5D5275';c.font='15px Pretendard,sans-serif';c.textAlign='right';
+    c.fillText(fmt4(vmax,2)+' m/s',gx0-8,gyt+4);c.fillText('0',gx0-8,gyb+4);
+    c.textAlign='center';
+    for(let s=0;s<=3;s++)c.fillText(s+'s',gx0+(s/3)*(gx1-gx0),gyb+20);
+    if(a>0){
+      const px=gx0+(tt/3)*(gx1-gx0),py=gyb-(tt/3)*(gyb-gyt);
+      c.fillStyle='rgba(13,127,114,.16)';c.beginPath();c.moveTo(gx0,gyb);c.lineTo(px,py);c.lineTo(px,gyb);c.closePath();c.fill();
+      c.strokeStyle='#6D3FE0';c.lineWidth=4;c.beginPath();c.moveTo(gx0,gyb);c.lineTo(gx1,gyt);c.stroke();
+      c.fillStyle='#0A766C';c.strokeStyle='#FFFFFF';c.lineWidth=2.5;c.beginPath();c.arc(px,py,7,0,6.283);c.fill();c.stroke();
+    }else{
+      c.strokeStyle='#6D3FE0';c.lineWidth=4;c.beginPath();c.moveTo(gx0,gyb);c.lineTo(gx1,gyb);c.stroke();
+      c.fillStyle='#0A766C';c.beginPath();c.arc(gx0,gyb,7,0,6.283);c.fill();
+    }
+    c.fillStyle='#5B32C9';c.font='bold 15px Pretendard,sans-serif';c.textAlign='center';
+    c.fillText('v-t 그래프 (기울기 = a)',(gx0+gx1)/2,gyt-24);
+    c.fillStyle='#261C3B';c.font='bold 20px Pretendard,sans-serif';c.textAlign='left';
+    c.fillText('F = ma · 마찰 없는 수평면',24,30);
+  }else if(fMode==='wt'){
+    const we=fm*10,wm=fm*10/6;
+    const drawPlanet=(cx,kind)=>{
+      c.beginPath();c.arc(cx,150,112,0,6.283);
+      c.fillStyle=kind==='earth'?'#BFE3F7':'#D6D2E6';c.fill();
+      c.strokeStyle=kind==='earth'?'#4E8FB8':'#7C7694';c.lineWidth=2.5;c.stroke();
+      if(kind==='earth'){
+        c.fillStyle='#9AD6A8';
+        [[cx-42,118,30,20],[cx+30,105,26,18],[cx+8,168,34,16]].forEach(b=>{c.beginPath();c.ellipse(b[0],b[1],b[2],b[3],0.3,0,6.283);c.fill();});
+      }else{
+        c.fillStyle='#B4AECF';
+        [[cx-40,110,14],[cx+30,132,10],[cx-8,176,16],[cx+46,182,8]].forEach(k=>{c.beginPath();c.arc(k[0],k[1],k[2],0,6.283);c.fill();});
+      }
+      c.strokeStyle='#3F3460';c.lineWidth=3;c.beginPath();c.moveTo(cx-140,250);c.lineTo(cx+140,250);c.stroke();
+      c.strokeStyle='rgba(78,67,112,.35)';c.lineWidth=1.5;
+      for(let x=cx-130;x<cx+138;x+=18){c.beginPath();c.moveTo(x,250);c.lineTo(x-9,261);c.stroke();}
+      const bw=70+fm*2,hgt=44,bx=cx-bw/2,top=250-10-hgt;
+      c.fillStyle='#EDE5FC';c.strokeStyle='#6D3FE0';c.lineWidth=2.5;
+      c.beginPath();c.roundRect(bx,top,bw,hgt,8);c.fill();c.stroke();
+      c.fillStyle='#261C3B';c.font='bold 16px Pretendard,sans-serif';c.textAlign='center';
+      c.fillText('m = '+fm+' kg',cx,top+hgt/2+5);
+      const w=kind==='earth'?we:wm,len=18+(w/200)*72;
+      fArrow(c,cx,top-12,cx,250+len,'#BE3B57',5);
+      c.fillStyle='#BE3B57';c.font='bold 19px Pretendard,sans-serif';c.textAlign='left';
+      c.fillText('W = '+fmt4(w,1)+' N',cx+14,250+len-6);
+      c.fillStyle=kind==='earth'?'#0A766C':'#5B32C9';c.font='bold 22px "Jua",Pretendard,sans-serif';c.textAlign='center';
+      c.fillText(kind==='earth'?'지구 · g = 10 m/s²':'달 · g = 10/6 m/s²',cx,34);
+    };
+    drawPlanet(190,'earth');drawPlanet(570,'moon');
+    c.fillStyle='#675D82';c.font='15px Pretendard,sans-serif';c.textAlign='center';
+    c.fillText('질량은 어디서나 같고, 무게만 장소에 따라 달라요 (질량 ≠ 무게)',380,352);
+  }else{
+    const xm=fxcm/100,F=fk*xm;
+    const gy=288,xnat=182,xx=xnat+(xm/0.5)*170,bw=86,bh=52,top=gy-8-bh;
+    c.fillStyle='#D9D2EC';c.strokeStyle='#4E4370';c.lineWidth=2.5;
+    c.fillRect(44,76,20,212);c.strokeRect(44,76,20,212);
+    c.strokeStyle='rgba(78,67,112,.45)';c.lineWidth=1.5;
+    for(let y=88;y<288;y+=16){c.beginPath();c.moveTo(44,y);c.lineTo(30,y+12);c.stroke();}
+    c.strokeStyle='#3F3460';c.lineWidth=3;c.beginPath();c.moveTo(24,gy);c.lineTo(520,gy);c.stroke();
+    c.strokeStyle='rgba(78,67,112,.35)';c.lineWidth=1.5;
+    for(let x=40;x<516;x+=18){c.beginPath();c.moveTo(x,gy);c.lineTo(x-9,gy+11);c.stroke();}
+    c.setLineDash([6,5]);c.strokeStyle='rgba(78,67,112,.5)';c.lineWidth=1.5;
+    c.beginPath();c.moveTo(xnat,150);c.lineTo(xnat,gy-4);c.stroke();c.setLineDash([]);
+    c.fillStyle='#675D82';c.font='bold 14px Pretendard,sans-serif';c.textAlign='center';
+    c.fillText('원래 길이 (x = 0)',xnat,142);
+    const sy=top+bh/2,sx0=64,sx1=xx,seg=12;
+    c.strokeStyle='#0A766C';c.lineWidth=4;c.lineJoin='round';c.lineCap='round';
+    c.beginPath();c.moveTo(sx0,sy);
+    const lead=14,span=sx1-sx0-lead*2,step=span/seg;
+    for(let i=0;i<seg;i++){const px=sx0+lead+step*(i+0.5);c.lineTo(px,sy+(i%2?-16:16));}
+    c.lineTo(sx1,sy);c.stroke();
+    c.fillStyle='#EDE5FC';c.strokeStyle='#6D3FE0';c.lineWidth=2.5;
+    c.beginPath();c.roundRect(xx,top,bw,bh,9);c.fill();c.stroke();
+    c.fillStyle='#261C3B';c.font='bold 17px Pretendard,sans-serif';c.textAlign='center';
+    c.fillText('물체',xx+bw/2,top+bh/2+6);
+    if(F>0){
+      const fl=14+(F/50)*118;
+      fArrow(c,xx,sy,xx-fl,sy,'#6D3FE0',5);
+      c.fillStyle='#5B32C9';c.font='bold 19px Pretendard,sans-serif';c.textAlign='center';
+      c.fillText('F = '+fmt4(F,1)+' N',xx-fl/2,top-12);
+    }else{
+      c.fillStyle='#675D82';c.font='bold 17px Pretendard,sans-serif';c.textAlign='center';
+      c.fillText('x = 0 → 탄성력 0 N',xx+bw/2,top-12);
+    }
+    c.strokeStyle='#4E4370';c.lineWidth=2;c.beginPath();c.moveTo(xnat,314);c.lineTo(xnat+170,314);c.stroke();
+    for(let k=0;k<=5;k++){
+      const tx=xnat+k*34;c.beginPath();c.moveTo(tx,306);c.lineTo(tx,322);c.stroke();
+      c.fillStyle='#5D5275';c.font='14px Pretendard,sans-serif';c.textAlign='center';
+      c.fillText(k===0?'0':(k===5?(k*0.1).toFixed(1)+' m':(k*0.1).toFixed(1)),tx,338);
+    }
+    c.strokeStyle='#0D7F72';c.lineWidth=4;c.beginPath();c.moveTo(xx,302);c.lineTo(xx,326);c.stroke();
+    c.fillStyle='#261C3B';c.font='bold 20px Pretendard,sans-serif';c.textAlign='left';
+    c.fillText('F = kx (훅의 법칙) · x는 m 단위!',24,30);
+    c.fillStyle='#5B32C9';c.font='bold 17px Pretendard,sans-serif';c.textAlign='right';
+    c.fillText('늘어난 길이 x = '+fmt4(xm,2)+' m ('+fxcm+' cm)',738,30);
+  }
+}
+function forceUpdate(){forceInfo();drawForce(fMode==='ma'?forceTime():0);}
+function forceLoop(){
+  if(curLab!=='4'||fMode!=='ma'||!document.getElementById('t-lab').classList.contains('active')){forceAnim=null;return;}
+  drawForce(forceTime());
+  forceAnim=requestAnimationFrame(forceLoop);
+}
+function startForceAnim(){if(forceAnim==null)forceAnim=requestAnimationFrame(forceLoop);}
+function stopForceAnim(){if(forceAnim!=null){cancelAnimationFrame(forceAnim);forceAnim=null;}}
+document.querySelectorAll('#f_modebar .lchip').forEach(b=>b.onclick=()=>{
+  fMode=b.dataset.mode;
+  document.querySelectorAll('#f_modebar .lchip').forEach(x=>x.classList.toggle('active',x===b));
+  fT0=performance.now();
+  if(fMode==='ma'&&curLab==='4'&&document.getElementById('t-lab').classList.contains('active'))startForceAnim();else stopForceAnim();
+  forceUpdate();
+});
+[fRm,fRf,fRk,fRx].forEach(r=>r.oninput=()=>forceUpdate());
+
+/* ===== 실험실 5단원: 몰 · 기체 부피 · 아보가드로 수 변환기 ===== */
+const MOL={
+  h2o:{f:'H₂O',name:'물',M:18,atoms:'H 2개 + O 1개',natoms:3},
+  co2:{f:'CO₂',name:'이산화 탄소',M:44,atoms:'C 1개 + O 2개',natoms:3},
+  ch4:{f:'CH₄',name:'메테인',M:16,atoms:'C 1개 + H 4개',natoms:5},
+  o2:{f:'O₂',name:'산소',M:32,atoms:'O 2개',natoms:2}
+};
+const NA=6.02e23,VM=22.4;
+const mv=document.getElementById('mv'),mx=mv.getContext('2d');
+const mRw=document.getElementById('m_rw');
+let mSub='h2o',molAnim=null;
+const molPh=Array.from({length:72},(_,i)=>[i*1.7,i*0.9]);
+function sciHtml(x){
+  if(!(x>0))return '0 개';
+  let e=Math.floor(Math.log10(x)),m=x/Math.pow(10,e),s=m.toFixed(2);
+  if(+s>=10){s='1.00';e+=1;}
+  return s+'×10<sup>'+e+'</sup> 개';
+}
+function molStats(){
+  const sub=MOL[mSub],mass=+mRw.value,M=sub.M,n=mass/M;
+  fSetText('m_lsub',sub.f+' ('+sub.name+')');
+  fSetText('m_lmass',mass+' g');
+  fSetText('m_s1',fmt4(n,2)+' mol');
+  document.getElementById('m_s2').innerHTML=sciHtml(n*NA);
+  fSetText('m_s3',fmt4(n*VM,2)+' L');
+  fSetText('m_s4',mass+' g ÷ '+M+' g/mol');
+  let note='<strong>'+sub.f+' ('+sub.name+') · '+mass+' g:</strong> 몰 수 = 질량 ÷ 몰질량 = '+mass+' g ÷ '+M+' g/mol = '+fmt4(n,2)+' mol → 분자 수 = '+fmt4(n,2)+' × 6.02×10²³개, 0°C·1기압 기체 부피 = '+fmt4(n,2)+' × 22.4 L = '+fmt4(n*VM,2)+' L. ';
+  note+='원자 수 = '+fmt4(n*sub.natoms,2)+' mol × 6.02×10²³개 = '+sciHtml(n*sub.natoms*NA)+' ('+sub.f+' 1분자는 원자 '+sub.natoms+'개: '+sub.atoms+'). ';
+  note+='질량 보존: 아무리 나누어도 원자의 종류·수는 변하지 않아요!';
+  if(mSub==='h2o')note+=' 참고: H₂O는 0°C·1기압에서 고체(얼음)라 기체가 아니에요 — 기체 부피는 “기체 상태일 때” 기준 값이에요.';
+  document.getElementById('m_note').innerHTML=note;
+}
+function drawMol(){
+  const c=mx,W=mv.width,H=mv.height;
+  const sub=MOL[mSub],mass=+mRw.value,M=sub.M,n=mass/M,t=performance.now()/1000;
+  c.clearRect(0,0,W,H);c.fillStyle='#FBF8FF';c.fillRect(0,0,W,H);
+  const atom=(x,y,r,fill,stroke,label)=>{
+    c.beginPath();c.arc(x,y,r,0,6.283);c.fillStyle=fill;c.fill();c.strokeStyle=stroke;c.lineWidth=2.5;c.stroke();
+    c.fillStyle='#FFFFFF';c.font='bold '+Math.round(r*0.72)+'px Pretendard,sans-serif';c.textAlign='center';c.fillText(label,x,y+r*0.26);
+  };
+  const bond=(x1,y1,x2,y2)=>{c.strokeStyle='#4E4370';c.lineWidth=7;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();};
+  const cxM=185,cyM=110;
+  if(mSub==='h2o'){
+    bond(cxM,cyM,cxM-52,cyM+42);bond(cxM,cyM,cxM+52,cyM+42);
+    atom(cxM-52,cyM+42,20,'#A9D6F5','#3B6E96','H');atom(cxM+52,cyM+42,20,'#A9D6F5','#3B6E96','H');
+    atom(cxM,cyM,32,'#F08A74','#8C3F2C','O');
+  }else if(mSub==='co2'){
+    bond(cxM,cyM,cxM-72,cyM);bond(cxM,cyM,cxM+72,cyM);
+    atom(cxM-72,cyM,28,'#F08A74','#8C3F2C','O');atom(cxM+72,cyM,28,'#F08A74','#8C3F2C','O');
+    atom(cxM,cyM,30,'#7C7694','#3E3A52','C');
+  }else if(mSub==='ch4'){
+    bond(cxM,cyM,cxM,cyM-64);bond(cxM,cyM,cxM,cyM+64);bond(cxM,cyM,cxM-64,cyM);bond(cxM,cyM,cxM+64,cyM);
+    [[0,-64],[0,64],[-64,0],[64,0]].forEach(p=>atom(cxM+p[0],cyM+p[1],18,'#A9D6F5','#3B6E96','H'));
+    atom(cxM,cyM,30,'#7C7694','#3E3A52','C');
+  }else{
+    bond(cxM-36,cyM,cxM+36,cyM);
+    atom(cxM-38,cyM,30,'#F08A74','#8C3F2C','O');atom(cxM+38,cyM,30,'#F08A74','#8C3F2C','O');
+  }
+  c.textAlign='center';
+  c.fillStyle='#5B32C9';c.font='bold 46px "Jua",Pretendard,sans-serif';c.fillText(sub.f,185,248);
+  c.fillStyle='#261C3B';c.font='bold 24px Pretendard,sans-serif';c.fillText(sub.name,185,282);
+  c.fillStyle='#0A766C';c.font='bold 20px Pretendard,sans-serif';c.fillText('몰질량 = '+M+' g/mol',185,314);
+  c.fillStyle='#544970';c.font='17px Pretendard,sans-serif';c.fillText('1분자 = 원자 '+sub.natoms+'개 ('+sub.atoms+')',185,344);
+  c.fillStyle='#BE3B57';c.font='bold 17px Pretendard,sans-serif';c.fillText('질량 보존: 원자의 종류·수 불변',185,372);
+  c.fillStyle='#544970';c.font='15px Pretendard,sans-serif';c.fillText('→ 반응 전후 질량의 합은 항상 같아요',185,394);
+  const bx0=462,bx1=664,by0=84,by1=344,bh=260;
+  c.fillStyle='#FFFFFF';c.strokeStyle='#4E4370';c.lineWidth=3;
+  c.beginPath();c.roundRect(bx0,by0,bx1-bx0,bh,12);c.fill();c.stroke();
+  const fillH=Math.max(0,Math.min(1,n/3))*bh;
+  if(fillH>2){
+    c.save();c.beginPath();c.roundRect(bx0+2,by1-fillH,bx1-bx0-4,fillH-2,8);c.clip();
+    c.fillStyle=mSub==='h2o'?'rgba(127,184,230,.24)':mSub==='co2'?'rgba(142,136,168,.24)':mSub==='ch4'?'rgba(155,211,180,.28)':'rgba(242,164,143,.26)';
+    c.fillRect(bx0,by1-fillH,bx1-bx0,fillH);c.restore();
+  }
+  c.setLineDash([6,5]);c.strokeStyle='rgba(78,67,112,.45)';c.lineWidth=1.5;
+  for(let k=1;k<=3;k++){
+    const y=by1-(k/3)*bh;c.beginPath();c.moveTo(bx0,y);c.lineTo(bx1,y);c.stroke();
+    c.fillStyle='#5D5275';c.font='bold 14px Pretendard,sans-serif';c.textAlign='left';
+    c.fillText(k+'몰 '+fmt4(k*VM,1)+' L',bx1+8,y-6);
+  }
+  c.setLineDash([]);
+  c.fillStyle='#5D5275';c.font='bold 14px Pretendard,sans-serif';c.textAlign='left';c.fillText('0 L',bx1+8,by1+4);
+  const dotN=Math.min(72,Math.round(n*24));
+  const dcol=mSub==='h2o'?'#5E9FD8':mSub==='co2'?'#77719A':mSub==='ch4'?'#5FAE82':'#DD7B62';
+  for(let i=0;i<dotN;i++){
+    const col=i%6,row=Math.floor(i/6),ph=molPh[i];
+    const ux=bx0+22+col*((bx1-bx0-44)/5),uy=by1-20-row*((bh-40)/11);
+    c.fillStyle=dcol;c.beginPath();c.arc(ux+Math.sin(t*1.4+ph[0])*4,uy+Math.cos(t*1.1+ph[1])*4,5.5,0,6.283);c.fill();
+    c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=1.2;c.stroke();
+  }
+  c.fillStyle='#261C3B';c.font='bold 18px Pretendard,sans-serif';c.textAlign='center';
+  c.fillText('0°C · 1기압 기체 상자',(bx0+bx1)/2,38);
+  c.fillStyle='#5D5275';c.font='14px Pretendard,sans-serif';
+  c.fillText('(1몰 = 22.4 L · 기체 종류 무관)',(bx0+bx1)/2,62);
+  c.fillStyle='#5B32C9';c.font='bold 21px Pretendard,sans-serif';
+  c.fillText('V = '+fmt4(n*VM,2)+' L',(bx0+bx1)/2,374);
+  c.fillStyle='#675D82';c.font='13px Pretendard,sans-serif';
+  c.fillText('점 1개 ≈ 1/24몰 · 실제 분자 수 = n × 6.02×10²³개',(bx0+bx1)/2,395);
+}
+function molUpdate(){molStats();drawMol();}
+function molLoop(){
+  if(curLab!=='5'||!document.getElementById('t-lab').classList.contains('active')){molAnim=null;return;}
+  drawMol();
+  molAnim=requestAnimationFrame(molLoop);
+}
+function startMolAnim(){if(molAnim==null)molAnim=requestAnimationFrame(molLoop);}
+function stopMolAnim(){if(molAnim!=null){cancelAnimationFrame(molAnim);molAnim=null;}}
+document.querySelectorAll('#m_subbar .lchip').forEach(b=>b.onclick=()=>{
+  mSub=b.dataset.sub;
+  document.querySelectorAll('#m_subbar .lchip').forEach(x=>x.classList.toggle('active',x===b));
+  const M=MOL[mSub].M;
+  mRw.max=String(M*3);mRw.value=String(M);
+  molUpdate();
+});
+mRw.oninput=()=>molUpdate();
+molStats();drawMol();
+
+// ===== 단원 필터 — 각 탭의 데이터에서 자동 파생 + 숫자 번호 순 정렬 =====
+// (6~12단원은 CARDS/QUIZ/TRAPS/PAIRS/CALC_TPL/1분요약 패널만 추가하면 필터에 자동으로 붙는다)
 const unitOf = s => { const m = (s || '').match(/^(\d+단원)/); return m ? m[1] : '기타'; };
-const allUnits = Array.from(new Set([...CARDS.map(c => unitOf(c.tag)), ...QUIZ.map(q => unitOf(q.tag))])).sort();
-const filterOptions = ['전체', ...allUnits];
+const unitKey = s => { const m = (s || '').match(/^(\d+단원)/); return m ? m[0] : ''; };
+const unitNum = u => { const m = (u || '').match(/(\d+)/); return m ? +m[1] : 999; };
+const sortUnits = arr => Array.from(new Set(arr.filter(Boolean))).sort((a, b) => unitNum(a) - unitNum(b));
+const unitOptions = arr => ['전체', ...sortUnits(arr)];
+const filterOptions = unitOptions([...CARDS.map(c => unitKey(c.tag)), ...QUIZ.map(q => unitKey(q.tag))]);
 let curCardUnit = '전체', curQuizUnit = '전체';
 
-function renderUnitBar(elId, activeVal, onPick) {
+function renderUnitBar(elId, activeVal, onPick, units) {
   const el = document.getElementById(elId);
   if (!el) return;
   el.innerHTML = '';
-  filterOptions.forEach(u => {
+  (units || filterOptions).forEach(u => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'uchip' + (activeVal === u ? ' active' : '');
@@ -861,14 +1324,14 @@ function applyCardFilter() {
     const u = unitOf(CARDS[idx].tag);
     slot.style.display = (curCardUnit === '전체' || u === curCardUnit) ? '' : 'none';
   });
-  renderUnitBar('cfbar', curCardUnit, u => { curCardUnit = u; applyCardFilter(); });
+  renderUnitBar('cfbar', curCardUnit, u => { curCardUnit = u; applyCardFilter(); }, unitOptions(CARDS.map(c => unitKey(c.tag))));
 }
 
 function applyQuizFilter() {
   const filtered = curQuizUnit === '전체' ? QUIZ : QUIZ.filter(q => unitOf(q.tag) === curQuizUnit);
   ql = filtered.slice();
   qi = 0; qsc = 0; qw = [];
-  renderUnitBar('qfbar', curQuizUnit, u => { curQuizUnit = u; applyQuizFilter(); });
+  renderUnitBar('qfbar', curQuizUnit, u => { curQuizUnit = u; applyQuizFilter(); }, unitOptions(QUIZ.map(q => unitKey(q.tag))));
   rQ();
 }
 
@@ -913,12 +1376,71 @@ const TRAPS=[
   {tag:'3단원 · 여러 가지 운동', title:'연직 상방 운동 — 최고점의 속도 vs 가속도',
     a:{h:'최고점의 속도', f:'v = 0 (잠깐 멈춤)', p:'올라가다 멈춘 뒤 다시 내려오기 시작'},
     b:{h:'최고점의 가속도', f:'a = g = 10 m/s² (아래 방향)', p:'중력이 계속 작용해 속도를 아래로 바꿈'},
-    trap:'최고점에서 공이 멈추므로 "가속도도 0"이라고 하면 함정! <b>속도만 0이고 가속도는 계속 아래로 g = 10 m/s²</b>예요.'}
+    trap:'최고점에서 공이 멈추므로 "가속도도 0"이라고 하면 함정! <b>속도만 0이고 가속도는 계속 아래로 g = 10 m/s²</b>예요.'},
+  /* ===== 4단원 · 힘과 운동 — 함정오개념_비교 PDF(p4) 7장 그대로 ===== */
+  {tag:'4단원 · 힘과 운동', title:'작용·반작용 vs 힘의 평형 (사과)',
+    a:{h:'흔한 착각', f:'지구가 사과를 당기는 힘과 책상이 사과를 떠받치는 힘은 작용·반작용이다', p:'두 힘 모두 사과 한 물체에 작용하고 있어요.'},
+    b:{h:'정확한 개념', f:'작용·반작용: 지구↔사과, 책상↔사과 · 평형: 사과에 작용하는 중력과 수직 항력', p:'작용점이 서로 다른 두 물체면 작용·반작용, 한 물체면 힘의 평형'},
+    trap:'<b>작용점이 서로 다른 물체면 작용·반작용(상쇄 X) — 한 물체면 힘의 평형!</b> 지구가 사과를 당기는 힘의 반작용은 사과가 지구를 당기는 힘이에요.'},
+  {tag:'4단원 · 힘과 운동', title:'같은 두 힘의 합력 — 각이 커지면?',
+    a:{h:'흔한 착각', f:'두 힘이 이루는 각이 클수록 합력도 크고, 120°이면 알짜힘은 √3 F', p:'각이 벌어지면 두 힘이 서로 덜 도와줘요.'},
+    b:{h:'정확한 개념', f:'R = 2F cos(θ/2) — 각이 클수록 작아져 120°에선 F, 90°에선 √2 F', p:'θ = 0°일 때 2F(최대), 180°일 때 0(최소)'},
+    trap:'<b>각 45°→90°→120°일수록 합력은 1.85F→1.41F→F로 작아져요.</b> 합력이 F가 되는 각은 120°예요.'},
+  {tag:'4단원 · 힘과 운동', title:'작용·반작용 — 가속도도 같을까?',
+    a:{h:'흔한 착각', f:'A와 B가 서로 120 N의 힘을 주고받으므로 두 물체의 가속도도 같다', p:'힘의 크기는 같지만 질량이 다를 수 있어요.'},
+    b:{h:'정확한 개념', f:'힘은 같아도 a = F/m — 질량에 반비례 · A(40 kg) 3 m/s², B(60 kg) 2 m/s²', p:'가속도는 받는 힘의 방향 — 두 물체는 서로 반대 방향으로 가속'},
+    trap:'<b>가속도의 방향은 받는 힘의 방향</b> — 두 물체는 서로 반대 방향으로 가속하고, 질량이 작은 물체의 가속도가 더 커요.'},
+  {tag:'4단원 · 힘과 운동', title:'질량(kg)과 무게(N) — 달에서',
+    a:{h:'흔한 착각', f:'달에 가면 질량도 1/6로 줄고 무게는 그대로 600 N이다', p:'질량과 무게를 바꿔 생각한 함정!'},
+    b:{h:'정확한 개념', f:'질량은 그대로 60 kg · 무게만 1/6 — 60 × 10/6 = 100 N (g = 10/6 m/s²)', p:'무게 = mg, 질량은 어디서나 kg 그대로'},
+    trap:'<b>어디서나 질량은 kg 그대로 — 무게는 장소에 따라 변해요 [N].</b> 달 표면 g = 10/6 m/s²예요.'},
+  {tag:'4단원 · 힘과 운동', title:'관성 — 수레 위 물의 수면',
+    a:{h:'흔한 착각', f:'수레가 왼쪽으로 갑자기 출발하면 물도 왼쪽으로 쏠려 왼쪽 수면이 높다', p:'물이 수레와 함께 밀려간다고 생각하기 쉬워요.'},
+    b:{h:'정확한 개념', f:'물은 관성으로 제자리에 남으려 함 → 가속도 반대쪽(오른쪽) 수면이 높다', p:'등속도 운동이면 수면은 수평'},
+    trap:'<b>수면은 가속도와 반대쪽이 높아요.</b> 버스가 출발하면 승객이 뒤로 쏠리는 것과 같은 원리예요.'},
+  {tag:'4단원 · 힘과 운동', title:'정지 마찰력 — 항상 최대일까?',
+    a:{h:'흔한 착각', f:'물체가 정지해 있으면 마찰력은 항상 최대 정지 마찰력과 같다', p:'물체가 안 움직이면 무조건 최대라고 생각하기 쉬워요.'},
+    b:{h:'정확한 개념', f:'정지 중 f = 외력 — 외력이 커지는 만큼 커지다가 움직이기 직전 최대 정지 마찰력', p:'최대 정지 마찰력은 움직이기 직전의 마찰력'},
+    trap:'<b>최대 정지 40 N: 20 N→f 20 N · 30 N→f 30 N · 50 N→운동 25 N.</b> 움직이기 전에는 외부힘과 같아요.'},
+  {tag:'4단원 · 힘과 운동', title:'용수철 양쪽에서 당기면?',
+    a:{h:'흔한 착각', f:'용수철 양쪽에서 2 N씩 당기면 2+2 = 4 N → 늘어난 길이 40 cm', p:'두 힘을 더해야 한다고 생각하기 쉬워요.'},
+    b:{h:'정확한 개념', f:'양쪽에서 2 N씩 당겨도 장력은 2 N 하나 → 한쪽에서 2 N으로 당길 때와 같은 20 cm', p:'1 N마다 10 cm 늘어나는 용수철'},
+    trap:'<b>양쪽에서 당겨도 용수철이 받는 힘은 한쪽의 힘(장력)이에요.</b> 한쪽을 벽에 고정한 것과 같아요.'},
+  /* ===== 5단원 · 화학의 언어와 기본 법칙 — 함정오개념_비교 PDF(p5) 7장 그대로 ===== */
+  {tag:'5단원 · 화학의 언어와 기본 법칙', title:'실험식과 분자식 — 벤젠은?',
+    a:{h:'흔한 착각', f:'벤젠(C₆H₆)의 실험식도 분자식과 같은 C₆H₆이고, 분자식과 실험식은 항상 같다', p:'분자식만 보고 실험식을 그대로 쓰면 함정!'},
+    b:{h:'정확한 개념', f:'실험식 = 원자 수를 가장 간단한 정수비로 · C₆H₆ → CH (분자식 ÷ 6)', p:'CH₂O×6 = C₆H₁₂O₆ → 실험식량 × n = 분자량'},
+    trap:'<b>실험식량 × n = 분자량 · n = 분자량 ÷ 실험식량.</b> C₆H₆의 실험식은 CH예요.'},
+  {tag:'5단원 · 화학의 언어와 기본 법칙', title:'이온 결합 물질의 화학식',
+    a:{h:'흔한 착각', f:'이온 결합 물질 NaCl도 분자 1개가 따로 있어 분자식으로 나타낸다', p:'NaCl을 하나의 분자로 생각하면 함정!'},
+    b:{h:'정확한 개념', f:'이온 결합 물질은 최소 단위를 정할 수 없어 실험식(NaCl)으로 나타낸다', p:'금속(Cu) · 원자 결정(C, SiO₂) · 이온 결합 물질(NaCl, MgO)'},
+    trap:'<b>실험식으로만: 금속(Cu) · 원자 결정(C, SiO₂) · 이온 결합 물질(NaCl, MgO).</b> 분자식은 분자로 이루어진 물질에만 써요.'},
+  {tag:'5단원 · 화학의 언어와 기본 법칙', title:'원자량의 기준과 단위',
+    a:{h:'흔한 착각', f:'원자량의 단위는 g이고, 기준 원자는 수소 원자(H)이다', p:'원자량을 실제 질량(g)으로 착각!'},
+    b:{h:'정확한 개념', f:'¹²C 원자 1개의 질량을 12로 정한 상대적 질량 → 단위는 없다', p:'원자량·분자량·실험식량·이온식량 모두 단위 없음'},
+    trap:'<b>단위가 있는 건 몰질량(g/mol)뿐!</b> 원자량은 ¹²C = 12를 기준으로 한 상대적 질량이에요.'},
+  {tag:'5단원 · 화학의 언어와 기본 법칙', title:'동위 원소와 평균 원자량',
+    a:{h:'흔한 착각', f:'염소의 원자량은 35 또는 37 중 하나이고, 평균 원자량은 질량수가 가장 큰 동위 원소로 정한다', p:'동위 원소의 존재 비율을 무시하면 함정!'},
+    b:{h:'정확한 개념', f:'³⁵Cl 75% + ³⁷Cl 25% → 35×0.75 + 37×0.25 = 35.5 (존재 비율 가중 평균)', p:'평균 원자량 = Σ(질량수 × 존재비 %) ÷ 100'},
+    trap:'<b>존재비(%)를 곱해 더한 뒤 100으로 나눠요 — 35.5는 두 동위 원소의 평균이에요.</b>'},
+  {tag:'5단원 · 화학의 언어와 기본 법칙', title:'몰과 아보가드로수 — 원자 vs 분자',
+    a:{h:'흔한 착각', f:'원소마다 1몰의 입자 수가 다르고, 산소 원자 32 g과 산소 분자(O₂) 32 g은 같은 몰 수이다', p:'원자·분자라는 말을 놓치면 함정!'},
+    b:{h:'정확한 개념', f:'1몰 = 6.02×10²³개 (모든 물질 동일) · O 원자 32 g = 2몰, O₂ 32 g = 1몰', p:'몰 수 = 질량 ÷ 몰질량'},
+    trap:'<b>산소 원자인지 산소 분자인지 먼저 확인!</b> O의 몰질량은 16 g/mol, O₂는 32 g/mol이에요.'},
+  {tag:'5단원 · 화학의 언어와 기본 법칙', title:'기체 1몰의 부피 — 종류마다 다를까?',
+    a:{h:'흔한 착각', f:'0°C, 1기압에서 기체 1몰의 부피는 기체마다 다르고, CO₂ 1몰은 44 L이다', p:'분자량 44 g을 부피로 착각!'},
+    b:{h:'정확한 개념', f:'0°C, 1기압에서 모든 기체 1몰 = 22.4 L · 부피비 = 분자 수 비 = 몰비', p:'같은 T·P에서 밀도 비 = 분자량 비'},
+    trap:'<b>CO₂ 44 g도 22.4 L!</b> 0°C, 1기압에서 기체 1몰의 부피는 종류와 무관하게 22.4 L예요.'},
+  {tag:'5단원 · 화학의 언어와 기본 법칙', title:'질량 보존 vs 일정 성분비 · 기체 반응',
+    a:{h:'흔한 착각', f:'설탕물에도 일정 성분비의 법칙이 성립하고, 기체 반응의 법칙은 돌턴 원자설로 설명된다', p:'혼합물과 화합물, 원자설과 분자설을 섞으면 함정!'},
+    b:{h:'정확한 개념', f:'일정 성분비는 화합물에만 · 기체 반응은 원자가 쪼개지는 모순 → 아보가드로 분자설로 설명', p:'질량 보존(원자 종류·수 불변) · 일정 성분비(질량비 일정) · 기체 반응(부피비 정수비)'},
+    trap:'<b>질량 보존 · 일정 성분비 · 기체 반응의 법칙을 구별하세요.</b> 기체 반응의 법칙은 아보가드로의 분자설·법칙으로 설명해요.'}
+  /* 6~12단원 함정 카드는 여기에 {tag:'6단원 · ...', title:'', a:{h,f,p}, b:{h,f,p}, trap:''} 형식으로 이어 붙인다 */
 ];
 
 let curTrapUnit='전체';
 function renderTrap(){
-  renderUnitBar('tfbar',curTrapUnit,u=>{curTrapUnit=u;renderTrap();});
+  renderUnitBar('tfbar',curTrapUnit,u=>{curTrapUnit=u;renderTrap();},unitOptions(TRAPS.map(t=>unitKey(t.tag))));
   const list=document.getElementById('trapList');
   list.innerHTML='';
   TRAPS.forEach(t=>{
@@ -951,7 +1473,18 @@ const PAIRS=[
   {id:9,u:3,name:'속도 · 속력',sym:'m/s'},
   {id:10,u:3,name:'가속도',sym:'m/s²'},
   {id:11,u:3,name:'높이 · 이동 거리',sym:'m'},
-  {id:12,u:3,name:'시간',sym:'s'}
+  {id:12,u:3,name:'시간',sym:'s'},
+  /* ===== 4단원 · 힘과 운동 ===== */
+  {id:13,u:4,name:'힘의 단위',sym:'N'},
+  {id:14,u:4,name:'훅의 법칙',sym:'F = kx'},
+  {id:15,u:4,name:'가속도 법칙',sym:'F = ma'},
+  {id:16,u:4,name:'무게',sym:'mg'},
+  /* ===== 5단원 · 화학의 언어와 기본 법칙 ===== */
+  {id:17,u:5,name:'몰',sym:'mol'},
+  {id:18,u:5,name:'아보가드로 수',sym:'6.02×10²³'},
+  {id:19,u:5,name:'몰부피 (0°C, 1기압)',sym:'22.4 L'},
+  {id:20,u:5,name:'염소의 평균 원자량',sym:'35.5'}
+  /* 6~12단원 짝은 여기에 {id:21,u:6,name:'',sym:''} 형식으로 이어 붙인다 */
 ];
 
 let curMatchUnit='전체';
@@ -1007,7 +1540,7 @@ function mPick(i){
   }
 }
 function mReset(){
-  renderUnitBar('mbar',curMatchUnit,u=>{curMatchUnit=u;mReset();});
+  renderUnitBar('mbar',curMatchUnit,u=>{curMatchUnit=u;mReset();},unitOptions(PAIRS.map(p=>p.u+'단원')));
   const ps=mActive();
   const tot=document.getElementById('mTotal');if(tot)tot.textContent=ps.length+'쌍';
   mTiles=mShuffle(ps.flatMap(p=>[{pid:p.id,side:'name',label:p.name},{pid:p.id,side:'sym',label:p.sym}]).map(t=>({pid:t.pid,side:t.side,label:t.label,sel:false,ok:false,bad:false})));
@@ -1092,7 +1625,55 @@ const CALC_TPL=[
       return {q:`물체를 <b>v₀ = ${v0} m/s</b>로 연직 위로 던졌다. 물체가 <b>최고점에 도달하는 시간 t</b>는? (단, 중력 가속도 <b>g = ${g} m/s²</b>, 공기 저항 없음)`, unit:'s', ans, tol:0.051,
         hint:'최고점에서 v = 0 → t = v₀ ÷ g',
         steps:['v = v₀ − gt = 0','t = v₀ ÷ g',`= ${v0} ÷ ${g}`,`= ${nf(ans)} s`]};
+    }},
+  /* ===== 4단원 · 힘과 운동 (g = 10 m/s², 달은 g = 10/6 m/s²) ===== */
+  {id:'p_c11',unit:'4단원',topic:'뉴턴 제2법칙 · 가속도',
+    make(){
+      const m=pickOne([2,4,5,8,10]), a=rnd(2,8), F=m*a;
+      return {q:`마찰이 없는 수평면 위의 질량 <b>${m} kg</b>인 물체에 <b>${F} N</b>의 알짜힘이 작용할 때, 물체의 <b>가속도 a</b>는?`, unit:'m/s²', ans:a, tol:0.01,
+        hint:'F = ma → a = F ÷ m',
+        steps:['a = F ÷ m',`= ${F} ÷ ${m}`,`= ${a} m/s²`]};
+    }},
+  {id:'p_c12',unit:'4단원',topic:'중력 · 달 표면의 무게',
+    make(){
+      const m=pickOne([6,12,18,30,60]), ans=m*10/6;
+      return {q:`질량이 <b>${m} kg</b>인 물체를 달 표면으로 가져갔다. 달 표면에서 이 물체의 <b>무게</b>는? (단, 달의 중력 가속도는 지구의 1/6 → <b>g = 10/6 m/s²</b>)`, unit:'N', ans, tol:0.01,
+        hint:'무게 = mg (질량은 어디서나 그대로!)',
+        steps:['질량은 어디서나 그대로 '+m+' kg','무게 = mg = '+m+' × 10/6',`= ${nf(ans)} N`]};
+    }},
+  {id:'p_c13',unit:'4단원',topic:'훅의 법칙 · 탄성력',
+    make(){
+      const k=pickOne([100,200,250,400,500]), xcm=pickOne([2,4,5,10,20]), x=xcm/100, ans=k*x;
+      return {q:`용수철 상수가 <b>${k} N/m</b>인 용수철을 <b>${xcm} cm</b>만큼 늘렸을 때 용수철이 당기는 <b>탄성력 F</b>는?`, unit:'N', ans, tol:0.051,
+        hint:'훅의 법칙 F = kx — x는 m 단위로!',
+        steps:['F = kx (x는 m 단위)',`x = ${xcm} cm = ${x} m`,`= ${k} × ${x}`,`= ${nf(ans)} N`]};
+    }},
+  /* ===== 5단원 · 화학의 언어와 기본 법칙 (몰질량은 교재 평균 원자량, 0°C·1기압 1몰 = 22.4 L) ===== */
+  {id:'p_c14',unit:'5단원',topic:'몰 수 구하기',
+    make(){
+      const s=pickOne([{f:'CO₂',M:44},{f:'H₂O',M:18},{f:'O₂',M:32},{f:'CH₄',M:16},{f:'N₂',M:28},{f:'NH₃',M:17},{f:'NaOH',M:40}]);
+      const n=pickOne([0.5,1,2]), mass=s.M*n, ans=n;
+      return {q:`<b>${s.f} ${mass} g</b>은 몇 몰인가? (${s.f}의 몰질량은 <b>${s.M} g/mol</b>)`, unit:'몰', ans, tol:0.01,
+        hint:'몰 수 = 질량(g) ÷ 몰질량(g/mol)',
+        steps:['몰 수 = 질량 ÷ 몰질량',`= ${mass} ÷ ${s.M}`,`= ${nf(ans)} 몰`]};
+    }},
+  {id:'p_c15',unit:'5단원',topic:'기체의 몰부피 (0°C, 1기압)',
+    make(){
+      const s=pickOne([{f:'CO₂',M:44},{f:'O₂',M:32},{f:'N₂',M:28},{f:'CH₄',M:16},{f:'He',M:4}]);
+      const n=pickOne([0.1,0.25,0.5,1,2]), mass=Math.round(s.M*n*100)/100, ans=Math.round(n*22.4*100)/100;
+      return {q:`0°C, 1기압에서 <b>${s.f} ${mass} g</b>이 차지하는 <b>부피</b>는? (${s.f}의 몰질량은 <b>${s.M} g/mol</b>, 0°C·1기압에서 기체 1몰 = 22.4 L)`, unit:'L', ans, tol:0.051,
+        hint:'몰 수 = 질량 ÷ 몰질량 → 부피 = 몰 수 × 22.4 L',
+        steps:['몰 수 = 질량 ÷ 몰질량',`= ${mass} ÷ ${s.M} = ${nf(n)} mol`,'부피 = 몰 수 × 22.4 L',`= ${nf(n)} × 22.4`,`= ${nf(ans)} L`]};
+    }},
+  {id:'p_c16',unit:'5단원',topic:'실험식량 · 분자식 (n 구하기)',
+    make(){
+      const e=pickOne([{f:'CH₂O',m:30},{f:'CH₂',m:14},{f:'CH',m:13},{f:'CH₃',m:15},{f:'NO₂',m:46}]);
+      const n=pickOne([2,3,4,5,6]), M=e.m*n, ans=n;
+      return {q:`실험식이 <b>${e.f}</b>(실험식량 ${e.m})이고 분자량이 <b>${M}</b>인 화합물의 분자식은 (${e.f})×n이다. <b>n</b>은?`, unit:'', ans, tol:0.01,
+        hint:'실험식량 × n = 분자량 → n = 분자량 ÷ 실험식량',
+        steps:['n = 분자량 ÷ 실험식량',`= ${M} ÷ ${e.m}`,`= ${n}`]};
     }}
+  /* 6~12단원 계산은 여기에 {id:'p_c17',unit:'6단원',topic:'',make(){...}} 형식으로 이어 붙인다 */
 ];
 
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -1100,7 +1681,7 @@ const pickOne=a=>a[Math.floor(Math.random()*a.length)];
 const nf=x=>String(Math.round(x*100)/100);
 let curCalcUnit='전체', lastTplId='', cQ=null, cSolved=false, cStreak=0;
 function calcUnitBar(){
-  renderUnitBar('kfbar',curCalcUnit,u=>{curCalcUnit=u;newCalc();});
+  renderUnitBar('kfbar',curCalcUnit,u=>{curCalcUnit=u;newCalc();},unitOptions(CALC_TPL.map(t=>t.unit)));
 }
 function newCalc(){
   const pool=CALC_TPL.filter(t=>curCalcUnit==='전체'||t.unit===curCalcUnit);
@@ -1185,7 +1766,8 @@ csUpd();
 let curCheatUnit='전체';
 function applyCheatFilter(){
   document.querySelectorAll('#t-cheat .cs').forEach(p=>{p.style.display=(curCheatUnit==='전체'||curCheatUnit===p.dataset.unit)?'':'none';});
-  renderUnitBar('csfbar',curCheatUnit,u=>{curCheatUnit=u;applyCheatFilter();});
+  const cheatUnits=Array.from(document.querySelectorAll('#t-cheat .cs')).map(p=>p.dataset.unit);
+  renderUnitBar('csfbar',curCheatUnit,u=>{curCheatUnit=u;applyCheatFilter();},unitOptions(cheatUnits));
 }
 applyCheatFilter();
 
