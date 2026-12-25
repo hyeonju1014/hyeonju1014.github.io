@@ -61,6 +61,9 @@ nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bo
 .formula{font-family:"JetBrains Mono","Pretendard",sans-serif;font-size:clamp(18px,4.2vw,22px);font-weight:700;color:var(--accent);text-align:center;margin:8px 0 6px;padding:10px;background:var(--accent-soft);border:1px dashed var(--accent-line);border-radius:12px;line-height:1.45}
 .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;font-size:.86em;line-height:1.15}
 .frac .num{border-bottom:2px solid var(--accent);padding:0 5px 2px}.frac .den{padding:2px 5px 0}
+/* 평균 속도 v 위줄(overline) — 조합 문자(U+0304)가 모바일에서 밀려 v⁻처럼 보이는 문제를 막는 CSS 윗줄 */
+.vbar{display:inline-block;position:relative;line-height:1.05;font-style:inherit;padding:0 0.04em}
+.vbar::before{content:'';position:absolute;left:0.02em;right:0.02em;top:calc(0.26em - 1.6px);border-top:1.6px solid currentColor}
 .tip{font-size:13.5px;margin:0}.bot{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
 .kbtn{min-height:44px;padding:0 13px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);color:var(--chalk);font-size:13px;font-weight:700;cursor:pointer}
 .kbtn.done{background:var(--ok-fill);color:#FFFFFF;border-color:var(--ok-fill)}
@@ -188,7 +191,7 @@ input[type=range]{width:100%;min-height:36px;accent-color:var(--accent-fill)}
 <script>
 const CARDS=[
   {id:'d1_1',tag:'1단원 · 운동',t:'운동 그래프 기울기 · 넓이',p:'v-t 그래프의 기울기와 넓이는?',f:'기울기 = 가속도 &nbsp;·&nbsp; 넓이 = 변위',tip:'x-t 기울기는 속도, a-t 넓이는 속도 변화량(Δv)이에요!'},
-  {id:'d1_2',tag:'1단원 · 운동',t:'등가속도 운동의 평균 속도',p:'가속도가 일정할 때 평균 속도는 어떻게 구할까?',f:'v&#772; = <span class="frac"><span class="num">v₀ + v</span><span class="den">2</span></span> &nbsp;·&nbsp; Δx = v&#772; × t',tip:'등가속도 운동에선 처음 속도와 나중 속도의 가운데 값이 평균 속도예요! (v-t 사다리꼴 넓이)'},
+  {id:'d1_2',tag:'1단원 · 운동',t:'등가속도 운동의 평균 속도',p:'가속도가 일정할 때 평균 속도는 어떻게 구할까?',f:'<span class="vbar">v</span> = <span class="frac"><span class="num">v₀ + v</span><span class="den">2</span></span> &nbsp;·&nbsp; Δx = <span class="vbar">v</span> × t',tip:'등가속도 운동에선 처음 속도와 나중 속도의 가운데 값이 평균 속도예요! (v-t 사다리꼴 넓이)'},
   {id:'d1_3',tag:'1단원 · 운동',t:'평균 속력 · 평균 속도',p:'방향까지 따지는 물리량은 어느 쪽?',f:'평균 속도 = <span class="frac"><span class="num">변위</span><span class="den">시간</span></span>',tip:'변위는 벡터(방향 포함), 이동 거리는 스칼라(경로 전체 길이)!'},
   {id:'d1_4',tag:'1단원 · 운동',t:'등가속도 직선 운동 (변위)',p:'v-t 그래프의 넓이를 식으로 쓰면?',f:'Δx = v₀t + <span class="frac"><span class="num">1</span><span class="den">2</span></span>at²',tip:'v-t 그래프 아래 사다리꼴 넓이를 계산하면 Δx = v₀t + ½at²이에요.'},
   {id:'d1_5',tag:'1단원 · 운동',t:'x-t 그래프 해석',p:'x-t 그래프의 기울기는 무엇일까?',f:'x-t 기울기 = 속도',tip:'기울기가 점점 커지면 가속도가 +, 작아지면 가속도가 −인 운동이에요.'},

@@ -66,6 +66,9 @@ nav::-webkit-scrollbar{display:none}
 .formula{font-family:"JetBrains Mono","Pretendard",sans-serif;font-size:clamp(18px,4.2vw,22px);font-weight:700;color:var(--accent);text-align:center;margin:8px 0 6px;padding:10px;background:var(--accent-soft);border:1px dashed var(--accent-line);border-radius:12px;line-height:1.45}
 .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;font-size:.86em;line-height:1.15}
 .frac .num{border-bottom:2px solid var(--accent);padding:0 5px 2px}.frac .den{padding:2px 5px 0}
+/* 평균 속도 v 위줄(overline) — 조합 문자(U+0304)가 모바일에서 밀려 v⁻처럼 보이는 문제를 막는 CSS 윗줄 */
+.vbar{display:inline-block;position:relative;line-height:1.05;font-style:inherit;padding:0 0.04em}
+.vbar::before{content:'';position:absolute;left:0.02em;right:0.02em;top:calc(0.26em - 1.6px);border-top:1.6px solid currentColor}
 .tip{font-size:13.5px;margin:0}
 .bot{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
 .kbtn{min-height:44px;padding:0 13px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);color:var(--chalk);font-size:13px;font-weight:700;cursor:pointer}
@@ -472,9 +475,10 @@ nav .tab:nth-child(5n+5):not(.active){border-color:var(--pastel-lav)}
     <div class="trapgrid" id="trapList"></div>
   </section>
   <section class="sec" id="t-match">
+    <div class="frow" id="mbar" role="tablist" aria-label="짝 맞추기 단원 선택"></div>
     <div class="panel">
       <div class="labtitle">단위 짝 맞추기</div>
-      <div class="sub" style="margin-bottom:12px">물리량 타일과 단위 타일을 번갈아 눌러 8쌍을 모두 맞혀 보세요! 첫 타일을 누르면 시간이 시작돼요.</div>
+      <div class="sub" style="margin-bottom:12px">물리량 타일과 단위 타일을 번갈아 눌러 <b id="mTotal">8쌍</b>을 모두 맞혀 보세요! 첫 타일을 누르면 시간이 시작돼요.</div>
       <div class="stats">
         <div class="st"><div class="sl">맞힌 짝</div><div class="sv" id="mPairs">0/8</div></div>
         <div class="st"><div class="sl">시도 횟수</div><div class="sv" id="mTries">0</div></div>
@@ -514,7 +518,7 @@ nav .tab:nth-child(5n+5):not(.active){border-color:var(--pastel-lav)}
         <ul class="csList">
           <li><b>속력</b> = 이동 거리 ÷ 시간 · <b>속도</b> = 변위 ÷ 시간 (방향 있는 벡터)</li>
           <li><b>가속도</b> <span class="csF">a = (v − v₀) ÷ t</span> [m/s²]</li>
-          <li><b>등가속도 평균 속도</b> <span class="csF">v̄ = (v₀ + v) ÷ 2</span> · <b>변위</b> <span class="csF">Δx = v̄ × t</span></li>
+          <li><b>등가속도 평균 속도</b> <span class="csF"><span class="vbar">v</span> = (v₀ + v) ÷ 2</span><br><b>변위</b> <span class="csF" style="white-space:nowrap">Δx = <span class="vbar">v</span> × t</span></li>
         </ul>
         <table class="cstable">
           <thead><tr><th>그래프</th><th>기울기</th><th>넓이</th></tr></thead>
@@ -529,7 +533,7 @@ nav .tab:nth-child(5n+5):not(.active){border-color:var(--pastel-lav)}
           <label class="csi"><input type="checkbox" data-k="g_cs_1"><span>평균 속력은 '이동 거리 ÷ 시간', 평균 속도는 '변위 ÷ 시간'</span></label>
           <label class="csi"><input type="checkbox" data-k="g_cs_2"><span>왕복해 제자리로 오면 변위 0 → 평균 속도 0 (평균 속력은 0이 아님)</span></label>
           <label class="csi"><input type="checkbox" data-k="g_cs_3"><span>x-t 기울기 = 속도, v-t 기울기 = 가속도, v-t 넓이 = 변위</span></label>
-          <label class="csi"><input type="checkbox" data-k="g_cs_4"><span>등가속도 운동: v̄ = (v₀ + v) ÷ 2, Δx = v̄ × t</span></label>
+          <label class="csi"><input type="checkbox" data-k="g_cs_4"><span>등가속도 운동: <span class="vbar">v</span> = (v₀ + v) ÷ 2, Δx = <span class="vbar">v</span> × t</span></label>
           <label class="csi"><input type="checkbox" data-k="g_cs_5"><span>속도와 가속도의 부호가 반대면 속력이 줄어드는 중</span></label>
         </div>
       </div>
@@ -562,7 +566,7 @@ const CARDS=[
   {id:'g1_1',tag:'1단원 · 운동의 표현',t:'평균 속력 vs 평균 속도',p:'제자리로 돌아왔을 때 둘 중 0이 되는 값은?',f:'속력 = <span class="frac"><span class="num">이동 거리</span><span class="den">시간</span></span> &nbsp; 속도 = <span class="frac"><span class="num">변위</span><span class="den">시간</span></span>',tip:'변위가 0이면 평균 속도 = 0! 이동 거리는 남아서 평균 속력은 0보다 커요.'},
   {id:'g1_2',tag:'1단원 · 운동의 표현',t:'가속도 (a)',p:'가속도 방향이 운동 방향과 반대면?',f:'a = <span class="frac"><span class="num">v − v₀</span><span class="den">t</span></span> &nbsp;[m/s²]',tip:'속도가 변하는 방향이 가속도 방향! 반대면 속력이 점점 줄어들어요.'},
   {id:'g1_3',tag:'1단원 · 운동의 표현',t:'운동 그래프 기울기 · 넓이',p:'v-t 그래프에서 기울기와 넓이는?',f:'기울기 = 가속도 &nbsp;·&nbsp; 넓이 = 변위',tip:'x-t 기울기는 속도, a-t 넓이는 속도 변화량(Δv)이에요.'},
-  {id:'g1_4',tag:'1단원 · 운동의 표현',t:'등가속도 운동의 평균 속도',p:'가속도가 일정할 때 평균 속도는 어떻게 구할까?',f:'v&#772; = <span class="frac"><span class="num">v₀ + v</span><span class="den">2</span></span> &nbsp;·&nbsp; Δx = v&#772; × t',tip:'등가속도 운동에선 처음 속도와 나중 속도의 가운데 값이 평균 속도예요! (v-t 사다리꼴 넓이)'},
+  {id:'g1_4',tag:'1단원 · 운동의 표현',t:'등가속도 운동의 평균 속도',p:'가속도가 일정할 때 평균 속도는 어떻게 구할까?',f:'<span class="vbar">v</span> = <span class="frac"><span class="num">v₀ + v</span><span class="den">2</span></span> &nbsp;·&nbsp; Δx = <span class="vbar">v</span> × t',tip:'등가속도 운동에선 처음 속도와 나중 속도의 가운데 값이 평균 속도예요! (v-t 사다리꼴 넓이)'},
   {id:'g1_5',tag:'1단원 · 운동의 표현',t:'x-t 그래프 읽기',p:'위치-시간 그래프의 기울기는 무엇을 뜻할까?',f:'x-t 기울기 = 속도',tip:'곡선이면 접선의 기울기가 순간 속도! 기울기가 일정하면 등속도 직선 운동이에요.'},
   {id:'g2_1',tag:'2단원 · 힘과 운동',t:'뉴턴 제2법칙',p:'알짜힘과 질량, 가속도의 관계는?',f:'ΣF = ma',tip:'힘이 클수록 a↑, 질량이 클수록 a↓! 가속도 방향은 알짜힘 방향과 같아요.'},
   {id:'g2_2',tag:'2단원 · 힘과 운동',t:'작용 · 반작용 vs 힘의 평형',p:'두 힘이 같고 반대면 항상 상쇄될까?',f:'F<sub>AB</sub> = −F<sub>BA</sub>',tip:'작용·반작용은 서로 다른 물체에 작용해 상쇄 X! 평형은 같은 물체에 작용해요.'},
@@ -1470,25 +1474,28 @@ function renderTrap(){
    추가 기능 2 · 단위 짝 맞추기 미니게임
    ============================================================ */
 const PAIRS=[
-  {id:1,name:'속도 · 속력',sym:'m/s'},
-  {id:2,name:'가속도',sym:'m/s²'},
-  {id:3,name:'변위 · 이동 거리',sym:'m'},
-  {id:4,name:'질량',sym:'kg'},
-  {id:5,name:'힘 · 무게',sym:'N'},
-  {id:6,name:'용수철 상수',sym:'N/m'},
-  {id:7,name:'시간',sym:'s'},
-  {id:8,name:'일 · 에너지',sym:'J'}
+  {id:1,u:1,name:'속도 · 속력',sym:'m/s'},
+  {id:2,u:1,name:'가속도',sym:'m/s²'},
+  {id:3,u:1,name:'변위 · 이동 거리',sym:'m'},
+  {id:4,u:1,name:'시간',sym:'s'},
+  {id:5,u:2,name:'힘 · 무게',sym:'N'},
+  {id:6,u:2,name:'질량',sym:'kg'},
+  {id:7,u:2,name:'용수철 상수',sym:'N/m'},
+  {id:8,u:2,name:'일 · 에너지',sym:'J'}
 ];
+let curMatchUnit='전체';
+const mActive=()=>curMatchUnit==='전체'?PAIRS:PAIRS.filter(p=>p.u+'단원'===curMatchUnit);
 let mTiles=[],mSel=[],mMatched=0,mAttempts=0,mLock=false,mStart=0,mEnd=0;
 function mShuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function mElapsed(){if(!mStart)return 0;return ((mEnd||Date.now())-mStart)/1000;}
 function mFmtT(s){return s<60?s.toFixed(1)+'초':Math.floor(s/60)+'분 '+(s%60).toFixed(1)+'초';}
 function mSetMsg(txt,ok){const el=document.getElementById('mmsg');el.textContent=txt;el.className='mmsg'+(ok?' ok':'');}
 function mStats(){
-  document.getElementById('mPairs').textContent=mMatched+'/'+PAIRS.length;
+  const n=mActive().length;
+  document.getElementById('mPairs').textContent=mMatched+'/'+n;
   document.getElementById('mTries').textContent=String(mAttempts);
   document.getElementById('mTime').textContent=mFmtT(mElapsed());
-  document.getElementById('mLeft').textContent=String(PAIRS.length-mMatched);
+  document.getElementById('mLeft').textContent=String(n-mMatched);
 }
 function mRender(){
   const g=document.getElementById('mGrid');g.innerHTML='';
@@ -1518,9 +1525,9 @@ function mPick(i){
     mRender();mStats();
     const nm=a.side==='name'?a.label:b.label, sy=a.side==='sym'?a.label:b.label;
     mSetMsg(nm+' ↔ '+sy+' 짝!',true);
-    if(mMatched===PAIRS.length){
+    if(mMatched===mActive().length){
       mEnd=Date.now();mStats();
-      mSetMsg('8쌍 완성! 시도 '+mAttempts+'번 · '+mFmtT(mElapsed()),true);
+      mSetMsg(mActive().length+'쌍 완성! 시도 '+mAttempts+'번 · '+mFmtT(mElapsed()),true);
     }
   }else{
     mLock=true;a.bad=b.bad=true;mRender();mStats();
@@ -1529,14 +1536,17 @@ function mPick(i){
   }
 }
 function mReset(){
-  mTiles=mShuffle(PAIRS.flatMap(p=>[{pid:p.id,side:'name',label:p.name},{pid:p.id,side:'sym',label:p.sym}]).map(t=>({pid:t.pid,side:t.side,label:t.label,sel:false,ok:false,bad:false})));
+  renderUnitBar('mbar',curMatchUnit,u=>{curMatchUnit=u;mReset();});
+  const ps=mActive();
+  const tot=document.getElementById('mTotal');if(tot)tot.textContent=ps.length+'쌍';
+  mTiles=mShuffle(ps.flatMap(p=>[{pid:p.id,side:'name',label:p.name},{pid:p.id,side:'sym',label:p.sym}]).map(t=>({pid:t.pid,side:t.side,label:t.label,sel:false,ok:false,bad:false})));
   mSel=[];mMatched=0;mAttempts=0;mLock=false;mStart=0;mEnd=0;
   mRender();mStats();
   mSetMsg('첫 타일을 누르면 시간이 시작돼요.',false);
 }
 document.getElementById('mReset').onclick=mReset;
 setInterval(()=>{
-  if(mStart&&!mEnd&&mMatched<PAIRS.length&&document.getElementById('t-match').classList.contains('active')){
+  if(mStart&&!mEnd&&mMatched<mActive().length&&document.getElementById('t-match').classList.contains('active')){
     document.getElementById('mTime').textContent=mFmtT(mElapsed());
   }
 },250);
@@ -1553,17 +1563,17 @@ const CALC_TPL=[
       const v0=rnd(0,10)*2;
       const v=v0+rnd(1,5)*2;
       const ans=(v0+v)/2;
-      return {q:`등가속도로 움직이는 물체가 <b>v₀ = ${v0} m/s</b>에서 <b>v = ${v} m/s</b>가 되었다. 이 동안의 <b>평균 속도 v̄</b>는?`, unit:'m/s', ans, tol:0.01,
-        hint:'v̄ = (v₀ + v) ÷ 2',
-        steps:[`v̄ = (v₀ + v) ÷ 2`,`= (${v0} + ${v}) ÷ 2`,`= ${nf(ans)} m/s`]};
+      return {q:`등가속도로 움직이는 물체가 <b>v₀ = ${v0} m/s</b>에서 <b>v = ${v} m/s</b>가 되었다. 이 동안의 <b>평균 속도 <span class="vbar">v</span></b>는?`, unit:'m/s', ans, tol:0.01,
+        hint:'<span class="vbar">v</span> = (v₀ + v) ÷ 2',
+        steps:[`<span class="vbar">v</span> = (v₀ + v) ÷ 2`,`= (${v0} + ${v}) ÷ 2`,`= ${nf(ans)} m/s`]};
     }},
   {id:'c2',unit:'1단원',topic:'이동 거리와 평균 속도',
     make(){
       const vbar=rnd(2,15), t=rnd(2,10);
       const ans=vbar*t;
-      return {q:`평균 속도 <b>v̄ = ${vbar} m/s</b>로 <b>${t}초</b> 동안 움직였을 때 이동한 <b>변위 Δx</b>는?`, unit:'m', ans, tol:0.01,
-        hint:'Δx = v̄ × t',
-        steps:[`Δx = v̄ × t`,`= ${vbar} × ${t}`,`= ${nf(ans)} m`]};
+      return {q:`평균 속도 <b><span class="vbar">v</span> = ${vbar} m/s</b>로 <b>${t}초</b> 동안 움직였을 때 이동한 <b>변위 Δx</b>는?`, unit:'m', ans, tol:0.01,
+        hint:'Δx = <span class="vbar">v</span> × t',
+        steps:[`Δx = <span class="vbar">v</span> × t`,`= ${vbar} × ${t}`,`= ${nf(ans)} m`]};
     }},
   {id:'c3',unit:'1단원',topic:'가속도',
     make(){
