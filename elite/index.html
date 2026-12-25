@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>엘리트물리학 학습실</title>
 <!-- deployed-head:start -->
-<meta name="description" content="노현주 선생님 1~2단원 · 공식 카드 10 · 퀴즈 10 · 함정 비교 · 짝맞추기 · 계산 연습 · 1분 요약 · 빗면 힘 분해·돌림힘 평형·포물선 운동 실험실">
+<meta name="description" content="노현주 선생님 1~2단원 · 공식 카드 10 · 퀴즈 10 · 함정 비교 · 짝맞추기 · 계산 연습 · 1분 요약 · 오답 노트 · 빗면 힘 분해·돌림힘 평형·포물선 운동 실험실">
 <meta name="theme-color" content="#FCF9F1">
 <link rel="canonical" href="https://hyeonju1014.github.io/elite/">
 <!-- Open Graph / KakaoTalk · Facebook -->
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="노현주 선생님 물리·화학 학습실">
 <meta property="og:title" content="노현주 선생님 엘리트물리학 학습실">
-<meta property="og:description" content="노현주 선생님 1~2단원 · 공식 카드 10 · 퀴즈 10 · 함정 비교 · 짝맞추기 · 계산 연습 · 1분 요약 · 빗면 힘 분해·돌림힘 평형·포물선 운동 실험실">
+<meta property="og:description" content="노현주 선생님 1~2단원 · 공식 카드 10 · 퀴즈 10 · 함정 비교 · 짝맞추기 · 계산 연습 · 1분 요약 · 오답 노트 · 빗면 힘 분해·돌림힘 평형·포물선 운동 실험실">
 <meta property="og:url" content="https://hyeonju1014.github.io/elite/">
 <meta property="og:image" content="https://hyeonju1014.github.io/og/elite.png">
 <meta property="og:image:type" content="image/png">
@@ -23,7 +23,7 @@
 <!-- Twitter / X · 메신저 미리보기 -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="노현주 선생님 엘리트물리학 학습실">
-<meta name="twitter:description" content="노현주 선생님 1~2단원 · 공식 카드 10 · 퀴즈 10 · 함정 비교 · 짝맞추기 · 계산 연습 · 1분 요약 · 빗면 힘 분해·돌림힘 평형·포물선 운동 실험실">
+<meta name="twitter:description" content="노현주 선생님 1~2단원 · 공식 카드 10 · 퀴즈 10 · 함정 비교 · 짝맞추기 · 계산 연습 · 1분 요약 · 오답 노트 · 빗면 힘 분해·돌림힘 평형·포물선 운동 실험실">
 <meta name="twitter:image" content="https://hyeonju1014.github.io/og/elite.png">
 <!-- 아이콘 -->
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -102,12 +102,14 @@ input[type=range]{width:100%;min-height:36px;accent-color:var(--accent-fill)}
 .note{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--accent-soft);border-left:4px solid var(--accent-fill);font-size:13.5px}
 
 /* ===== 2줄 4+3 탭 바 (물리길라잡이 학습실 최신 UX) — 12열 그리드, 가로 스크롤 없음 ===== */
-nav{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;margin-bottom:14px;min-width:0}
-.tab{grid-column:span 3;min-width:0;min-height:48px;padding:0 6px;border:1px solid var(--line2);background:var(--panel);color:var(--soft);border-radius:14px;font-family:"Jua",sans-serif;font-size:clamp(12px,3.6vw,16.5px);cursor:pointer;white-space:nowrap;transition:background .15s,transform .1s}
-.tab:nth-child(n+5){grid-column:span 4}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:14px;min-width:0}
+.tab{position:relative;min-width:0;min-height:48px;padding:0 3px;border:1px solid var(--line2);background:var(--panel);color:var(--soft);border-radius:14px;font-family:"Jua",sans-serif;font-size:clamp(11.5px,3.35vw,16.5px);cursor:pointer;white-space:nowrap;transition:background .15s,transform .1s}
 .tab:active{transform:scale(.97)}
+@media(min-width:400px){.tab{padding:0 6px}}
 @media(min-width:760px){.tab{padding:0 15px}}
 .tab.active{background:var(--accent-fill);color:#FFFFFF;border-color:var(--accent-fill)}
+.wbadge{position:absolute;top:-5px;right:-4px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--warn-fill);color:#FFFFFF;font-family:"JetBrains Mono",sans-serif;font-size:11px;line-height:19px;font-weight:700;text-align:center;box-shadow:0 0 0 2px var(--bg);pointer-events:none}
+.wbadge[hidden]{display:none}
 
 .frow{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none;min-width:0}
 .frow::-webkit-scrollbar{display:none}
@@ -237,11 +239,10 @@ nav{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;margin-b
 
 /* 메인 탭 알약: 5색 순환 (활성 탭은 기존 민트 채움 유지) */
 nav .tab{border-width:2px}
-nav .tab:nth-child(5n+1):not(.active){border-color:var(--pastel-mint)}
-nav .tab:nth-child(5n+2):not(.active){border-color:var(--pastel-sky)}
-nav .tab:nth-child(5n+3):not(.active){border-color:var(--pastel-amber)}
-nav .tab:nth-child(5n+4):not(.active){border-color:var(--pastel-coral)}
-nav .tab:nth-child(5n+5):not(.active){border-color:var(--pastel-lav)}
+nav .tab:nth-child(4n+1):not(.active){border-color:var(--pastel-mint)}
+nav .tab:nth-child(4n+2):not(.active){border-color:var(--pastel-sky)}
+nav .tab:nth-child(4n+3):not(.active){border-color:var(--pastel-amber)}
+nav .tab:nth-child(4n+4):not(.active){border-color:var(--pastel-coral)}
 
 /* 섹션 패널: 탭마다 고유한 2px 파스텔 테두리 */
 #t-quiz .panel{border:2px solid var(--pastel-sky)}
@@ -253,6 +254,39 @@ nav .tab:nth-child(5n+5):not(.active){border-color:var(--pastel-lav)}
 #cs2{border:2px solid var(--pastel-coral)}
 
 #cs3{border:2px solid var(--pastel-amber)}
+
+/* ===== 추가 기능 5 · 스마트 오답 노트 ===== */
+#t-wrong .panel{border:2px solid var(--pastel-coral)}
+.witem{background:var(--paper);border:1.5px solid var(--line2);border-radius:14px;padding:14px 12px 12px;margin-bottom:12px;min-width:0}
+.witem:last-child{margin-bottom:0}
+.wtop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.wmeta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-width:0}
+.wpill{display:inline-flex;align-items:center;min-height:22px;padding:0 8px;border:1px solid var(--line2);border-radius:999px;background:var(--panel);font-size:12px;font-weight:700;color:var(--soft);white-space:nowrap}
+.wpill.quiz{border-color:var(--pastel-sky);background:var(--pastel-sky-wash);color:var(--accent2)}
+.wpill.calc{border-color:var(--pastel-amber);background:var(--pastel-amber-wash);color:var(--amber)}
+.wcnt{font-size:12px;font-weight:700;color:var(--warn);white-space:nowrap}
+.wq{font-size:16px;font-weight:700;line-height:1.55;margin:0 0 12px;word-break:keep-all}
+.wox{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.woxb{min-height:56px;border-radius:14px;border:2px solid var(--line2);background:var(--panel);color:var(--chalk);font-family:"Jua",sans-serif;font-size:28px;cursor:pointer}
+.wcb{min-height:46px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line2);background:var(--panel);color:var(--chalk);font-size:14.5px;font-weight:600;text-align:left;cursor:pointer}
+.woxb.ok,.wcb.ok{background:var(--ok-fill);color:#FFFFFF;border-color:var(--ok-fill)}
+.woxb.no,.wcb.no{background:var(--warn-fill);color:#FFFFFF;border-color:var(--warn-fill)}
+.woxb:disabled,.wcb:disabled{cursor:default}
+.winrow{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.witem .cin{background:#FFFFFF}
+.wfb{display:none;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--accent-soft);border-left:4px solid var(--accent-fill);font-size:14px;line-height:1.55}
+.wfb.show{display:block}
+.wfb.no{background:var(--warn-soft);border-left-color:var(--warn-fill)}
+.wfb strong{color:var(--accent)}
+.wfb.no strong{color:var(--warn)}
+.wempty{text-align:center;padding:24px 10px;color:var(--soft);font-size:15px;line-height:1.75}
+.wempty .we{font-size:38px;line-height:1.2;margin-bottom:4px}
+.wconf{display:none;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--warn-soft);border:1px dashed #DDA294;font-size:13.5px;font-weight:700;color:var(--warn)}
+.wconf.show{display:flex}
+.wconfYes{min-height:42px;padding:0 14px;border:none;border-radius:999px;background:var(--warn-fill);color:#FFFFFF;font-family:"Pretendard",sans-serif;font-size:13.5px;font-weight:700;cursor:pointer}
+.wconf .gbtn{min-height:42px}
+.wtoast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,18px);max-width:calc(100vw - 32px);padding:12px 18px;border-radius:999px;background:var(--accent-fill);color:#FFFFFF;font-family:"Pretendard",sans-serif;font-size:14.5px;font-weight:700;text-align:center;box-shadow:0 10px 24px rgba(0,0,0,.20);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:60}
+.wtoast.show{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
@@ -271,6 +305,7 @@ nav .tab:nth-child(5n+5):not(.active){border-color:var(--pastel-lav)}
     <button class="tab" data-t="quiz" type="button">퀴즈</button>
     <button class="tab" data-t="calc" type="button">계산 연습</button>
     <button class="tab" data-t="match" type="button">짝 맞추기</button>
+    <button class="tab" data-t="wrong" type="button">오답 노트<span class="wbadge" id="wBadge" hidden></span></button>
     <button class="tab" data-t="cheat" type="button">1분 요약</button>
   </nav>
   <section class="sec active" id="t-cards"><div class="frow" id="cfbar" role="tablist" aria-label="단원 선택"></div><div class="grid" id="cg"></div></section>
@@ -379,6 +414,15 @@ nav .tab:nth-child(5n+5):not(.active){border-color:var(--pastel-lav)}
       </div>
     </div>
   </section>
+  <section class="sec" id="t-wrong">
+    <div class="frow" id="wfbar" role="tablist" aria-label="오답 노트 유형 선택"></div>
+    <div class="panel">
+      <div class="calcTop"><span class="labtitle">오답 노트</span><button class="gbtn" id="wClearAll" type="button">전체 비우기</button></div>
+      <div class="sub" id="wSub" style="margin-bottom:12px">틀린 퀴즈·계산 문제를 모아 두었어요. 여기서 다시 풀고 맞히면 자동으로 지워져요!</div>
+      <div class="wconf" id="wConf">정말로 오답 노트를 모두 비울까요? <button type="button" class="wconfYes" id="wConfYes">네, 비우기</button><button type="button" class="gbtn" id="wConfNo">취소</button></div>
+      <div id="wList"></div>
+    </div>
+  </section>
   <section class="sec" id="t-cheat">
     <div class="frow" id="csfbar" role="tablist" aria-label="1분 요약 단원 선택"></div>
     <div class="csgrid">
@@ -439,6 +483,7 @@ nav .tab:nth-child(5n+5):not(.active){border-color:var(--pastel-lav)}
   </section>
   <p class="foot">엘리트물리학 학생·학부모 공유용 학습실</p>
 </div>
+<div class="wtoast" id="wToast" role="status" aria-live="polite"></div>
 <script>
 const CARDS=[
   {id:'e1_1',tag:'1단원 · 힘과 물체의 평형',t:'힘의 평형 · 돌림힘 평형',p:'이동도 회전도 하지 않을 두 조건은?',f:'ΣF<sub>x</sub>=0, ΣF<sub>y</sub>=0, Στ=0',tip:'알짜힘이 0이어도 짝힘이면 회전해요! 돌림힘 τ = rFsinθ.'},
@@ -474,7 +519,7 @@ let ql=QUIZ.slice(),qi=0,qsc=0,qw=[],qa=false;
 function rQ(){const st=document.getElementById('qs');if(qi>=ql.length){const p=Math.round(qsc/ql.length*100);st.innerHTML=`<div style="text-align:center;padding:18px"><div style="font-family:'Jua',sans-serif;font-size:44px;color:var(--accent)">${qsc} / ${ql.length}</div><p>정답률 ${p}% · ${p>=80?'완벽해요! 큰 O!':'빗금 친 문제만 한 번 더!'}</p><div class="qa" style="justify-content:center">${qw.length?'<button class="gbtn" id="rw">틀린 문제 다시</button>':''}<button class="pbtn" id="rs">처음부터</button></div></div>`;const rw=document.getElementById('rw');if(rw)rw.onclick=()=>{ql=qw.slice();qi=0;qsc=0;qw=[];rQ()};document.getElementById('rs').onclick=()=>{applyQuizFilter()};return}
 const it=ql[qi];qa=false;const ui=it.type==='ox'?`<div class="ox"><button class="oxb" data-v="O">O</button><button class="oxb" data-v="X">X</button></div>`:`<div class="cl">${it.o.map((x,i)=>`<button class="cb" data-i="${i}">${i+1}. ${x}</button>`).join('')}</div>`;
 st.innerHTML=`<div class="stamp" id="sp"></div><div class="qh"><div class="qp">문제 ${qi+1} / ${ql.length}</div><div class="qs">맞힌 개수 ${qsc}</div></div><div class="tag">${it.tag}</div><div class="qq">${it.q}</div>${ui}<div class="fb" id="fb"></div><div class="qa"><button class="pbtn" id="nx" style="display:none">${qi===ql.length-1?'결과 보기':'다음 문제'}</button></div>`;
-const fin=ok=>{qa=true;ok?qsc++:qw.push(it);const sp=document.getElementById('sp');sp.textContent=ok?'O':'/';sp.className='stamp show '+(ok?'ok':'no');const fb=document.getElementById('fb');fb.innerHTML=`<strong>${ok?'정답!':'다시 확인!'}</strong> ${it.e}`;fb.classList.add('show');document.getElementById('nx').style.display='inline-block'};
+const fin=ok=>{qa=true;if(ok){qsc++}else{qw.push(it);wAddQuiz(it)};const sp=document.getElementById('sp');sp.textContent=ok?'O':'/';sp.className='stamp show '+(ok?'ok':'no');const fb=document.getElementById('fb');fb.innerHTML=`<strong>${ok?'정답!':'다시 확인!'}</strong> ${it.e}`;fb.classList.add('show');document.getElementById('nx').style.display='inline-block'};
 if(it.type==='ox')st.querySelectorAll('.oxb').forEach(b=>b.onclick=()=>{if(qa)return;const ok=b.dataset.v===it.a;b.classList.add(ok?'ok':'no');if(!ok)st.querySelector(`.oxb[data-v="${it.a}"]`).classList.add('ok');fin(ok)});
 else st.querySelectorAll('.cb').forEach(b=>b.onclick=()=>{if(qa)return;const ok=+b.dataset.i===it.a;b.classList.add(ok?'ok':'no');if(!ok)st.querySelector(`.cb[data-i="${it.a}"]`).classList.add('ok');fin(ok)});
 document.getElementById('nx').onclick=()=>{qi++;rQ()}}
@@ -901,7 +946,7 @@ function newCalc(){
   let t=pickOne(pool), guard=0;
   while(pool.length>1&&t.id===lastTplId&&guard++<10)t=pickOne(pool);
   lastTplId=t.id;
-  cQ=t.make();cSolved=false;
+  cQ=t.make();cQ._unit=t.unit;cQ._topic=t.topic;cSolved=false;
   document.getElementById('cTag').textContent=t.unit+' · '+t.topic;
   document.getElementById('cQ').innerHTML=cQ.q;
   const cu=document.getElementById('cUnit');
@@ -945,6 +990,7 @@ function checkCalc(){
     cStreak=0;
     document.getElementById('cStreak').textContent='0';
     calcFb(false,'아직 답이 아니에요. 공식을 떠올리고 다시 계산해 보세요. 막히면 <b>힌트 보기</b>!');
+    wAddCalc(cQ);
   }
 }
 document.getElementById('cCheck').onclick=checkCalc;
@@ -987,6 +1033,211 @@ renderTrap();
 mReset();
 newCalc();
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{ if(b.dataset.t==='match')mStats(); }));
+
+/* ============================================================
+   추가 기능 5 · 스마트 오답 노트 (localStorage: e_wrongs)
+   퀴즈·계산 연습에서 틀린 문제를 자동 저장하고, 여기서 다시 풀어 맞히면 자동 삭제!
+   ============================================================ */
+const WKEY = 'e_wrongs';
+let wItems = [], wFilter = '전체', wToastT = null;
+
+function wLoad(){
+  try{
+    const a = JSON.parse(localStorage.getItem(WKEY) || '[]');
+    wItems = Array.isArray(a) ? a.filter(x => x && x.id && (x.type === 'quiz' || x.type === 'calc')) : [];
+  }catch(e){ wItems = []; }
+}
+function wBadgeUpd(){
+  const b = document.getElementById('wBadge');
+  if(!b) return;
+  if(wItems.length > 0){ b.textContent = String(wItems.length); b.hidden = false; }
+  else { b.textContent = ''; b.hidden = true; }
+}
+function wSave(){
+  try{ localStorage.setItem(WKEY, JSON.stringify(wItems)); }catch(e){}
+  wBadgeUpd();
+}
+function wHash(s){
+  let h = 5381;
+  for(let i = 0; i < s.length; i++) h = (((h * 33) ^ s.charCodeAt(i)) >>> 0);
+  return h.toString(36);
+}
+function wToast(msg){
+  const t = document.getElementById('wToast');
+  if(!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(wToastT);
+  wToastT = setTimeout(() => t.classList.remove('show'), 2400);
+}
+/* 퀴즈 오답 자동 저장 — id 기준 중복 제거, wrongCount 증가 */
+function wAddQuiz(q){
+  const idx = QUIZ.indexOf(q);
+  const id = 'q' + (idx >= 0 ? idx : wHash(q.q));
+  const cur = wItems.find(x => x.id === id);
+  if(cur){ cur.wrongCount = (cur.wrongCount || 1) + 1; cur.ts = Date.now(); }
+  else {
+    wItems.unshift({ id: id, type: 'quiz', unit: unitOf(q.tag), tag: q.tag, qtype: q.type, q: q.q, o: q.o || null, a: q.a, e: q.e || '', wrongCount: 1, ts: Date.now() });
+  }
+  wSave();
+  if(document.getElementById('t-wrong').classList.contains('active')) wRender();
+}
+/* 계산 연습 오답 자동 저장 — 문제 문장(q) 기준 중복 제거, wrongCount 증가 */
+function wAddCalc(q){
+  if(!q) return;
+  const id = 'c' + wHash(q.q);
+  const cur = wItems.find(x => x.id === id);
+  if(cur){ cur.wrongCount = (cur.wrongCount || 1) + 1; cur.ts = Date.now(); }
+  else {
+    wItems.unshift({ id: id, type: 'calc', unit: q._unit || '1단원', topic: q._topic || '', q: q.q, unitLabel: q.unit || '', ans: q.ans, tol: (q.tol != null ? q.tol : 0.051), hint: q.hint || '', steps: q.steps || [], wrongCount: 1, ts: Date.now() });
+  }
+  wSave();
+  if(document.getElementById('t-wrong').classList.contains('active')) wRender();
+}
+function wMetaHtml(item){
+  const isQuiz = item.type === 'quiz';
+  return (isQuiz ? '<span class="wpill quiz">퀴즈</span>' : '<span class="wpill calc">계산</span>')
+    + (item.unit ? '<span class="wpill">' + item.unit + '</span>' : '')
+    + (item.topic ? '<span class="wpill">' + item.topic + '</span>' : '')
+    + ((item.wrongCount || 1) > 1 ? '<span class="wcnt">' + item.wrongCount + '번 틀림</span>' : '');
+}
+function wRenderFilter(){
+  const el = document.getElementById('wfbar');
+  if(!el) return;
+  el.innerHTML = '';
+  ['전체', '퀴즈', '계산'].forEach(f => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'uchip' + (wFilter === f ? ' active' : '');
+    b.textContent = f;
+    b.onclick = () => { wFilter = f; wRender(); };
+    el.appendChild(b);
+  });
+}
+function wRender(){
+  wRenderFilter();
+  const list = document.getElementById('wList');
+  if(!list) return;
+  const clearBtn = document.getElementById('wClearAll');
+  const conf = document.getElementById('wConf');
+  if(clearBtn) clearBtn.style.display = wItems.length ? '' : 'none';
+  if(conf) conf.classList.remove('show');
+  const shown = wItems.filter(x => wFilter === '전체' || (wFilter === '퀴즈' && x.type === 'quiz') || (wFilter === '계산' && x.type === 'calc'));
+  if(!shown.length){
+    list.innerHTML = wItems.length
+      ? '<div class="wempty">이 유형에는 저장된 오답이 없어요.<br>다른 유형을 골라 보세요!</div>'
+      : '<div class="wempty"><div class="we">🎉</div><div>아직 틀린 문제가 없어요! 🎉</div><div>퀴즈·계산 연습을 풀어 보세요</div></div>';
+    return;
+  }
+  list.innerHTML = '';
+  shown.forEach(item => {
+    const card = document.createElement('article');
+    card.className = 'witem';
+    card.dataset.id = item.id;
+    card.innerHTML = '<div class="wtop"><div class="wmeta">' + wMetaHtml(item) + '</div></div>'
+      + '<div class="wq">' + item.q + '</div>'
+      + '<div class="wbody"></div>'
+      + '<div class="wfb"></div>';
+    const body = card.querySelector('.wbody');
+    const fbEl = card.querySelector('.wfb');
+    if(item.type === 'quiz'){
+      if(item.qtype === 'ox'){
+        body.innerHTML = '<div class="wox"><button type="button" class="woxb" data-v="O">O</button><button type="button" class="woxb" data-v="X">X</button></div>';
+        body.querySelectorAll('.woxb').forEach(b => { b.onclick = () => wAnswerQuiz(item, b.dataset.v === item.a, b, card, fbEl); });
+      }else{
+        body.innerHTML = '<div class="cl">' + (item.o || []).map((x, i) => '<button type="button" class="wcb" data-i="' + i + '">' + (i + 1) + '. ' + x + '</button>').join('') + '</div>';
+        body.querySelectorAll('.wcb').forEach(b => { b.onclick = () => wAnswerQuiz(item, +b.dataset.i === item.a, b, card, fbEl); });
+      }
+    }else{
+      body.innerHTML = '<div class="winrow"><input class="cin" type="text" inputmode="decimal" autocomplete="off" placeholder="답 입력" aria-label="답 입력"><span class="cunit"' + (item.unitLabel ? '' : ' style="display:none"') + '>' + (item.unitLabel || '') + '</span><button type="button" class="pbtn wchk">확인</button></div>'
+        + '<div class="cbtns"><button type="button" class="gbtn whint">힌트 보기</button></div>'
+        + '<div class="chint whintbox"><b>힌트</b> · <span class="csF">' + (item.hint || '') + '</span></div>';
+      const inp = body.querySelector('input');
+      const check = () => {
+        const raw = inp.value.trim().replace(',', '.').replace(/[^0-9.\-]/g, '');
+        if(raw === '' || raw === '-' || raw === '.' || !isFinite(Number(raw))){
+          fbEl.className = 'wfb no show';
+          fbEl.innerHTML = '숫자로 답을 입력해 주세요.';
+          return;
+        }
+        const val = Number(raw);
+        const tol = (item.tol != null ? item.tol : 0.051);
+        if(Math.abs(val - item.ans) <= tol){
+          inp.disabled = true;
+          body.querySelector('.wchk').disabled = true;
+          wSolved(item, fbEl, '<strong>정답!</strong> ' + nf(item.ans) + ' ' + (item.unitLabel || '') + '<div class="csteps">' + (item.steps || []).map(s => '<div>' + s + '</div>').join('') + '</div>');
+        }else{
+          wWrongAgain(item, card, fbEl);
+          body.querySelector('.whintbox').classList.add('show');
+          const hb = body.querySelector('.whint');
+          if(hb) hb.textContent = '힌트 숨기기';
+        }
+      };
+      body.querySelector('.wchk').onclick = check;
+      inp.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); check(); } });
+      body.querySelector('.whint').onclick = () => {
+        const hb = body.querySelector('.whintbox');
+        const on = hb.classList.toggle('show');
+        body.querySelector('.whint').textContent = on ? '힌트 숨기기' : '힌트 보기';
+      };
+    }
+    list.appendChild(card);
+  });
+}
+function wWrongAgain(item, card, fbEl){
+  item.wrongCount = (item.wrongCount || 1) + 1;
+  item.ts = Date.now();
+  wSave();
+  const meta = card.querySelector('.wmeta');
+  if(meta) meta.innerHTML = wMetaHtml(item);
+  fbEl.className = 'wfb no show';
+  if(item.type === 'quiz'){
+    fbEl.innerHTML = '<strong>다시 확인!</strong> ' + (item.e || '') + '<br><span style="font-size:12.5px;color:var(--soft)">이 문제는 오답 노트에 남아 있으니 다음에 다시 풀어 보세요.</span>';
+  }else{
+    fbEl.innerHTML = '<strong>다시 확인!</strong> 아직 정답이 아니에요. 힌트를 보고 다시 계산해 보세요. 이 문제는 오답 노트에 남아 있어요.'
+      + '<div class="csteps">' + (item.steps || []).map(s => '<div>' + s + '</div>').join('') + '</div>';
+  }
+}
+function wAnswerQuiz(item, ok, btn, card, fbEl){
+  if(ok){
+    btn.classList.add('ok');
+    card.querySelectorAll('button').forEach(b => { b.disabled = true; });
+    wSolved(item, fbEl, '<strong>정답!</strong> ' + (item.e || ''));
+  }else{
+    btn.classList.add('no');
+    if(item.qtype === 'ox'){
+      const c = card.querySelector('.woxb[data-v="' + item.a + '"]');
+      if(c) c.classList.add('ok');
+    }else{
+      const c = card.querySelector('.wcb[data-i="' + item.a + '"]');
+      if(c) c.classList.add('ok');
+    }
+    card.querySelectorAll('button').forEach(b => { b.disabled = true; });
+    wWrongAgain(item, card, fbEl);
+  }
+}
+function wSolved(item, fbEl, html){
+  const id = item.id;
+  wItems = wItems.filter(x => x.id !== id);
+  wSave();
+  fbEl.className = 'wfb show ok';
+  fbEl.innerHTML = html + '<br><span style="font-size:13px;font-weight:700;color:var(--accent)">오답 노트에서 삭제됐어요</span>';
+  wToast('완벽해요! 오답 노트에서 삭제됐어요 🎉');
+  setTimeout(() => {
+    const el = document.querySelector('.witem[data-id="' + id + '"]');
+    if(el && document.getElementById('t-wrong').classList.contains('active')) wRender();
+  }, 900);
+}
+function wInit(){
+  wLoad();
+  wBadgeUpd();
+  wRender();
+  document.getElementById('wClearAll').onclick = () => { document.getElementById('wConf').classList.add('show'); };
+  document.getElementById('wConfYes').onclick = () => { wItems = []; wSave(); wRender(); wToast('오답 노트를 모두 비웠어요. 새롭게 시작해요!'); };
+  document.getElementById('wConfNo').onclick = () => { document.getElementById('wConf').classList.remove('show'); };
+  document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => { if(b.dataset.t === 'wrong') wRender(); }));
+}
+wInit();
 
 </script>
 </body>
