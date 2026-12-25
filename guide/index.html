@@ -120,6 +120,12 @@ input[type=range]{width:100%;min-height:36px;accent-color:var(--accent-fill)}
 .sgrp2{display:grid;grid-template-columns:1fr;gap:12px}
 @media(min-width:640px){.sgrp2{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .note{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--accent-soft);border-left:4px solid var(--accent-fill);font-size:13.5px}
+.lchip .kf{display:block;font-size:.8em;font-weight:600;line-height:1.15;margin-top:1px;opacity:.82}
+/* 움직이는 실험실 재생 컨트롤 */
+.animrow{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.animrow .pbtn,.animrow .gbtn{flex:1 1 120px;min-height:46px;padding:0 12px;font-size:15px}
+.animrow .pbtn:active,.animrow .gbtn:active{transform:scale(.97)}
+.animrow .gbtn.speedon{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent)}
 
 /* ===== 추가 기능 1 · 함정 비교 카드 ===== */
 .trapgrid{display:grid;grid-template-columns:1fr;gap:14px}
@@ -292,7 +298,7 @@ details.cs[open]>summary .csTitle::before{content:'▾'}
   <header>
     <div>
       <h1>물리길라잡이 학습실</h1>
-      <p class="sub">노현주 선생님 · 1~8단원 전범위 · 핵심 공식 35 · 함정 32 · 퀴즈 32 · 계산 25 · 단원별 실험실</p>
+      <p class="sub">노현주 선생님 · 1~8단원 전범위 · 핵심 공식 41 · 함정 32 · 퀴즈 40 · 계산 25 · 단원별 실험실</p>
     </div>
     <div class="pill"><div class="n" id="mNum">0/0</div><div class="l">외운 공식</div></div>
   </header>
@@ -317,7 +323,7 @@ details.cs[open]>summary .csTitle::before{content:'▾'}
       <button type="button" class="uchip" data-lab="5">5단원 · 회로</button>
       <button type="button" class="uchip" data-lab="6">6단원 · 자기장</button>
       <button type="button" class="uchip" data-lab="7">7단원 · 굴절</button>
-      <button type="button" class="uchip" data-lab="8">8단원 · 렌즈</button>
+      <button type="button" class="uchip" data-lab="8">8단원 · 렌즈·거울</button>
     </div>
     <div class="labp active" data-lab="1">
       <div class="panel">
@@ -347,7 +353,8 @@ details.cs[open]>summary .csTitle::before{content:'▾'}
     <div class="labp" data-lab="2">
       <div class="panel">
         <div class="mstrip" id="g2_mbar" role="tablist" aria-label="2단원 실험 선택" style="margin-bottom:4px">
-          <button type="button" class="lchip active" data-m="pulley">움직 도르래</button>
+          <button type="button" class="lchip active" data-m="atwood">고정 도르래 A·B</button>
+          <button type="button" class="lchip" data-m="pulley">움직 도르래</button>
           <button type="button" class="lchip" data-m="compose">힘의 합성</button>
           <button type="button" class="lchip" data-m="decomp">힘의 분해</button>
           <button type="button" class="lchip" data-m="univ">만유인력</button>
@@ -357,7 +364,31 @@ details.cs[open]>summary .csTitle::before{content:'▾'}
           <button type="button" class="lchip" data-m="normal">수직항력</button>
           <button type="button" class="lchip" data-m="tension">장력</button>
         </div>
-        <div class="g2m" data-m="pulley">
+        <div class="g2m" data-m="atwood">
+          <div class="labtitle">고정 도르래 A · B (움직이는 실험실)</div>
+          <div class="sub">질량 m<sub>A</sub>, m<sub>B</sub>를 바꾸고 ▶ 재생을 눌러 보세요! 무거운 쪽은 아래로, 가벼운 쪽은 위로 등가속도 운동을 해요. (g = 10 m/s²)</div>
+          <div class="cbox"><canvas id="cv_atw" width="760" height="420"></canvas></div>
+          <div class="animrow" role="group" aria-label="고정 도르래 재생 조절">
+            <button type="button" class="pbtn" id="atw_play">▶ 재생</button>
+            <button type="button" class="gbtn" id="atw_pause">⏸ 일시정지</button>
+            <button type="button" class="gbtn" id="atw_reset">↺ 초기화</button>
+            <button type="button" class="gbtn speedbtn" id="atw_slow" aria-pressed="false">0.5× 느리게</button>
+          </div>
+          <div class="stats">
+            <div class="st"><div class="sl">가속도 a</div><div class="sv" id="atw_a">2.0 m/s²</div></div>
+            <div class="st"><div class="sl">시간 t</div><div class="sv" id="atw_t">0.00 s</div></div>
+            <div class="st"><div class="sl">속도 v</div><div class="sv" id="atw_v">0.00 m/s</div></div>
+            <div class="st"><div class="sl">이동거리 s</div><div class="sv" id="atw_s">0.00 m</div></div>
+            <div class="st"><div class="sl">장력 T</div><div class="sv" id="atw_T">24.0 N</div></div>
+            <div class="st"><div class="sl">움직임</div><div class="sv" id="atw_dir">B ↓ · A ↑</div></div>
+          </div>
+          <div class="note" id="atw_note" aria-live="polite" style="margin:0 0 14px"></div>
+          <div class="sgrp2">
+            <div class="si"><label>추 A의 질량 m<sub>A</sub> <span id="atw_lma">2 kg</span></label><input id="atw_ma" type="range" min="1" max="10" step="1" value="2"></div>
+            <div class="si"><label>추 B의 질량 m<sub>B</sub> <span id="atw_lmb">3 kg</span></label><input id="atw_mb" type="range" min="1" max="10" step="1" value="3"></div>
+          </div>
+        </div>
+        <div class="g2m" data-m="pulley" style="display:none">
           <div class="labtitle">움직 도르래 · 힘과 가속도 실험실</div>
           <div class="sub">한 줄로 감은 움직 도르래 n개 → 물체를 받치는 줄이 2n가닥! 힘은 1/2n, 당길 줄 길이는 2n배, 한 일은 언제나 똑같아요.</div>
           <div class="cbox"><canvas id="cv2" width="760" height="420"></canvas></div>
@@ -522,19 +553,32 @@ details.cs[open]>summary .csTitle::before{content:'▾'}
     </div>
     <div class="labp" data-lab="3">
       <div class="panel">
-        <div class="labtitle">일 · 에너지 보존 실험실</div>
-        <div class="sub">높이 h에서 출발한 물체가 바닥에 도달하면 위치에너지가 운동에너지로 바뀌어요! 마찰이 없으면 역학적 에너지는 일정해요. (g = 10 m/s²)</div>
+        <div class="labtitle">빗면 공 굴러가기 · 일 · 에너지 보존 실험실</div>
+        <div class="sub">높이 h에서 출발한 공이 빗면(30°)을 따라 내려가요! 위치에너지가 운동에너지로 바뀌고, 마찰이 있으면 일부가 열로 손실돼요. (g = 10 m/s²)</div>
         <div class="cbox"><canvas id="cv_l3" width="760" height="420"></canvas></div>
-        <div class="note" id="l3_note" aria-live="polite" style="margin:0 0 14px"></div>
-        <div class="stats">
-          <div class="st"><div class="sl">출발점 위치E U = mgh</div><div class="sv" id="l3_u">100 J</div></div>
-          <div class="st"><div class="sl">바닥 도달 운동E K = ½mv²</div><div class="sv" id="l3_k">100 J</div></div>
-          <div class="st"><div class="sl">역학적 E K + U</div><div class="sv" id="l3_e">100 J</div></div>
-          <div class="st"><div class="sl">바닥 도달 속력 v = √(2gh)</div><div class="sv" id="l3_v">10.0 m/s</div></div>
+        <div class="animrow" role="group" aria-label="빗면 공 재생 조절">
+          <button type="button" class="pbtn" id="l3_play">▶ 재생</button>
+          <button type="button" class="gbtn" id="l3_pause">⏸ 일시정지</button>
+          <button type="button" class="gbtn" id="l3_reset">↺ 초기화</button>
+          <button type="button" class="gbtn speedbtn" id="l3_slow" aria-pressed="false">0.5× 느리게</button>
         </div>
+        <div class="stats">
+          <div class="st"><div class="sl">현재 속력 v</div><div class="sv" id="l3_v">0.0 m/s</div></div>
+          <div class="st"><div class="sl">위치E E_p = mgy</div><div class="sv" id="l3_u">100 J</div></div>
+          <div class="st"><div class="sl">운동E E_k = ½mv²</div><div class="sv" id="l3_k">0 J</div></div>
+          <div class="st"><div class="sl">역학적 E (E_p + E_k)</div><div class="sv" id="l3_e">100 J</div></div>
+        </div>
+        <div class="note" id="l3_note" aria-live="polite" style="margin:0 0 14px"></div>
         <div class="sgrp2">
           <div class="si"><label>질량 m <span id="l3_lm">2 kg</span></label><input id="l3_m" type="range" min="1" max="10" step="1" value="2"></div>
           <div class="si"><label>높이 h <span id="l3_lh">5 m</span></label><input id="l3_h" type="range" min="1" max="10" step="1" value="5"></div>
+        </div>
+        <div class="si" style="margin-top:12px">
+          <label>마찰 <span id="l3_lf">무마찰</span></label>
+          <div class="labbar" id="l3_fbar" role="tablist" aria-label="마찰 선택" style="--n:2;margin-bottom:0">
+            <button type="button" class="lchip active" data-f="0">무마찰</button>
+            <button type="button" class="lchip" data-f="1">마찰 있음 (μ = 0.25)</button>
+          </div>
         </div>
       </div>
     </div>
@@ -627,11 +671,13 @@ details.cs[open]>summary .csTitle::before{content:'▾'}
     </div>
     <div class="labp" data-lab="8">
       <div class="panel">
-        <div class="labtitle">볼록 · 오목 렌즈 상 작도 실험실</div>
-        <div class="sub">렌즈 종류와 물체 거리 a, 초점거리 |f|를 바꿔 보세요! 1/a + 1/b = 1/f, m = −b ÷ a · b &gt; 0이면 실상(도립), b &lt; 0이면 허상(정립)이에요.</div>
-        <div class="labbar" id="l8_bar" role="tablist" aria-label="렌즈 종류 선택" style="--n:2;margin-bottom:12px">
-          <button type="button" class="lchip active" data-kind="convex">볼록렌즈 (f &gt; 0)</button>
-          <button type="button" class="lchip" data-kind="concave">오목렌즈 (f &lt; 0)</button>
+        <div class="labtitle">볼록 · 오목 렌즈와 거울 상 작도 실험실</div>
+        <div class="sub">렌즈·거울 종류와 물체 거리 a, 초점거리 |f|를 바꿔 보세요! 1/a + 1/b = 1/f, m = −b ÷ a · b &gt; 0이면 실상(도립), b &lt; 0이면 허상(정립)이에요.</div>
+        <div class="labbar" id="l8_bar" role="tablist" aria-label="렌즈 · 거울 종류 선택" style="--n:4;margin-bottom:12px">
+          <button type="button" class="lchip active" data-kind="convex">볼록렌즈<span class="kf">f &gt; 0</span></button>
+          <button type="button" class="lchip" data-kind="concave">오목렌즈<span class="kf">f &lt; 0</span></button>
+          <button type="button" class="lchip" data-kind="cmirror">오목거울<span class="kf">f &gt; 0</span></button>
+          <button type="button" class="lchip" data-kind="xmirror">볼록거울<span class="kf">f &lt; 0</span></button>
         </div>
         <div class="cbox"><canvas id="cv_l8" width="760" height="420"></canvas></div>
         <div class="note" id="l8_note" aria-live="polite" style="margin:0 0 14px"></div>
@@ -721,26 +767,32 @@ const CARDS=[
   {id:'g3_2',tag:'3단원 · 일과 에너지',t:'운동에너지와 일-운동E 정리',p:'속력이 2배가 되면 운동에너지는?',f:'K = ½mv² [J] &nbsp;·&nbsp; W = ΔK',tip:'운동E는 속력의 제곱에 비례 → 속력 2배면 4배! 알짜힘이 한 일 = 운동E 변화량, 등속 운동이면 알짜힘이 한 일은 0.'},
   {id:'g3_3',tag:'3단원 · 일과 에너지',t:'중력 · 탄성 위치에너지',p:'위치에너지는 기준면에 따라 달라질까?',f:'U = mgh &nbsp;·&nbsp; U = ½kx² [J]',tip:'h는 기준면부터의 높이(위 +, 아래 −). 용수철은 x만큼 늘리는 데 한 일이 ½kx², 2배 늘리면 일은 4배!'},
   {id:'g3_4',tag:'3단원 · 일과 에너지',t:'역학적 에너지 보존 · 일률',p:'마찰이 있으면 역학적 에너지는 사라질까?',f:'K + U = 일정 &nbsp;·&nbsp; P = W ÷ t = Fv',tip:'마찰이 한 일(f × 이동 거리)만큼 역학적 E가 줄어 열·소리E로 전환 — 전체 에너지는 일정! 1 J/s = 1 W, 일(J)과 일률(W) 구분.'},
+  {id:'g3_5',tag:'3단원 · 일과 에너지',t:'중력이 한 일과 위치에너지 변화',p:'물체가 h만큼 떨어질 때 중력이 한 일은?',f:'W<sub>중력</sub> = −ΔU = mgh',tip:'중력은 아래 방향! 아래로 h만큼 떨어지면 중력이 한 일은 +mgh, 위치E는 mgh만큼 줄어요(ΔU = U나중 − U처음 = −mgh). g = 10 m/s² 기준!'},
   {id:'g4_1',tag:'4단원 · 전압과 전류',t:'전류의 방향과 세기',p:'전자의 이동 방향과 전류의 방향은?',f:'I = q ÷ t [A] &nbsp;·&nbsp; 1A = 1C/s',tip:'전류는 (+)전하가 움직이는 방향((+)극 → (−)극), 금속 속 전자 이동은 그 반대! 음전하는 운동 반대 방향이 전류예요.'},
   {id:'g4_2',tag:'4단원 · 전압과 전류',t:'전기력 (쿨롬 법칙)',p:'거리가 2배가 되면 전기력은?',f:'F = k · q₁q₂ ÷ r²',tip:'k = 9×10⁹ N·m²/C² · 전하량의 곱에 비례, 거리 제곱에 반비례 → 거리 2배면 1/4배, 3배면 1/9배. 같은 전하 척력, 다른 전하 인력.'},
   {id:'g4_3',tag:'4단원 · 전압과 전류',t:'저항과 옴의 법칙',p:'도선의 길이·단면적이 바뀌면 저항은?',f:'R = ρl ÷ A &nbsp;·&nbsp; V = IR',tip:'저항은 길이에 비례, 단면적에 반비례! 한 변이 2배인 정육면체는 길이 2배·단면적 4배 → 저항 1/2배. V-I 그래프의 기울기 = 저항 R.'},
   {id:'g4_4',tag:'4단원 · 전압과 전류',t:'전기 에너지와 전력',p:'전압·전류·저항으로 전력을 구하면?',f:'E = VIt [J] &nbsp;·&nbsp; P = VI = I²R = V²/R [W]',tip:'전위 V = U/q (1 V = 1 J/C), 전압은 두 점의 전위차. 전압 일정 → V²/R, 전류 일정 → I²R! 저항 일정·전압 2배면 전력은 4배.'},
+  {id:'g4_5',tag:'4단원 · 전압과 전류',t:'전위차와 전압 (1 V의 의미)',p:'전압 1 V는 무엇을 뜻할까?',f:'V = W ÷ q &nbsp;·&nbsp; 1 V = 1 J/C',tip:'1 C의 전하를 옮기는 데 1 J의 일이 들면 1 V! 전압은 두 점 사이의 전위차이고, 전류계는 직렬·전압계는 병렬로 연결해요.'},
   {id:'g5_1',tag:'5단원 · 전기 회로',t:'직렬 연결',p:'직렬 연결에서 전류와 전압은?',f:'I 일정 &nbsp;·&nbsp; V = V₁ + V₂ &nbsp;·&nbsp; Req = R₁ + R₂',tip:'전압은 저항에 비례(V₁:V₂ = R₁:R₂). 직렬은 전류가 일정 → P = I²R → 큰 저항의 전구가 밝아요.'},
   {id:'g5_2',tag:'5단원 · 전기 회로',t:'병렬 연결',p:'병렬 연결에서 전압과 전류는?',f:'V 일정 &nbsp;·&nbsp; 1/Req = 1/R₁ + 1/R₂',tip:'전류는 저항에 반비례(I₁:I₂ = R₂:R₁), 저항 2개면 Req = R₁R₂ ÷ (R₁+R₂)(곱/합) — 가장 작은 저항보다 항상 작아요. 병렬은 P = V²/R → 작은 저항이 밝음.'},
   {id:'g5_3',tag:'5단원 · 전기 회로',t:'혼합 회로 계산 순서',p:'혼합 회로는 어디부터 합성할까?',f:'안쪽 병렬(곱/합) → 바깥 직렬 → I = V ÷ Req',tip:'가장 안쪽 병렬부터 하나의 저항으로 바꿔 전체 합성 저항과 전체 전류를 구하고, 직렬 전압 분배 → 가지 전류 순으로 풀어요.'},
   {id:'g5_4',tag:'5단원 · 전기 회로',t:'휘트스톤 브리지 · 계기 연결',p:'검류계에 전류가 흐르지 않는 조건은?',f:'R₁ : Rₓ = R₂ : R₃ &nbsp;·&nbsp; 전류계 직렬 · 전압계 병렬',tip:'평형이면 B·C 전위가 같고 가운데 저항은 지워도 합성 저항 그대로! 전류계 내부 저항 ≈ 0, 전압계 ≈ ∞, (+)단자는 전위 높은 쪽.'},
+  {id:'g5_5',tag:'5단원 · 전기 회로',t:'직렬 · 병렬에서 전구의 밝기',p:'전구 2개를 직렬·병렬로 연결하면 어느 쪽이 밝을까?',f:'직렬: P = I²R (큰 R이 밝음) &nbsp;·&nbsp; 병렬: P = V²/R (작은 R이 밝음)',tip:'직렬은 전류 일정 → 저항이 큰 쪽이, 병렬은 전압 일정 → 저항이 작은 쪽이 밝아요. 같은 전구 2개를 직렬로 이으면 전체 저항 2배 → 전류 ½, 각 전구는 ¼ 밝기!'},
   {id:'g6_1',tag:'6단원 · 자기장',t:'자기장과 자기력선',p:'자기장의 방향은 무엇으로 정할까?',f:'나침반 N극 방향 &nbsp;·&nbsp; 바깥 자기력선 N → S',tip:'⊙ 종이면 밖, ⊗ 종이면 안쪽. 지구 북극 근처 = S극, 남극 근처 = N극이라 나침반 N극이 북쪽을 가리켜요. 자기력선은 교차하지 않음.'},
   {id:'g6_2',tag:'6단원 · 자기장',t:'전류에 의한 자기장',p:'직선·원형 전류와 솔레노이드 자기장은?',f:'B = kI/r &nbsp;·&nbsp; B = k′I/R &nbsp;·&nbsp; B = k″nI',tip:'직선: 엄지=전류, 네 손가락=자기장 / 원형: 네 손가락=전류, 엄지=중심 자기장. n = N/l, 엄지 방향 끝이 N극, 철심 → 전자석.'},
   {id:'g6_3',tag:'6단원 · 자기장',t:'전류·전하가 받는 자기력',p:'도선이 자기장과 나란하면 자기력은?',f:'F = BIL sin θ &nbsp;·&nbsp; F = qvB sin θ',tip:'수직(90°)일 때 최대, 나란하면 0! 힘은 전류·자기장 모두에 수직. 음전하는 운동 반대 방향이 전류, 평행 두 도선은 같은 방향 인력·반대 방향 척력.'},
   {id:'g6_4',tag:'6단원 · 자기장',t:'전자기 유도 — 렌츠의 법칙',p:'유도 전류는 어느 방향으로 흐를까?',f:'V ∝ N · |ΔB ÷ Δt| &nbsp;·&nbsp; I = V ÷ R',tip:'유도 전류는 자기장의 변화를 방해하는 방향! N극이 가까이 오면 코일 가까운 쪽이 N극이 되어 밀어내요(척력). 역학적 E → 전기 E.'},
+  {id:'g6_5',tag:'6단원 · 자기장',t:'자기력의 방향 — 전동기',p:'전류·자기장과 자기력의 방향 관계는?',f:'자기력 ⊥ 전류 ⊥ 자기장 (서로 수직)',tip:'자기력의 방향은 전류의 방향과 자기장의 방향 모두에 수직! 전류의 방향을 반대로 바꾸면 힘의 방향도 반대로 바뀌고, 전동기는 이 자기력으로 회전해요.'},
   {id:'g7_1',tag:'7단원 · 파동과 빛',t:'파동의 속력',p:'마루에서 이웃한 골까지의 거리는?',f:'v = fλ = λ ÷ T &nbsp;·&nbsp; f = 1 ÷ T',tip:'마루~골 = ½λ! 매질이 바뀌면 속력·파장만 변하고 진동수는 그대로예요. 파동은 매질이 이동하는 것이 아니라 진동만 전달.'},
   {id:'g7_2',tag:'7단원 · 파동과 빛',t:'횡파와 종파 · 소리',p:'소리의 높이·세기·맵시는 무엇이 정할까?',f:'높이 = 진동수 · 세기 = 진폭 · 맵시 = 파형',tip:'횡파(진동 ⊥ 진행): 물결파·전자기파·S파 / 종파(진동 ∥ 진행): 소리·P파. 15℃ 공기에서 소리의 속력은 약 340 m/s.'},
   {id:'g7_3',tag:'7단원 · 파동과 빛',t:'반사와 굴절 (스넬의 법칙)',p:'입사각은 어느 기준으로 재는 각일까?',f:'n = c ÷ v &nbsp;·&nbsp; n₁ sinθ₁ = n₂ sinθ₂',tip:'각은 항상 법선 기준, 입사각 = 반사각! 작은 n → 큰 n으로 갈 때 법선 쪽으로 꺾여요. n = c/v (n이 클수록 속력이 작다).'},
   {id:'g7_4',tag:'7단원 · 파동과 빛',t:'전반사와 빛의 분산',p:'전반사는 어떤 조건에서 일어날까?',f:'sin θc = 1 ÷ n (큰 n → 작은 n, θ > θc)',tip:'공기→물로 들어갈 때는 전반사 X. 파장이 짧을수록 굴절률이 커서 보라색이 가장 크게 꺾이고, 매질 속에서 빨간색이 가장 빨라요.'},
+  {id:'g7_5',tag:'7단원 · 파동과 빛',t:'굴절률과 매질 속 빛의 파장',p:'빛이 물속으로 들어가면 진동수와 파장은 어떻게 될까?',f:'n = c ÷ v &nbsp;·&nbsp; λ = λ₀ ÷ n',tip:'매질이 바뀌어도 진동수는 그대로! 속력이 1/n배가 되면서 파장도 1/n배로 짧아져요. 유리 속에서 빨간색이 가장 빠르고 보라색이 가장 느려요.'},
   {id:'g8_1',tag:'8단원 · 상(像)',t:'실상과 허상',p:'실상과 허상은 어떻게 구별할까?',f:'실상 b > 0 (항상 도립) · 허상 b < 0 (정립)',tip:'실제 빛이 모여 스크린에 맺히면 실상, 연장선이 만나는 곳이면 허상! 평면거울·볼록거울·오목렌즈의 허상은 항상 정립이에요.'},
   {id:'g8_2',tag:'8단원 · 상(像)',t:'거울·렌즈 방정식과 배율',p:'초점 부호는 어떻게 정할까?',f:'1/a + 1/b = 1/f &nbsp;·&nbsp; m = −b ÷ a',tip:'f > 0: 오목거울·볼록렌즈 / f < 0: 볼록거울·오목렌즈. b > 0 실상(거울 앞·렌즈 반대편), b < 0 허상. m < 0 도립, m > 0 정립.'},
   {id:'g8_3',tag:'8단원 · 상(像)',t:'평면거울',p:'전신을 보는 데 필요한 최소 거울 높이는?',f:'x(상) = 2x(거울) − x(물체) &nbsp;·&nbsp; 보는 속력 2v',tip:'상의 크기는 물체와 같고 앞뒤만 바뀐 허상! 최소 거울 높이 = 키 ÷ 2 (거울과의 거리와 무관), 걸어가는 속력이 v면 상을 보는 속력은 2v.'},
-  {id:'g8_4',tag:'8단원 · 상(像)',t:'볼록거울·오목렌즈 · 굴절에 의한 상',p:'볼록거울과 오목렌즈는 어떤 상을 만들까?',f:'항상 축소된 정립허상 (f < 0, |m| < 1)',tip:'물체 위치와 관계없이 항상! 물 밖에서 본 물속 물체는 실제보다 위 → 화살은 보이는 물고기보다 아래쪽, 레이저는 보이는 그대로 겨눠요.'}
+  {id:'g8_4',tag:'8단원 · 상(像)',t:'볼록거울·오목렌즈 · 굴절에 의한 상',p:'볼록거울과 오목렌즈는 어떤 상을 만들까?',f:'항상 축소된 정립허상 (f < 0, |m| < 1)',tip:'물체 위치와 관계없이 항상! 물 밖에서 본 물속 물체는 실제보다 위 → 화살은 보이는 물고기보다 아래쪽, 레이저는 보이는 그대로 겨눠요.'},
+  {id:'g8_5',tag:'8단원 · 상(像)',t:'오목거울의 상 — 물체 위치에 따라',p:'오목거울은 물체를 어디에 두느냐에 따라 상이 어떻게 달라질까?',f:'a > 2f: 축소 도립실상 · a = 2f: 등대 도립실상<br>f < a < 2f: 확대 도립실상 · a < f: 확대 정립허상',tip:'a = f면 반사된 빛이 나란히 진행해 상이 없어요. 오목거울의 허상(a < f)은 항상 정립·확대! 손전등·망원경 반사경에 쓰여요.'}
 ,
 ];
 const QUIZ=[
@@ -758,24 +810,32 @@ const QUIZ=[
   {tag:'3단원',type:'ox',q:'속력이 2배가 되면 운동에너지도 2배가 된다.',a:'X',e:'K = ½mv² — 속력의 제곱에 비례하므로 속력 2배면 운동에너지는 4배예요.'},
   {tag:'3단원',type:'mc',q:'질량 2 kg인 물체가 3 m/s의 속력으로 움직일 때 운동에너지는?',o:['3 J','6 J','9 J','18 J'],a:2,e:'K = ½mv² = ½ × 2 × 3² = 9 J이에요.'},
   {tag:'3단원',type:'mc',q:'무게 50 N인 물체를 일정한 속력으로 2 m 들어 올리는 데 한 일은?',o:['25 J','50 J','100 J','500 J'],a:2,e:'W = mgh = 무게 × 높이 = 50 × 2 = 100 J이에요.'},
+  {tag:'3단원',type:'mc',q:'무게 20 N인 물체를 5 m 들어 올리는 데 4초가 걸렸다. 일률은?',o:['20 W','25 W','40 W','400 W'],a:1,e:'W = 20 × 5 = 100 J, P = W ÷ t = 100 ÷ 4 = 25 W예요.'},
   {tag:'4단원',type:'ox',q:'금속 도선 속에서 전자의 이동 방향은 전류의 방향과 같다.',a:'X',e:'전류는 (+)전하가 움직이는 방향으로 약속했어요. 금속 속 전자(−)는 전류의 반대 방향으로 이동해요.'},
   {tag:'4단원',type:'ox',q:'두 점전하 사이의 거리가 2배가 되면 전기력은 1/4배가 된다.',a:'O',e:'F = kq₁q₂/r² — 거리의 제곱에 반비례하므로 거리 2배면 1/4배, 3배면 1/9배예요.'},
   {tag:'4단원',type:'mc',q:'저항 6 Ω에 12 V의 전압을 걸었을 때 흐르는 전류는?',o:['0.5 A','2 A','6 A','72 A'],a:1,e:'옴의 법칙 I = V/R = 12 ÷ 6 = 2 A이에요.'},
   {tag:'4단원',type:'mc',q:'전압이 일정할 때 저항이 3배가 되면 소비 전력은?',o:['1/9배','1/3배','3배','9배'],a:1,e:'P = V²/R — 전압이 일정하면 전력은 저항에 반비례하므로 1/3배예요.'},
+  {tag:'4단원',type:'mc',q:'6 V 전지에 3 Ω 저항을 연결했을 때 10초 동안 소비된 전기 에너지는?',o:['6 J','12 J','60 J','120 J'],a:3,e:'I = V ÷ R = 6 ÷ 3 = 2 A, P = VI = 6 × 2 = 12 W → E = Pt = 12 × 10 = 120 J이에요.'},
   {tag:'5단원',type:'ox',q:'직렬 연결에서는 저항이 큰 쪽에 더 많은 전류가 흐른다.',a:'X',e:'직렬은 전류가 흐를 길이 하나 → 전류가 어디서나 같아요. 전압이 저항에 비례해 나뉘어요.'},
   {tag:'5단원',type:'ox',q:'병렬 연결의 합성 저항은 연결된 저항 중 가장 작은 저항보다 작다.',a:'O',e:'전류가 나뉘는 길이 늘어 저항이 작아지므로, 합성 저항은 가장 작은 저항보다 항상 작아요.'},
   {tag:'5단원',type:'mc',q:'12 Ω과 4 Ω의 저항을 병렬로 연결하면 합성 저항은?',o:['3 Ω','4 Ω','8 Ω','16 Ω'],a:0,e:'R₁R₂/(R₁+R₂) = 12×4/(12+4) = 48/16 = 3 Ω이에요.'},
   {tag:'5단원',type:'mc',q:'전류계와 전압계의 올바른 연결 방법은?',o:['전류계는 직렬, 전압계는 병렬','전류계는 병렬, 전압계는 직렬','둘 다 직렬','둘 다 병렬'],a:0,e:'전류계는 회로를 끊고 직렬(내부 저항 ≈ 0), 전압계는 저항 양 끝에 병렬(내부 저항 ≈ ∞)로 연결해요.'},
+  {tag:'5단원',type:'mc',q:'6 Ω과 3 Ω 저항을 직렬로 연결해 9 V 전지에 연결했다. 3 Ω 저항에 걸리는 전압은?',o:['3 V','4.5 V','6 V','9 V'],a:0,e:'직렬 합성 R = 6 + 3 = 9 Ω → I = 9 ÷ 9 = 1 A. 직렬은 저항에 비례해 전압이 나뉘므로 3 Ω에는 1 × 3 = 3 V가 걸려요.'},
   {tag:'6단원',type:'ox',q:'자기장과 나란하게 운동하는 전하에도 자기력이 가장 크게 작용한다.',a:'X',e:'F = qvB sin θ에서 θ = 0°(180°)면 sin θ = 0 → 자기력은 0! 수직(90°)일 때 최대예요.'},
   {tag:'6단원',type:'mc',q:'직선 도선에 전류 I, 거리 r에서 자기장이 B일 때, 전류 2I·거리 4r인 점의 자기장은?',o:['B/4','B/2','B','2B'],a:1,e:'B = kI/r — 전류에 비례, 거리에 반비례해요. (2I)/(4r) = 1/2 → B/2이에요.'},
   {tag:'6단원',type:'mc',q:'무한히 긴 두 직선 도선 2I(왼쪽)·I(오른쪽)에 둘 다 위쪽으로 전류가 흐른다. 두 도선 사이 가운데 점 A와 오른쪽 도선에서 오른쪽으로 r인 점 B에서 자기장 세기의 비 A : B는?',o:['1 : 4','1 : 2','1 : 1','2 : 1'],a:1,e:'A: ⊗2kI/r − ⊙kI/r = ⊗kI/r · B: ⊗kI/r + ⊗kI/r = ⊗2kI/r → A는 B의 1/2배(1 : 2)예요.'},
   {tag:'6단원',type:'mc',q:'도선 I(왼쪽, 위쪽)과 도선 2I(오른쪽, 아래쪽)가 d만큼 떨어져 있다. X점(왼쪽 도선에서 왼쪽으로 d)의 자기장이 B₀(⊙)일 때, Y점(오른쪽 도선에서 오른쪽으로 d)의 자기장은?',o:['3B₀, ⊗','3B₀, ⊙','9B₀, ⊗','9B₀, ⊙'],a:2,e:'X: ⊙kI/d − ⊗k(2I)/(3d) = (1/3)kI/d = B₀ → kI/d = 3B₀. Y: ⊗kI/d + ⊗k(2I)/d = ⊗3kI/d = ⊗9B₀이에요.'},
+  {tag:'6단원',type:'mc',q:'세기가 B인 균일한 자기장에 수직으로 놓인 길이 0.5 m 도선에 4 A의 전류가 흐른다. 도선이 받는 자기력은?',o:['0.5B N','2B N','4B N','8B N'],a:1,e:'F = BIL sin 90° = B × 4 × 0.5 = 2B N이에요.'},
   {tag:'7단원',type:'ox',q:'빛이 물에서 공기로 나갈 때 입사각이 임계각보다 크면 전반사가 일어난다.',a:'O',e:'전반사는 큰 굴절률 → 작은 굴절률로 나갈 때, 입사각이 임계각(θc, sin θc = 1/n)보다 클 때 일어나요.'},
   {tag:'7단원',type:'mc',q:'ㄱ. 물결파  ㄴ. 소리  ㄷ. 자외선  ㄹ. 지진파 P파  ㅁ. 마이크로파 — 진행 방향과 진동 방향이 서로 수직인 파동만 고른 것은?',o:['ㄱ, ㅁ','ㄱ, ㄷ, ㅁ','ㄱ, ㄴ, ㄹ','ㄷ, ㅁ'],a:1,e:'물결파·자외선·마이크로파는 횡파(진동 방향 ⊥ 진행 방향)예요. 자외선·마이크로파 같은 전자기파도 횡파! 소리·P파는 종파예요.'},
   {tag:'7단원',type:'mc',q:'반원형 물통에서 입사점과 굴절점이 반지름 r인 원 위에 있고, a = r sin i, d = r sin r일 때 물의 굴절률 n은?',o:['d/a','a/d','a/r','d/r'],a:1,e:'sin i = a/r, sin r = d/r → n = sin i ÷ sin r = a/d예요. (물의 n = 4/3)'},
+  {tag:'7단원',type:'mc',q:'진동수 5 Hz, 파장 0.4 m인 파동의 속력은?',o:['0.08 m/s','0.5 m/s','2 m/s','12.5 m/s'],a:2,e:'v = fλ = 5 × 0.4 = 2 m/s예요.'},
+  {tag:'7단원',type:'ox',q:'빛이 공기에서 물속으로 들어갈 때 진동수는 변하지 않는다.',a:'O',e:'매질이 바뀌어도 진동수는 변하지 않고, 속력과 파장이 함께 작아져요 (n = c/v).'},
   {tag:'8단원',type:'ox',q:'거울·렌즈 방정식에서 b > 0이면 실상이고, 거울은 거울 앞·렌즈는 렌즈 반대편에 생긴다.',a:'O',e:'b > 0이면 실상(거울 앞·렌즈 반대편), b < 0이면 허상(거울 뒤·렌즈와 같은 쪽)이에요. 실상은 항상 도립이에요.'},
   {tag:'8단원',type:'ox',q:'볼록거울은 물체를 가까이 가져가면 확대된 실상이 생긴다.',a:'X',e:'볼록거울(f < 0)과 오목렌즈는 물체 위치와 관계없이 항상 축소된 정립허상을 만들어요.'},
-  {tag:'8단원',type:'mc',q:'초점거리 20 cm인 오목거울 앞 30 cm에 물체를 두었다. 상의 위치와 종류는?',o:['거울 앞 60 cm, 2배 도립실상','거울 앞 12 cm, 도립실상','거울 뒤 60 cm, 정립허상','거울 뒤 12 cm, 확대 정립허상'],a:0,e:'1/b = 1/f − 1/a = 1/20 − 1/30 = 1/60 → b = +60 cm(실상), m = −b/a = −2 → 2배 도립실상이에요.'}
+  {tag:'8단원',type:'mc',q:'초점거리 20 cm인 오목거울 앞 30 cm에 물체를 두었다. 상의 위치와 종류는?',o:['거울 앞 60 cm, 2배 도립실상','거울 앞 12 cm, 도립실상','거울 뒤 60 cm, 정립허상','거울 뒤 12 cm, 확대 정립허상'],a:0,e:'1/b = 1/f − 1/a = 1/20 − 1/30 = 1/60 → b = +60 cm(실상), m = −b/a = −2 → 2배 도립실상이에요.'},
+  {tag:'8단원',type:'mc',q:'초점거리 10 cm인 오목거울 앞 5 cm에 물체를 두었다. 상은?',o:['거울 앞 10 cm, 2배 도립실상','거울 뒤 10 cm, 2배 정립허상','거울 앞 10 cm, 2배 정립허상','거울 뒤 10 cm, 0.5배 정립허상'],a:1,e:'1/b = 1/10 − 1/5 = −1/10 → b = −10 cm(거울 뒤 허상), m = −b ÷ a = +2 → 2배 정립허상이에요.'},
+  {tag:'8단원',type:'mc',q:'초점거리 20 cm인 볼록거울 앞 10 cm에 물체를 두었다. 상의 위치와 종류는?',o:['거울 뒤 6.7 cm, 0.67배 정립허상','거울 앞 6.7 cm, 0.67배 도립실상','거울 뒤 20 cm, 1배 정립허상','거울 뒤 10 cm, 2배 정립허상'],a:0,e:'1/b = 1/(−20) − 1/10 = −3/20 → b = −20/3 ≈ −6.7 cm(거울 뒤 허상), m = −b ÷ a = +0.67 → 0.67배 축소 정립허상이에요.'}
 ,
 ];
 const kGet=id=>{try{return localStorage.getItem('g_k_'+id)==='1'}catch(e){return false}};
@@ -1543,42 +1603,136 @@ function drawTen(){
 }
 [ftMr,ftAr].forEach(e=>e.oninput=drawTen);
 
-/* ===== 실험실 3단원: 일 · 에너지 보존 ===== */
+/* ===== 실험실 3단원: 빗면 공 굴러가기 · 일 · 에너지 보존 (움직이는 실험실) ===== */
 const l3Cv=document.getElementById('cv_l3'),l3Ctx=l3Cv.getContext('2d');
 const l3M=document.getElementById('l3_m'),l3H=document.getElementById('l3_h');
+const L3={g:10,theta:30,mu:0.25,sc:22,timeScale:0.5};
+const l3s={t:0,d:0,v:0,playing:false,slow:false,done:false,last:0,raf:null,fric:false};
+function l3Params(){
+  const m=+l3M.value,h=+l3H.value,g=L3.g,th=L3.theta*Math.PI/180;
+  const L=h/Math.sin(th);
+  const a=g*(Math.sin(th)-(l3s.fric?L3.mu*Math.cos(th):0));
+  const E0=m*g*h;
+  return {m,h,g,th,L,a,E0};
+}
+function l3Stop(){l3s.playing=false;if(l3s.raf){cancelAnimationFrame(l3s.raf);l3s.raf=null;}}
+function l3Pause(){l3Stop();drawL3();}
+function l3Reset(){l3Stop();l3s.t=0;l3s.d=0;l3s.v=0;l3s.done=false;l3s.last=0;drawL3();}
+function l3Play(){
+  const P=l3Params();
+  if(P.a<=1e-9){l3s.playing=false;drawL3();return;}
+  if(l3s.done){l3s.t=0;l3s.d=0;l3s.v=0;l3s.done=false;}
+  l3s.playing=true;l3s.last=0;
+  if(l3s.raf)cancelAnimationFrame(l3s.raf);
+  l3s.raf=requestAnimationFrame(l3Tick);
+}
+function l3Tick(ts){
+  if(!l3s.playing){l3s.raf=null;return;}
+  if(!l3s.last)l3s.last=ts;
+  let dt=(ts-l3s.last)/1000;l3s.last=ts;
+  if(dt<0)dt=0;if(dt>0.08)dt=0.08;
+  const P=l3Params();
+  const k=L3.timeScale*(l3s.slow?0.5:1);
+  let nt=l3s.t+dt*k;
+  const tHit=Math.sqrt(2*P.L/P.a);
+  if(nt>=tHit){nt=tHit;l3s.done=true;l3s.playing=false;}
+  l3s.t=nt;l3s.d=0.5*P.a*nt*nt;l3s.v=P.a*nt;
+  drawL3();
+  if(l3s.playing)l3s.raf=requestAnimationFrame(l3Tick);else l3s.raf=null;
+}
 function drawL3(){
-  const m=+l3M.value,h=+l3H.value,g=10,U=m*g*h,v=Math.sqrt(2*g*h);
+  const P=l3Params(),m=P.m,h=P.h,g=P.g,th=P.th,E0=P.E0;
+  const d=l3s.d,v=l3s.v;
+  const y=Math.max(0,h-d*Math.sin(th));
+  const Ep=m*g*y,Ek=0.5*m*v*v,Q=l3s.fric?L3.mu*m*g*Math.cos(th)*d:0;
   document.getElementById('l3_lm').textContent=m+' kg';
   document.getElementById('l3_lh').textContent=h+' m';
-  document.getElementById('l3_u').textContent=fmt(U)+' J';
-  document.getElementById('l3_k').textContent=fmt(U)+' J';
-  document.getElementById('l3_e').textContent=fmt(U)+' J';
+  document.getElementById('l3_lf').textContent=l3s.fric?'마찰 있음 (μ = 0.25)':'무마찰';
   document.getElementById('l3_v').textContent=v.toFixed(1)+' m/s';
-  document.getElementById('l3_note').innerHTML='<b>U = mgh = '+m+' × '+g+' × '+h+' = '+fmt(U)+' J</b> → 바닥에서 <b>K = ½mv² = '+fmt(U)+' J</b>, v = √(2gh) = √(2×'+g+'×'+h+') = <b>'+v.toFixed(1)+' m/s</b>. 마찰이 없으면 K + U = '+fmt(U)+' J으로 일정!';
-  const c=l3Ctx,W=l3Cv.width,H=l3Cv.height;c.clearRect(0,0,W,H);c.fillStyle='#F6FCF9';c.fillRect(0,0,W,H);
-  c.lineCap='round';
-  const groundY=330,topY=110,x0=150,sc=(groundY-topY)/10,bh=h*sc;
-  c.fillStyle='rgba(13,122,95,.08)';
-  c.beginPath();c.moveTo(40,groundY);c.lineTo(x0,groundY);c.lineTo(x0,groundY-bh);c.lineTo(x0+120,groundY-bh);c.lineTo(x0+240,groundY);c.lineTo(W-40,groundY);c.closePath();c.fill();
-  c.strokeStyle='#3E6153';c.lineWidth=3;c.beginPath();c.moveTo(40,groundY);c.lineTo(W-40,groundY);c.stroke();
-  c.save();c.setLineDash([5,5]);c.strokeStyle='rgba(20,48,38,.45)';c.lineWidth=1.5;c.beginPath();c.moveTo(x0-30,groundY);c.lineTo(x0-30,groundY-bh);c.moveTo(x0-30,groundY-bh);c.lineTo(x0,groundY-bh);c.stroke();c.restore();
-  g2txt(c,'h = '+h+' m',x0-36,groundY-bh/2,G2C.mint,'bold 14px JetBrains Mono,Pretendard,sans-serif','right');
-  c.fillStyle='#DDF4EA';c.strokeStyle=G2C.ink;c.lineWidth=2.5;c.beginPath();c.arc(x0+60,groundY-bh-24,22,0,6.2832);c.fill();c.stroke();
-  c.fillStyle=G2C.ink;c.font='bold 15px Jua,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('m',x0+60,groundY-bh-24);c.textBaseline='alphabetic';
-  arrow2(c,x0+120,groundY-bh+10,x0+120,groundY-30,G2C.coral,4.5);
-  g2txt(c,'자유 낙하',x0+132,(groundY-bh+groundY)/2,G2C.coral,'bold 14px Pretendard,sans-serif','left');
-  c.save();c.setLineDash([4,4]);c.strokeStyle='rgba(20,48,38,.45)';c.lineWidth=2;c.beginPath();c.arc(x0+240,groundY-22,22,0,6.2832);c.stroke();c.restore();
-  g2txt(c,'v = '+v.toFixed(1)+' m/s',x0+240,groundY-56,G2C.mint,'bold 14px JetBrains Mono,Pretendard,sans-serif','center');
-  const bx=450,bw=64,base=groundY,maxE=Math.max(U,1);
-  const bar=(x,val,col,lab)=>{const hh=val/maxE*200;c.fillStyle=col;rr(c,x,base-hh,bw,hh,8);c.fill();g2txt(c,lab,x+bw/2,base-hh-12,G2C.soft,'bold 13px Pretendard,sans-serif','center');g2txt(c,fmt(val)+' J',x+bw/2,base+22,G2C.soft,'bold 13.5px JetBrains Mono,Pretendard,sans-serif','center');};
-  bar(bx,U,'#9FD8C2','위치E U');
-  bar(bx+110,U,'#74B5DE','운동E K');
-  bar(bx+220,U,'#0E8366','합계 K+U');
-  g2txt(c,'일 · 에너지 보존 (g = 10 m/s²)',24,30,G2C.y,'bold 19px Jua,sans-serif','left');
-  g2pill(c,'K + U = '+fmt(U)+' J 일정',W-24,14,G2C.mint,'bold 14px JetBrains Mono,Pretendard,sans-serif','right');
-}
-[l3M,l3H].forEach(e=>e.oninput=drawL3);
+  document.getElementById('l3_u').textContent=fmt(Ep)+' J';
+  document.getElementById('l3_k').textContent=fmt(Ek)+' J';
+  document.getElementById('l3_e').textContent=fmt(Ep+Ek)+' J';
+  const vBot=Math.sqrt(2*P.a*P.L);
+  document.getElementById('l3_note').innerHTML='<b>E = mgh = '+m+' × 10 × '+h+' = '+fmt(E0)+' J</b> · 빗면 길이 L = h ÷ sin 30° = '+fmt(P.L)+' m · a = '+(l3s.fric?('g(sin 30° − μ cos 30°) = '):'g sin 30° = ')+P.a.toFixed(2)+' m/s² → 바닥 속력 v = √(2aL) = <b>'+vBot.toFixed(1)+' m/s</b>'+(l3s.fric?' · 마찰이 한 일(열) Q = μmg cos 30° × L = '+fmt(L3.mu*m*g*Math.cos(th)*P.L)+' J':' · 마찰이 없어 역학적 E = '+fmt(E0)+' J 일정!');
 
+  const c=l3Ctx,W=l3Cv.width,H=l3Cv.height;
+  c.clearRect(0,0,W,H);c.fillStyle='#F6FCF9';c.fillRect(0,0,W,H);
+  c.lineCap='round';
+  const groundY=352,Bx=500,sc=L3.sc;
+  const rise=h*sc,run=rise/Math.tan(th);
+  const Tx=Bx-run,Ty=groundY-rise;
+  /* 빗면 삼각형 */
+  c.fillStyle='rgba(13,122,95,.08)';
+  c.beginPath();c.moveTo(Tx,groundY);c.lineTo(Tx,Ty);c.lineTo(Bx,groundY);c.closePath();c.fill();
+  c.strokeStyle='#3E6153';c.lineWidth=3;
+  c.beginPath();c.moveTo(Tx,Ty);c.lineTo(Bx,groundY);c.lineTo(Tx,groundY);c.stroke();
+  /* 바닥 */
+  c.beginPath();c.moveTo(40,groundY);c.lineTo(W-24,groundY);c.stroke();
+  /* 빗면 각도 */
+  c.strokeStyle='#8C6200';c.lineWidth=2;c.beginPath();c.arc(Bx,groundY,44,Math.PI,Math.PI+th);c.stroke();
+  g2txt(c,'30°',Bx-66,groundY-14,G2C.y,'bold 14px JetBrains Mono,Pretendard,sans-serif','center');
+  /* 높이 h */
+  c.save();c.setLineDash([5,5]);c.strokeStyle='rgba(20,48,38,.45)';c.lineWidth=1.5;
+  c.beginPath();c.moveTo(Tx-14,Ty);c.lineTo(Tx-14,groundY);c.moveTo(Tx-14,Ty);c.lineTo(Tx,Ty);c.stroke();c.restore();
+  g2txt(c,'h = '+h+' m',Tx-20,(Ty+groundY)/2,G2C.mint,'bold 14px JetBrains Mono,Pretendard,sans-serif','right');
+  /* 이동한 거리 점선 */
+  const ux=Math.cos(th),uy=Math.sin(th),nx=Math.sin(th),ny=-Math.cos(th);
+  const dpx=d*sc;
+  const sx=Tx+dpx*ux,sy=Ty+dpx*uy;
+  c.save();c.setLineDash([4,4]);c.strokeStyle='rgba(29,100,136,.5)';c.lineWidth=2;
+  c.beginPath();c.moveTo(Tx,Ty);c.lineTo(sx,sy);c.stroke();c.restore();
+  /* 공 */
+  const br=15,bx=sx+br*nx,by=sy+br*ny;
+  c.fillStyle='#DDF4EA';c.strokeStyle='#0D7A5F';c.lineWidth=3;
+  c.beginPath();c.arc(bx,by,br,0,6.2832);c.fill();c.stroke();
+  c.save();c.translate(bx,by);c.rotate(dpx/br);
+  c.strokeStyle='rgba(13,122,95,.75)';c.lineWidth=2.5;
+  c.beginPath();c.moveTo(-br+4,0);c.lineTo(br-4,0);c.moveTo(0,-br+4);c.lineTo(0,br-4);c.stroke();
+  c.restore();
+  g2txt(c,'m',bx,by+5,G2C.ink,'bold 13px Jua,sans-serif','center');
+  g2txt(c,'s = '+fmt(d)+' m',bx-24,by-20,G2C.mint,'bold 13px JetBrains Mono,Pretendard,sans-serif','right');
+
+  /* 에너지 막대 그래프 */
+  const barBase=groundY,barTop=groundY-190,bw=36,bgap=8,bx0=566,maxH=190;
+  c.save();c.setLineDash([4,4]);c.strokeStyle='rgba(20,48,38,.35)';c.lineWidth=1.5;
+  c.beginPath();c.moveTo(bx0-8,barTop);c.lineTo(bx0+4*bw+3*bgap+8,barTop);c.stroke();c.restore();
+  g2txt(c,'에너지 (J)',bx0-8,barTop-8,G2C.soft,'bold 12.5px Pretendard,sans-serif','left');
+  const bars=[
+    {lab:'위치E',val:Ep,col:'#9FD8C2'},
+    {lab:'운동E',val:Ek,col:'#74B5DE'},
+    {lab:'역학E',val:Ep+Ek,col:'#0E8366'},
+    {lab:'열',val:Q,col:'#E5947B'}
+  ];
+  bars.forEach((b,i)=>{
+    const x=bx0+i*(bw+bgap),hh=Math.max(2,b.val/Math.max(E0,1)*maxH);
+    c.fillStyle=b.val>0.05?b.col:'rgba(20,48,38,.12)';
+    rr(c,x,barBase-hh,bw,hh,6);c.fill();
+    g2txt(c,b.lab,x+bw/2,barBase-hh-6,G2C.soft,'bold 12.5px Pretendard,sans-serif','center');
+    g2txt(c,fmt(b.val),x+bw/2,barBase+18,G2C.ink,'bold 12.5px JetBrains Mono,Pretendard,sans-serif','center');
+  });
+  g2txt(c,'E_p + E_k'+(l3s.fric?' + Q':''),bx0+1.5*(bw+bgap),barBase+36,G2C.soft,'12px Pretendard,sans-serif','center');
+
+  /* 제목 · 상태 */
+  g2txt(c,'빗면 공 굴러가기 · 일 · 에너지 보존 (g = 10 m/s²)',24,30,G2C.y,'bold 19px Jua,sans-serif','left');
+  g2txt(c,'빗면 30° · '+(l3s.fric?'마찰 있음 (μ = 0.25, Q = μmg cos 30° × s)':'무마찰 — 역학적 E 일정'),24,56,G2C.soft,'bold 13.5px Pretendard,sans-serif','left');
+  const stTxt=l3s.done?'바닥 도착 — 정지':(l3s.playing?(l3s.slow?'재생 중 (0.5×)':'재생 중'):(l3s.t>0?'일시정지':'정지'));
+  g2pill(c,stTxt,W-24,14,l3s.done?G2C.coral:(l3s.playing?G2C.green:G2C.y),'bold 14px Jua,sans-serif','right');
+  g2txt(c,'E_p + E_k'+(l3s.fric?' + Q':'')+' = '+fmt(Ep+Ek+Q)+' J (초기 E = '+fmt(E0)+' J)',24,H-12,G2C.soft,'bold 13.5px JetBrains Mono,Pretendard,sans-serif','left');
+}
+document.getElementById('l3_play').onclick=l3Play;
+document.getElementById('l3_pause').onclick=l3Pause;
+document.getElementById('l3_reset').onclick=l3Reset;
+document.getElementById('l3_slow').onclick=function(){
+  l3s.slow=!l3s.slow;this.classList.toggle('speedon',l3s.slow);this.setAttribute('aria-pressed',l3s.slow?'true':'false');
+  drawL3();
+};
+document.querySelectorAll('#l3_fbar .lchip').forEach(b=>b.onclick=()=>{
+  l3s.fric=b.dataset.f==='1';
+  document.querySelectorAll('#l3_fbar .lchip').forEach(x=>x.classList.toggle('active',x===b));
+  l3Reset();
+});
+[l3M,l3H].forEach(e=>e.oninput=l3Reset);
+drawL3();
 /* ===== 실험실 4단원: 옴의 법칙 ===== */
 const l4Cv=document.getElementById('cv_l4'),l4Ctx=l4Cv.getContext('2d');
 const l4Vr=document.getElementById('l4_vr'),l4Rr=document.getElementById('l4_rr');
@@ -1801,86 +1955,311 @@ document.querySelectorAll('#l7_dirbar .lchip').forEach(b=>b.onclick=()=>{
   drawL7();
 });
 
-/* ===== 실험실 8단원: 볼록·오목 렌즈 상 작도 ===== */
+/* ===== 실험실 2단원: 고정 도르래 A·B (움직이는 아트우드 기계) ===== */
+const atwCv=document.getElementById('cv_atw'),atwCtx=atwCv.getContext('2d');
+const atwMa=document.getElementById('atw_ma'),atwMb=document.getElementById('atw_mb');
+const ATW={g:10,maxS:2.0,pxPerM:38,timeScale:0.3,y0:250,bh:58,bw:64};
+const atw={t:0,s:0,v:0,playing:false,slow:false,done:false,last:0,raf:null};
+function atwPhysics(){
+  const mA=+atwMa.value,mB=+atwMb.value,g=ATW.g;
+  const a=(mB-mA)*g/(mA+mB);
+  const T=(mA+mB)>0?2*mA*mB*g/(mA+mB):0;
+  return {mA,mB,a,am:Math.abs(a),T};
+}
+function atwStop(){atw.playing=false;if(atw.raf){cancelAnimationFrame(atw.raf);atw.raf=null;}}
+function atwPause(){atwStop();drawAtwood();}
+function atwReset(){atwStop();atw.t=0;atw.s=0;atw.v=0;atw.done=false;atw.last=0;drawAtwood();}
+function atwPlay(){
+  const ph=atwPhysics();
+  if(ph.am<1e-9){atw.playing=false;drawAtwood();return;}
+  if(atw.done){atw.t=0;atw.s=0;atw.v=0;atw.done=false;}
+  atw.playing=true;atw.last=0;
+  if(atw.raf)cancelAnimationFrame(atw.raf);
+  atw.raf=requestAnimationFrame(atwTick);
+}
+function atwTick(ts){
+  if(!atw.playing){atw.raf=null;return;}
+  if(!atw.last)atw.last=ts;
+  let dt=(ts-atw.last)/1000;atw.last=ts;
+  if(dt<0)dt=0;if(dt>0.08)dt=0.08;
+  const ph=atwPhysics();
+  const k=ATW.timeScale*(atw.slow?0.5:1);
+  let nt=atw.t+dt*k;
+  const tHit=Math.sqrt(2*ATW.maxS/ph.am);
+  if(nt>=tHit){nt=tHit;atw.done=true;atw.playing=false;}
+  atw.t=nt;atw.s=0.5*ph.am*nt*nt;atw.v=ph.am*nt;
+  drawAtwood();
+  if(atw.playing)atw.raf=requestAnimationFrame(atwTick);else atw.raf=null;
+}
+function drawAtwood(){
+  const ph=atwPhysics(),mA=ph.mA,mB=ph.mB,a=ph.a,am=ph.am,T=ph.T;
+  const dir=a>1e-9?1:(a<-1e-9?-1:0);
+  document.getElementById('atw_lma').textContent=mA+' kg';
+  document.getElementById('atw_lmb').textContent=mB+' kg';
+  document.getElementById('atw_a').textContent=am.toFixed(1)+' m/s²';
+  document.getElementById('atw_t').textContent=atw.t.toFixed(2)+' s';
+  document.getElementById('atw_v').textContent=atw.v.toFixed(2)+' m/s';
+  document.getElementById('atw_s').textContent=atw.s.toFixed(2)+' m';
+  document.getElementById('atw_T').textContent=T.toFixed(1)+' N';
+  document.getElementById('atw_dir').textContent=dir>0?'B ↓ · A ↑':(dir<0?'A ↓ · B ↑':'정지 (평형)');
+  const who=dir>0?'B가 아래로, A가 위로':(dir<0?'A가 아래로, B가 위로':'');
+  const stateTxt=dir===0?'':(atw.done?'바닥에 닿아 정지했어요.':'');
+  document.getElementById('atw_note').innerHTML=dir===0
+    ?'<b>m<sub>A</sub> = m<sub>B</sub></b> → 알짜힘 0, <b>a = 0</b>, 장력 <b>T = '+T.toFixed(1)+' N</b> (= m g). 두 질량을 다르게 바꿔 보세요!'
+    :'<b>a = ('+(dir>0?'m<sub>B</sub> − m<sub>A</sub>':'m<sub>A</sub> − m<sub>B</sub>')+')g ÷ (m<sub>A</sub> + m<sub>B</sub>) = ('+(dir>0?mB+' − '+mA:mA+' − '+mB)+') × 10 ÷ ('+mA+' + '+mB+') = '+am.toFixed(1)+' m/s²</b> · <b>T = 2m<sub>A</sub>m<sub>B</sub>g ÷ (m<sub>A</sub> + m<sub>B</sub>) = '+T.toFixed(1)+' N</b> · '+who+' 등가속도 운동을 해요.'+(stateTxt?' '+stateTxt:'');
+
+  const c=atwCtx,W=atwCv.width,H=atwCv.height;
+  c.clearRect(0,0,W,H);c.fillStyle='#F6FCF9';c.fillRect(0,0,W,H);
+  c.lineCap='round';
+  const px=380,py=98,r=38;
+  const bh=ATW.bh,bw=ATW.bw,y0=ATW.y0,floorY=384;
+  const xA=px-r,xB=px+r;
+  const sp=atw.s*ATW.pxPerM;
+  const yA=y0-dir*sp,yB=y0+dir*sp;
+  const rot=dir*sp/r;
+
+  /* 천장 */
+  c.fillStyle='#3E6153';c.fillRect(170,60,420,10);
+  c.strokeStyle='rgba(62,97,83,.55)';c.lineWidth=2;
+  for(let x=188;x<596;x+=24){c.beginPath();c.moveTo(x,60);c.lineTo(x-13,46);c.stroke();}
+  /* 도르래 고정대 */
+  c.strokeStyle='rgba(62,97,83,.7)';c.lineWidth=4;c.beginPath();c.moveTo(px,py-r);c.lineTo(px,66);c.stroke();
+  /* 밧줄 */
+  c.strokeStyle='#3E6153';c.lineWidth=3.5;
+  c.beginPath();c.moveTo(xA,yA);c.lineTo(xA,py);c.arc(px,py,r,Math.PI,0,false);c.lineTo(xB,yB);c.stroke();
+  /* 도르래 바퀴 */
+  c.fillStyle=G2C.block;c.strokeStyle=G2C.edge;c.lineWidth=4;
+  c.beginPath();c.arc(px,py,r,0,6.2832);c.fill();c.stroke();
+  c.save();c.translate(px,py);c.rotate(rot);
+  c.strokeStyle='rgba(13,122,95,.55)';c.lineWidth=3;
+  for(let i=0;i<4;i++){c.beginPath();c.moveTo(-r+8,0);c.lineTo(r-8,0);c.stroke();c.rotate(Math.PI/4);}
+  c.fillStyle='#0D7A5F';c.beginPath();c.arc(r-13,0,4,0,6.2832);c.fill();
+  c.restore();
+  c.fillStyle=G2C.edge;c.beginPath();c.arc(px,py,4.5,0,6.2832);c.fill();
+
+  /* 바닥 */
+  c.strokeStyle='#3E6153';c.lineWidth=3;c.beginPath();c.moveTo(60,floorY);c.lineTo(W-60,floorY);c.stroke();
+  c.strokeStyle='rgba(62,97,83,.45)';c.lineWidth=2;
+  for(let x=74;x<W-70;x+=22){c.beginPath();c.moveTo(x,floorY);c.lineTo(x-10,floorY+11);c.stroke();}
+  g2txt(c,'바닥',W-52,floorY-8,G2C.soft,'bold 13px Pretendard,sans-serif','right');
+
+  /* 추 그리기 */
+  const block=(x,ytop,lab,mass,fill,stroke)=>{
+    c.fillStyle=fill;c.strokeStyle=stroke;c.lineWidth=2.5;
+    rr(c,x-bw/2,ytop,bw,bh,12);c.fill();c.stroke();
+    g2txt(c,lab,x-bw/2+10,ytop+24,stroke,'bold 19px Jua,sans-serif','left');
+    g2txt(c,mass+' kg',x,ytop+45,G2C.ink,'bold 15px JetBrains Mono,Pretendard,sans-serif','center');
+    /* 장력 화살표 */
+    arrow2(c,x,ytop,x,ytop-30,'#8C6200',4);
+    g2txt(c,'T',x+8,ytop-14,'#8C6200','bold 14px JetBrains Mono,sans-serif','left');
+  };
+  block(xA,yA,'A',mA,'#DDF4EA','#0D7A5F');
+  block(xB,yB,'B',mB,'#D6EAF4','#1D6488');
+
+  /* 움직임 화살표 */
+  if(dir!==0){
+    const len=Math.min(56,24+atw.v*12);
+    const axA=xA-bw/2-20,axB=xB+bw/2+20;
+    if(dir>0){
+      arrow2(c,axA,yA+bh,axA,yA+bh-len,'#1D6488',4.5);
+      arrow2(c,axB,yB,axB,yB+len,'#B8422B',4.5);
+    }else{
+      arrow2(c,axA,yA,axA,yA+len,'#B8422B',4.5);
+      arrow2(c,axB,yB+bh,axB,yB+bh-len,'#1D6488',4.5);
+    }
+    g2txt(c,'v',axA-8,yA+bh/2,'#1D6488','bold 14px JetBrains Mono,sans-serif','right');
+    g2txt(c,'v',axB+8,yB+bh/2,'#B8422B','bold 14px JetBrains Mono,sans-serif','left');
+  }
+
+  /* 제목 · 상태 · 안내 */
+  g2txt(c,'고정 도르래 A · B   a = (m_B − m_A)g ÷ (m_A + m_B)',24,22,G2C.y,'bold 19px Jua,sans-serif','left');
+  g2txt(c,'T = 2m_A m_B g ÷ (m_A + m_B) · g = 10 m/s² · 등가속도 운동 s = ½at², v = at',24,44,G2C.soft,'bold 13.5px Pretendard,sans-serif','left');
+  const stTxt=dir===0?'정지 (평형)':(atw.done?'바닥 도착 — 정지':(atw.playing?(atw.slow?'재생 중 (0.5×)':'재생 중'):'일시정지'));
+  g2pill(c,stTxt,W-24,14,dir===0?G2C.soft:(atw.done?G2C.coral:(atw.playing?G2C.green:G2C.y)),'bold 14px Jua,sans-serif','right');
+  g2txt(c,'a = '+am.toFixed(1)+' m/s² · T = '+T.toFixed(1)+' N'+(atw.done?' · 바닥에 닿아 멈췄어요':''),24,H-12,G2C.soft,'bold 13.5px JetBrains Mono,Pretendard,sans-serif','left');
+}
+document.getElementById('atw_play').onclick=atwPlay;
+document.getElementById('atw_pause').onclick=atwPause;
+document.getElementById('atw_reset').onclick=atwReset;
+document.getElementById('atw_slow').onclick=function(){
+  atw.slow=!atw.slow;this.classList.toggle('speedon',atw.slow);this.setAttribute('aria-pressed',atw.slow?'true':'false');
+  drawAtwood();
+};
+[atwMa,atwMb].forEach(e=>e.oninput=atwReset);
+drawAtwood();
+
+/* ===== 실험실 8단원: 볼록·오목 렌즈 + 오목·볼록거울 상 작도 ===== */
 const l8Cv=document.getElementById('cv_l8'),l8Ctx=l8Cv.getContext('2d');
 const l8Ar=document.getElementById('l8_ar'),l8Fr=document.getElementById('l8_fr');
 let l8kind='convex';
+function l8fmt(v,d){return (v>0?'+':'')+v.toFixed(d==null?1:d).replace(/\.0$/,'');}
 function drawL8(){
   const a=+l8Ar.value,f0=+l8Fr.value;
-  const f=l8kind==='convex'?f0:-f0;
+  const kind=l8kind,isMirror=(kind==='cmirror'||kind==='xmirror');
+  const f=(kind==='convex'||kind==='cmirror')?f0:-f0;
+  const name=kind==='convex'?'볼록렌즈':kind==='concave'?'오목렌즈':kind==='cmirror'?'오목거울':'볼록거울';
   document.getElementById('l8_la').textContent=a+' cm';
   document.getElementById('l8_lf').textContent=f0+' cm';
   document.getElementById('l8_a').textContent=a+' cm';
   document.getElementById('l8_f').textContent=(f>0?'+':'−')+f0+' cm';
-  const eps=1e-6;let b=null,m=null,typeTxt='상 없음';
+  const eps=1e-6;
+  let b=null,m=null,typeTxt='상 없음',mag=1;
   if(Math.abs(a-f)>eps){
-    b=a*f/(a-f);m=-b/a;
-    const mag=Math.abs(m);
+    b=a*f/(a-f);m=-b/a;mag=Math.abs(m);
     const magTxt=Math.abs(mag-1)<1e-6?'같은 크기':(mag>1?'확대 ':'축소 ')+'('+mag.toFixed(2).replace(/0+$/,'').replace(/\.$/,'')+'배) ';
     typeTxt=magTxt+(b>0?'도립실상':'정립허상');
   }
-  document.getElementById('l8_b').textContent=b===null?'∞':(b>0?'+':'')+b.toFixed(1).replace(/\.0$/,'')+' cm';
+  const bTxt=b===null?'∞':l8fmt(b)+' cm';
+  document.getElementById('l8_b').textContent=bTxt;
   document.getElementById('l8_t').textContent=typeTxt;
+  const realSide=isMirror?'거울 앞':'렌즈 반대편',virtSide=isMirror?'거울 뒤':'물체와 같은 쪽';
   document.getElementById('l8_note').innerHTML=b===null
-    ?'<b>a = f</b>: 물체가 초점에 있으면 굴절된 빛이 나란히 진행해 상이 생기지 않아요!'
-    :'<b>'+(l8kind==='convex'?'볼록렌즈':'오목렌즈')+' (f = '+(f>0?'+':'')+f+' cm)</b> · <b>1/a + 1/b = 1/f</b> → 1/b = 1/('+f+') − 1/'+a+' → b = '+(b>0?'+':'')+b.toFixed(1).replace(/\.0$/,'')+' cm ('+(b>0?'실상 — 렌즈 반대편, 스크린에 맺힘':'허상 — 물체와 같은 쪽, 스크린에 안 맺힘')+') · m = −b ÷ a = '+m.toFixed(2)+' → <b>'+typeTxt+'</b>.';
-  const c=l8Ctx,W=l8Cv.width,H=l8Cv.height;c.clearRect(0,0,W,H);c.fillStyle='#F6FCF9';c.fillRect(0,0,W,H);
+    ?'<b>a = f</b>: 물체가 초점에 있으면 '+(isMirror?'반사':'굴절')+'된 빛이 나란히 진행해 상이 생기지 않아요!'
+    :'<b>'+name+' (f = '+(f>0?'+':'−')+f0+' cm)</b> · <b>1/a + 1/b = 1/f</b> → 1/b = 1/('+(f>0?'+':'−')+f0+') − 1/'+a+' → b = '+bTxt+' ('+(b>0?'실상 — '+realSide+', 스크린에 맺힘':'허상 — '+virtSide+', 스크린에 안 맺힘')+') · m = −b ÷ a = '+(m>0?'+':'')+m.toFixed(2)+' → <b>'+typeTxt+'</b>.';
+
+  const c=l8Ctx,W=l8Cv.width,H=l8Cv.height;
+  c.clearRect(0,0,W,H);c.fillStyle='#F6FCF9';c.fillRect(0,0,W,H);
   c.lineCap='round';
-  const cx=380,cy=215;
-  const bSpan=b===null?2*f0:Math.abs(b);
-  const maxSpan=Math.max(a,bSpan,2*f0)+8;
-  const sc=Math.min(300/maxSpan,12);
+  const cx=380,cy=215,pad=26;
+  const bAbs=b===null?0:Math.abs(b);
+  const span=Math.max(a,bAbs,2*f0,1);
+  const sc=Math.min(320/span,12);
   const X=cm=>cx+cm*sc;
-  const oh=70;
-  c.strokeStyle='rgba(20,48,38,.55)';c.lineWidth=2;c.beginPath();c.moveTo(30,cy);c.lineTo(W-30,cy);c.stroke();
-  c.strokeStyle='#0D7A5F';c.lineWidth=4;c.beginPath();c.moveTo(cx,40);c.lineTo(cx,H-40);c.stroke();
-  c.fillStyle='#0D7A5F';
-  if(l8kind==='convex'){
-    c.beginPath();c.moveTo(cx,32);c.lineTo(cx-9,50);c.lineTo(cx+9,50);c.closePath();c.fill();
-    c.beginPath();c.moveTo(cx,H-32);c.lineTo(cx-9,H-50);c.lineTo(cx+9,H-50);c.closePath();c.fill();
-  }else{
-    c.beginPath();c.moveTo(cx,52);c.lineTo(cx-9,34);c.lineTo(cx+9,34);c.closePath();c.fill();
-    c.beginPath();c.moveTo(cx,H-52);c.lineTo(cx-9,H-34);c.lineTo(cx+9,H-34);c.closePath();c.fill();
-  }
-  g2txt(c,l8kind==='convex'?'볼록렌즈':'오목렌즈',cx+12,l8kind==='convex'?56:34,'#0D7A5F','bold 14px Jua,sans-serif','left');
-  [[-f0,'F'],[f0,'F′']].forEach(pt=>{const fx=X(pt[0]);c.fillStyle=G2C.y;c.beginPath();c.arc(fx,cy,5,0,6.2832);c.fill();g2txt(c,pt[1]+(l8kind==='concave'?' (허초점)':'(|f|)'),fx,cy+22,G2C.y,'bold 13px JetBrains Mono,Pretendard,sans-serif','center');});
+  const mAbs=m===null?1:Math.abs(m);
+  const oh=Math.min(70,158/Math.max(1,mAbs));
   const ox2=X(-a),tipY=cy-oh;
+  const ix=b===null?null:(isMirror?cx-b*sc:cx+b*sc);
+  const tipImg=b===null?null:cy-m*oh;
+  const uC={coral:'rgba(184,66,43,.88)',blue:'rgba(29,100,136,.88)',amber:'rgba(140,98,0,.9)',
+            coralD:'rgba(184,66,43,.6)',blueD:'rgba(29,100,136,.6)',amberD:'rgba(140,98,0,.62)'};
+
+  /* 거울 뒤(허상 영역) 옅은 배경 */
+  if(isMirror){c.fillStyle='rgba(29,100,136,.05)';c.fillRect(cx+3,42,W-cx-3-24,H-84);}
+
+  /* 주축 */
+  c.strokeStyle='rgba(20,48,38,.55)';c.lineWidth=2;c.beginPath();c.moveTo(24,cy);c.lineTo(W-24,cy);c.stroke();
+
+  /* 렌즈 또는 거울 */
+  if(!isMirror){
+    c.strokeStyle='#0D7A5F';c.lineWidth=4;c.beginPath();c.moveTo(cx,46);c.lineTo(cx,H-46);c.stroke();
+    c.fillStyle='#0D7A5F';
+    if(kind==='convex'){
+      c.beginPath();c.moveTo(cx,34);c.lineTo(cx-9,52);c.lineTo(cx+9,52);c.closePath();c.fill();
+      c.beginPath();c.moveTo(cx,H-34);c.lineTo(cx-9,H-52);c.lineTo(cx+9,H-52);c.closePath();c.fill();
+    }else{
+      c.beginPath();c.moveTo(cx,52);c.lineTo(cx-9,34);c.lineTo(cx+9,34);c.closePath();c.fill();
+      c.beginPath();c.moveTo(cx,H-52);c.lineTo(cx-9,H-34);c.lineTo(cx+9,H-34);c.closePath();c.fill();
+    }
+  }else{
+    const s=kind==='cmirror'?1:-1;              /* 오목: 곡률중심 왼쪽(s=+1) · 볼록: 오른쪽(s=-1) */
+    const R=Math.abs(2*f*sc);
+    const mx=cx-2*f*sc;
+    const yMax=Math.min(H/2-42,R);
+    const alpha=Math.asin(Math.min(1,yMax/R));
+    const N=48,pts=[];
+    for(let i=0;i<=N;i++){const th=-alpha+2*alpha*i/N;pts.push([mx+s*R*Math.cos(th),cy+R*Math.sin(th),th]);}
+    c.strokeStyle='rgba(62,97,83,.5)';c.lineWidth=2;
+    for(let i=0;i<=N;i+=3){const p=pts[i],th=p[2];const hx=s*Math.cos(th),hy=Math.sin(th);c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(p[0]+hx*11,p[1]+hy*11);c.stroke();}
+    c.strokeStyle='#1D6488';c.lineWidth=6;c.beginPath();c.moveTo(pts[0][0],pts[0][1]);
+    for(let i=1;i<=N;i++)c.lineTo(pts[i][0],pts[i][1]);c.stroke();
+    c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=1.6;c.beginPath();c.moveTo(pts[0][0],pts[0][1]);
+    for(let i=1;i<=N;i++)c.lineTo(pts[i][0],pts[i][1]);c.stroke();
+  }
+
+  /* 초점 · 곡률중심 */
+  const marks=[];
+  if(!isMirror){marks.push([X(-f0),'F',kind==='concave']);marks.push([X(f0),'F′',kind==='concave']);}
+  else{marks.push([X(-f),'F',f<0]);marks.push([X(-2*f),'C',f<0]);}
+  marks.forEach(mk=>{
+    const x=mk[0],hollow=mk[2];
+    c.beginPath();c.arc(x,cy,5,0,6.2832);
+    if(hollow){c.fillStyle='#F6FCF9';c.fill();c.strokeStyle=G2C.y;c.lineWidth=2;c.stroke();}
+    else{c.fillStyle=G2C.y;c.fill();}
+    g2txt(c,mk[1],x,cy+22,G2C.y,'bold 14px JetBrains Mono,Pretendard,sans-serif','center');
+  });
+
+  /* 물체 */
   arrow2(c,ox2,cy,ox2,tipY,G2C.mint,4.5);
-  g2txt(c,'물체',ox2,cy-oh-10,G2C.mint,'bold 13.5px Pretendard,sans-serif','center');
+  g2txt(c,'물체',ox2,tipY-10,G2C.mint,'bold 13.5px Pretendard,sans-serif','center');
+
+  /* 광선 도우미 */
+  const toEdge=(px,py,dx,dy)=>{
+    let t=Infinity;const minX=pad,maxX=W-pad,minY=34,maxY=H-34;
+    if(dx>1e-9)t=Math.min(t,(maxX-px)/dx);if(dx<-1e-9)t=Math.min(t,(minX-px)/dx);
+    if(dy>1e-9)t=Math.min(t,(maxY-py)/dy);if(dy<-1e-9)t=Math.min(t,(minY-py)/dy);
+    if(!isFinite(t)||t<0)t=0;return [px+dx*t,py+dy*t];
+  };
+  const dashedTo=(hx,hy,colD)=>{
+    if(b===null||b>=0||ix===null)return;
+    const dx=ix-hx,dy=tipImg-hy,L=Math.hypot(dx,dy)||1;
+    c.save();c.setLineDash([6,5]);c.strokeStyle=colD;c.lineWidth=2;
+    c.beginPath();c.moveTo(hx,hy);c.lineTo(ix+dx/L*16,tipImg+dy/L*16);c.stroke();c.restore();
+  };
+
+  /* 주요 광선 3개 */
+  if(!isMirror){
+    /* 1) 평행 입사 → 초점 통과(볼록) / 초점에서 나온 것처럼(오목) */
+    arrow2(c,ox2,tipY,cx,tipY,uC.coral,2.5);
+    let e1=toEdge(cx,tipY,f0*sc,(f>0?oh:-oh));
+    arrow2(c,cx,tipY,e1[0],e1[1],uC.coral,2.5);dashedTo(cx,tipY,uC.coralD);
+    /* 2) 중심(꼭짓점) 통과 → 직진 */
+    arrow2(c,ox2,tipY,cx,cy,uC.blue,2.5);
+    let e2=toEdge(cx,cy,cx-ox2,cy-tipY);
+    arrow2(c,cx,cy,e2[0],e2[1],uC.blue,2.5);dashedTo(cx,cy,uC.blueD);
+    /* 3) 초점을 향하는 광선 → 주축과 나란히 출사 */
+    const xFaim=X(-f);
+    if(Math.abs(xFaim-ox2)>1){
+      const yh=tipY+(cy-tipY)*(cx-ox2)/(xFaim-ox2);
+      if(yh>36&&yh<H-36){
+        arrow2(c,ox2,tipY,cx,yh,uC.amber,2.5);
+        arrow2(c,cx,yh,W-pad,yh,uC.amber,2.5);dashedTo(cx,yh,uC.amberD);
+      }
+    }
+  }else{
+    /* 1) 평행 입사 → 오목: 초점 통과 / 볼록: 초점에서 나온 것처럼 */
+    arrow2(c,ox2,tipY,cx,tipY,uC.coral,2.5);
+    let e1=toEdge(cx,tipY,-f0*sc,(f>0?oh:-oh));
+    arrow2(c,cx,tipY,e1[0],e1[1],uC.coral,2.5);dashedTo(cx,tipY,uC.coralD);
+    /* 2) 초점(F)을 향하는 광선 → 주축과 나란히 반사 */
+    const xF=X(-f);
+    if(Math.abs(xF-ox2)>1){
+      const yh=tipY+(cy-tipY)*(cx-ox2)/(xF-ox2);
+      if(yh>36&&yh<H-36){
+        arrow2(c,ox2,tipY,cx,yh,uC.amber,2.5);
+        arrow2(c,cx,yh,pad,yh,uC.amber,2.5);dashedTo(cx,yh,uC.amberD);
+      }
+    }
+    /* 3) 꼭짓점 반사 → 대칭 반사 */
+    arrow2(c,ox2,tipY,cx,cy,uC.blue,2.5);
+    let e3=toEdge(cx,cy,-(cx-ox2),cy-tipY);
+    arrow2(c,cx,cy,e3[0],e3[1],uC.blue,2.5);dashedTo(cx,cy,uC.blueD);
+  }
+
+  /* 상 */
   if(b!==null){
-    const ix=X(b),tipImg=cy-m*oh;
     c.save();if(b<0)c.setLineDash([7,6]);
     arrow2(c,ix,cy,ix,tipImg,b>0?G2C.coral:'#8C6200',4.5);
     c.restore();
-    g2txt(c,b>0?'실상':'허상',ix+(b>0?12:-12),(cy+tipImg)/2-6,b>0?G2C.coral:'#8C6200','bold 13.5px Pretendard,sans-serif',b>0?'left':'right');
+    const ly=tipImg>cy?Math.min(H-40,tipImg+16):Math.max(46,tipImg-10);
+    g2txt(c,b>0?'실상':'허상',Math.max(40,Math.min(W-40,ix)),ly,b>0?G2C.coral:'#8C6200','bold 13.5px Pretendard,sans-serif','center');
   }
-  const extX=W-30;
-  const dxRef=f0*sc;
-  const dyRef=l8kind==='convex'?(cy-tipY):(tipY-cy);
-  c.strokeStyle='rgba(184,66,43,.75)';c.lineWidth=2.5;
-  c.beginPath();c.moveTo(ox2,tipY);c.lineTo(cx,tipY);c.lineTo(extX,tipY+dyRef*((extX-cx)/dxRef));c.stroke();
-  const dx2=cx-ox2,dy2=cy-tipY;
-  c.strokeStyle='rgba(29,100,136,.75)';
-  c.beginPath();c.moveTo(ox2,tipY);c.lineTo(extX,tipY+dy2*((extX-ox2)/dx2));c.stroke();
-  if(b!==null&&b<0){
-    const ix=X(b),tipImg=cy-m*oh;
-    c.save();c.setLineDash([6,5]);c.strokeStyle='rgba(140,98,0,.75)';c.lineWidth=2;
-    c.beginPath();c.moveTo(cx,tipY);c.lineTo(ix,tipImg);c.stroke();
-    c.beginPath();c.moveTo(cx,cy);c.lineTo(ix,tipImg);c.stroke();c.restore();
-  }
-  g2txt(c,'빨강 = 평행 광선 → 초점 · 파랑 = 중심 광선 · 점선 = 허상 연장선',24,H-14,G2C.soft,'13px Pretendard,sans-serif','left');
-  g2txt(c,(l8kind==='convex'?'볼록렌즈':'오목렌즈')+' 상 작도  1/a + 1/b = 1/f',24,30,G2C.y,'bold 19px Jua,sans-serif','left');
+
+  /* 제목 · 상태 · 범례 */
+  g2txt(c,name+' 상 작도  1/a + 1/b = 1/f',24,30,G2C.y,'bold 19px Jua,sans-serif','left');
+  g2txt(c,(isMirror?'거울':'렌즈')+' · f = '+(f>0?'+':'−')+f0+' cm · '+(isMirror?(kind==='cmirror'?'빛이 오목면에서 반사':'빛이 볼록면에서 반사'):(kind==='convex'?'빛이 렌즈에서 굴절(수렴)':'빛이 렌즈에서 굴절(발산)')),24,56,G2C.soft,'bold 13.5px Pretendard,sans-serif','left');
+  g2pill(c,b===null?'상 없음 (평행 '+(isMirror?'반사':'굴절')+')':typeTxt,W-24,14,b===null?G2C.soft:(b>0?G2C.coral:'#8C6200'),'bold 14px Jua,sans-serif','right');
+  g2txt(c,'빨강 = 평행 광선 · 파랑 = '+(isMirror?'꼭짓점':'중심')+' 광선 · 주황 = 초점 광선 · 점선 = 허상 연장선 · ○ = 허초점/거울 뒤',24,H-12,G2C.soft,'13px Pretendard,sans-serif','left');
 }
 [l8Ar,l8Fr].forEach(e=>e.oninput=drawL8);
 document.querySelectorAll('#l8_bar .lchip').forEach(b=>b.onclick=()=>{
   l8kind=b.dataset.kind;
   document.querySelectorAll('#l8_bar .lchip').forEach(x=>x.classList.toggle('active',x===b));
   drawL8();
- });
-
-let curLab='1',curG2m='pulley';
+});
+let curLab='1',curG2m='atwood';
 function drawG2(){
-  if(curG2m==='pulley')drawGuide2();
+  if(curG2m==='atwood')drawAtwood();
+  else if(curG2m==='pulley')drawGuide2();
   else if(curG2m==='compose')drawCompose();
   else if(curG2m==='decomp')drawDecomp();
   else if(curG2m==='univ')drawUniv();
@@ -1895,6 +2274,7 @@ document.querySelectorAll('#g2_mbar .lchip').forEach(b=>b.onclick=()=>{
   curG2m=b.dataset.m;
   document.querySelectorAll('#g2_mbar .lchip').forEach(x=>x.classList.toggle('active',x===b));
   document.querySelectorAll('.g2m').forEach(p=>p.style.display=p.dataset.m===curG2m?'':'none');
+  if(typeof atwPause==='function'&&curG2m!=='atwood')atwPause();
   drawG2();
 });
 document.querySelectorAll('#lfbar .uchip').forEach(b=>b.onclick=()=>{
