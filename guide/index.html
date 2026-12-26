@@ -616,9 +616,15 @@ details.cs[open]>summary .csTitle::before{content:'▾'}
     </div>
     <div class="labp" data-lab="4">
       <div class="panel">
-        <div class="labtitle">옴의 법칙 (V = IR) 실험실</div>
-        <div class="sub">전압과 저항을 바꿔 보세요! 전류 I = V ÷ R, 소비 전력 P = VI = V²/R이에요.</div>
-        <div class="cbox"><canvas id="cv_l4" width="520" height="440"></canvas></div>
+        <div class="labtitle">옴의 법칙 (V = IR) 애니메이션 실험실</div>
+        <div class="sub">전압 V와 저항 R을 바꿔 보세요! 전류 I는 코랄 화살표(+극 → −극), 전자 e⁻는 하늘색 원(−극 → +극)으로 천천히 흐르고, 전구 밝기 P = VI와 I–V 그래프가 실시간으로 변해요. (I = V ÷ R)</div>
+        <div class="cbox"><canvas id="cv_l4" width="520" height="584"></canvas></div>
+        <div class="animrow" role="group" aria-label="옴의 법칙 재생 조절">
+          <button type="button" class="pbtn" id="l4_play">▶ 재생</button>
+          <button type="button" class="gbtn" id="l4_pause">⏸ 일시정지</button>
+          <button type="button" class="gbtn" id="l4_reset">↺ 초기화</button>
+          <button type="button" class="gbtn speedbtn" id="l4_slow" aria-pressed="false">0.5× 느리게</button>
+        </div>
         <div class="note" id="l4_note" aria-live="polite" style="margin:0 0 14px"></div>
         <div class="stats">
           <div class="st"><div class="sl">전압 V</div><div class="sv" id="l4_v">12 V</div></div>
@@ -627,18 +633,19 @@ details.cs[open]>summary .csTitle::before{content:'▾'}
           <div class="st"><div class="sl">소비 전력 P = VI</div><div class="sv" id="l4_p">24.0 W</div></div>
         </div>
         <div class="sgrp2">
-          <div class="si"><label>전압 V <span id="l4_lv">12 V</span></label><input id="l4_vr" type="range" min="1" max="20" step="1" value="12"></div>
-          <div class="si"><label>저항 R <span id="l4_lr">6 Ω</span></label><input id="l4_rr" type="range" min="1" max="20" step="1" value="6"></div>
+          <div class="si"><label>전압 V <span id="l4_lv">12 V</span></label><input id="l4_vr" type="range" min="0" max="12" step="1" value="12"></div>
+          <div class="si"><label>저항 R <span id="l4_lr">6 Ω</span></label><input id="l4_rr" type="range" min="1" max="12" step="1" value="6"></div>
         </div>
       </div>
     </div>
     <div class="labp" data-lab="5">
       <div class="panel">
         <div class="labtitle">전기 회로 애니메이션 실험실</div>
-        <div class="sub">직렬·병렬을 바꾸고 스위치를 켜고 꺼 보세요! 전류 I는 +극 → −극(코랄 화살표), 전자 e⁻는 −극 → +극(하늘색 원)으로 천천히 움직이고, 전구의 밝기는 소비 전력 P만큼 밝아져요.</div>
-        <div class="labbar" id="l5_bar" role="tablist" aria-label="연결 방법 선택" style="--n:2;margin-bottom:12px">
+        <div class="sub">직렬·병렬을 바꾸고 스위치를 켜고 꺼 보세요! 전류 I는 +극 → −극(코랄 화살표), 전자 e⁻는 −극 → +극(하늘색 원)으로 천천히 움직이고, 전구의 밝기는 소비 전력 P만큼 밝아져요. 「스위치·전구 밝기」에서는 스위치 S를 열고 닫으며 전구 A·B의 밝기와 누적 전기에너지 E = Pt를 비교해요!</div>
+        <div class="labbar" id="l5_bar" role="tablist" aria-label="연결 방법 선택" style="--n:3;margin-bottom:12px">
           <button type="button" class="lchip active" data-mode="series">직렬 연결</button>
           <button type="button" class="lchip" data-mode="parallel">병렬 연결</button>
+          <button type="button" class="lchip" data-mode="switch">스위치·전구 밝기</button>
         </div>
         <div class="cbox"><canvas id="cv_l5" width="520" height="500"></canvas></div>
         <div class="animrow" role="group" aria-label="회로 재생 조절">
@@ -658,14 +665,18 @@ details.cs[open]>summary .csTitle::before{content:'▾'}
         </div>
         <div class="note" id="l5_note" aria-live="polite" style="margin:0 0 14px"></div>
         <div class="stats">
-          <div class="st"><div class="sl">전체 합성저항 Req</div><div class="sv" id="l5_req">9.00 Ω</div></div>
-          <div class="st"><div class="sl">전체 전류 I</div><div class="sv" id="l5_i">2.00 A</div></div>
-          <div class="st"><div class="sl">R₁ 전압 V₁</div><div class="sv" id="l5_v1">6.00 V</div></div>
-          <div class="st"><div class="sl">R₂ 전압 V₂</div><div class="sv" id="l5_v2">12.00 V</div></div>
-          <div class="st"><div class="sl">R₁ 전류 I₁</div><div class="sv" id="l5_i1">2.00 A</div></div>
-          <div class="st"><div class="sl">R₂ 전류 I₂</div><div class="sv" id="l5_i2">2.00 A</div></div>
-          <div class="st"><div class="sl">R₁ 소비전력 P₁</div><div class="sv" id="l5_p1">12.0 W</div></div>
-          <div class="st"><div class="sl">R₂ 소비전력 P₂</div><div class="sv" id="l5_p2">24.0 W</div></div>
+          <div class="st"><div class="sl" id="l5_sl_req">전체 합성저항 Req</div><div class="sv" id="l5_req">9.00 Ω</div></div>
+          <div class="st"><div class="sl" id="l5_sl_i">전체 전류 I</div><div class="sv" id="l5_i">2.00 A</div></div>
+          <div class="st"><div class="sl" id="l5_sl_v1">R₁ 전압 V₁</div><div class="sv" id="l5_v1">6.00 V</div></div>
+          <div class="st"><div class="sl" id="l5_sl_v2">R₂ 전압 V₂</div><div class="sv" id="l5_v2">12.00 V</div></div>
+          <div class="st"><div class="sl" id="l5_sl_i1">R₁ 전류 I₁</div><div class="sv" id="l5_i1">2.00 A</div></div>
+          <div class="st"><div class="sl" id="l5_sl_i2">R₂ 전류 I₂</div><div class="sv" id="l5_i2">2.00 A</div></div>
+          <div class="st"><div class="sl" id="l5_sl_p1">R₁ 소비전력 P₁</div><div class="sv" id="l5_p1">12.0 W</div></div>
+          <div class="st"><div class="sl" id="l5_sl_p2">R₂ 소비전력 P₂</div><div class="sv" id="l5_p2">24.0 W</div></div>
+          <div class="st l5swst" style="display:none"><div class="sl">경과 시간 t</div><div class="sv" id="l5_t">0.0 s</div></div>
+          <div class="st l5swst" style="display:none"><div class="sl">스위치 S</div><div class="sv" id="l5_sw">닫힘 (B 단락)</div></div>
+          <div class="st l5swst" style="display:none"><div class="sl">전구 A 누적 E = P·t</div><div class="sv" id="l5_ea">0.0 J</div></div>
+          <div class="st l5swst" style="display:none"><div class="sl">전구 B 누적 E = P·t</div><div class="sv" id="l5_eb">0.0 J</div></div>
         </div>
         <div class="sgrp">
           <div class="si"><label>R₁ <span id="l5_lr1">3 Ω</span></label><input id="l5_r1" type="range" min="1" max="12" step="1" value="3"></div>
@@ -2412,9 +2423,59 @@ document.querySelectorAll('#l3_fbar .lchip').forEach(b=>b.onclick=()=>{
 });
 [l3M,l3H].forEach(e=>e.oninput=l3Reset);
 
-/* ===== 실험실 4단원: 옴의 법칙 ===== */
+/* ===== 실험실 4단원: 옴의 법칙 (V = IR) — 움직이는 애니메이션 실험실 ===== */
 const l4Cv=document.getElementById('cv_l4'),l4Ctx=l4Cv.getContext('2d');
 const l4Vr=document.getElementById('l4_vr'),l4Rr=document.getElementById('l4_rr');
+const L4W=520,L4H=584;
+const l4st={t:0,last:0,raf:null};
+let l4playing=true,l4slow=false;
+function l4Visible(){return document.getElementById('t-lab').classList.contains('active')&&curLab==='4';}
+/* 전자 e⁻ 속도: 5단원과 같은 규칙 — 7 px/s per A, 상한 45 px/s (I = V ÷ R에 비례) */
+function l4EleSpeed(I){return Math.min(L5K*I,L5VMAX);}
+function l4DrawElectrons(c,pts,I,boxes){
+  const total=pathLen(pts,false),v=l4EleSpeed(I);
+  if(total<=0||v<=0)return 0;
+  const off=(((-l4st.t*v)%total)+total)%total;
+  for(let s=off;s<total+off;s+=L5ESP){
+    const p=pathAt(pts,s,false);
+    if(l5InBoxes(p,boxes))continue;
+    l5DrawElectron(c,p.x,p.y);
+  }
+  return v;
+}
+function l4DrawBulb(c,x,y,r,P){
+  const on=P>0.05,g=1-Math.exp(-P/45);
+  if(g>0.02&&on){
+    const R2=r+52*g;
+    const gr=c.createRadialGradient(x,y,r*0.3,x,y,R2);
+    gr.addColorStop(0,'rgba(255,214,92,'+(0.80*g)+')');
+    gr.addColorStop(0.55,'rgba(255,196,64,'+(0.30*g)+')');
+    gr.addColorStop(1,'rgba(255,196,64,0)');
+    c.fillStyle=gr;c.beginPath();c.arc(x,y,R2,0,6.2832);c.fill();
+    c.strokeStyle='rgba(224,166,0,'+(0.75*g)+')';c.lineWidth=2.5;c.lineCap='round';
+    for(let i=0;i<8;i++){
+      const a=i*Math.PI/4+0.35,r1=r+7+4*g,r2=r+13+12*g;
+      c.beginPath();c.moveTo(x+r1*Math.cos(a),y+r1*Math.sin(a));c.lineTo(x+r2*Math.cos(a),y+r2*Math.sin(a));c.stroke();
+    }
+  }
+  c.fillStyle=PAPER;c.beginPath();c.arc(x,y,r+3.5,0,6.2832);c.fill();
+  c.fillStyle=on?mixHex('#FFFFFF','#FFD95E',g):'#F1F5F3';
+  c.strokeStyle=on?'#143026':'#8AA39A';c.lineWidth=2.5;
+  c.beginPath();c.arc(x,y,r,0,6.2832);c.fill();c.stroke();
+  c.strokeStyle=on?mixHex('#C98A00','#FF8A00',g):'#9DB1A9';c.lineWidth=2.5+g;
+  c.beginPath();
+  c.moveTo(x-r*0.38,y-r*0.20);c.lineTo(x-r*0.20,y+r*0.30);c.lineTo(x-r*0.02,y-r*0.30);c.lineTo(x+r*0.18,y+r*0.30);c.lineTo(x+r*0.38,y-r*0.20);
+  c.stroke();
+  c.strokeStyle='rgba(255,255,255,'+(0.55+0.35*g)+')';c.lineWidth=2.5;
+  c.beginPath();c.arc(x,y,r-5,-2.4,-1.1);c.stroke();
+}
+function l4Bar(c,x,y,w,label,frac,txt,col){
+  g2txt(c,label,x,y-5,G2C.soft,'bold 12.5px Pretendard,sans-serif','left');
+  c.fillStyle='#E3EFEA';rr(c,x,y,w,15,7.5);c.fill();
+  const fw=Math.max(10,w*Math.max(0,Math.min(1,frac)));
+  c.fillStyle=col;rr(c,x,y,fw,15,7.5);c.fill();
+  g2txt(c,txt,x+w+8,y+13,col,'bold 13.5px JetBrains Mono,Pretendard,sans-serif','left');
+}
 function drawL4(){
   const V=+l4Vr.value,R=+l4Rr.value,I=V/R,P=V*I;
   document.getElementById('l4_lv').textContent=V+' V';
@@ -2423,44 +2484,150 @@ function drawL4(){
   document.getElementById('l4_r').textContent=R+' Ω';
   document.getElementById('l4_i').textContent=I.toFixed(2)+' A';
   document.getElementById('l4_p').textContent=P.toFixed(1)+' W';
-  document.getElementById('l4_note').innerHTML='<b>I = V ÷ R = '+V+' ÷ '+R+' = '+I.toFixed(2)+' A</b> · 소비 전력 <b>P = VI = '+V+' × '+I.toFixed(2)+' = '+P.toFixed(1)+' W</b> (= V²/R = '+V+'² ÷ '+R+'). 저항 양 끝의 전압은 '+V+' V예요.';
-  const W=520,H=440,c=l4Ctx;
+  document.getElementById('l4_note').innerHTML='<b>I = V ÷ R = '+V+' ÷ '+R+' = '+I.toFixed(2)+' A</b> · 소비 전력 <b>P = VI = '+V+' × '+I.toFixed(2)+' = '+P.toFixed(1)+' W</b> (= V²/R = '+V+'² ÷ '+R+'). 저항 양 끝의 전압은 '+V+' V예요. 저항 R이 커지면 원자 격자가 촘촘해져 전자가 지나가기 어려워지고(전류·전자 속도 ↓), 전압 V가 커지면 전류·전자 속도·전구 밝기 P가 모두 커져요. (I–V 그래프의 기울기 = 1/R)';
+  const W=L4W,H=L4H,c=l4Ctx;
   stageBegin(l4Cv,c,W,H);
-  const L=62,T=116,Rr=458,B=356,my=(T+B)/2;
-  c.strokeStyle='#3E6153';c.lineWidth=4;
-  c.beginPath();c.moveTo(L,T);c.lineTo(Rr,T);c.lineTo(Rr,B);c.lineTo(L,B);c.lineTo(L,T);c.stroke();
-  c.fillStyle=PAPER;c.fillRect(L-16,my-48,32,96);
-  c.strokeStyle=G2C.mint;c.lineWidth=5;c.beginPath();c.moveTo(L-14,my-28);c.lineTo(L-14,my+28);c.stroke();
-  c.lineWidth=9;c.beginPath();c.moveTo(L+14,my-15);c.lineTo(L+14,my+15);c.stroke();
-  g2txt(c,'+',L-34,my-34,G2C.mint,'bold 18px JetBrains Mono,sans-serif','center');
-  g2txt(c,'−',L+20,my-24,G2C.coral,'bold 20px JetBrains Mono,sans-serif','center');
-  g2txt(c,'V = '+V+' V',L+26,my+62,G2C.mint,'bold 16px JetBrains Mono,Pretendard,sans-serif','left');
-  const rx1=200,rx2=340,ry=T;
-  c.fillStyle=PAPER;c.fillRect(rx1-8,ry-22,rx2-rx1+16,44);
-  c.strokeStyle='#1D6488';c.lineWidth=4;c.beginPath();c.moveTo(rx1,ry);
-  const nz=8,seg=(rx2-rx1)/nz;
-  for(let i=0;i<nz;i++){const xx=rx1+seg*(i+0.5);c.lineTo(xx,ry+(i%2?-16:16));}
-  c.lineTo(rx2,ry);c.stroke();
-  g2txt(c,'R = '+R+' Ω',(rx1+rx2)/2,ry-30,'#1D6488','bold 16px JetBrains Mono,Pretendard,sans-serif','center');
-  const ow=rx2-rx1,ob=B-T;
-  const nd=Math.max(4,Math.min(26,Math.round(I*4)));
-  const loopPts=[[L,my-48],[L,T],[Rr,T],[Rr,B],[L,B],[L,my+48]];
-  for(let i=0;i<nd;i++){
-    const p=pathAt(loopPts,pathLen(loopPts,false)*i/nd,false);
-    if(p.x<L+20&&p.y>my-48&&p.y<my+48)continue;
-    c.fillStyle='#0E8366';c.beginPath();c.arc(p.x,p.y,5.5,0,6.2832);c.fill();
+  const L=62,T=120,Rr=458,B=340,my=230;
+  const wireCol=I>0?'#3E6153':'#9DB1A9';
+  /* 범례 — 5단원 회로와 동일 */
+  l5Legend(c,14,10,'cur','전류 I : +극 → −극','left');
+  l5Legend(c,W-14,10,'ele','전자 e⁻ : −극 → +극','right');
+  /* --- 도선 --- */
+  c.strokeStyle=wireCol;c.lineWidth=4;c.lineJoin='round';
+  c.beginPath();c.moveTo(L,my-12);c.lineTo(L,T);c.lineTo(Rr,T);c.lineTo(Rr,B);c.lineTo(L,B);c.lineTo(L,my+12);c.stroke();
+  /* --- 건전지: 위(긴 판) = +극, 아래(짧고 굵은 판) = −극 --- */
+  c.fillStyle=PAPER;c.fillRect(L-24,my-26,48,52);
+  const batCol=I>0?G2C.mint:'#9DB1A9';
+  c.strokeStyle=batCol;c.lineCap='butt';
+  c.lineWidth=4.5;c.beginPath();c.moveTo(L-20,my-12);c.lineTo(L+20,my-12);c.stroke();
+  c.lineWidth=10;c.beginPath();c.moveTo(L-11,my+12);c.lineTo(L+11,my+12);c.stroke();
+  c.lineCap='round';
+  g2txt(c,'+극',L+30,my-5,G2C.ink,'bold 15.5px Jua,Pretendard,sans-serif','left');
+  g2txt(c,'−극',L+30,my+25,G2C.ink,'bold 15.5px Jua,Pretendard,sans-serif','left');
+  g2txt(c,'V = '+V+' V',L+30,my+64,G2C.mint,'bold 16px JetBrains Mono,Pretendard,sans-serif','left');
+  /* --- 저항체: 내부 원자 격자 (R이 클수록 촘촘) --- */
+  const rx1=136,rx2=328,ry0=T-27,ry1=T+27,rw=rx2-rx1;
+  c.fillStyle='#E4F1F8';rr(c,rx1,ry0,rw,ry1-ry0,14);c.fill();
+  c.strokeStyle='#1D6488';c.lineWidth=3;c.stroke();
+  const nCol=Math.max(4,Math.round(3+R*0.95)); /* R=1→4 … R=6→9 … R=12→14 */
+  const padA=16,sp=(rw-padA*2)/(nCol-1);
+  for(let r0=0;r0<2;r0++){
+    const ay=r0===0?T-13:T+13,offx=(r0===1&&nCol>4)?sp/2:0;
+    for(let i=0;i<nCol;i++){
+      const ax=rx1+padA+i*sp+offx;
+      if(ax>rx2-8)continue;
+      c.fillStyle='#BFD9E8';c.strokeStyle='#5C93B8';c.lineWidth=1.5;
+      c.beginPath();c.arc(ax,ay,4.2,0,6.2832);c.fill();c.stroke();
+    }
   }
-  g2txt(c,'전류 I = '+I.toFixed(2)+' A',(L+Rr)/2+70,B-16,G2C.green,'bold 16px JetBrains Mono,Pretendard,sans-serif','center');
-  g2pill(c,'I = '+V+' ÷ '+R+' = '+I.toFixed(2)+' A',W-14,12,G2C.mint,'bold 15px JetBrains Mono,Pretendard,sans-serif','right');
-  g2txt(c,'초록 점 = 전류의 세기(전류가 셀수록 촘촘) · V-I 그래프의 기울기 = 저항 R',16,H-12,G2C.soft,'14px Pretendard,sans-serif','left');
+  g2txt(c,'저항체 R = '+R+' Ω',(rx1+rx2)/2,ry0-10,'#1D6488','bold 16px JetBrains Mono,Pretendard,sans-serif','center');
+  /* --- 전자 e⁻ (전구보다 먼저 그려 전구가 위에 오게) --- */
+  const bx=404,br=26;
+  const loopPts=[[L,my-12],[L,T],[Rr,T],[Rr,B],[L,B],[L,my+12]];
+  const batBox=[L-24,my-26,L+24,my+26];
+  if(I>0)l4DrawElectrons(c,loopPts,I,[batBox]);
+  /* --- 전구 --- */
+  l4DrawBulb(c,bx,T,br,P);
+  g2txt(c,'전구',bx,72,G2C.ink,'bold 15px Jua,Pretendard,sans-serif','center');
+  g2txt(c,'P = '+P.toFixed(1)+' W',bx,T+br+22,G2C.y,'bold 15px JetBrains Mono,Pretendard,sans-serif','center');
+  /* --- 전류 I 화살표 (코랄, +극 → −극) --- */
+  if(I>0){
+    const curArrows=[
+      {x:L,y:my-55,a:-Math.PI/2,lbl:'I',lx:L-24,ly:my-49,la:'right'},
+      {x:98,y:T,a:0,lbl:'I',lx:98,ly:T-15,la:'center'},
+      {x:352,y:T,a:0},
+      {x:Rr,y:180,a:Math.PI/2},
+      {x:Rr,y:296,a:Math.PI/2,lbl:'I',lx:Rr+13,ly:302,la:'left'},
+      {x:388,y:B,a:Math.PI},
+      {x:260,y:B,a:Math.PI,lbl:'I',lx:260,ly:B-14,la:'center'},
+      {x:140,y:B,a:Math.PI},
+      {x:L,y:300,a:-Math.PI/2,lbl:'I',lx:L-24,ly:306,la:'right'}
+    ];
+    for(let i=0;i<curArrows.length;i++)l5DrawCurrentArrow(c,curArrows[i].x,curArrows[i].y,curArrows[i].a);
+    for(let i=0;i<curArrows.length;i++)if(curArrows[i].lbl)l5ArrowLabel(c,curArrows[i].lbl,curArrows[i].lx,curArrows[i].ly,curArrows[i].la,16);
+  }else{
+    g2pill(c,'V = 0 V — 전류 0 A · 전자 멈춤',bx,T+br+42,G2C.coral,'bold 14px Jua,sans-serif','center');
+  }
+  /* --- 회로 안 공식 --- */
+  g2txt(c,'I = V ÷ R = '+V+' ÷ '+R+' = '+I.toFixed(2)+' A',270,my-6,G2C.green,'bold 17px JetBrains Mono,Pretendard,sans-serif','center');
+  g2txt(c,'P = VI = '+P.toFixed(1)+' W',270,my+28,G2C.y,'bold 16px JetBrains Mono,Pretendard,sans-serif','center');
+  /* ---------- 하단: I–V 그래프 (기울기 = 1/R) ---------- */
+  const gx0=82,gx1=318,gy0=430,gy1=544;
+  const gxV=function(v){return gx0+v/12*(gx1-gx0);};
+  const gyI=function(i){return gy1-i/12*(gy1-gy0);};
+  g2txt(c,'I–V 그래프 · 기울기 = 1 ÷ R = '+(1/R).toFixed(2)+' A/V',gx0,gy0-34,G2C.soft,'bold 13.5px Pretendard,sans-serif','left');
+  c.strokeStyle='rgba(20,48,38,.10)';c.lineWidth=1;
+  for(let k=3;k<=12;k+=3){
+    c.beginPath();c.moveTo(gxV(k),gy0);c.lineTo(gxV(k),gy1);c.stroke();
+    c.beginPath();c.moveTo(gx0,gyI(k));c.lineTo(gx1,gyI(k));c.stroke();
+  }
+  c.strokeStyle='rgba(20,48,38,.6)';c.lineWidth=2;c.lineCap='round';
+  c.beginPath();c.moveTo(gx0,gy0-8);c.lineTo(gx0,gy1);c.lineTo(gx1+8,gy1);c.stroke();
+  c.fillStyle=G2C.soft;c.font='bold 11.5px JetBrains Mono,sans-serif';c.textAlign='center';
+  for(let k=0;k<=12;k+=3){
+    c.fillText(String(k),gxV(k),gy1+16);
+    c.textAlign='right';c.fillText(String(k),gx0-6,gyI(k)+4);c.textAlign='center';
+  }
+  c.textAlign='left';
+  g2txt(c,'I (A)',gx0-8,gy0-12,G2C.soft,'bold 12px JetBrains Mono,Pretendard,sans-serif','right');
+  g2txt(c,'V (V)',gx1+10,gy1+16,G2C.soft,'bold 12px JetBrains Mono,Pretendard,sans-serif','left');
+  /* 직선 I = V ÷ R (기울기 1/R) */
+  const iEnd=Math.min(12,12/R);
+  c.strokeStyle='#1D6488';c.lineWidth=3.2;c.lineCap='round';
+  c.beginPath();c.moveTo(gxV(0),gyI(0));c.lineTo(gxV(12),gyI(iEnd));c.stroke();
+  /* 현재 점 (V, I) */
+  const px=gxV(V),py=gyI(Math.min(I,12));
+  c.save();c.setLineDash([4,4]);c.strokeStyle='rgba(201,77,42,.55)';c.lineWidth=1.6;
+  c.beginPath();c.moveTo(px,py);c.lineTo(px,gy1);c.stroke();
+  c.beginPath();c.moveTo(px,py);c.lineTo(gx0,py);c.stroke();c.restore();
+  c.fillStyle='#FFFFFF';c.beginPath();c.arc(px,py,8,0,6.2832);c.fill();
+  c.fillStyle=L5CUR;c.beginPath();c.arc(px,py,5.6,0,6.2832);c.fill();
+  {
+    const plTxt='('+V+' V, '+I.toFixed(2)+' A)';
+    let lx=px+10,la='left';if(lx>gx1-96){lx=px-10;la='right';}
+    let ly=py-10;if(ly<gy0+16)ly=py+20;
+    g2txtHalo(c,plTxt,lx,ly,'#B8422B','bold 13px JetBrains Mono,Pretendard,sans-serif',la);
+  }
+  /* ---------- 실시간 값 막대 (V · I · P) ---------- */
+  g2txt(c,'실시간 값',344,gy0-34,G2C.soft,'bold 13.5px Pretendard,sans-serif','left');
+  l4Bar(c,344,gy0+6,96,'전압 V',V/12,V+' V',G2C.mint);
+  l4Bar(c,344,gy0+48,96,'전류 I',I/12,I.toFixed(2)+' A',L5CUR);
+  l4Bar(c,344,gy0+90,96,'소비 전력 P',P/144,P.toFixed(1)+' W',G2C.y);
 }
+function l4Tick(ts){
+  if(!l4playing||!l4Visible()){l4st.raf=null;return;}
+  if(!l4st.last)l4st.last=ts;
+  let dt=(ts-l4st.last)/1000;l4st.last=ts;
+  if(dt<0)dt=0;if(dt>0.06)dt=0.06;
+  l4st.t+=dt*(l4slow?0.5:1);
+  drawL4();
+  l4st.raf=requestAnimationFrame(l4Tick);
+}
+function l4Ensure(){
+  if(l4playing&&l4Visible()&&!l4st.raf){l4st.last=0;l4st.raf=requestAnimationFrame(l4Tick);}
+}
+function l4StopLoop(){if(l4st.raf){cancelAnimationFrame(l4st.raf);l4st.raf=null;}}
 [l4Vr,l4Rr].forEach(e=>e.oninput=drawL4);
+document.getElementById('l4_play').onclick=function(){
+  l4playing=true;drawL4();l4Ensure();
+};
+document.getElementById('l4_pause').onclick=function(){
+  l4playing=false;l4StopLoop();drawL4();
+};
+document.getElementById('l4_reset').onclick=function(){
+  l4st.t=0;l4st.last=0;l4playing=false;l4StopLoop();drawL4();
+};
+document.getElementById('l4_slow').onclick=function(){
+  l4slow=!l4slow;this.classList.toggle('speedon',l4slow);this.setAttribute('aria-pressed',l4slow?'true':'false');
+  drawL4();
+};
 
 /* ===== 실험실 5단원: 직렬 · 병렬 회로 애니메이션 실험실 ===== */
 const l5Cv=document.getElementById('cv_l5'),l5Ctx=l5Cv.getContext('2d');
 const l5R1=document.getElementById('l5_r1'),l5R2=document.getElementById('l5_r2'),l5V=document.getElementById('l5_v');
 let l5mode='series',l5on=true,l5playing=true,l5slow=false,l5view='both';
 const l5st={t:0,last:0,raf:null};
+const l5sw={t:0,EA:0,EB:0};   /* 스위치·전구 밝기 모드: 경과 시간(s)과 누적 전기에너지 E = P·t (J) */
 /* --- 5단원 전자·전류 표시 상수 ---
    전자 속도(1×) = L5K × (그 도선의 전류 A). 어떤 도선도 L5VMAX(논리px/s)를 넘지 않도록
    전체 배율을 공통으로 줄이므로, 가지 사이 전류 비(직렬 I₁=I₂=I, 병렬 I=I₁+I₂)는 그대로 유지된다.
@@ -2480,7 +2647,13 @@ function mixHex(a,b,t){
 function l5Calc(){
   const R1=+l5R1.value,R2=+l5R2.value,V=+l5V.value;
   let Req,I,V1,V2,I1,I2,P1,P2;
-  if(l5mode==='series'){
+  if(l5mode==='switch'){
+    if(l5on){ /* 스위치 S 닫힘 → 전구 B는 단락(B 우회): 남은 저항은 전구 A (R1)뿐 */
+      Req=R1;I=V/Req;V1=V;I1=I;V2=0;I2=0;
+    }else{ /* 스위치 S 열림 → 전구 A·B 직렬 */
+      Req=R1+R2;I=V/Req;I1=I2=I;V1=I*R1;V2=I*R2;
+    }
+  }else if(l5mode==='series'){
     Req=R1+R2;I=l5on?V/Req:0;I1=I2=I;V1=I*R1;V2=I*R2;
   }else{
     Req=R1*R2/(R1+R2);I=l5on?V/Req:0;V1=V2=l5on?V:0;I1=l5on?V/R1:0;I2=l5on?V/R2:0;
@@ -2501,16 +2674,39 @@ function l5SyncDOM(){
   document.getElementById('l5_i2').textContent=D.I2.toFixed(2)+' A';
   document.getElementById('l5_p1').textContent=D.P1.toFixed(1)+' W';
   document.getElementById('l5_p2').textContent=D.P2.toFixed(1)+' W';
-  const extra=l5mode==='series'
-    ?'직렬: 전류 I = '+D.I.toFixed(2)+' A가 어디서나 같고, V₁ = '+(D.I*D.R1).toFixed(2)+' V · V₂ = '+(D.I*D.R2).toFixed(2)+' V로 저항에 비례해 나뉘어요. P = I²R → '+(D.R1>D.R2?'R₁':D.R2>D.R1?'R₂':'두 전구')+'('+Math.max(D.R1,D.R2)+' Ω)가 더 밝아요.'
-    :'병렬: 두 전구의 전압 V = '+D.V+' V가 같고, I₁ = '+(D.V/D.R1).toFixed(2)+' A · I₂ = '+(D.V/D.R2).toFixed(2)+' A (I = I₁ + I₂ = '+D.I.toFixed(2)+' A). P = V²/R → '+(D.R1<D.R2?'R₁':D.R2<D.R1?'R₂':'두 전구')+'('+Math.min(D.R1,D.R2)+' Ω)가 더 밝아요.';
-  document.getElementById('l5_note').innerHTML='<b>'+(l5mode==='series'?'직렬':'병렬')+(l5on?'':' · 스위치 OFF (전류 0 A)')+'</b> · Req = '+(l5mode==='series'?D.R1+' + '+D.R2+' = '+D.Req.toFixed(2)+' Ω':D.R1+' × '+D.R2+' ÷ ('+D.R1+' + '+D.R2+') = '+D.Req.toFixed(2)+' Ω')+' → I = V ÷ Req = '+D.V+' ÷ '+D.Req.toFixed(2)+' = '+D.I.toFixed(2)+' A. '+extra;
+  const sw=l5mode==='switch';
+  const lab={req:'전체 합성저항 Req',i:'전체 전류 I',v1:sw?'전구 A 전압 V_A':'R₁ 전압 V₁',v2:sw?'전구 B 전압 V_B':'R₂ 전압 V₂',i1:sw?'전구 A 전류 I_A':'R₁ 전류 I₁',i2:sw?'전구 B 전류 I_B':'R₂ 전류 I₂',p1:sw?'전구 A 소비전력 P_A':'R₁ 소비전력 P₁',p2:sw?'전구 B 소비전력 P_B':'R₂ 소비전력 P₂'};
+  ['req','i','v1','v2','i1','i2','p1','p2'].forEach(function(k){const e=document.getElementById('l5_sl_'+k);if(e)e.textContent=lab[k];});
+  document.querySelectorAll('.l5swst').forEach(function(e){e.style.display=sw?'':'none';});
+  let noteHtml;
+  if(sw){
+    document.getElementById('l5_t').textContent=l5sw.t.toFixed(1)+' s';
+    document.getElementById('l5_sw').textContent=l5on?'닫힘 (B 단락)':'열림 (A·B 직렬)';
+    document.getElementById('l5_ea').textContent=l5sw.EA.toFixed(1)+' J';
+    document.getElementById('l5_eb').textContent=l5sw.EB.toFixed(1)+' J';
+    if(l5on){
+      noteHtml='<b>스위치 S 닫힘 — 전구 B 단락(꺼짐)</b> · 전류가 저항 없는 스위치 쪽으로 우회해서 전구 B에는 흐르지 않아요 (I_B = 0 A, V_B = 0 V). 남은 저항은 전구 A(R₁ = '+D.R1+' Ω)뿐 → Req = '+D.Req.toFixed(2)+' Ω, I = V ÷ Req = '+D.V+' ÷ '+D.Req+' = '+D.I.toFixed(2)+' A. 전구 A는 P_A = I²R₁ = '+D.P1.toFixed(1)+' W로 아주 밝아지고, 전구 B는 P_B = 0 W로 꺼져요. 그래서 지금 E_A는 '+D.P1.toFixed(1)+' W씩, E_B는 0 W씩(멈춤) 늘어나요.';
+    }else{
+      noteHtml='<b>스위치 S 열림 — 전구 A·B 직렬</b> · 전류가 전구 A와 B를 차례로 지나가요. Req = R₁ + R₂ = '+D.R1+' + '+D.R2+' = '+D.Req.toFixed(2)+' Ω → I = V ÷ Req = '+D.V+' ÷ '+D.Req+' = '+D.I.toFixed(2)+' A. P_A = I²R₁ = '+D.P1.toFixed(1)+' W · P_B = I²R₂ = '+D.P2.toFixed(1)+' W로 둘 다 켜져요. 그래서 지금 E_A는 '+D.P1.toFixed(1)+' W씩, E_B는 '+D.P2.toFixed(1)+' W씩 늘어나요.';
+    }
+  }else{
+    const extra=l5mode==='series'
+      ?'직렬: 전류 I = '+D.I.toFixed(2)+' A가 어디서나 같고, V₁ = '+(D.I*D.R1).toFixed(2)+' V · V₂ = '+(D.I*D.R2).toFixed(2)+' V로 저항에 비례해 나뉘어요. P = I²R → '+(D.R1>D.R2?'R₁':D.R2>D.R1?'R₂':'두 전구')+'('+Math.max(D.R1,D.R2)+' Ω)가 더 밝아요.'
+      :'병렬: 두 전구의 전압 V = '+D.V+' V가 같고, I₁ = '+(D.V/D.R1).toFixed(2)+' A · I₂ = '+(D.V/D.R2).toFixed(2)+' A (I = I₁ + I₂ = '+D.I.toFixed(2)+' A). P = V²/R → '+(D.R1<D.R2?'R₁':D.R2<D.R1?'R₂':'두 전구')+'('+Math.min(D.R1,D.R2)+' Ω)가 더 밝아요.';
+    noteHtml='<b>'+(l5mode==='series'?'직렬':'병렬')+(l5on?'':' · 스위치 OFF (전류 0 A)')+'</b> · Req = '+(l5mode==='series'?D.R1+' + '+D.R2+' = '+D.Req.toFixed(2)+' Ω':D.R1+' × '+D.R2+' ÷ ('+D.R1+' + '+D.R2+') = '+D.Req.toFixed(2)+' Ω')+' → I = V ÷ Req = '+D.V+' ÷ '+D.Req.toFixed(2)+' = '+D.I.toFixed(2)+' A. '+extra;
+  }
+  document.getElementById('l5_note').innerHTML=noteHtml;
   const swb=document.querySelectorAll('#l5_swbar .lchip');
   swb.forEach(x=>x.classList.toggle('active',(x.dataset.sw==='on')===l5on));
+  swb.forEach(function(x){
+    if(x.dataset.sw==='on')x.textContent=sw?'스위치 S 닫기':'스위치 ON';
+    else x.textContent=sw?'스위치 S 열기':'스위치 OFF';
+  });
 }
-function l5DrawBulb(c,x,y,r,P){
+function l5DrawBulb(c,x,y,r,P,on){
+  if(on===undefined)on=l5on;
   const g=1-Math.exp(-P/45);
-  if(g>0.02&&l5on){
+  if(g>0.02&&on){
     const R2=r+52*g;
     const gr=c.createRadialGradient(x,y,r*0.3,x,y,R2);
     gr.addColorStop(0,'rgba(255,214,92,'+(0.80*g)+')');
@@ -2527,11 +2723,11 @@ function l5DrawBulb(c,x,y,r,P){
   }
   /* 유리 전구 몸체 (전선 지움) */
   c.fillStyle=PAPER;c.beginPath();c.arc(x,y,r+3.5,0,6.2832);c.fill();
-  c.fillStyle=l5on?mixHex('#FFFFFF','#FFD95E',g):'#F1F5F3';
-  c.strokeStyle=l5on?'#143026':'#8AA39A';c.lineWidth=2.5;
+  c.fillStyle=on?mixHex('#FFFFFF','#FFD95E',g):'#F1F5F3';
+  c.strokeStyle=on?'#143026':'#8AA39A';c.lineWidth=2.5;
   c.beginPath();c.arc(x,y,r,0,6.2832);c.fill();c.stroke();
   /* 필라멘트 */
-  c.strokeStyle=l5on?mixHex('#C98A00','#FF8A00',g):'#9DB1A9';c.lineWidth=2.5+g;
+  c.strokeStyle=on?mixHex('#C98A00','#FF8A00',g):'#9DB1A9';c.lineWidth=2.5+g;
   c.beginPath();
   c.moveTo(x-r*0.38,y-r*0.20);c.lineTo(x-r*0.20,y+r*0.30);c.lineTo(x-r*0.02,y-r*0.30);c.lineTo(x+r*0.18,y+r*0.30);c.lineTo(x+r*0.38,y-r*0.20);
   c.stroke();
@@ -2646,11 +2842,116 @@ function l5Legend(c,x,y,kind,text,align){
   c.textBaseline='alphabetic';c.restore();
   return w;
 }
+/* ===== 5단원 스위치·전구 밝기 실험 (전구 A 직렬 + 전구 B와 병렬인 스위치 S → 닫으면 B 단락) ===== */
+function l5SwEnergyMax(){
+  const v=Math.max(l5sw.EA,l5sw.EB);
+  if(v<=0)return 1;
+  const p=Math.pow(10,Math.floor(Math.log10(v))),m=v/p;
+  return (m<=1?1:m<=2?2:m<=5?5:10)*p;
+}
+function drawL5Switch(c,D){
+  const W=520,H=500;
+  const L=70,T=112,Rr=446,B=318,my=215;
+  const jx=214,swY=272,sx=298,sx2=344;
+  const bAx=152,bBx=330,br=26;
+  const closed=l5on;
+  const showCur=(l5view==='both'||l5view==='cur');
+  const showEle=(l5view==='both'||l5view==='ele');
+  /* --- 도선 --- */
+  c.strokeStyle='#3E6153';c.lineWidth=4;c.lineJoin='round';
+  c.beginPath();c.moveTo(L,my-12);c.lineTo(L,T);c.lineTo(Rr,T);c.lineTo(Rr,B);c.lineTo(L,B);c.lineTo(L,my+12);c.stroke();
+  /* 스위치 가지 (전구 B와 병렬): (jx,T) → (jx,swY) → (sx,swY) … (sx2,swY) → (Rr,swY) */
+  c.beginPath();c.moveTo(jx,T);c.lineTo(jx,swY);c.lineTo(sx,swY);c.stroke();
+  c.beginPath();c.moveTo(sx2,swY);c.lineTo(Rr,swY);c.stroke();
+  c.fillStyle='#3E6153';
+  c.beginPath();c.arc(jx,T,4.5,0,6.2832);c.fill();
+  c.beginPath();c.arc(Rr,swY,4.5,0,6.2832);c.fill();
+  /* --- 배터리: 위(긴 판) = +극, 아래(짧고 굵은 판) = −극 --- */
+  c.fillStyle=PAPER;c.fillRect(L-22,my-26,44,52);
+  c.strokeStyle=G2C.mint;c.lineCap='butt';
+  c.lineWidth=4.5;c.beginPath();c.moveTo(L-20,my-12);c.lineTo(L+20,my-12);c.stroke();
+  c.lineWidth=10;c.beginPath();c.moveTo(L-11,my+12);c.lineTo(L+11,my+12);c.stroke();
+  c.lineCap='round';
+  g2txt(c,'+극',L+28,my-5,G2C.ink,'bold 15.5px Jua,Pretendard,sans-serif','left');
+  g2txt(c,'−극',L+28,my+25,G2C.ink,'bold 15.5px Jua,Pretendard,sans-serif','left');
+  g2txt(c,'V = '+D.V+' V',L+28,my+64,G2C.mint,'bold 16px JetBrains Mono,Pretendard,sans-serif','left');
+  /* --- 스위치 S --- */
+  c.fillStyle=closed?'#0E8366':'#9DB1A9';
+  c.beginPath();c.arc(sx,swY,5,0,6.2832);c.fill();
+  c.beginPath();c.arc(sx2,swY,5,0,6.2832);c.fill();
+  c.strokeStyle=closed?'#0E8366':'#B8422B';c.lineWidth=5;c.lineCap='round';
+  c.beginPath();c.moveTo(sx,swY);
+  if(closed)c.lineTo(sx2,swY);else c.lineTo(sx2-14,swY-26);
+  c.stroke();
+  g2txt(c,'스위치 S',(sx+sx2)/2,swY-32,closed?'#0E8366':'#B8422B','bold 15px Jua,sans-serif','center');
+  g2txt(c,closed?'닫힘 → 전구 B 단락':'열림 → A·B 직렬',(sx+sx2)/2,swY+26,closed?'#0E8366':'#B8422B','bold 13px Pretendard,sans-serif','center');
+  /* --- 전자 e⁻ (전구보다 먼저 그려 전구가 위에 오게) --- */
+  const batBox=[L-24,my-26,L+24,my+26];
+  if(showEle){
+    if(closed){
+      l5DrawElectrons(c,[[L,my-12],[L,T],[jx,T],[jx,swY],[Rr,swY],[Rr,B],[L,B],[L,my+12]],D,D.I,[batBox]);
+    }else{
+      l5DrawElectrons(c,[[L,my-12],[L,T],[Rr,T],[Rr,B],[L,B],[L,my+12]],D,D.I,[batBox]);
+    }
+  }
+  /* --- 전구 A · B --- */
+  l5DrawBulb(c,bAx,T,br,D.P1,D.P1>0.05);
+  l5DrawBulb(c,bBx,T,br,D.P2,D.P2>0.05);
+  g2txt(c,'전구 A',bAx,74,G2C.ink,'bold 15px Jua,Pretendard,sans-serif','center');
+  g2txt(c,'전구 B',bBx,74,G2C.ink,'bold 15px Jua,Pretendard,sans-serif','center');
+  g2txt(c,'P_A = '+D.P1.toFixed(1)+' W',bAx,T+br+24,G2C.y,'bold 13.5px JetBrains Mono,Pretendard,sans-serif','center');
+  g2txt(c,'P_B = '+D.P2.toFixed(1)+' W',bBx,T+br+24,G2C.y,'bold 13.5px JetBrains Mono,Pretendard,sans-serif','center');
+  if(closed)g2txt(c,'(단락 → 꺼짐)',bBx,T+br+42,G2C.coral,'bold 12.5px Pretendard,sans-serif','center');
+  /* --- 전류 I 화살표 (코랄, +극 → −극) --- */
+  if(showCur){
+    const A=[];
+    A.push({x:L,y:my-54,a:-Math.PI/2,lbl:'I',lx:L-24,ly:my-48,la:'right'});
+    A.push({x:100,y:T,a:0,lbl:'I',lx:100,ly:T-15,la:'center'});
+    if(closed){
+      A.push({x:jx,y:160,a:Math.PI/2});
+      A.push({x:jx,y:236,a:Math.PI/2,lbl:'I',lx:jx-12,ly:242,la:'right'});
+      A.push({x:258,y:swY,a:0,lbl:'I',lx:258,ly:swY-14,la:'center'});
+      A.push({x:396,y:swY,a:0});
+      A.push({x:Rr,y:292,a:Math.PI/2,lbl:'I',lx:Rr+13,ly:298,la:'left'});
+    }else{
+      A.push({x:250,y:T,a:0});
+      A.push({x:400,y:T,a:0});
+      A.push({x:Rr,y:160,a:Math.PI/2});
+      A.push({x:Rr,y:292,a:Math.PI/2,lbl:'I',lx:Rr+13,ly:298,la:'left'});
+    }
+    A.push({x:384,y:B,a:Math.PI});
+    A.push({x:244,y:B,a:Math.PI,lbl:'I',lx:244,ly:B-14,la:'center'});
+    A.push({x:124,y:B,a:Math.PI});
+    A.push({x:L,y:282,a:-Math.PI/2,lbl:'I',lx:L-24,ly:288,la:'right'});
+    for(let i=0;i<A.length;i++)l5DrawCurrentArrow(c,A[i].x,A[i].y,A[i].a);
+    for(let i=0;i<A.length;i++)if(A[i].lbl)l5ArrowLabel(c,A[i].lbl,A[i].lx,A[i].ly,A[i].la,16);
+  }
+  /* --- 누적 전기에너지 E = P × t 막대 (전구 A vs 전구 B) --- */
+  const emax=l5SwEnergyMax();
+  g2txt(c,'전기에너지 E = P × t (누적)',16,358,G2C.soft,'bold 13.5px Pretendard,sans-serif','left');
+  g2txt(c,'t = '+l5sw.t.toFixed(1)+' s',W-14,358,G2C.y,'bold 15px JetBrains Mono,Pretendard,sans-serif','right');
+  const barX=76,barW=296;
+  for(let k=0;k<2;k++){
+    const y=374+k*38,val=k===0?l5sw.EA:l5sw.EB,col=k===0?G2C.mint:'#B4632B';
+    g2txt(c,k===0?'전구 A':'전구 B',16,y+13,col,'bold 13.5px Jua,Pretendard,sans-serif','left');
+    c.fillStyle='#E3EFEA';rr(c,barX,y,barW,16,8);c.fill();
+    const fw=Math.max(0,Math.min(1,val/emax));
+    if(fw>0.001){c.fillStyle=col;rr(c,barX,y,Math.max(10,barW*fw),16,8);c.fill();}
+    g2txt(c,(k===0?'E_A = ':'E_B = ')+val.toFixed(1)+' J',barX+barW+10,y+13,col,'bold 14px JetBrains Mono,Pretendard,sans-serif','left');
+  }
+  g2txt(c,'가득 찬 막대 = '+emax+' J',barX,443,G2C.dim,'bold 12px JetBrains Mono,Pretendard,sans-serif','left');
+  g2txt(c,'E = P × t [J] — 밝은 전구일수록 전력 P가 커서 누적 에너지가 빠르게 늘어요 (P = VI = I²R)',16,458,G2C.soft,'bold 13px Pretendard,sans-serif','left');
+  /* --- 범례 (5단원 공통) --- */
+  l5Legend(c,14,12,'cur','전류 I : +극 → −극','left');
+  l5Legend(c,W-14,12,'ele','전자 e⁻ : −극 → +극','right');
+  if(!l5playing)g2pill(c,'일시정지',W/2,H-24,G2C.y,'bold 14.5px Jua,sans-serif','center');
+}
 function drawL5(){
   l5SyncDOM();
   const D=l5Calc();
   const W=520,H=500,c=l5Ctx;
   stageBegin(l5Cv,c,W,H);
+  if(l5mode==='switch'){drawL5Switch(c,D);return;}
   const L=70,T=108,Rr=452,B=352,my=(T+B)/2;
   const swx=106,sw2=148;
   const jx=196,rx=440;
@@ -2745,7 +3046,9 @@ function l5Tick(ts){
   if(!l5st.last)l5st.last=ts;
   let dt=(ts-l5st.last)/1000;l5st.last=ts;
   if(dt<0)dt=0;if(dt>0.06)dt=0.06;
-  l5st.t+=dt*(l5slow?0.5:1);
+  const dts=dt*(l5slow?0.5:1);
+  l5st.t+=dts;
+  if(l5mode==='switch'){const D=l5Calc();l5sw.t+=dts;l5sw.EA+=D.P1*dts;l5sw.EB+=D.P2*dts;}
   drawL5();
   l5st.raf=requestAnimationFrame(l5Tick);
 }
@@ -2755,9 +3058,12 @@ function l5Ensure(){
 function l5StopLoop(){if(l5st.raf){cancelAnimationFrame(l5st.raf);l5st.raf=null;}}
 [l5R1,l5R2,l5V].forEach(e=>e.oninput=drawL5);
 document.querySelectorAll('#l5_bar .lchip').forEach(b=>b.onclick=()=>{
+  const prev=l5mode;
   l5mode=b.dataset.mode;
   document.querySelectorAll('#l5_bar .lchip').forEach(x=>x.classList.toggle('active',x===b));
+  if(l5mode==='switch'||prev==='switch'){l5sw.t=0;l5sw.EA=0;l5sw.EB=0;}   /* 모드를 바꾸면 누적 에너지·시간 초기화 */
   drawL5();
+  l5Ensure();
 });
 document.querySelectorAll('#l5_swbar .lchip').forEach(b=>b.onclick=()=>{
   l5on=b.dataset.sw==='on';
@@ -2775,7 +3081,7 @@ document.getElementById('l5_pause').onclick=function(){
   l5playing=false;l5StopLoop();drawL5();
 };
 document.getElementById('l5_reset').onclick=function(){
-  l5st.t=0;l5st.last=0;l5playing=false;l5StopLoop();drawL5();
+  l5st.t=0;l5st.last=0;l5playing=false;l5StopLoop();l5sw.t=0;l5sw.EA=0;l5sw.EB=0;drawL5();
 };
 document.getElementById('l5_slow').onclick=function(){
   l5slow=!l5slow;this.classList.toggle('speedon',l5slow);this.setAttribute('aria-pressed',l5slow?'true':'false');
@@ -2845,6 +3151,69 @@ function draw3DHint(c,a,b,text){
   g2pill(c,text||'드래그해서 3D 회전',L6W/2,L6H-42,G2C.mint,'bold 13.5px Pretendard,sans-serif','center');
 }
 function resetCam(cam,def){cam.yaw=def.yaw;cam.pitch=def.pitch;}
+/* ---------- 6단원 공통: 하늘색 전자 e⁻(3D)·깊이 명암·halo 글자·코랄 전류 화살표 ---------- */
+function addElectron3(c,prims,cam,p,r,alpha){
+  const a=prj(cam,p[0],p[1],p[2]);
+  prims.push({z:a.z+0.002,f:function(){
+    const r0=r*(0.7+0.3*a.f);
+    c.globalAlpha=alpha==null?1:alpha;
+    c.fillStyle=L5ELE;c.beginPath();c.arc(a.x,a.y,r0,0,6.2832);c.fill();
+    c.strokeStyle='#FFFFFF';c.lineWidth=Math.max(1.7,r0*0.26);c.lineCap='round';
+    c.beginPath();c.moveTo(a.x-r0*0.46,a.y);c.lineTo(a.x+r0*0.46,a.y);c.stroke();
+    c.globalAlpha=1;
+  }});
+}
+/* 깊이(z)에 따라 진하기·굵기를 바꾸는 3D 선 — 뒤는 흐리게·가늘게, 앞은 선명하게·굵게 */
+function addSeg3Depth(c,prims,cam,pts,o){
+  for(let i=1;i<pts.length;i++){
+    const a=prj(cam,pts[i-1][0],pts[i-1][1],pts[i-1][2]);
+    const b=prj(cam,pts[i][0],pts[i][1],pts[i][2]);
+    const z=(a.z+b.z)/2;
+    prims.push({z:z,f:function(){
+      const t=Math.max(0,Math.min(1,(z-o.z0)/(o.z1-o.z0)));
+      c.strokeStyle=o.col;c.globalAlpha=o.a0+(o.a1-o.a0)*t;
+      c.lineWidth=(o.w0+(o.w1-o.w0)*t)*(0.72+0.28*(a.f+b.f)/2);
+      c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();
+      c.globalAlpha=1;
+    }});
+  }
+}
+function g2txtHalo(c,s,x,y,col,font,align,halo){
+  c.save();c.font=font||'15px Pretendard,sans-serif';c.textAlign=align||'left';c.textBaseline='alphabetic';c.lineJoin='round';
+  c.strokeStyle=halo||'rgba(246,252,249,.96)';c.lineWidth=5;c.strokeText(s,x,y);
+  c.fillStyle=col;c.fillText(s,x,y);c.restore();
+}
+/* 흰 배경 pill 상자 (I 라벨 등) — 반환값: 상자 너비 */
+function l6PillBox(c,s,x,y,col,font){
+  c.save();c.font=font||'bold 16px JetBrains Mono,sans-serif';
+  const tw=c.measureText(s).width,h=28,padX=9;
+  c.fillStyle='#FFFFFF';rr(c,x,y,tw+padX*2,h,9);c.fill();
+  c.strokeStyle=col;c.lineWidth=1.5;c.stroke();
+  c.fillStyle=col;c.textAlign='left';c.textBaseline='middle';c.fillText(s,x+padX,y+h/2+1);
+  c.restore();return tw+padX*2;
+}
+/* 코랄 전류 I 화살표 (흰 테두리) — 5단원 회로와 같은 디자인. (x,y)에서 ang 방향으로 len 길이 */
+function l6CurArrow(c,x,y,ang,len,hw,hl,lw,alpha){
+  c.save();c.translate(x,y);c.rotate(ang);
+  c.globalAlpha=alpha==null?1:alpha;c.lineCap='round';c.lineJoin='round';
+  const s=Math.max(1,len-hl);
+  c.strokeStyle='rgba(255,255,255,.97)';c.fillStyle='rgba(255,255,255,.97)';c.lineWidth=lw+5.5;
+  c.beginPath();c.moveTo(0,0);c.lineTo(s+1.5,0);c.stroke();
+  c.beginPath();c.moveTo(len+2.5,0);c.lineTo(s+1,-(hw+2.5));c.lineTo(s+1,hw+2.5);c.closePath();c.fill();
+  c.strokeStyle=L5CUR;c.fillStyle=L5CUR;c.lineWidth=lw;
+  c.beginPath();c.moveTo(0,0);c.lineTo(s,0);c.stroke();
+  c.beginPath();c.moveTo(len,0);c.lineTo(s+1,-hw);c.lineTo(s+1,hw);c.closePath();c.fill();
+  c.restore();c.globalAlpha=1;
+}
+/* 두 3D 점 p0→p1 사이에 놓인 코랄 전류 화살표 */
+function l6CurArrow3(c,cam,p0,p1,hw,hl,lw,alpha){
+  const a=prj(cam,p0[0],p0[1],p0[2]),b=prj(cam,p1[0],p1[1],p1[2]);
+  const len=Math.hypot(b.x-a.x,b.y-a.y);if(len<3)return 0;
+  const ang=Math.atan2(b.y-a.y,b.x-a.x);
+  const kk=Math.max(0.55,Math.min(1.15,(a.f+b.f)/2));
+  l6CurArrow(c,a.x,a.y,ang,len,hw*kk,Math.min(hl,len*0.6),lw*kk,alpha);
+  return len;
+}
 
 /* ============================================================================
    모드 1 · 자석 주위의 자기장: 철가루 뿌리기 & 나침반 (톡톡 두드리기)
@@ -3258,6 +3627,11 @@ function magResetCompass(){
 const l6wire={dir:1,I:3,cam:{yaw:-0.62,pitch:0.42},phase:0};
 const WIRE_DEF={yaw:-0.62,pitch:0.42};
 const WIRE_RINGS=[{y:-0.72,r:0.68},{y:0,r:0.46},{y:0,r:0.86},{y:0.72,r:0.68}];
+/* 전자 e⁻ 속도(논리 px/s) = 전류 I에 비례 + 상한.
+   이전: phase 0.35+0.16I 바퀴/s(도선 길이 ≈ 300 px) → 150~390 px/s (I=3에서 ≈ 250 px/s)
+   지금: 20 px/s per A, 상한 80 px/s → I=3에서 60 px/s (약 1/4 수준) */
+const WIRE_KELE=20,WIRE_VMAX=80,WIRE_PXLEN=299,WIRE_NELE=7;
+function l6WireEleSpeed(I){return Math.min(WIRE_KELE*I,WIRE_VMAX);}
 function drawWireMode(c){
   const W=L6W,H=L6H,cam={yaw:l6wire.cam.yaw,pitch:l6wire.cam.pitch,scale:112,cx:W/2,cy:H/2-10,dist:7};
   const dir=l6wire.dir,prims=[];
@@ -3283,64 +3657,93 @@ function drawWireMode(c){
     const y0=-1.45+2.9*i/segN,y1=-1.45+2.9*(i+1)/segN;
     addSeg3(c,prims,cam,[[0,y0,0],[0,y1,0]],{col:'#3E6153',backCol:'#3E6153',lw:9,backLw:8,alpha:0.98,backAlpha:0.6,frontZ:0});
   }
-  /* 전하(전류) 점 */
-  for(let k=0;k<7;k++){
-    const frac=((l6wire.phase+k/7)%1+1)%1;
-    const y=dir>0?(-1.45+frac*2.9):(1.45-frac*2.9);
-    addDot3(c,prims,cam,[0,y,0],8.5,'#E4674F');
+  /* 전자 e⁻ — 하늘색 원 + 흰 − : 전류와 반대 방향으로 천천히 이동 */
+  for(let k=0;k<WIRE_NELE;k++){
+    const frac=((l6wire.phase+k/WIRE_NELE)%1+1)%1;
+    const y=dir>0?(1.45-frac*2.9):(-1.45+frac*2.9);
+    addElectron3(c,prims,cam,[0,y,0],8.5);
   }
+  /* 전류 I — 도선 위 코랄 화살표 2개 (흰 테두리, 전류 방향 ↑/↓) — 전자·고리 위에 또렷하게 */
   paint3(c,prims);
-  /* 라벨 */
-  const top=prj(cam,0,1.45,0),bot=prj(cam,0,-1.45,0);
-  g2txt(c,'I',top.x+20,top.y+22,'#D8452B','bold 24px JetBrains Mono,sans-serif','left');
-  arrow2(c,top.x+30,top.y+52,top.x+30,top.y+12,'#D8452B',4,13);
-  const fp=prj(cam,0,0,0.86);
-  g2txt(c,'B',Math.min(W-26,fp.x+16),fp.y+6,'#1D6488','bold 21px JetBrains Mono,sans-serif','left');
+  [0.42,-0.42].forEach(function(yc){
+    const pa=prj(cam,0,yc-dir*0.19,0),pb=prj(cam,0,yc+dir*0.19,0);
+    const len=Math.hypot(pb.x-pa.x,pb.y-pa.y),ang=Math.atan2(pb.y-pa.y,pb.x-pa.x);
+    l6CurArrow(c,pa.x,pa.y,ang,len,10,20,5,1);
+  });
+  /* 전류 I 대표 화살표 + I 라벨: 화살표는 도선 오른쪽에 나란히, I 글자는 화살표에서 16px 띄운 흰 pill */
+  const top=prj(cam,0,1.45,0);
+  const ax=top.x+36,aLen=44,ayTop=top.y+4;
+  if(dir>0)l6CurArrow(c,ax,ayTop+aLen,-Math.PI/2,aLen,11,21,5.5,1);
+  else l6CurArrow(c,ax,ayTop,Math.PI/2,aLen,11,21,5.5,1);
+  l6PillBox(c,'I',ax+16,Math.round(ayTop+aLen/2-14),L5CUR,'bold 17px JetBrains Mono,sans-serif');
+  /* B 라벨 — 가운데 바깥 고리 오른쪽 바깥에 halo와 함께 (고리·도선과 겹치지 않음) */
+  let bMaxX=-1e9;
+  for(let i=0;i<72;i++){
+    const th=2*Math.PI*i/72;
+    const q=prj(cam,0.86*Math.cos(th),0,-dir*0.86*Math.sin(th));
+    if(q.x>bMaxX)bMaxX=q.x;
+  }
+  const c0=prj(cam,0,0,0);
+  g2txtHalo(c,'B',Math.min(W-36,bMaxX+10),c0.y+8,'#1D6488','bold 21px JetBrains Mono,sans-serif','left');
   /* pills */
   g2pill(c,dir>0?'전류: 위쪽 ↑':'전류: 아래쪽 ↓',14,12,dir>0?G2C.coral:G2C.mint,'bold 14px Jua,sans-serif','left');
   g2pill(c,'위에서 보면: '+(dir>0?'시계 반대 방향':'시계 방향'),14,48,G2C.mint,'bold 13.5px Pretendard,sans-serif','left');
   g2pill(c,'B = kI / r · I = '+l6wire.I+' A',W-14,12,G2C.mint,'bold 14px JetBrains Mono,Pretendard,sans-serif','right');
-  g2txt(c,'오른손 엄지 = 전류 방향 → 네 손가락이 감기는 쪽이 자기장!',16,H-72,G2C.soft,'bold 13.5px Pretendard,sans-serif','left');
+  /* 범례 — 5단원 회로와 동일 (→ 전류 I 코랄 / ●⁻ 전자 e⁻ 하늘색) */
+  l5Legend(c,14,H-43,'cur','전류 I','left');
+  l5Legend(c,W-14,H-43,'ele','전자 e⁻ (전류 반대)','right');
   draw3DHint(c,W,H);
+  g2txt(c,'오른손 엄지 = 전류 방향 → 네 손가락이 감기는 쪽이 자기장!',16,H-72,G2C.soft,'bold 13.5px Pretendard,sans-serif','left');
   /* DOM 동기화 */
   const ei=document.getElementById('l6_wire_i');if(ei)ei.textContent=l6wire.I+' A';
   const ed=document.getElementById('l6_wire_dir');if(ed)ed.textContent=dir>0?'위쪽 ↑':'아래쪽 ↓';
   const er=document.getElementById('l6_wire_rot');if(er)er.textContent=dir>0?'시계 반대 방향':'시계 방향';
   const eb=document.getElementById('l6_wire_b');if(eb)eb.textContent='×'+l6wire.I.toFixed(1)+' (I에 비례)';
   const en=document.getElementById('l6_wire_note');
-  if(en)en.innerHTML='<b>B = kI ÷ r</b> — 전류 I = '+l6wire.I+' A가 '+(dir>0?'위쪽 ↑':'아래쪽 ↓')+'으로 흐르면, 오른손 엄지를 '+(dir>0?'위':'아래')+'로 향할 때 네 손가락이 '+(dir>0?'시계 반대 방향':'시계 방향')+'으로 감겨요. 도선을 둘러싼 자기장 고리는 도선에서 멀수록(r↑) 약해지고, 전류가 셀수록(I↑) 셉니다.';
+  if(en)en.innerHTML='<b>B = kI ÷ r</b> — 전류 I = '+l6wire.I+' A가 '+(dir>0?'위쪽 ↑':'아래쪽 ↓')+'으로 흐르면, 오른손 엄지를 '+(dir>0?'위':'아래')+'로 향할 때 네 손가락이 '+(dir>0?'시계 반대 방향':'시계 방향')+'으로 감겨요. 금속 도선 속 전자 e⁻(하늘색 원)는 전류와 반대 방향('+(dir>0?'아래쪽 ↓':'위쪽 ↑')+')으로 천천히 이동해요. 도선을 둘러싼 자기장 고리는 도선에서 멀수록(r↑) 약해지고, 전류가 셀수록(I↑) 셉니다.';
 }
 
 /* ============================================================================
-   모드 3 · 원형 전류의 자기장 (3D)
+   모드 3 · 원형 전류의 자기장 (3D) — 도선 둘레 6방위 × 2겹 3D 도넛 자기력선
    ============================================================================ */
 const l6loop={dir:1,I:2,cam:{yaw:-0.55,pitch:0.5},phase:0};
 const LOOP_DEF={yaw:-0.55,pitch:0.5};
+/* 자기력선: 도선 둘레 방위각 φ 6개 × 2겹 — 각 방위각 단면에서 도선을 감싸는 닫힌 고리
+   (r̂(φ), ŷ) 평면. 안쪽에서 위로 → 위에서 바깥으로 → 바깥에서 아래로 → 아래에서 안쪽으로 (dir>0: 위쪽 ↑ = N극 ↑) */
+const LOOP_AZ=[0,60,120,180,240,300];
+const LOOP_PAIRS=[[0.14,1.45],[0.40,2.05]];   /* [안쪽, 바깥쪽] 반지름 × R */
+const LOOP_Z0=-2.4,LOOP_Z1=2.4;              /* 깊이 명암 범위 */
+const LOOP_PXLEN=2*Math.PI*0.9*88,LOOP_NELE=8;
+const LOOP_KELE=20,LOOP_VMAX=80;             /* 전자 e⁻ 속도(논리 px/s): 전류에 비례 + 상한 */
+function l6LoopEleSpeed(I){return Math.min(LOOP_KELE*I,LOOP_VMAX);}
 function drawLoopMode(c){
   const W=L6W,H=L6H,cam={yaw:l6loop.cam.yaw,pitch:l6loop.cam.pitch,scale:88,cx:W/2,cy:H/2-8,dist:7};
-  const dir=l6loop.dir,prims=[],R=0.9;
-  /* 자기장 되돌이 선: (rho1, rho2) — 도선 안쪽(작은 원)에서 위로 올라가 바깥으로 돌아 내려오는 닫힌 자기력선 */
-  const pairs=[[0.07*R,1.36*R],[0.28*R,1.86*R],[0.52*R,2.36*R]];
-  [0,Math.PI].forEach(function(phi){
-    pairs.forEach(function(pr2,pi2){
-      const r1=pr2[0],r2=pr2[1],rc=(r1+r2)/2,w=(r2-r1)/2,h=0.56*(r1+r2),N=56,pts=[];
-      for(let i=0;i<=N;i++){
-        const t=(dir>0?1:-1)*2*Math.PI*i/N;
-        const rho=rc-w*Math.cos(t),yy=h*Math.sin(t);
-        pts.push([rho*Math.cos(phi),yy,rho*Math.sin(phi)]);
+  const dir=l6loop.dir,prims=[],R=0.9,flip=(dir>0?1:-1);
+  const zr=R*Math.max(0.35,Math.cos(cam.pitch));
+  /* 3D 도넛 자기력선: 6방위 × 2겹 — z 깊이 정렬 + 깊이 명암(뒤는 흐리고 가늘게, 앞은 선명하고 굵게) */
+  const fStyle={col:'#1D6488',z0:LOOP_Z0,z1:LOOP_Z1,a0:0.20,a1:0.95,w0:1.45,w1:3.1};
+  LOOP_AZ.forEach(function(deg){
+    const phi=deg*Math.PI/180,cs=Math.cos(phi),sn=Math.sin(phi);
+    LOOP_PAIRS.forEach(function(pr2){
+      const r1=pr2[0]*R,r2=pr2[1]*R,rc=(r1+r2)/2,w2=(r2-r1)/2,h=0.56*(r1+r2),NN=64,pts=[];
+      for(let i=0;i<=NN;i++){
+        const t=flip*2*Math.PI*i/NN;
+        const rho=rc-w2*Math.cos(t);
+        pts.push([rho*cs,h*Math.sin(t),rho*sn]);
       }
-      addSeg3(c,prims,cam,pts,{col:'#1D6488',backCol:'#1D6488',lw:pi2===0?2.0:2.4,backLw:1.8,alpha:0.85,backAlpha:0.24,frontZ:0});
-      for(let k=0;k<4;k++){
-        const t=(dir>0?1:-1)*(Math.PI/4+k*Math.PI/2);
-        const rho=rc-w*Math.cos(t),yy=h*Math.sin(t);
-        const p=[rho*Math.cos(phi),yy,rho*Math.sin(phi)];
-        const dt=0.05*(dir>0?1:-1);
-        const rho2=rc-w*Math.cos(t+dt),yy2=h*Math.sin(t+dt);
-        const q=[rho2*Math.cos(phi),yy2,rho2*Math.sin(phi)];
-        const dv=[q[0]-p[0],q[1]-p[1],q[2]-p[2]];
-        const pr=prj(cam,p[0],p[1],p[2]);
-        addArrow3(c,prims,cam,p,dv,7.2,'#1D6488',pr.z>=0.05?0.9:0.34,pr.z+0.001);
-      }
+      addSeg3Depth(c,prims,cam,pts,fStyle);
+      /* 화살표 2개: 고리 위(t=π/2, 바깥으로) · 아래(t=3π/2, 안으로) — 모든 방위각에서 같은 회전 방향 */
+      [Math.PI/2,3*Math.PI/2].forEach(function(tt){
+        const t=flip*tt;
+        const rho=rc-w2*Math.cos(t),yy=h*Math.sin(t);
+        const p=[rho*cs,yy,rho*sn];
+        const dt2=flip*0.06;
+        const rho2=rc-w2*Math.cos(t+dt2),yy2=h*Math.sin(t+dt2);
+        const q=[rho2*cs,yy2,rho2*sn];
+        const pz=prj(cam,p[0],p[1],p[2]).z;
+        const tz=Math.max(0,Math.min(1,(pz-LOOP_Z0)/(LOOP_Z1-LOOP_Z0)));
+        addArrow3(c,prims,cam,p,[q[0]-p[0],q[1]-p[1],q[2]-p[2]],7.2,'#1D6488',0.25+0.7*tz,pz+0.001);
+      });
     });
   });
   /* 원형 도선 */
@@ -3350,11 +3753,21 @@ function drawLoopMode(c){
     rpts.push([R*Math.cos(th),0,-dir*R*Math.sin(th)]);
   }
   addSeg3(c,prims,cam,rpts,{col:'#B4632B',backCol:'#B4632B',lw:4.4,backLw:3.2,alpha:0.98,backAlpha:0.32,frontZ:0,glow:'#E8A063'});
-  /* 전류 점 */
-  for(let k=0;k<9;k++){
-    const th=dir*(l6loop.phase*2*Math.PI+k/9*2*Math.PI);
-    addDot3(c,prims,cam,[R*Math.cos(th),0,-dir*R*Math.sin(th)],7,'#E4674F');
+  /* 전자 e⁻ — 하늘색 원 + 흰 − : 전류와 반대 방향으로 천천히 (ψ는 화면 위에서 본 각도, 전류의 반대쪽으로 흐름) */
+  for(let k=0;k<LOOP_NELE;k++){
+    const psi=-dir*2*Math.PI*l6loop.phase+k/LOOP_NELE*2*Math.PI;
+    const pt=[R*Math.cos(psi),0,-R*Math.sin(psi)];
+    const az=prj(cam,pt[0],pt[1],pt[2]).z;
+    addElectron3(c,prims,cam,pt,7.4,0.5+0.5*Math.max(0,Math.min(1,(az+zr)/(2*zr))));
   }
+  /* 전류 I — 도선 위 코랄 화살표 3개 (흰 테두리, 전류 방향) */
+  [0.25,0.9,1.55].forEach(function(kk){
+    const psi0=Math.PI*kk,dpsi=0.42*dir;
+    const p0=[R*Math.cos(psi0),0,-R*Math.sin(psi0)],p1=[R*Math.cos(psi0+dpsi),0,-R*Math.sin(psi0+dpsi)];
+    const az=prj(cam,(p0[0]+p1[0])/2,0,(p0[2]+p1[2])/2).z;
+    const al=0.5+0.5*Math.max(0,Math.min(1,(az+zr)/(2*zr)));
+    prims.push({z:az+0.004,f:function(){l6CurArrow3(c,cam,p0,p1,9,18,4.6,al);}});
+  });
   /* 중심 자기장 화살표 */
   const sgn=dir;
   const a=prj(cam,0,-sgn*0.62,0),b=prj(cam,0,sgn*0.86,0);
@@ -3370,19 +3783,22 @@ function drawLoopMode(c){
   const nTop=dir>0;
   g2pill(c,nTop?'N극 ↑':'S극',topP.x,topP.y-34,nTop?G2C.coral:G2C.mint,'bold 15px Jua,sans-serif','center');
   g2pill(c,nTop?'S극':'N극 ↑',botP.x,botP.y+4,nTop?G2C.mint:G2C.coral,'bold 15px Jua,sans-serif','center');
-  g2txt(c,'B',b.x+14,b.y+8,'#8C6200','bold 21px JetBrains Mono,sans-serif','left');
+  g2txtHalo(c,'B',b.x+14,b.y+8,'#8C6200','bold 21px JetBrains Mono,sans-serif','left');
   /* pills */
   g2pill(c,'전류: '+(dir>0?'시계 반대 (위에서)':'시계 방향 (위에서)'),14,12,dir>0?G2C.coral:G2C.mint,'bold 14px Jua,sans-serif','left');
   g2pill(c,'B ∝ I · I = '+l6loop.I+'배',W-14,12,G2C.mint,'bold 14px JetBrains Mono,Pretendard,sans-serif','right');
-  g2txt(c,'오른손 네 손가락 = 전류 방향 → 엄지 = N극(자기장) 방향!',16,H-72,G2C.soft,'bold 13.5px Pretendard,sans-serif','left');
+  /* 범례 — 5단원 회로·직선 전류와 동일 */
+  l5Legend(c,14,H-43,'cur','전류 I','left');
+  l5Legend(c,W-14,H-43,'ele','전자 e⁻ (전류 반대)','right');
   draw3DHint(c,W,H);
+  g2txt(c,'오른손 네 손가락 = 전류 방향 → 엄지 = N극(자기장) 방향!',16,H-72,G2C.soft,'bold 13.5px Pretendard,sans-serif','left');
   /* DOM 동기화 */
   const ei=document.getElementById('l6_loop_i');if(ei)ei.textContent=l6loop.I+'배';
   const en=document.getElementById('l6_loop_n');if(en)en.textContent=dir>0?'위쪽 ↑':'아래쪽 ↓';
   const eb=document.getElementById('l6_loop_b');if(eb)eb.textContent='×'+l6loop.I.toFixed(1)+' (I에 비례)';
   const ep=document.getElementById('l6_loop_pole');if(ep)ep.textContent=dir>0?'위쪽이 N극':'아래쪽이 N극';
   const em=document.getElementById('l6_loop_note');
-  if(em)em.innerHTML='<b>원형 전류의 자기장</b> — 원형 도선 안쪽의 자기장은 모두 같은 방향('+(dir>0?'위쪽 ↑':'아래쪽 ↓')+')으로 겹쳐서 커져요. 오른손 네 손가락을 전류 방향으로 감으면 엄지가 '+(dir>0?'위':'아래')+'쪽 N극을 가리켜요. B ∝ I → 전류가 '+l6loop.I+'배면 자기장도 '+l6loop.I+'배!';
+  if(em)em.innerHTML='<b>원형 전류의 자기장</b> — 원형 도선 안쪽의 자기장은 모두 같은 방향('+(dir>0?'위쪽 ↑':'아래쪽 ↓')+')으로 겹쳐서 커져요. 자기력선은 도선을 둘러싼 입체(도넛 모양) 고리로, 모든 방위각에서 도선 안쪽 → 위('+(dir>0?'↑':'↓')+') → 바깥 → 아래 → 안쪽으로 같은 방향으로 도는 닫힌 곡선이에요. 오른손 네 손가락을 전류 방향('+(dir>0?'위에서 시계 반대':'위에서 시계')+')으로 감으면 엄지가 '+(dir>0?'위':'아래')+'쪽 N극을 가리켜요. 전자 e⁻(하늘색 원)는 전류와 반대 방향으로 천천히 흘러요. B ∝ I → 전류가 '+l6loop.I+'배면 자기장도 '+l6loop.I+'배!';
 }
 
 /* ============================================================================
@@ -4268,8 +4684,8 @@ document.querySelectorAll('#l8_bar .lchip').forEach(b=>b.onclick=()=>{
    ============================================================================ */
 const L6META={
   magnet:{t:'자석 주위의 자기장 · 철가루와 나침반',s:'막대자석 주위에 철가루를 뿌리고 나침반을 옮겨 보세요! 철가루에 ‘톡톡 두드리기’를 하면 자기력선 모양으로 정렬돼요. 나침반의 N극은 자기장(자기력선) 방향 — N극에서 나와 S극으로 들어가는 쪽 — 을 가리켜요.'},
-  wire:{t:'직선 전류 주위의 자기장 (3D)',s:'전류의 방향과 세기를 바꿔 보세요! 오른손 엄지를 전류 방향으로 향하면 네 손가락이 감기는 방향이 자기장이에요 (B = kI/r). 캔버스를 드래그해 3D로 돌려 보세요!'},
-  loop:{t:'원형 전류 주위의 자기장 (3D)',s:'원형 도선에 전류가 흐르면 도선 안쪽에는 한쪽으로 뻗는 자기장이 생겨요. 오른손 네 손가락을 전류 방향으로 감으면 엄지가 N극 방향! 전류 방향을 바꿔 N·S극이 뒤집히는 걸 확인하세요.'},
+  wire:{t:'직선 전류 주위의 자기장 (3D)',s:'전류의 방향과 세기를 바꿔 보세요! 오른손 엄지를 전류 방향으로 향하면 네 손가락이 감기는 방향이 자기장이에요 (B = kI/r). 전류 I는 코랄 화살표, 전자 e⁻(하늘색 원)는 전류와 반대 방향으로 천천히 흘러요. 캔버스를 드래그해 3D로 돌려 보세요!'},
+  loop:{t:'원형 전류 주위의 자기장 (3D)',s:'원형 도선에 전류가 흐르면 도선 안쪽에는 한쪽으로 뻗는 자기장이 생겨요. 자기력선은 도선을 둘러싼 입체(도넛 모양) 고리로, 3D로 돌려 보면 사방에서 같은 방향으로 도는 걸 볼 수 있어요. 오른손 네 손가락을 전류 방향으로 감으면 엄지가 N극 방향! 전류 방향을 바꿔 N·S극이 뒤집히는 걸 확인하세요.'},
   solenoid:{t:'솔레노이드(코일) 속 자기장 (3D)',s:'코일 안쪽에는 나란하고 균일한 자기장이 생기고, 바깥에서는 N극에서 S극으로 되돌아가요. 전류·감은 수를 바꿔 자기장 세기(B ∝ NI)와 N·S극을 확인하세요.'},
   induction:{t:'전자기 유도 · 렌츠의 법칙 (3D)',s:'자석을 코일 가까이/멀리 움직이면 자기 선속이 변하고 유도 전류가 생겨 검류계 바늘이 움직여요. 자석이 멈추면 유도 전류는 0! 렌츠 법칙(변화를 방해하는 방향)을 확인하세요.'}
 };
@@ -4288,8 +4704,8 @@ function l6Tick(ts){
   let dt=(ts-l6last)/1000;l6last=ts;
   if(dt<0)dt=0;if(dt>0.06)dt=0.06;
   let need=false;
-  if(l6mode==='wire'){l6wire.phase+=dt*(0.35+0.16*l6wire.I);need=true;}
-  else if(l6mode==='loop'){l6loop.phase+=dt*(0.30+0.15*l6loop.I);need=true;}
+  if(l6mode==='wire'){l6wire.phase+=dt*(l6WireEleSpeed(l6wire.I)/WIRE_PXLEN);need=true;}
+  else if(l6mode==='loop'){l6loop.phase+=dt*(l6LoopEleSpeed(l6loop.I)/LOOP_PXLEN);need=true;}
   else if(l6mode==='solenoid'){l6sol.phase+=dt*(0.26+0.10*l6sol.I);need=true;}
   else if(l6mode==='induction'){need=indStep(dt);}
   else if(l6mode==='magnet'){need=magStep(dt);}
@@ -4466,7 +4882,7 @@ function labRefresh(){
   if(curLab==='1')draw();
   else if(curLab==='2')drawG2();
   else if(curLab==='3')drawL3();
-  else if(curLab==='4')drawL4();
+  else if(curLab==='4'){drawL4();l4Ensure();}
   else if(curLab==='5'){drawL5();l5Ensure();}
   else if(curLab==='6'){drawL6();if(l6mode==='magnet')l6MaybeAutoSprinkle();l6Ensure();}
   else if(curLab==='7'){if(W7.view==='refract')drawL7();else l7wDraw();}
@@ -4487,8 +4903,10 @@ document.querySelectorAll('#lfbar .uchip').forEach(b=>b.onclick=()=>{
   if(curLab!=='7'&&typeof l7wStop==='function')l7wStop();
   if(curLab!=='1'&&typeof g1Stop==='function')g1Stop();
   if(curLab!=='3'&&typeof l3Stop==='function')l3Stop();
+  if(curLab!=='4')l4StopLoop();
   if(curLab!=='5')l5StopLoop();
   labRefresh();
+  if(curLab==='4')l4Ensure();
   if(curLab==='5')l5Ensure();
 });
 let l6rzTimer=null;
