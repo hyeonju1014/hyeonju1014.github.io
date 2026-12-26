@@ -304,6 +304,10 @@ details.cs[open]>summary .csTitle::before{content:'▾'}
 #cv{touch-action:pan-y}
 #cv_l6{touch-action:none}
 .l6m{min-width:0}
+/* 6단원 실험 선택 칩: 2줄 3×2 배치(가로 넘침 없음) */
+#l6_bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:2px 2px 10px}
+#l6_bar .uchip{min-width:0;min-height:42px;padding:0 4px;font-size:13.5px;white-space:nowrap}
+@media(max-width:380px){#l6_bar .uchip{font-size:12px;min-height:40px}}
 </style>
 </head>
 <body>
@@ -689,12 +693,13 @@ details.cs[open]>summary .csTitle::before{content:'▾'}
     </div>
     <div class="labp" data-lab="6">
       <div class="panel">
-        <div class="frow" id="l6_bar" role="tablist" aria-label="자기장 실험 선택" style="padding-bottom:8px;gap:6px">
-          <button type="button" class="uchip active" data-mode="magnet" style="padding:0 12px;font-size:13.5px">자석·철가루</button>
-          <button type="button" class="uchip" data-mode="wire" style="padding:0 12px;font-size:13.5px">직선 전류</button>
-          <button type="button" class="uchip" data-mode="loop" style="padding:0 12px;font-size:13.5px">원형 전류</button>
-          <button type="button" class="uchip" data-mode="solenoid" style="padding:0 12px;font-size:13.5px">솔레노이드</button>
-          <button type="button" class="uchip" data-mode="induction" style="padding:0 12px;font-size:13.5px">전자기 유도</button>
+        <div id="l6_bar" role="tablist" aria-label="자기장 실험 선택">
+          <button type="button" class="uchip active" data-mode="magnet">자석·철가루</button>
+          <button type="button" class="uchip" data-mode="wire">직선 전류</button>
+          <button type="button" class="uchip" data-mode="loop">원형 전류</button>
+          <button type="button" class="uchip" data-mode="solenoid">솔레노이드</button>
+          <button type="button" class="uchip" data-mode="induction">전자기 유도</button>
+          <button type="button" class="uchip" data-mode="force">자기력(3D)</button>
         </div>
         <div class="labtitle" id="l6_title">자석 주위의 자기장 · 철가루와 나침반</div>
         <div class="sub" id="l6_sub">막대자석 주위에 철가루를 뿌리고 나침반을 옮겨 보세요! 철가루에 ‘톡톡 두드리기’를 하면 자기력선 모양으로 정렬돼요. 나침반의 N극은 자기장(자기력선) 방향 — N극에서 나와 S극으로 들어가는 쪽 — 을 가리켜요.</div>
@@ -787,6 +792,34 @@ details.cs[open]>summary .csTitle::before{content:'▾'}
           </div>
           <div class="note" id="l6_ind_note" aria-live="polite" style="margin:12px 0 14px"></div>
           <div class="si"><label>자석 위치 <span id="l6_ind_xv">-1.75</span></label><input id="l6_ind_x" type="range" min="-1.75" max="1.75" step="0.02" value="-1.75"></div>
+        </div>
+        <div class="l6m" data-m="force" style="display:none">
+          <div class="animrow" role="group" aria-label="자기력 재생 조절">
+            <button type="button" class="pbtn" id="l6_frc_play">▶ 재생</button>
+            <button type="button" class="gbtn" id="l6_frc_pause">⏸ 일시정지</button>
+            <button type="button" class="gbtn" id="l6_frc_reset">↺ 초기화</button>
+          </div>
+          <div class="labbar" id="l6_frc_dbar" role="tablist" aria-label="전류 방향" style="--n:2;margin-bottom:8px">
+            <button type="button" class="lchip active" data-dir="out">전류 ⊙ 화면 밖</button>
+            <button type="button" class="lchip" data-dir="in">전류 ⊗ 화면 안</button>
+          </div>
+          <div class="labbar" id="l6_frc_pbar" role="tablist" aria-label="자석 극 방향" style="--n:2;margin-bottom:12px">
+            <button type="button" class="lchip active" data-pol="1">N극 왼쪽 (B →)</button>
+            <button type="button" class="lchip" data-pol="-1">N↔S 극 반전 (B ←)</button>
+          </div>
+          <div class="stats">
+            <div class="st"><div class="sl">자기장 B 방향</div><div class="sv" id="l6_frc_bdir">오른쪽 →</div></div>
+            <div class="st"><div class="sl">전류 I 방향</div><div class="sv" id="l6_frc_idir">⊙ 화면 밖</div></div>
+            <div class="st"><div class="sl">자기력 F 방향</div><div class="sv" id="l6_frc_fdir">위쪽 ↑</div></div>
+            <div class="st"><div class="sl">힘의 크기 F = BIL</div><div class="sv" id="l6_frc_f">0.60 N</div></div>
+            <div class="st"><div class="sl">도선 속도 v</div><div class="sv" id="l6_frc_v">0.0 cm/s</div></div>
+            <div class="st"><div class="sl">오른손 법칙</div><div class="sv" id="l6_frc_rule">I × B = F</div></div>
+          </div>
+          <div class="note" id="l6_frc_note" aria-live="polite" style="margin:12px 0 14px"></div>
+          <div class="sgrp2">
+            <div class="si"><label>전류 I <span id="l6_frc_iv">3 A</span></label><input id="sl_frc_i" type="range" min="1" max="5" step="1" value="3"></div>
+            <div class="si" style="display:flex;align-items:flex-end"><button type="button" class="gbtn" id="l6_frc_cam" style="width:100%">↺ 3D 시점 되돌리기</button></div>
+          </div>
         </div>
       </div>
     </div>
@@ -958,7 +991,7 @@ const CARDS=[
   {id:'g6_2',tag:'6단원 · 자기장',t:'전류에 의한 자기장',p:'직선·원형 전류와 솔레노이드 자기장은?',f:'B = <span class="frac"><span class="num">kI</span><span class="den">r</span></span><br>B = <span class="frac"><span class="num">k′I</span><span class="den">R</span></span><br>B = k″nI',tip:'직선: 엄지=전류, 네 손가락=자기장 / 원형: 네 손가락=전류, 엄지=중심 자기장. n = N/l, 엄지 방향 끝이 N극, 철심 → 전자석.'},
   {id:'g6_3',tag:'6단원 · 자기장',t:'전류·전하가 받는 자기력',p:'도선이 자기장과 나란하면 자기력은?',f:'F = BIL sin θ<br>F = qvB sin θ',tip:'수직(90°)일 때 최대, 나란하면 0! 힘은 전류·자기장 모두에 수직. 음전하는 운동 반대 방향이 전류, 평행 두 도선은 같은 방향 인력·반대 방향 척력.'},
   {id:'g6_4',tag:'6단원 · 자기장',t:'전자기 유도 — 렌츠의 법칙',p:'유도 전류는 어느 방향으로 흐를까?',f:'V ∝ N · |<span class="frac"><span class="num">ΔB</span><span class="den">Δt</span></span>|<br>I = <span class="frac"><span class="num">V</span><span class="den">R</span></span>',tip:'유도 전류는 자기장의 변화를 방해하는 방향! N극이 가까이 오면 코일 가까운 쪽이 N극이 되어 밀어내요(척력). 역학적 E → 전기 E.'},
-  {id:'g6_5',tag:'6단원 · 자기장',t:'자기력의 방향 — 전동기',p:'전류·자기장과 자기력의 방향 관계는?',f:'자기력 ⊥ 전류 ⊥ 자기장<br>(서로 수직)',tip:'자기력의 방향은 전류의 방향과 자기장의 방향 모두에 수직! 전류의 방향을 반대로 바꾸면 힘의 방향도 반대로 바뀌고, 전동기는 이 자기력으로 회전해요.'},
+  {id:'g6_5',tag:'6단원 · 자기장',t:'자기력의 방향',p:'전류·자기장과 자기력의 방향 관계는?',f:'자기력 ⊥ 전류 ⊥ 자기장<br>(서로 수직)',tip:'자기력의 방향은 전류의 방향과 자기장의 방향 모두에 수직! 전류의 방향을 반대로 바꾸면 자기력의 방향도 반대로 바뀌고, 자기장의 방향을 반대로 바꿔도 자기력의 방향이 반대로 바뀌어요.'},
   {id:'g7_1',tag:'7단원 · 파동과 빛',t:'파동의 속력',p:'마루에서 이웃한 골까지의 거리는?',f:'v = fλ = <span class="frac"><span class="num">λ</span><span class="den">T</span></span><br>f = <span class="frac"><span class="num">1</span><span class="den">T</span></span>',tip:'마루~골 = ½λ! 매질이 바뀌면 속력·파장만 변하고 진동수는 그대로예요. 파동은 매질이 이동하는 것이 아니라 진동만 전달.'},
   {id:'g7_2',tag:'7단원 · 파동과 빛',t:'횡파와 종파 · 소리',p:'소리의 높이·세기·맵시는 무엇이 정할까?',f:'높이 = 진동수 · 세기 = 진폭<br>맵시 = 파형',tip:'횡파(진동 ⊥ 진행): 물결파·전자기파·S파 / 종파(진동 ∥ 진행): 소리·P파. 15℃ 공기에서 소리의 속력은 약 340 m/s.'},
   {id:'g7_3',tag:'7단원 · 파동과 빛',t:'반사와 굴절 (스넬의 법칙)',p:'입사각은 어느 기준으로 재는 각일까?',f:'n = <span class="frac"><span class="num">c</span><span class="den">v</span></span><br>n₁ sinθ₁ = n₂ sinθ₂',tip:'각은 항상 법선 기준, 입사각 = 반사각! 작은 n → 큰 n으로 갈 때 법선 쪽으로 꺾여요. n = c/v (n이 클수록 속력이 작다).'},
@@ -4082,6 +4115,194 @@ function indSetManual(nmx){
   l6Ensure();
 }
 
+/* ============================================================================
+   모드 6 · 도선이 받는 자기력 (3D) — F = I × B (오른손 법칙)
+   N극·S극 사이 자기장 B 속 도선에 전류 I가 흐르면 도선이 받는 자기력 F = BIL.
+   월드 좌표: x=오른쪽(+), y=위쪽(+), z=화면 앞쪽(+)
+     polB=+1: N극 왼쪽 → B는 +x(오른쪽) / polB=-1: N극 오른쪽 → B는 −x(왼쪽)
+     dirI=+1: 전류 ⊙ 화면 밖(+z) / dirI=-1: 전류 ⊗ 화면 안(−z)
+     힘 방향: F = I L × B → dirI·polB=+1이면 위쪽(+y), −1이면 아래쪽(−y)
+   ============================================================================ */
+const l6frc={dirI:1,polB:1,I:3,playing:false,y:0,v:0,hit:0,cam:{yaw:-0.44,pitch:0.42}};
+const FORCE_DEF={yaw:-0.44,pitch:0.42};
+const FRC_B=0.5,FRC_L=0.4;       /* 자기장 0.5 T, 자기장 속 도선 길이 0.4 m → F = BIL = 0.2·I N */
+const FRC_YMAX=0.46;             /* 도선이 움직일 수 있는 위·아래 한계(3D 단위) */
+const FRC_A=0.08;                /* 가속도 계수: a = FRC_A × I (3D 단위/s²) */
+const FRC_CM=10;                 /* 3D 단위 1 = 10 cm (속도 표시용) */
+const FRC_F='#0D7A5F';           /* 자기력 F 화살표·라벨 */
+function frcFdir(){return l6frc.dirI*l6frc.polB;}   /* +1: 위쪽 ↑, −1: 아래쪽 ↓ */
+function frcForce(){return FRC_B*l6frc.I*FRC_L;}    /* F = BIL [N] */
+function frcStep(dt){
+  const f=l6frc;
+  if(f.hit>0){f.hit-=dt;if(f.hit<0)f.hit=0;return true;}
+  if(f.playing){
+    f.v+=frcFdir()*FRC_A*f.I*dt;
+    f.y+=f.v*dt;
+    if(Math.abs(f.y)>=FRC_YMAX){
+      f.y=f.y>0?FRC_YMAX:-FRC_YMAX;f.v=0;f.playing=false;f.hit=0.24;
+    }
+    return true;
+  }
+  return false;
+}
+/* 3D 회전된 법선의 깊이 성분(>0이면 보이는 면) */
+function frcFaceZ(cam,nx,ny,nz){
+  const cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw);
+  const Z1=nx*sy+nz*cy;
+  const cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch);
+  return ny*sp+Z1*cp;
+}
+function frcShade(hex,k){
+  const n=parseInt(hex.slice(1),16);
+  const r=Math.min(255,Math.round(((n>>16)&255)*k)),g=Math.min(255,Math.round(((n>>8)&255)*k)),b=Math.min(255,Math.round((n&255)*k));
+  return 'rgb('+r+','+g+','+b+')';
+}
+/* 자석 극 블록(직육면체) — 보이는 면만 깊이 순으로 그리고, 앞면(또는 윗면)에 N/S 글자 */
+function frcBox(c,cam,x0,x1,y0,y1,z0,z1,col,label){
+  const faces=[
+    {n:[0,0,1],pts:[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],k:1.0},
+    {n:[0,0,-1],pts:[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]],k:0.76},
+    {n:[0,1,0],pts:[[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],k:1.22},
+    {n:[0,-1,0],pts:[[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]],k:0.70},
+    {n:[1,0,0],pts:[[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]],k:0.86},
+    {n:[-1,0,0],pts:[[x0,y0,z0],[x0,y1,z0],[x0,y1,z1],[x0,y0,z1]],k:0.86}
+  ];
+  const vis=[];
+  faces.forEach(function(fc){
+    if(frcFaceZ(cam,fc.n[0],fc.n[1],fc.n[2])<=0.03)return;
+    const q=fc.pts.map(function(p){return prj(cam,p[0],p[1],p[2]);});
+    vis.push({q:q,k:fc.k,z:(q[0].z+q[1].z+q[2].z+q[3].z)/4});
+  });
+  vis.sort(function(a,b){return a.z-b.z;});
+  vis.forEach(function(fc){
+    const q=fc.q;
+    c.fillStyle=frcShade(col,fc.k);
+    c.beginPath();c.moveTo(q[0].x,q[0].y);for(let i=1;i<4;i++)c.lineTo(q[i].x,q[i].y);c.closePath();c.fill();
+    c.strokeStyle='rgba(20,48,38,.32)';c.lineWidth=1.5;c.stroke();
+  });
+  if(label){
+    const bx=(x0+x1)/2,byy=(y0+y1)/2;
+    let lp=null,ls=1;
+    if(frcFaceZ(cam,0,0,1)>0.03){lp=prj(cam,bx,byy,z1);ls=(lp.f||1);}
+    else if(frcFaceZ(cam,0,1,0)>0.03){lp=prj(cam,bx,y1,(z0+z1)/2);ls=(lp.f||1)*0.85;}
+    if(lp){
+      c.save();c.font='bold '+Math.round(34*ls)+'px Jua,sans-serif';c.textAlign='center';c.textBaseline='middle';
+      c.lineJoin='round';c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=5;c.strokeText(label,lp.x,lp.y+2);
+      c.fillStyle='#FFFFFF';c.fillText(label,lp.x,lp.y+2);
+      c.restore();
+    }
+  }
+}
+/* 3D 화살표(흰 테두리 halo 옵션) — p0→p1 */
+function frcArrow3(c,cam,p0,p1,col,lw,head,alpha,halo){
+  const a=prj(cam,p0[0],p0[1],p0[2]),b=prj(cam,p1[0],p1[1],p1[2]);
+  const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);if(len<2)return;
+  const ang=Math.atan2(dy,dx),fk=(a.f+b.f)/2;
+  const h=head*fk,s=Math.max(1,len-h*0.82);
+  c.save();c.globalAlpha=alpha==null?1:alpha;c.lineCap='round';c.lineJoin='round';
+  if(halo){c.strokeStyle='rgba(255,255,255,.95)';c.lineWidth=lw*fk+5.5;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(a.x+Math.cos(ang)*s,a.y+Math.sin(ang)*s);c.stroke();}
+  c.strokeStyle=col;c.fillStyle=col;c.lineWidth=lw*fk;
+  c.beginPath();c.moveTo(a.x,a.y);c.lineTo(a.x+Math.cos(ang)*s,a.y+Math.sin(ang)*s);c.stroke();
+  c.beginPath();c.moveTo(b.x,b.y);c.lineTo(b.x-h*Math.cos(ang-0.42),b.y-h*Math.sin(ang-0.42));c.lineTo(b.x-h*Math.cos(ang+0.42),b.y-h*Math.sin(ang+0.42));c.closePath();c.fill();
+  c.restore();
+}
+/* 3D 직선 막대(흰 테두리) */
+function frcRod3(c,cam,p0,p1,col,lw,alpha,noHalo){
+  const a=prj(cam,p0[0],p0[1],p0[2]),b=prj(cam,p1[0],p1[1],p1[2]);
+  const fk=(a.f+b.f)/2;
+  c.save();c.globalAlpha=alpha==null?1:alpha;c.lineCap='round';
+  if(!noHalo){c.strokeStyle='rgba(255,255,255,.95)';c.lineWidth=lw*fk+5;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();}
+  c.strokeStyle=col;c.lineWidth=lw*fk;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();
+  c.restore();
+}
+/* 하단 범례 칩 — 색 화살표 아이콘 + 라벨 */
+function frcKeyChip(c,x,y,col,text,align){
+  c.save();c.font='bold 13.5px Pretendard,sans-serif';
+  const tw=c.measureText(text).width,iconW=25,padL=9,padR=10,h=30;
+  const w=padL+iconW+tw+padR,bx=align==='right'?x-w:x,cy=y+h/2;
+  c.fillStyle=G2C.pillBg;rr(c,bx,y,w,h,10);c.fill();
+  c.strokeStyle=col;c.lineWidth=1.6;c.stroke();
+  c.save();c.translate(bx+padL+11,cy);
+  c.strokeStyle=col;c.fillStyle=col;c.lineCap='round';c.lineWidth=3.4;
+  c.beginPath();c.moveTo(-10,0);c.lineTo(5,0);c.stroke();
+  c.beginPath();c.moveTo(11,0);c.lineTo(1,-6.5);c.lineTo(1,6.5);c.closePath();c.fill();
+  c.restore();
+  c.fillStyle=col;c.textAlign='left';c.textBaseline='middle';
+  c.fillText(text,bx+padL+iconW,cy+1);
+  c.textBaseline='alphabetic';c.restore();
+  return w;
+}
+function drawForceMode(c){
+  const W=L6W,H=L6H,cam={yaw:l6frc.cam.yaw,pitch:l6frc.cam.pitch,scale:100,cx:W/2,cy:222,dist:7.5};
+  const dirI=l6frc.dirI,dirB=l6frc.polB,fd=dirI*dirB;
+  const Fv=frcForce(),Flen=0.22+0.07*l6frc.I;
+  const shake=l6frc.hit>0?Math.sin(l6frc.hit*110)*0.018:0;
+  const yw=l6frc.y+shake;
+  const NCOL='#E4674F',SCOL='#4E8FBF';
+  const POLE=0.26,PLY=0.74,PLZ=0.45;
+  const RZ=0.78,RY0=-0.60,RY1=0.60;
+  /* 0) 먼 쪽 레일(z=−) — 자석 뒤에 가려지는 부분은 먼저 그린다 */
+  frcRod3(c,cam,[0,RY0,-RZ],[0,RY1,-RZ],'#3E6153',4.5,0.55,true);
+  /* 1) 먼 쪽 자기장 B 화살표(z=−0.34) — 자석 블록보다 먼저(블록에 가려짐) */
+  frcArrow3(c,cam,[-dirB*0.62,-0.50,-0.34],[dirB*0.62,-0.50,-0.34],'#1D6488',3.2,10,0.5,true);
+  frcArrow3(c,cam,[-dirB*0.62,0,-0.34],[dirB*0.62,0,-0.34],'#1D6488',3.2,10,0.5,true);
+  frcArrow3(c,cam,[-dirB*0.62,0.50,-0.34],[dirB*0.62,0.50,-0.34],'#1D6488',3.2,10,0.5,true);
+  /* 2) N극·S극 자석 블록 */
+  const ncx=-dirB*0.98,scx=dirB*0.98;
+  frcBox(c,cam,ncx-POLE,ncx+POLE,-PLY,PLY,-PLZ,PLZ,NCOL,'N');
+  frcBox(c,cam,scx-POLE,scx+POLE,-PLY,PLY,-PLZ,PLZ,SCOL,'S');
+  /* 3) 가까운 쪽 자기장 B 화살표(z=+0.34) — N극 → S극 */
+  frcArrow3(c,cam,[-dirB*0.62,-0.50,0.34],[dirB*0.62,-0.50,0.34],'#1D6488',3.4,11,0.95,true);
+  frcArrow3(c,cam,[-dirB*0.62,0,0.34],[dirB*0.62,0,0.34],'#1D6488',3.4,11,0.95,true);
+  frcArrow3(c,cam,[-dirB*0.62,0.50,0.34],[dirB*0.62,0.50,0.34],'#1D6488',3.4,11,0.95,true);
+  const bLbl=prj(cam,-0.15,0.69,-0.34);
+  g2txtHalo(c,'B',bLbl.x,bLbl.y,'#1D6488','bold 21px JetBrains Mono,sans-serif','center');
+  /* 4) 도선(가로 막대, y=yw) + 전류 I 화살표(코랄) → 가까운 레일 */
+  frcRod3(c,cam,[0,yw,-RZ],[0,yw,RZ],'#3E6153',6.5,1);
+  const a1=-0.60,a2=-0.14,b1=0.10,b2=0.56;
+  if(dirI>0){
+    l6CurArrow3(c,cam,[0,yw,a1],[0,yw,a2],9,18,4.5,1);
+    l6CurArrow3(c,cam,[0,yw,b1],[0,yw,b2],10,20,5,1);
+  }else{
+    l6CurArrow3(c,cam,[0,yw,a2],[0,yw,a1],9,18,4.5,1);
+    l6CurArrow3(c,cam,[0,yw,b2],[0,yw,b1],10,20,5,1);
+  }
+  frcRod3(c,cam,[0,RY0,RZ],[0,RY1,RZ],'#3E6153',4.5,0.95);
+  /* I 라벨 — 가까운 쪽 전류 화살표 머리 옆 */
+  const iTip=prj(cam,0,yw,dirI>0?b2:b1);
+  l6PillBox(c,'I',Math.round(iTip.x+20),Math.round(iTip.y-14),L5CUR,'bold 17px JetBrains Mono,sans-serif');
+  /* 5) 자기력 F 화살표(3D 벡터) + 라벨 */
+  const pF0=[0,yw,0],pF1=[0,yw+fd*Flen,0];
+  frcArrow3(c,cam,pF0,pF1,FRC_F,6,15,1,true);
+  const ft=prj(cam,pF1[0],pF1[1],pF1[2]);
+  g2txtHalo(c,'F',ft.x+18,ft.y+(fd>0?10:30),FRC_F,'bold 24px JetBrains Mono,sans-serif','left');
+  g2txtHalo(c,'F = '+Fv.toFixed(2)+' N',ft.x+18,ft.y+(fd>0?29:49),FRC_F,'bold 13.5px JetBrains Mono,Pretendard,sans-serif','left');
+  /* 5) 상단 상태 pill */
+  g2pill(c,'자기장 B '+(dirB>0?'→ 오른쪽':'← 왼쪽')+' (N→S)',14,12,G2C.mint,'bold 14px Jua,sans-serif','left');
+  g2pill(c,'전류 I '+(dirI>0?'⊙ 화면 밖':'⊗ 화면 안'),14,48,L5CUR,'bold 14px Jua,sans-serif','left');
+  g2pill(c,'자기력 F '+(fd>0?'↑ 위쪽':'↓ 아래쪽'),W-14,12,FRC_F,'bold 14px Jua,sans-serif','right');
+  const stTxt=l6frc.hit>0?'한계까지 밀림':(l6frc.playing?'▶ 재생 중':'⏸ 정지');
+  g2pill(c,stTxt,W-14,48,l6frc.playing?G2C.green:G2C.soft,'bold 13.5px Jua,sans-serif','right');
+  /* 6) 하단 안내 · 범례 */
+  g2txt(c,'오른손 법칙: I × B = F',16,H-92,FRC_F,'bold 15px Pretendard,sans-serif','left');
+  g2txt(c,'드래그 = 3D 회전 · 네 손가락 = 전류 I, 손바닥 = 자기장 B → 엄지 = 자기력 F',16,H-70,G2C.soft,'bold 13px Pretendard,sans-serif','left');
+  l5Legend(c,14,H-43,'cur','전류 I','left');
+  frcKeyChip(c,108,H-43,'#1D6488','자기장 B','left');
+  frcKeyChip(c,W-14,H-43,FRC_F,'자기력 F','right');
+  /* DOM 동기화 */
+  const eb=document.getElementById('l6_frc_bdir');if(eb)eb.textContent=dirB>0?'오른쪽 →':'왼쪽 ←';
+  const ei=document.getElementById('l6_frc_idir');if(ei)ei.textContent=dirI>0?'⊙ 화면 밖':'⊗ 화면 안';
+  const ef=document.getElementById('l6_frc_fdir');if(ef)ef.textContent=fd>0?'위쪽 ↑':'아래쪽 ↓';
+  const eF=document.getElementById('l6_frc_f');if(eF)eF.textContent=Fv.toFixed(2)+' N';
+  const ev=document.getElementById('l6_frc_v');if(ev)ev.textContent=(Math.abs(l6frc.v)*FRC_CM).toFixed(1)+' cm/s';
+  const en=document.getElementById('l6_frc_note');
+  if(en){
+    let nt='<b>F = BIL = '+FRC_B.toFixed(1)+' T × '+l6frc.I+' A × '+FRC_L.toFixed(1)+' m = '+Fv.toFixed(2)+' N</b> — 오른손 네 손가락을 전류 I 방향('+(dirI>0?'⊙ 화면 밖':'⊗ 화면 안')+')으로 펴고, 손바닥을 자기장 B 방향('+(dirB>0?'→ 오른쪽':'← 왼쪽')+', N→S)으로 향하면 엄지가 가리키는 <b>'+(fd>0?'위쪽 ↑':'아래쪽 ↓')+'</b>이 자기력의 방향이에요. 전류 I가 커질수록 힘이 I에 비례해 커져 도선의 속도도 빠르게 변해요. 전류나 극을 반대로 바꾸면 자기력의 방향도 반대가 돼요.';
+    if(l6frc.hit>0||(!l6frc.playing&&Math.abs(Math.abs(l6frc.y)-FRC_YMAX)<0.005))nt+=' <b>도선이 한계까지 밀렸어요</b> — 전류 방향을 반대로 바꾸거나 ↺ 초기화를 눌러 보세요.';
+    en.innerHTML=nt;
+  }
+}
+
 /* ===== 실험실 7단원: 빛의 굴절 · 스넬의 법칙 (전반사 포함) ===== */
 const l7Cv=document.getElementById('cv_l7'),l7Ctx=l7Cv.getContext('2d');
 const l7T1=document.getElementById('l7_t1r');
@@ -4689,7 +4910,8 @@ const L6META={
   wire:{t:'직선 전류 주위의 자기장 (3D)',s:'전류의 방향과 세기를 바꿔 보세요! 오른손 엄지를 전류 방향으로 향하면 네 손가락이 감기는 방향이 자기장이에요 (B = kI/r). 전류 I는 코랄 화살표, 전자 e⁻(하늘색 원)는 전류와 반대 방향으로 천천히 흘러요. 캔버스를 드래그해 3D로 돌려 보세요!'},
   loop:{t:'원형 전류 주위의 자기장 (3D)',s:'원형 도선에 전류가 흐르면 도선 안쪽에는 한쪽으로 뻗는 자기장이 생겨요. 자기력선은 도선을 둘러싼 입체(도넛 모양) 고리로, 3D로 돌려 보면 사방에서 같은 방향으로 도는 걸 볼 수 있어요. 오른손 네 손가락을 전류 방향으로 감으면 엄지가 N극 방향! 전류 방향을 바꿔 N·S극이 뒤집히는 걸 확인하세요.'},
   solenoid:{t:'솔레노이드(코일) 속 자기장 (3D)',s:'코일 안쪽에는 나란하고 균일한 자기장이 생기고, 바깥에서는 N극에서 S극으로 되돌아가요. 전류·감은 수를 바꿔 자기장 세기(B ∝ NI)와 N·S극을 확인하세요.'},
-  induction:{t:'전자기 유도 · 렌츠의 법칙 (3D)',s:'자석을 코일 가까이/멀리 움직이면 자기 선속이 변하고 유도 전류가 생겨 검류계 바늘이 움직여요. 자석이 멈추면 유도 전류는 0! 렌츠 법칙(변화를 방해하는 방향)을 확인하세요.'}
+  induction:{t:'전자기 유도 · 렌츠의 법칙 (3D)',s:'자석을 코일 가까이/멀리 움직이면 자기 선속이 변하고 유도 전류가 생겨 검류계 바늘이 움직여요. 자석이 멈추면 유도 전류는 0! 렌츠 법칙(변화를 방해하는 방향)을 확인하세요.'},
+  force:{t:'도선이 받는 자기력 (3D)',s:'N극과 S극 사이 자기장 속 도선에 전류를 흘리면 도선이 자기력을 받아 움직여요! 오른손 네 손가락을 전류 I 방향으로 펴고 손바닥을 자기장 B(N→S) 방향으로 향하면 엄지가 자기력 F의 방향(오른손 법칙 I × B = F). 전류·극을 반대로 바꾸면 힘의 방향이 반대로, 전류 I를 키우면 F = BIL이 커져 더 빠르게 움직여요. 캔버스를 드래그해 3D로 돌려 보세요!'}
 };
 function drawL6(){
   const c=l6Ctx;
@@ -4698,7 +4920,8 @@ function drawL6(){
   else if(l6mode==='wire')drawWireMode(c);
   else if(l6mode==='loop')drawLoopMode(c);
   else if(l6mode==='solenoid')drawSolenoidMode(c);
-  else drawInductionMode(c);
+  else if(l6mode==='induction')drawInductionMode(c);
+  else drawForceMode(c);
 }
 function l6Tick(ts){
   if(!l6Visible()){l6raf=null;return;}
@@ -4710,6 +4933,7 @@ function l6Tick(ts){
   else if(l6mode==='loop'){l6loop.phase+=dt*(l6LoopEleSpeed(l6loop.I)/LOOP_PXLEN);need=true;}
   else if(l6mode==='solenoid'){l6sol.phase+=dt*(0.26+0.10*l6sol.I);need=true;}
   else if(l6mode==='induction'){need=indStep(dt);}
+  else if(l6mode==='force'){need=frcStep(dt);}
   else if(l6mode==='magnet'){need=magStep(dt);}
   drawL6();
   l6raf=need?requestAnimationFrame(l6Tick):null;
@@ -4732,6 +4956,13 @@ function l6SetMode(m){
 document.querySelectorAll('#l6_bar .uchip').forEach(b=>b.onclick=()=>l6SetMode(b.dataset.mode));
 
 /* --- 포인터: 3D 회전 / 나침반 이동 / 자석 드래그 --- */
+function l6CurCam(){
+  if(l6mode==='wire')return l6wire.cam;
+  if(l6mode==='loop')return l6loop.cam;
+  if(l6mode==='solenoid')return l6sol.cam;
+  if(l6mode==='force')return l6frc.cam;
+  return l6sol.cam;
+}
 let l6drag=null;
 l6Cv.addEventListener('pointerdown',function(ev){
   if(!l6Visible())return;
@@ -4749,7 +4980,7 @@ l6Cv.addEventListener('pointerdown',function(ev){
     l6ind.playing=false;l6ind.manual=true;l6ind.v=0;
     l6Ensure();
   }else{
-    const cam=l6mode==='wire'?l6wire.cam:(l6mode==='loop'?l6loop.cam:l6sol.cam);
+    const cam=l6CurCam();
     l6drag={type:'cam',x0:p.x,y0:p.y,yaw0:cam.yaw,pitch0:cam.pitch};
   }
 });
@@ -4760,7 +4991,7 @@ l6Cv.addEventListener('pointermove',function(ev){
     l6mag.compass.tx=Math.max(40,Math.min(L6W-40,p.x));
     l6mag.compass.ty=Math.max(46,Math.min(L6H-52,p.y));
   }else if(l6drag.type==='cam'){
-    const cam=l6mode==='wire'?l6wire.cam:(l6mode==='loop'?l6loop.cam:l6sol.cam);
+    const cam=l6CurCam();
     cam.yaw=l6drag.yaw0+(p.x-l6drag.x0)*0.011;
     cam.pitch=Math.max(-1.15,Math.min(1.15,l6drag.pitch0+(p.y-l6drag.y0)*0.009));
     drawL6();
@@ -4862,6 +5093,32 @@ document.querySelectorAll('#l6_ind_dbar .lchip').forEach(b=>b.onclick=()=>{
 document.getElementById('l6_ind_x').oninput=function(){
   indSetManual(+this.value);
 };
+
+/* --- 모드 6(도선이 받는 자기력 3D) --- */
+document.getElementById('l6_frc_play').onclick=function(){
+  const f=l6frc,fd=frcFdir();
+  if(fd>0&&f.y>=FRC_YMAX-0.01)f.y=-FRC_YMAX;
+  else if(fd<0&&f.y<=-FRC_YMAX+0.01)f.y=FRC_YMAX;
+  f.playing=true;f.hit=0;drawL6();l6Ensure();
+};
+document.getElementById('l6_frc_pause').onclick=function(){l6frc.playing=false;drawL6();};
+document.getElementById('l6_frc_reset').onclick=function(){l6frc.playing=false;l6frc.y=0;l6frc.v=0;l6frc.hit=0;drawL6();};
+document.getElementById('sl_frc_i').oninput=function(){
+  l6frc.I=+this.value;
+  document.getElementById('l6_frc_iv').textContent=l6frc.I+' A';
+  drawL6();
+};
+document.getElementById('l6_frc_cam').onclick=function(){resetCam(l6frc.cam,FORCE_DEF);drawL6();};
+document.querySelectorAll('#l6_frc_dbar .lchip').forEach(b=>b.onclick=()=>{
+  l6frc.dirI=b.dataset.dir==='out'?1:-1;
+  document.querySelectorAll('#l6_frc_dbar .lchip').forEach(x=>x.classList.toggle('active',x===b));
+  drawL6();l6Ensure();
+});
+document.querySelectorAll('#l6_frc_pbar .lchip').forEach(b=>b.onclick=()=>{
+  l6frc.polB=+b.dataset.pol;
+  document.querySelectorAll('#l6_frc_pbar .lchip').forEach(x=>x.classList.toggle('active',x===b));
+  drawL6();l6Ensure();
+});
 
 /* ============================================================================
    공통 글루: 2단원 미니 실험 전환 · 실험실 탭 갱신 · 크기 대응 · 초기화
