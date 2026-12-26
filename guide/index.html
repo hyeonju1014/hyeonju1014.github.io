@@ -299,6 +299,7 @@ details.cs[open]>summary .csTitle::before{content:'▾'}
 @media(max-width:639px){#t-lab .panel{padding:12px 10px 15px}}
 #t-lab .cbox{margin:8px 0 12px;border-radius:12px}
 #t-lab canvas{width:100%;height:auto;border-radius:10px}
+#cv{touch-action:pan-y}
 #cv_l6{touch-action:none}
 .l6m{min-width:0}
 </style>
@@ -337,26 +338,47 @@ details.cs[open]>summary .csTitle::before{content:'▾'}
     </div>
     <div class="labp active" data-lab="1">
       <div class="panel">
-        <div class="labbar" id="g1_mbar" role="tablist" aria-label="1단원 그래프 선택" style="--n:4;margin-bottom:12px">
-          <button type="button" class="lchip active" data-g="vt">v-t 그래프</button>
-          <button type="button" class="lchip" data-g="xt">x-t 그래프</button>
-          <button type="button" class="lchip" data-g="at">a-t 그래프</button>
-          <button type="button" class="lchip" data-g="all">3개 함께</button>
+        <div class="labtitle">자동차 주행 · 실시간 운동 그래프 실험실</div>
+        <div class="sub">자동차가 달리는 동안 s–t · v–t · a–t 그래프가 실시간으로 그려져요. v–t 아래 넓이 = 이동거리, s–t 기울기 = 속도!</div>
+        <div class="cbox"><canvas id="cv" width="480" height="586"></canvas></div>
+        <div class="animrow" role="group" aria-label="자동차 재생 조절">
+          <button type="button" class="pbtn" id="g1_play">▶ 재생</button>
+          <button type="button" class="gbtn" id="g1_pause">⏸ 일시정지</button>
+          <button type="button" class="gbtn" id="g1_reset">↺ 초기화</button>
+          <button type="button" class="gbtn speedbtn" id="g1_slow" aria-pressed="false">0.5× 느리게</button>
         </div>
-        <div class="labtitle">등가속도 운동 그래프 실험실</div>
-        <div class="sub">기울기 = 가속도, 색칠한 넓이 = 변위! t축 아래는 음의 변위예요.</div>
-        <div class="cbox"><canvas id="cv" width="520" height="440"></canvas></div>
-        <div class="note" id="g1_note" aria-live="polite" style="margin:0 0 14px"></div>
+        <div class="si" style="margin-bottom:10px">
+          <label>시간 t <span id="g1_lt">0.0 s</span></label>
+          <input id="g1_scrub" type="range" min="0" max="1000" step="1" value="0" aria-label="시간 이동 (스크러버)">
+        </div>
+        <div class="si" style="margin-bottom:4px"><label>그래프 보기</label></div>
+        <div class="labbar" id="g1_mbar" role="tablist" aria-label="1단원 그래프 선택" style="--n:4">
+          <button type="button" class="lchip active" data-g="all">3개 함께</button>
+          <button type="button" class="lchip" data-g="st">s–t</button>
+          <button type="button" class="lchip" data-g="vt">v–t</button>
+          <button type="button" class="lchip" data-g="at">a–t</button>
+        </div>
+        <div class="note" id="g1_note" aria-live="polite" style="margin:0 0 12px"></div>
         <div class="stats">
-          <div class="st"><div class="sl">나중 속도 v</div><div class="sv" id="sv1">0</div></div>
-          <div class="st"><div class="sl">변위 Δx</div><div class="sv" id="sv2">0</div></div>
-          <div class="st"><div class="sl">이동 거리</div><div class="sv" id="sv3">0</div></div>
-          <div class="st"><div class="sl">방향 전환</div><div class="sv" id="sv4">없음</div></div>
+          <div class="st"><div class="sl">현재 시각 t</div><div class="sv" id="g1_st">0.0 s</div></div>
+          <div class="st"><div class="sl">이동거리 s</div><div class="sv" id="g1_ss">0.0 m</div></div>
+          <div class="st"><div class="sl">속도 v</div><div class="sv" id="g1_sv">0.0 m/s</div></div>
+          <div class="st"><div class="sl">가속도 a</div><div class="sv" id="g1_sa">0.0 m/s²</div></div>
         </div>
-        <div class="sgrp">
-          <div class="si"><label>처음 속도 v₀ <span id="lv0">6 m/s</span></label><input id="rv0" type="range" min="-10" max="12" step="1" value="6"></div>
-          <div class="si"><label>가속도 a <span id="la">-2 m/s²</span></label><input id="ra" type="range" min="-5" max="5" step="0.5" value="-2"></div>
-          <div class="si"><label>시간 t <span id="lt">5 s</span></label><input id="rt" type="range" min="1" max="8" step="0.5" value="5"></div>
+        <div class="si" style="margin-bottom:4px"><label>운동 프리셋 <span style="font-weight:600;color:var(--dim)">버튼을 누르면 바로 바뀌어요</span></label></div>
+        <div class="labbar" id="g1_pbar" role="tablist" aria-label="운동 프리셋 선택" style="--n:2;margin-bottom:12px">
+          <button type="button" class="lchip active" data-p="const" style="min-height:56px">등속 직선 <span class="kf">v₀ = 10 m/s · a = 0</span></button>
+          <button type="button" class="lchip" data-p="accel" style="min-height:56px">등가속도 출발 <span class="kf">v₀ = 0 · a = +2 m/s²</span></button>
+          <button type="button" class="lchip" data-p="brake" style="min-height:56px">감속·정지 <span class="kf">v₀ = 16 m/s · a = −4 m/s²</span></button>
+          <button type="button" class="lchip" data-p="three" style="min-height:56px">가속→등속→감속 <span class="kf">3구간 복합 · V = 10 · |a| = 2.5</span></button>
+        </div>
+        <div class="sgrp2" id="g1_sp">
+          <div class="si"><label>처음 속도 v₀ <span id="g1_lv0">10 m/s</span></label><input id="g1_rv0" type="range" min="0" max="20" step="1" value="10"></div>
+          <div class="si"><label>가속도 a <span id="g1_la">0 m/s²</span></label><input id="g1_ra" type="range" min="-5" max="5" step="0.5" value="0"></div>
+        </div>
+        <div class="sgrp2" id="g1_tp" style="display:none">
+          <div class="si"><label>최고 속도 V <span id="g1_lV">10 m/s</span></label><input id="g1_rV" type="range" min="6" max="14" step="1" value="10"></div>
+          <div class="si"><label>가속도 크기 |a| <span id="g1_lam">2.5 m/s²</span></label><input id="g1_ram" type="range" min="2" max="5" step="0.5" value="2.5"></div>
         </div>
       </div>
     </div>
@@ -1004,190 +1026,528 @@ function g2pill(c,s,x,y,col,font,align,fs){
 }
 function inRect(px,py,x,y,w,h){return px>=x&&px<=x+w&&py>=y&&py<=y+h;}
 
-/* ===== 실험실 1단원: v-t · x-t · a-t 그래프 상호전환 ===== */
-const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),rv0=document.getElementById('rv0'),ra=document.getElementById('ra'),rt=document.getElementById('rt');
-let g1mode='vt';
-const G1C={y:'#8C6200',mint:'#1D6488',coral:'#B8422B',mintF:'rgba(14,131,102,.18)',coralF:'rgba(184,66,43,.15)',grid:'rgba(20,48,38,.10)',axis:'rgba(20,48,38,.55)'};
-function g1nice(span,target){
+/* ===== 실험실 1단원: 자동차 주행 · 실시간 s–t / v–t / a–t 그래프 ===== */
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const G1W=480,G1STAGE=160;
+const G1C={s:'#0D7A5F',v:'#1D6488',a:'#8C6200',coral:'#B8422B',
+  sSoft:'rgba(13,122,95,.17)',vSoft:'rgba(29,100,136,.17)',aPos:'rgba(13,122,95,.16)',aNeg:'rgba(184,66,43,.15)',
+  grid:'rgba(20,48,38,.09)',axis:'rgba(20,48,38,.58)',ink:'#143026',soft:'#3E6153',dim:'#4E7062'};
+const G1P={
+  const:{three:false,v0:10,a:0},
+  accel:{three:false,v0:0,a:2},
+  brake:{three:false,v0:16,a:-4},
+  three:{three:true,V:10,am:2.5}
+};
+const G1={preset:'const',three:false,v0:10,a:0,V:10,am:2.5,mode:'all',t:0,playing:false,slow:false,done:false,last:0,raf:null,drag:false};
+const g1El={
+  rv0:document.getElementById('g1_rv0'),ra:document.getElementById('g1_ra'),
+  rV:document.getElementById('g1_rV'),ram:document.getElementById('g1_ram'),
+  scrub:document.getElementById('g1_scrub'),
+  play:document.getElementById('g1_play'),pause:document.getElementById('g1_pause'),
+  reset:document.getElementById('g1_reset'),slow:document.getElementById('g1_slow')
+};
+function g1nice125(span,target){
   const raw=Math.max(1e-9,span)/Math.max(1,target),p=Math.pow(10,Math.floor(Math.log10(raw)));
-  const m=raw/p;return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p;
+  const m=raw/p;return (m<=1?1:m<=2?2:m<=5?5:10)*p;
 }
-function g1range(lo,hi,pad,target){
-  let span=hi-lo;if(span<1e-9)span=1;
-  const st=g1nice(span*1.25,target);
-  const a=Math.floor((lo-span*pad)/st)*st,b=Math.ceil((hi+span*pad)/st)*st;
-  return {min:Math.round(a*1e6)/1e6,max:Math.round(b*1e6)/1e6,step:st};
+function g1num(v){const r=Math.round(v*100)/100;return String(r);}
+function g1fmt(v,d){return (v>1e-9?'+':'')+v.toFixed(d==null?1:d);}
+function g1fmt0(v){return Math.abs(v)<1e-6?'0.0':(v>0?'+':'')+v.toFixed(1);}
+function g1ticks(lo,hi,step){
+  const out=[],st=Math.max(1e-9,step);
+  for(let k=Math.ceil(lo/st-1e-9);k<=Math.floor(hi/st+1e-9);k++)out.push(Math.round(k*st*1e6)/1e6);
+  return out;
 }
-function g1vtRange(v0,ve){
-  let lo=Math.min(v0,ve,0),hi=Math.max(v0,ve,0);
-  const st=g1nice(Math.max(1,hi-lo)*1.25,4);
-  return {min:Math.floor(lo/st)*st,max:Math.ceil(hi/st)*st,step:st};
-}
-function g1ln(c,x1,y1,x2,y2,col,lw,dash){c.save();if(dash)c.setLineDash(dash);c.strokeStyle=col;c.lineWidth=lw||1;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.restore();}
-function g1dot(c,x,y,r,col,ring){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,6.2832);c.fill();if(ring){c.strokeStyle=ring;c.lineWidth=2;c.beginPath();c.arc(x,y,r+3,0,6.2832);c.stroke();}}
-function g1num(v){return String(Math.round(v*100)/100);}
-function g1fmt(v,d){return (v>=0?'+':'')+v.toFixed(d==null?1:d);}
-function g1Map(B,R){const xo=t=>B.l+t/8*B.w,yo=v=>B.t+(R.max-v)/(R.max-R.min)*B.h;return {xo:xo,yo:yo,y0:yo(0)};}
-function g1Grid(c,B,R){
-  c.strokeStyle=G1C.grid;c.lineWidth=1;
-  for(let t=0;t<=8;t++){const x=B.l+t/8*B.w;c.beginPath();c.moveTo(x,B.t);c.lineTo(x,B.t+B.h);c.stroke();}
-  for(let v=R.min;v<=R.max+1e-9;v+=R.step){const y=B.t+(R.max-v)/(R.max-R.min)*B.h;c.beginPath();c.moveTo(B.l,y);c.lineTo(B.l+B.w,y);c.stroke();}
-}
-function g1Axes(c,B,R,compact,o){
-  const M=g1Map(B,R);
-  c.strokeStyle='rgba(20,48,38,.55)';c.lineWidth=1.5;
-  c.beginPath();c.moveTo(B.l,B.t);c.lineTo(B.l,B.t+B.h);c.lineTo(B.l+B.w,B.t+B.h);c.stroke();
-  if(R.min<0&&R.max>0){c.strokeStyle=G1C.axis;c.lineWidth=2;c.beginPath();c.moveTo(B.l,M.y0);c.lineTo(B.l+B.w,M.y0);c.stroke();}
-  const tf=compact?'12px Pretendard,sans-serif':'15px Pretendard,sans-serif';
-  const lf=compact?'12px Pretendard,sans-serif':'14px Pretendard,sans-serif';
-  const tb=o.tOnZero?M.y0:B.t+B.h;
-  c.strokeStyle='rgba(20,48,38,.75)';c.lineWidth=1.5;
-  c.fillStyle='#3E6153';c.font=tf;c.textAlign='center';c.textBaseline='alphabetic';
-  for(let t=0;t<=8;t++){const x=M.xo(t);c.beginPath();c.moveTo(x,tb-4);c.lineTo(x,tb+4);c.stroke();c.fillText(t+'s',x,B.t+B.h+(compact?17:24));}
-  c.textAlign='right';c.textBaseline='middle';c.font=lf;
-  for(let v=R.min;v<=R.max+1e-9;v+=R.step){const y=M.yo(v);c.beginPath();c.moveTo(B.l-4,y);c.lineTo(B.l+4,y);c.stroke();c.fillText(g1num(v),B.l-8,y);}
-  c.textBaseline='alphabetic';
-  if(o.yLabel){c.textAlign='left';c.fillStyle=G1C.y;c.font=compact?'bold 13px Pretendard,sans-serif':'bold 15px Pretendard,sans-serif';c.fillText(o.yLabel,B.l+8,B.t-10);}
-  if(!compact&&o.tName){c.textAlign='right';c.fillStyle=G1C.y;c.font='bold 14px Pretendard,sans-serif';c.fillText('t (s)',B.l+B.w,B.t+B.h+44);}
-}
-function g1PanelVt(c,B,v0,a,T,m,compact){
-  const R=g1vtRange(v0,m.ve),M=g1Map(B,R);
-  g1Grid(c,B,R);
-  const fs=(t1,v1,t2,v2,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(M.xo(t1),M.y0);c.lineTo(M.xo(t1),M.yo(v1));c.lineTo(M.xo(t2),M.yo(v2));c.lineTo(M.xo(t2),M.y0);c.closePath();c.fill();};
-  if(m.tc!=null){fs(0,v0,m.tc,0,v0>=0?G1C.mintF:G1C.coralF);fs(m.tc,0,T,m.ve,m.ve>=0?G1C.mintF:G1C.coralF);}
-  else fs(0,v0,T,m.ve,(v0+m.ve)>=0?G1C.mintF:G1C.coralF);
-  g1Axes(c,B,R,compact,{tOnZero:!compact,yLabel:compact?'':'v (m/s)',tName:true});
-  g1ln(c,M.xo(0),M.yo(v0),M.xo(T),M.yo(m.ve),G1C.y,compact?3.5:5);
-  g1dot(c,M.xo(0),M.yo(v0),compact?4:6,G1C.y);
-  g1dot(c,M.xo(T),M.yo(m.ve),compact?4:6,G1C.y);
-  if(m.tc!=null){
-    g1dot(c,M.xo(m.tc),M.y0,compact?4.5:7,G1C.coral);
-    if(!compact){const below=(B.t+B.h-M.y0)>28;const ly=below?M.y0+20:M.y0-12;c.fillStyle=G1C.coral;c.font='bold 14px Pretendard,sans-serif';c.textAlign=below?'left':'center';c.fillText('전환 '+m.tc.toFixed(1)+'s',below?M.xo(m.tc)+8:M.xo(m.tc),ly);}
+function g1timeStep(T){if(T<=6.01)return 1;if(T<=14)return 2;if(T<=30)return 5;return 10;}
+
+/* --- 운동 모형: 자동차는 v=0에서 멈추면 뒤로 가지 않고 그 자리에 서요 --- */
+function g1model(){
+  if(G1.three){
+    const V=G1.V,am=G1.am,t1=V/am,t2=4,tEnd=2*t1+t2,T=tEnd+1;
+    const s1=0.5*V*t1,s2=s1+V*t2,s3=s2+0.5*V*t1;
+    const segs=[
+      {t0:0,t1:t1,a:am,v0:0,s0:0},
+      {t0:t1,t1:t1+t2,a:0,v0:V,s0:s1},
+      {t0:t1+t2,t1:tEnd,a:-am,v0:V,s0:s2},
+      {t0:tEnd,t1:T,a:0,v0:0,s0:s3}
+    ];
+    return {three:true,T:T,segs:segs,sEnd:s3,sMax:s3,vMax:V,t1:t1,t2:t2,t3:t1,t2End:t1+t2,tEnd:tEnd,stopT:null};
   }
-}
-function g1PanelXt(c,B,v0,a,T,m,compact){
-  const xs=[0,m.xT];if(m.tc!=null)xs.push(m.xVtx);
-  const R=g1range(Math.min.apply(null,xs),Math.max.apply(null,xs),0.12,compact?3:5),M=g1Map(B,R);
-  g1Grid(c,B,R);
-  g1Axes(c,B,R,compact,{tOnZero:false,yLabel:compact?'':'x (m)',tName:true});
-  c.strokeStyle=G1C.y;c.lineWidth=compact?3.5:5;c.lineJoin='round';c.beginPath();
-  for(let i=0;i<=80;i++){const t=T*i/80,x=M.xo(t),y=M.yo(m.xAt(t));if(i===0)c.moveTo(x,y);else c.lineTo(x,y);}
-  c.stroke();
-  if(!compact&&Math.abs(m.ve)>0.05){
-    const xT=M.xo(T),yT=M.yo(m.xT),pxT=B.w/8,pxV=B.h/(R.max-R.min),sl=-m.ve*pxV/pxT;
-    let dx=Math.min(90,xT-B.l,B.l+B.w-xT);
-    if(Math.abs(sl)>1e-6){const va=sl<0?(yT-B.t):(B.t+B.h-yT);dx=Math.min(dx,va/Math.abs(sl));}
-    dx-=3;
-    if(dx>12)g1ln(c,xT-dx,yT-sl*dx,xT+dx,yT+sl*dx,G1C.mint,2.5,[7,6]);
+  const v0=G1.v0,a=G1.a;
+  if(v0<=0&&a<0){
+    return {three:false,rest:true,T:8,segs:[{t0:0,t1:8,a:0,v0:0,s0:0}],sEnd:0,sMax:0,vMax:0,stopT:null};
   }
-  g1dot(c,M.xo(0),M.yo(0),compact?4:6,G1C.mint,compact?null:G1C.mint);
-  if(m.tc!=null)g1dot(c,M.xo(m.tc),M.yo(m.xVtx),compact?5:7.5,G1C.coral,compact?null:G1C.coral);
-  g1dot(c,M.xo(T),M.yo(m.xT),compact?4:6,G1C.y);
-  if(!compact){
-    c.font='bold 14px Pretendard,sans-serif';
-    if(m.tc!=null){
-      const vx=M.xo(m.tc),vy=M.yo(m.xVtx),txt='꼭짓점 ('+m.tc.toFixed(1)+' s, '+g1fmt(m.xVtx,1)+' m)';
-      let ty=a<0?vy-16:vy+24;
-      if(ty<B.t+16)ty=vy+24;if(ty>B.t+B.h-4)ty=vy-16;
-      c.fillStyle=G1C.coral;
-      if(vx>B.l+B.w-150){c.textAlign='right';c.fillText(txt,vx-8,ty);}
-      else if(vx<B.l+150){c.textAlign='left';c.fillText(txt,vx+8,ty);}
-      else{c.textAlign='center';c.fillText(txt,vx,ty);}
+  let T=8,stopT=null,sStop=null;
+  if(a<0&&v0>0){
+    stopT=v0/(-a);
+    T=stopT<=10?Math.min(12,Math.max(4,Math.ceil(stopT)+2)):12;
+  }
+  const segs=[];
+  if(stopT!=null&&stopT<T-1e-9){
+    sStop=v0*stopT+0.5*a*stopT*stopT;
+    segs.push({t0:0,t1:stopT,a:a,v0:v0,s0:0});
+    segs.push({t0:stopT,t1:T,a:0,v0:0,s0:sStop});
+  }else{
+    segs.push({t0:0,t1:T,a:a,v0:v0,s0:0});
+  }
+  const sEnd=(stopT!=null&&stopT<T-1e-9)?sStop:(v0*T+0.5*a*T*T);
+  const vEnd=a===0?v0:Math.max(0,v0+a*T);
+  return {three:false,T:T,segs:segs,sEnd:sEnd,sMax:sEnd,vMax:Math.max(v0,vEnd),stopT:stopT,sStop:sStop};
+}
+function g1at(mdl,t){
+  const segs=mdl.segs;
+  for(let i=0;i<segs.length;i++){
+    const sg=segs[i];
+    if(t<=sg.t1+1e-9||i===segs.length-1){
+      const dt=Math.max(0,Math.min(t,sg.t1)-sg.t0);
+      return {s:sg.s0+sg.v0*dt+0.5*sg.a*dt*dt,v:sg.v0+sg.a*dt,a:sg.a,seg:i,t:t};
     }
-    const ex=M.xo(T),ey=M.yo(m.xT);
-    c.fillStyle=G1C.y;
-    c.textAlign=ex>B.l+B.w-150?'right':'left';
-    c.fillText('도착 ('+T+' s, '+g1fmt(m.xT,1)+' m)',ex+(c.textAlign==='right'?-8:8),Math.max(B.t+16,Math.min(B.t+B.h-8,ey-14)));
-    let sy=v0>=0?M.yo(0)+22:M.yo(0)-12;
-    sy=Math.max(B.t+16,Math.min(B.t+B.h-10,sy));
-    c.fillStyle=G1C.mint;c.textAlign='left';c.fillText('출발 (0, 0)',M.xo(0)+12,sy);
   }
+  return {s:mdl.sEnd,v:0,a:0,seg:segs.length-1,t:t};
 }
-function g1PanelAt(c,B,v0,a,T,m,compact){
-  const ma=Math.max(1,Math.abs(a)),R=g1range(-ma*1.15,ma*1.15,0,compact?4:5),M=g1Map(B,R);
-  g1Grid(c,B,R);
-  if(a!==0){
-    c.fillStyle=a>=0?G1C.mintF:G1C.coralF;
-    const x1=M.xo(0),x2=M.xo(T),ya=M.yo(a);
-    c.beginPath();c.rect(Math.min(x1,x2),Math.min(M.y0,ya),Math.abs(x2-x1),Math.abs(ya-M.y0));c.fill();
-  }
-  g1Axes(c,B,R,compact,{tOnZero:false,yLabel:compact?'':'a (m/s²)',tName:true});
-  g1ln(c,M.xo(0),M.yo(a),M.xo(T),M.yo(a),G1C.y,compact?3.5:5);
-  g1dot(c,M.xo(0),M.yo(a),compact?4:6,G1C.y);
-  g1dot(c,M.xo(T),M.yo(a),compact?4:6,G1C.y);
-  if(!compact&&a!==0){
-    const ya=M.yo(a),h=Math.abs(ya-M.y0),w=Math.abs(M.xo(T)-M.xo(0));
-    if(h>=40&&w>=150){c.fillStyle='#143026';c.font='bold 15px JetBrains Mono,Pretendard,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('Δv = a × T = '+g1fmt(a*T,1)+' m/s',(M.xo(0)+M.xo(T))/2,(ya+M.y0)/2);c.textBaseline='alphabetic';}
-  }
-  if(m.tc!=null){
-    g1ln(c,M.xo(m.tc),B.t,M.xo(m.tc),B.t+B.h,G1C.coral,compact?1.5:2,[5,5]);
-    g1dot(c,M.xo(m.tc),M.yo(a),compact?4.5:7,G1C.coral);
-    if(!compact){c.fillStyle=G1C.coral;c.font='bold 14px Pretendard,sans-serif';c.textAlign='center';c.fillText('전환 '+m.tc.toFixed(1)+'s',M.xo(m.tc),B.t+18);}
-  }
+function g1stateName(mdl,cur){
+  if(cur.v<=1e-6&&cur.a<=0.01)return {t:'정지',c:G1C.a};
+  if(cur.a>0.05)return {t:'가속 중',c:G1C.s};
+  if(cur.a<-0.05)return {t:'감속 · 브레이크',c:G1C.coral};
+  return {t:'등속',c:G1C.v};
 }
-function g1All(c,W,H,v0,a,T,m){
-  const pl=54,pr=16,slot=H/3,bw=W-pl-pr,bh=slot-70;
-  const Bs=[
-    {kind:'xt',title:'x-t (m)',l:pl,t:slot*0+30,w:bw,h:bh},
-    {kind:'vt',title:'v-t (m/s)',l:pl,t:slot*1+30,w:bw,h:bh},
-    {kind:'at',title:'a-t (m/s²)',l:pl,t:slot*2+30,w:bw,h:bh}
-  ];
-  Bs.forEach((B,i)=>{
-    c.fillStyle=G1C.y;c.font='bold 14px Pretendard,sans-serif';c.textAlign='left';c.textBaseline='alphabetic';
-    c.fillText(B.title,B.l+2,B.t-10);
-    if(B.kind==='xt')g1PanelXt(c,B,v0,a,T,m,true);
-    else if(B.kind==='vt')g1PanelVt(c,B,v0,a,T,m,true);
-    else g1PanelAt(c,B,v0,a,T,m,true);
-    const xo=t=>B.l+t/8*B.w;
-    g1ln(c,xo(T),B.t,xo(T),B.t+B.h,G1C.y,1.5,[6,5]);
-    if(m.tc!=null)g1ln(c,xo(m.tc),B.t,xo(m.tc),B.t+B.h,G1C.coral,1.5,[4,4]);
-    if(i<2){const dy=slot*(i+1)-10;g1ln(c,10,dy,W-10,dy,'rgba(20,48,38,.18)',1,[2,4]);}
+
+/* --- 그래프 눈금 --- */
+function g1rangeFor(kind,mdl){
+  if(kind==='st'){
+    if(mdl.sMax<1e-6)return {min:0,max:10,step:2};
+    const hi=mdl.sMax*1.06,st=g1nice125(hi,6);
+    return {min:0,max:Math.ceil(hi/st-1e-9)*st,step:st};
+  }
+  if(kind==='vt'){
+    if(mdl.vMax<1e-6)return {min:0,max:10,step:2};
+    const hi=mdl.vMax*1.1,st=g1nice125(hi,6);
+    return {min:0,max:Math.ceil(hi/st-1e-9)*st,step:st};
+  }
+  let amax=0;mdl.segs.forEach(sg=>{amax=Math.max(amax,Math.abs(sg.a));});
+  if(amax<1e-9)return {min:-1,max:1,step:1};
+  const m=amax*1.2,st=g1nice125(m/3,1),lim=Math.ceil(m/st-1e-9)*st;
+  return {min:-lim,max:lim,step:st};
+}
+
+/* --- 트랙(거리) 눈금 --- */
+function g1track(sMax){
+  const left=42,right=G1W-36;
+  let s=Math.max(0,sMax);
+  if(s<1e-6)return {max:20,step:5,left:left,right:right,map:function(v){return left+(v/20)*(right-left);}};
+  const step=g1nice125(Math.max(s,10)/6,1);
+  const max=Math.max(step,Math.ceil(s*1.02/step-1e-9)*step);
+  return {max:max,step:step,left:left,right:right,map:function(v){return left+(v/max)*(right-left);}};
+}
+function g1pill(c,txt,x,y,col,font,align){
+  c.font=font;const h=26,w=c.measureText(txt).width+16;
+  let bx=x;if(align==='right')bx=x-w;else if(align==='center')bx=x-w/2;
+  c.fillStyle='#FFFFFF';rr(c,bx,y,w,h,9);c.fill();
+  c.strokeStyle=col;c.lineWidth=1.4;c.stroke();
+  c.fillStyle=col;c.textAlign='left';c.textBaseline='middle';c.fillText(txt,bx+8,y+h/2+0.5);c.textBaseline='alphabetic';
+  return w;
+}
+function g1tree(c,x,baseY){
+  c.fillStyle='#B79B7E';c.fillRect(x-2.5,baseY-18,5,18);
+  c.fillStyle='#8AD3B6';c.beginPath();c.arc(x,baseY-34,13,0,6.2832);c.fill();
+  c.fillStyle='#A9E2CA';c.beginPath();c.arc(x-8,baseY-26,9,0,6.2832);c.fill();
+  c.fillStyle='#A9E2CA';c.beginPath();c.arc(x+8,baseY-27,8,0,6.2832);c.fill();
+}
+function g1lamp(c,x,baseY){
+  c.strokeStyle='#7A9C8E';c.lineWidth=2.6;c.lineCap='round';
+  c.beginPath();c.moveTo(x,baseY);c.lineTo(x,baseY-42);c.quadraticCurveTo(x,baseY-50,x+8,baseY-50);c.stroke();
+  c.fillStyle='#FFE08A';c.strokeStyle='#8C6200';c.lineWidth=1.5;
+  c.beginPath();c.arc(x+10,baseY-48,4.5,0,6.2832);c.fill();c.stroke();
+}
+function g1car(c,x,cur,mdl,tr){
+  const roadTop=112,wy=102.5;
+  const pxPerM=(tr.right-tr.left)/tr.max,wa=cur.s*pxPerM/9.5;
+  const braking=cur.a<-0.05&&cur.v>0.01;
+  /* 그림자 */
+  c.fillStyle='rgba(20,48,38,.13)';c.beginPath();c.ellipse(x,roadTop+2,33,4.5,0,0,6.2832);c.fill();
+  /* 가속 바람선 */
+  if(cur.a>0.05&&cur.v>=0){
+    const len=Math.min(26,10+Math.abs(cur.a)*3.5),off=(cur.s*0.6)%10;
+    c.strokeStyle='rgba(13,122,95,.42)';c.lineWidth=2.2;c.lineCap='round';
+    [[84,0],[92,4],[100,2]].forEach(function(q){
+      const yy=q[0],x2=x-36-q[1]-off,x1=Math.max(3,x2-len);
+      if(x2-x1>4){c.beginPath();c.moveTo(x1,yy);c.lineTo(x2,yy);c.stroke();}
+    });
+  }
+  /* 바퀴 (몸통 뒤에) */
+  [-17,17].forEach(function(dx){
+    const wx=x+dx;
+    c.fillStyle='#143026';c.beginPath();c.arc(wx,wy,9.5,0,6.2832);c.fill();
+    c.fillStyle='#EFFAF5';c.beginPath();c.arc(wx,wy,5.4,0,6.2832);c.fill();
+    c.save();c.translate(wx,wy);c.rotate(wa);
+    c.strokeStyle='#143026';c.lineWidth=2;c.lineCap='round';
+    for(let k=0;k<3;k++){const an=k*Math.PI*2/3;c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(an)*4.6,Math.sin(an)*4.6);c.stroke();}
+    c.restore();
+    c.fillStyle='#143026';c.beginPath();c.arc(wx,wy,1.8,0,6.2832);c.fill();
   });
-}
-function draw(){
-  const v0=+rv0.value,a=+ra.value,T=+rt.value;
-  document.getElementById('lv0').textContent=v0+' m/s';
-  document.getElementById('la').textContent=(a>=0?'+':'')+a+' m/s²';
-  document.getElementById('lt').textContent=T+' s';
-  const ve=v0+a*T,disp=v0*T+.5*a*T*T,xAt=t=>v0*t+.5*a*t*t;
-  let tc=null,dist=Math.abs(disp);
-  if(a!==0&&-v0/a>0&&-v0/a<T){tc=-v0/a;dist=Math.abs(.5*v0*tc)+Math.abs(.5*ve*(T-tc))}
-  document.getElementById('sv1').textContent=ve.toFixed(1)+' m/s';
-  document.getElementById('sv2').textContent=(disp>=0?'+':'')+disp.toFixed(1)+' m';
-  document.getElementById('sv3').textContent=dist.toFixed(1)+' m';
-  document.getElementById('sv4').textContent=tc?tc.toFixed(1)+' s':'없음';
-  const m={ve:ve,disp:disp,xAt:xAt,xT:xAt(T),tc:tc,xVtx:tc!=null?xAt(tc):0};
-  const W=520,H=g1mode==='all'?660:440;
-  const c=ctx;
-  stageBegin(cv,c,W,H);
-  if(g1mode==='all'){
-    g1All(c,W,H,v0,a,T,m);
+  /* 차체 */
+  c.fillStyle='#9FE0CB';c.strokeStyle='#0D7A5F';c.lineWidth=2.5;
+  rr(c,x-31,74,62,28,9);c.fill();c.stroke();
+  /* 지붕(캐빈) */
+  c.fillStyle='#DDF4EA';c.strokeStyle='#0D7A5F';c.lineWidth=2.2;
+  c.beginPath();c.moveTo(x-15,75);c.lineTo(x-9,63);c.quadraticCurveTo(x-8,60,x-5,60);c.lineTo(x+5,60);c.quadraticCurveTo(x+8,60,x+9,63);c.lineTo(x+15,75);c.closePath();c.fill();c.stroke();
+  /* 창문 */
+  c.fillStyle='#BFE3F2';c.strokeStyle='rgba(29,100,136,.55)';c.lineWidth=1.2;
+  rr(c,x-8,64,6,9,2);c.fill();c.stroke();
+  rr(c,x+1,64,7,9,2);c.fill();c.stroke();
+  /* 앞 헤드라이트 */
+  c.fillStyle='#FFD75E';c.strokeStyle='#8C6200';c.lineWidth=1.2;
+  c.beginPath();c.arc(x+29,84,3.4,0,6.2832);c.fill();c.stroke();
+  /* 뒤 후미등 (브레이크 때 빨갛게) */
+  if(braking){
+    c.save();c.shadowColor='rgba(229,57,53,.9)';c.shadowBlur=14;
+    c.fillStyle='#E53935';rr(c,x-33,81,5,9,2);c.fill();c.restore();
   }else{
-    const B={l:56,t:40,w:W-56-24,h:H-40-54};
-    if(g1mode==='vt')g1PanelVt(c,B,v0,a,T,m,false);
-    else if(g1mode==='xt')g1PanelXt(c,B,v0,a,T,m,false);
-    else g1PanelAt(c,B,v0,a,T,m,false);
+    c.fillStyle='#D98B7E';rr(c,x-33,81,5,9,2);c.fill();
   }
-  const note=document.getElementById('g1_note');
-  const s=disp>=0?'+':'';
+  /* 작은 웃는 얼굴(귀엽게) */
+  c.strokeStyle='#0D7A5F';c.lineWidth=1.6;c.beginPath();c.arc(x+21,92,3.6,0.15*Math.PI,0.85*Math.PI);c.stroke();
+  c.fillStyle='rgba(240,140,120,.45)';c.beginPath();c.arc(x+12,92,2.4,0,6.2832);c.fill();
+}
+function g1DrawStage(c,W,mdl,cur){
+  const tr=g1track(mdl.sMax);
+  const roadTop=112,roadH=24,roadBot=roadTop+roadH;
+  /* 풍경: 가로등·나무 */
+  const half=tr.step/2;
+  for(let d=half,i=0;d<tr.max-1e-9;d+=half,i++){
+    const x=tr.map(d);
+    if(i%2===0)g1tree(c,x,roadTop);else g1lamp(c,x,roadTop);
+  }
+  /* 도로 */
+  c.fillStyle='#D6E9E0';c.fillRect(0,roadTop,W,roadH);
+  c.strokeStyle='rgba(20,48,38,.35)';c.lineWidth=1.5;
+  c.beginPath();c.moveTo(0,roadTop);c.lineTo(W,roadTop);c.moveTo(0,roadBot);c.lineTo(W,roadBot);c.stroke();
+  c.save();c.setLineDash([12,12]);c.strokeStyle='rgba(255,255,255,.92)';c.lineWidth=2.5;
+  c.beginPath();c.moveTo(0,roadTop+roadH/2);c.lineTo(W,roadTop+roadH/2);c.stroke();c.restore();
+  /* 출발선 체커 */
+  const sx=tr.map(0);
+  for(let r=0;r<4;r++)for(let k=0;k<2;k++){c.fillStyle=(r+k)%2?'#143026':'#FFFFFF';c.fillRect(sx-3+k*3,roadTop+r*(roadH/4),3,roadH/4);}
+  /* 거리 눈금 */
+  const ticks=g1ticks(0,tr.max,tr.step);
+  c.strokeStyle='rgba(20,48,38,.55)';c.lineWidth=1.5;
+  c.font='12.5px JetBrains Mono, Pretendard, sans-serif';c.textAlign='center';c.fillStyle=G1C.soft;
+  ticks.forEach(function(tv){
+    const x=tr.map(tv);
+    c.beginPath();c.moveTo(x,roadBot);c.lineTo(x,roadBot+5);c.stroke();
+    c.fillText(String(tv),x,roadBot+18);
+  });
+  c.textAlign='left';c.fillStyle=G1C.dim;c.font='12px Pretendard, sans-serif';
+  c.fillText('m',tr.map(tr.max)+13,roadBot+18);
+  /* 현재 수치 pill */
+  const aTxt=g1fmt0(cur.a);
+  const pills=[
+    ['t '+cur.t.toFixed(1)+' s',G1C.ink],
+    ['s '+cur.s.toFixed(1)+' m',G1C.s],
+    ['v '+cur.v.toFixed(1)+' m/s',G1C.v],
+    ['a '+aTxt+' m/s²',cur.a>0.05?G1C.s:(cur.a<-0.05?G1C.coral:G1C.a)]
+  ];
+  let fs=14.5,widths;
+  for(;;){
+    const f='bold '+fs+'px JetBrains Mono, Pretendard, sans-serif';
+    c.font=f;widths=pills.map(function(p){return c.measureText(p[0]).width+16;});
+    const tot=widths.reduce(function(s,w){return s+w;},0)+5*(pills.length-1);
+    if(tot<=W-24||fs<=10.5)break;
+    fs-=0.5;
+  }
+  let px=12;
+  pills.forEach(function(p,i){
+    g1pill(c,p[0],px,5,p[1],'bold '+fs+'px JetBrains Mono, Pretendard, sans-serif','left');
+    px+=widths[i]+5;
+  });
+  /* 상태 배지 */
+  const stn=g1stateName(mdl,cur);
+  c.font='bold 13px Pretendard, sans-serif';const bwd=c.measureText(stn.t).width+16;
+  const bx=W-12-bwd;
+  c.fillStyle='#FFFFFF';rr(c,bx,35,bwd,22,9);c.fill();
+  c.strokeStyle=stn.c;c.lineWidth=1.4;c.stroke();
+  c.fillStyle=stn.c;c.textAlign='left';c.textBaseline='middle';c.fillText(stn.t,bx+8,35+11.5);c.textBaseline='alphabetic';
+  /* 차 */
+  g1car(c,tr.map(cur.s),cur,mdl,tr);
+}
+function g1geom(){
+  const mini={plotL:44,plotW:424,plotH:92,labelDy:14,titleFs:12.5,hintFs:11.5,tickFs:11.5,big:false};
+  if(G1.mode==='all'){
+    const panels=[0,1,2].map(function(i){
+      const top=G1STAGE+i*142;
+      return Object.assign({},mini,{top:top,plotT:top+18,titleY:top+13});
+    });
+    return {W:G1W,H:G1STAGE+3*142,panels:panels};
+  }
+  return {W:G1W,H:G1STAGE+300,panels:[{top:G1STAGE,plotL:48,plotT:G1STAGE+28,plotW:418,plotH:230,labelDy:22,titleY:G1STAGE+19,titleFs:15.5,hintFs:13,tickFs:13.5,big:true}]};
+}
+function g1DrawPanel(c,P,kind,mdl,cur,T){
+  const R=g1rangeFor(kind,mdl),mini=!P.big;
+  const M={x:function(t){return P.plotL+(t/T)*P.plotW;},y:function(v){return P.plotT+(R.max-v)/(R.max-R.min)*P.plotH;}};
+  M.y0=M.y(0);
+  const col=kind==='st'?G1C.s:(kind==='vt'?G1C.v:G1C.a);
+  const bottom=P.plotT+P.plotH;
+  const title=kind==='st'?'s–t · 위치 s (m)':(kind==='vt'?'v–t · 속도 v (m/s)':'a–t · 가속도 a (m/s²)');
+  let hint,htxt;
+  if(kind==='st'){hint='기울기 = 속도 v';htxt='기울기 = v = '+cur.v.toFixed(1)+' m/s';}
+  else if(kind==='vt'){hint='넓이 = s · 기울기 = a';htxt='기울기 = a = '+g1fmt0(cur.a)+' m/s²';}
+  else {hint='넓이 = Δv';htxt='넓이 = Δv = '+g1fmt(cur.v-mdl.segs[0].v0,1)+' m/s';}
+  /* 제목 */
+  c.textBaseline='alphabetic';c.textAlign='left';
+  c.fillStyle=col;c.font='bold '+P.titleFs+'px Pretendard, sans-serif';
+  c.fillText(title,8,P.titleY);
+  c.fillStyle=G1C.dim;c.font=(P.big?'bold ':'')+P.hintFs+'px Pretendard, sans-serif';c.textAlign='right';
+  c.fillText(P.big?htxt:hint,P.plotL+P.plotW,P.titleY);
+  /* 눈금 */
+  const ts=g1timeStep(T),tTicks=g1ticks(0,T,ts),yTicks=g1ticks(R.min,R.max,R.step);
+  c.lineWidth=1;c.strokeStyle=G1C.grid;
+  tTicks.forEach(function(tv){const x=M.x(tv);c.beginPath();c.moveTo(x,P.plotT);c.lineTo(x,bottom);c.stroke();});
+  yTicks.forEach(function(vv){const y=M.y(vv);c.beginPath();c.moveTo(P.plotL,y);c.lineTo(P.plotL+P.plotW,y);c.stroke();});
+  c.strokeStyle=G1C.axis;c.lineWidth=1.4;
+  c.beginPath();c.moveTo(P.plotL,P.plotT);c.lineTo(P.plotL,bottom);c.lineTo(P.plotL+P.plotW,bottom);c.stroke();
+  if(R.min<0&&R.max>0){c.lineWidth=2;c.beginPath();c.moveTo(P.plotL,M.y0);c.lineTo(P.plotL+P.plotW,M.y0);c.stroke();}
+  /* 눈금 수치 */
+  c.fillStyle=G1C.soft;c.font=P.tickFs+'px JetBrains Mono, Pretendard, sans-serif';
+  c.textAlign='center';c.strokeStyle=G1C.axis;c.lineWidth=1.2;
+  tTicks.forEach(function(tv){
+    const x=M.x(tv);
+    c.beginPath();c.moveTo(x,bottom);c.lineTo(x,bottom+4);c.stroke();
+    c.fillText(String(tv),x,bottom+P.labelDy);
+  });
+  c.textAlign='right';c.textBaseline='middle';
+  yTicks.forEach(function(vv){
+    const y=M.y(vv);
+    c.beginPath();c.moveTo(P.plotL-4,y);c.lineTo(P.plotL,y);c.stroke();
+    c.fillText(g1num(vv),P.plotL-6,y+0.5);
+  });
+  c.textBaseline='alphabetic';
+  /* 데이터 */
+  if(kind==='at'){
+    mdl.segs.forEach(function(sg){
+      if(cur.t<=sg.t0)return;
+      const tEnd=Math.min(sg.t1,cur.t);
+      const x0=M.x(sg.t0),x1=M.x(tEnd),y=M.y(sg.a);
+      c.fillStyle=sg.a>=0?G1C.aPos:G1C.aNeg;
+      c.fillRect(x0,Math.min(y,M.y0),x1-x0,Math.abs(y-M.y0));
+    });
+    c.strokeStyle=col;c.lineWidth=mini?2.6:3.6;c.lineJoin='round';c.lineCap='round';
+    c.beginPath();let started=false,prev=null;
+    mdl.segs.forEach(function(sg){
+      if(cur.t<=sg.t0)return;
+      const tEnd=Math.min(sg.t1,cur.t);
+      const x0=M.x(sg.t0),x1=M.x(tEnd),y=M.y(sg.a);
+      if(!started){c.moveTo(x0,y);started=true;}
+      else if(prev!==sg.a){c.lineTo(x0,M.y(prev));c.lineTo(x0,y);}
+      c.lineTo(x1,y);prev=sg.a;
+    });
+    if(started)c.stroke();
+  }else{
+    if(kind==='vt'&&cur.t>0){
+      const N=Math.max(2,Math.ceil(cur.t/T*160));
+      c.beginPath();c.moveTo(M.x(0),M.y0);
+      for(let i=0;i<=N;i++){const tt=cur.t*i/N;c.lineTo(M.x(tt),M.y(g1at(mdl,tt).v));}
+      c.lineTo(M.x(cur.t),M.y0);c.closePath();
+      c.fillStyle=G1C.vSoft;c.fill();
+    }
+    const N=Math.max(2,Math.ceil(cur.t/T*200));
+    c.strokeStyle=col;c.lineWidth=mini?2.6:3.6;c.lineJoin='round';c.lineCap='round';
+    c.beginPath();
+    for(let i=0;i<=N;i++){
+      const tt=cur.t*i/N,st=g1at(mdl,tt);
+      const x=M.x(tt),y=M.y(kind==='st'?st.s:st.v);
+      if(i===0)c.moveTo(x,y);else c.lineTo(x,y);
+    }
+    c.stroke();
+  }
+  /* v–t 넓이 = 이동거리 안내 */
+  if(kind==='vt'&&cur.t>0){
+    c.font='bold '+(mini?11:14)+'px JetBrains Mono, Pretendard, sans-serif';
+    c.textAlign='left';c.fillStyle=G1C.v;
+    c.fillText((P.big?'v–t 아래 넓이 = ':'넓이 = ')+'s = '+cur.s.toFixed(1)+' m',P.plotL+6,P.plotT+(mini?13:17));
+  }
+  /* 현재 점 · 점선 보조선 */
+  const ct=cur.t,cx=M.x(ct);
+  const yv=kind==='st'?cur.s:(kind==='vt'?cur.v:cur.a),cy=M.y(yv);
+  c.save();c.setLineDash([5,5]);c.strokeStyle=G1C.coral;c.lineWidth=1.4;
+  c.beginPath();c.moveTo(cx,P.plotT);c.lineTo(cx,bottom);c.stroke();c.restore();
+  c.save();c.setLineDash([3,5]);c.strokeStyle=col;c.lineWidth=1.3;
+  c.beginPath();c.moveTo(P.plotL,cy);c.lineTo(cx,cy);c.stroke();c.restore();
+  /* 큰 보기: 접선(기울기) · 기울기 삼각형 · 현재값 */
+  if(P.big){
+    if(kind==='st'&&cur.v>0.05){
+      const sx=P.plotW/T,sy=cur.v*P.plotH/(R.max-R.min),diry=-sy/sx;
+      let dxl=P.plotW*0.16,dxr=P.plotW*0.16;
+      if(diry<0){dxl=Math.min(dxl,(bottom-cy)/(-diry));dxr=Math.min(dxr,(cy-P.plotT)/(-diry));}
+      else{dxl=Math.min(dxl,(cy-P.plotT)/diry);dxr=Math.min(dxr,(bottom-cy)/diry);}
+      dxl=Math.min(dxl,cx-P.plotL);dxr=Math.min(dxr,P.plotL+P.plotW-cx);
+      if(dxl+dxr>16){
+        c.save();c.setLineDash([6,5]);c.strokeStyle=G1C.s;c.lineWidth=2;c.globalAlpha=0.85;
+        c.beginPath();c.moveTo(cx-dxl,cy-diry*dxl);c.lineTo(cx+dxr,cy+diry*dxr);c.stroke();c.restore();
+      }
+    }
+    if(kind==='vt'&&Math.abs(cur.a)>0.05){
+      const dxs=Math.min(0.8,T*0.12),px2=dxs*P.plotW/T,py2=cur.a*dxs*P.plotH/(R.max-R.min);
+      const ex=cx+px2,ey=cy-py2;
+      if(px2>10&&ex<=P.plotL+P.plotW-2&&ey>=P.plotT+2&&ey<=bottom-2){
+        c.save();c.setLineDash([4,4]);c.strokeStyle=G1C.a;c.lineWidth=1.8;
+        c.beginPath();c.moveTo(cx,cy);c.lineTo(ex,cy);c.lineTo(ex,ey);c.stroke();c.restore();
+        c.fillStyle=G1C.a;c.font='bold 12.5px JetBrains Mono, Pretendard, sans-serif';c.textAlign='left';c.textBaseline='middle';
+        c.fillText('a',ex+4,(cy+ey)/2);c.textBaseline='alphabetic';
+      }
+    }
+    const vt=kind==='st'?('s = '+cur.s.toFixed(1)+' m'):(kind==='vt'?('v = '+cur.v.toFixed(1)+' m/s'):('a = '+g1fmt0(cur.a)+' m/s²'));
+    c.font='bold 14.5px JetBrains Mono, Pretendard, sans-serif';
+    const tw=c.measureText(vt).width;
+    let lx2=cx+10,ly2=cy-10;c.textAlign='left';
+    if(cx+tw+22>P.plotL+P.plotW){lx2=cx-10;c.textAlign='right';}
+    if(ly2<P.plotT+16)ly2=cy+22;
+    if(ly2>bottom-4)ly2=cy-10;
+    c.fillStyle=col;c.fillText(vt,lx2,ly2);
+  }
+  /* 마커 */
+  c.fillStyle=G1C.coral;c.beginPath();c.arc(cx,cy,mini?4.6:6,0,6.2832);c.fill();
+  c.strokeStyle='#FFFFFF';c.lineWidth=2;c.beginPath();c.arc(cx,cy,mini?4.6:6,0,6.2832);c.stroke();
+}
+function g1Dom(mdl,cur){
+  document.getElementById('g1_st').textContent=cur.t.toFixed(1)+' s';
+  document.getElementById('g1_ss').textContent=cur.s.toFixed(1)+' m';
+  document.getElementById('g1_sv').textContent=cur.v.toFixed(1)+' m/s';
+  document.getElementById('g1_sa').textContent=g1fmt0(cur.a)+' m/s²';
+  document.getElementById('g1_lt').textContent=cur.t.toFixed(1)+' s';
+  g1El.scrub.value=String(Math.round(cur.t/mdl.T*1000));
+  document.getElementById('g1_lv0').textContent=G1.v0+' m/s';
+  document.getElementById('g1_la').textContent=(G1.a>0?'+':'')+G1.a+' m/s²';
+  document.getElementById('g1_lV').textContent=G1.V+' m/s';
+  document.getElementById('g1_lam').textContent=G1.am+' m/s²';
   let html='';
-  if(g1mode==='vt'){
-    html='<b>기울기 = 가속도 a</b> = '+g1fmt(a,1)+' m/s² · <b>넓이 = 변위 Δx</b> = '+s+disp.toFixed(1)+' m'+(tc?' · 방향 전환 t = '+tc.toFixed(1)+' s (v = 0)':'');
-  }else if(g1mode==='xt'){
-    html='<b>기울기 = 순간 속도 v</b> · <b>꼭짓점 = 방향 전환</b> · x(T) = '+s+disp.toFixed(1)+' m · v(T) = '+g1fmt(ve,1)+' m/s'+(tc?' · 꼭짓점 ('+tc.toFixed(1)+' s, '+g1fmt(m.xVtx,1)+' m)':'');
-  }else if(g1mode==='at'){
-    html='<b>넓이 = 속도 변화량 Δv = v − v₀</b> = a × T = '+g1fmt(a,1)+' × '+T+' = '+g1fmt(a*T,1)+' m/s';
-  }else{
-    html='<b>x-t · v-t · a-t 같은 시간축</b> · x(T) = '+s+disp.toFixed(1)+' m · v(T) = '+g1fmt(ve,1)+' m/s · Δv = '+g1fmt(a*T,1)+' m/s'+(tc?' · 방향 전환 t = '+tc.toFixed(1)+' s':'')+' · <span style="color:var(--amber)">노란 점선 = t = T</span>'+(tc?' · <span style="color:var(--warn)">주황 점선 = t = tc</span>':'');
+  if(mdl.three){
+    let ph;
+    if(cur.t<mdl.t1)ph='1구간 가속 (0~'+mdl.t1.toFixed(1)+' s) · a = +'+G1.am.toFixed(1)+' m/s²';
+    else if(cur.t<mdl.t2End)ph='2구간 등속 ('+mdl.t1.toFixed(1)+'~'+mdl.t2End.toFixed(1)+' s) · a = 0 · v = '+G1.V+' m/s';
+    else if(cur.t<mdl.tEnd)ph='3구간 감속 ('+mdl.t2End.toFixed(1)+'~'+mdl.tEnd.toFixed(1)+' s) · a = −'+G1.am.toFixed(1)+' m/s²';
+    else ph='정지 ('+mdl.tEnd.toFixed(1)+'~'+mdl.T.toFixed(1)+' s) · 3구간이 끝나 멈췄어요 (v = 0, a = 0)';
+    html+='<b>'+ph+'</b> · ';
   }
-  note.innerHTML=html;
+  if(!mdl.three&&G1.v0<=0&&G1.a<0)html+='<span style="color:var(--warn)">v₀=0이고 a&lt;0이면 자동차가 출발하지 못하고 정지해 있어요.</span> ';
+  html+='<b>v–t 아래 넓이 = 이동거리 s = '+cur.s.toFixed(1)+' m</b> · <b>s–t 기울기 = 속도 v = '+cur.v.toFixed(1)+' m/s</b> · <b>v–t 기울기 = 가속도 a = '+g1fmt0(cur.a)+' m/s²</b>';
+  if(mdl.stopT!=null&&mdl.stopT<=mdl.T)html+=' · <span style="color:var(--warn)">t = '+mdl.stopT.toFixed(1)+' s에 v=0이 되어 멈추고, 그 뒤로는 뒤로 가지 않아요</span>';
+  html+=' · <span style="color:var(--dim)">그래프를 좌우로 드래그해도 시간을 옮길 수 있어요</span>';
+  document.getElementById('g1_note').innerHTML=html;
 }
-document.querySelectorAll('#g1_mbar .lchip').forEach(b=>b.onclick=()=>{
-  g1mode=b.dataset.g;
-  document.querySelectorAll('#g1_mbar .lchip').forEach(x=>x.classList.toggle('active',x===b));
-  draw();
+function g1Draw(){
+  const mdl=g1model();
+  if(G1.t<0)G1.t=0;if(G1.t>mdl.T)G1.t=mdl.T;
+  const cur=g1at(mdl,G1.t);
+  const geo=g1geom(),W=geo.W,H=geo.H,c=ctx;
+  stageBegin(cv,c,W,H);
+  g1DrawStage(c,W,mdl,cur);
+  const kinds=G1.mode==='all'?['st','vt','at']:[G1.mode];
+  geo.panels.forEach(function(P,i){
+    if(G1.mode==='all'&&i>0){
+      c.save();c.setLineDash([2,4]);c.strokeStyle='rgba(20,48,38,.18)';c.lineWidth=1;
+      c.beginPath();c.moveTo(10,P.top-4);c.lineTo(W-10,P.top-4);c.stroke();c.restore();
+    }
+    g1DrawPanel(c,P,kinds[i],mdl,cur,mdl.T);
+  });
+  g1Dom(mdl,cur);
+}
+function draw(){g1Draw();}
+
+/* --- 재생 컨트롤 --- */
+function g1Stop(){G1.playing=false;if(G1.raf){cancelAnimationFrame(G1.raf);G1.raf=null;}}
+function g1Pause(){g1Stop();g1Draw();}
+function g1Reset(){g1Stop();G1.t=0;G1.done=false;G1.last=0;g1Draw();}
+function g1Play(){
+  const mdl=g1model();
+  if(G1.done||G1.t>=mdl.T-1e-6){G1.t=0;G1.done=false;}
+  G1.playing=true;G1.last=0;
+  if(G1.raf)cancelAnimationFrame(G1.raf);
+  G1.raf=requestAnimationFrame(g1Tick);
+}
+function g1Tick(ts){
+  if(!G1.playing){G1.raf=null;return;}
+  if(!G1.last)G1.last=ts;
+  let dt=(ts-G1.last)/1000;G1.last=ts;
+  if(dt<0)dt=0;if(dt>0.1)dt=0.1;
+  const mdl=g1model();
+  let nt=G1.t+dt*(G1.slow?0.5:1);
+  if(nt>=mdl.T){nt=mdl.T;G1.playing=false;G1.done=true;}
+  G1.t=nt;g1Draw();
+  if(G1.playing)G1.raf=requestAnimationFrame(g1Tick);else G1.raf=null;
+}
+g1El.play.onclick=g1Play;
+g1El.pause.onclick=g1Pause;
+g1El.reset.onclick=g1Reset;
+g1El.slow.onclick=function(){
+  G1.slow=!G1.slow;this.classList.toggle('speedon',G1.slow);this.setAttribute('aria-pressed',G1.slow?'true':'false');
+};
+
+/* --- 프리셋·슬라이더 --- */
+function g1SetPreset(name){
+  const p=G1P[name];
+  G1.preset=name;G1.three=!!p.three;
+  if(p.three){G1.V=p.V;G1.am=p.am;g1El.rV.value=String(p.V);g1El.ram.value=String(p.am);}
+  else{G1.v0=p.v0;G1.a=p.a;g1El.rv0.value=String(p.v0);g1El.ra.value=String(p.a);}
+  document.getElementById('g1_sp').style.display=p.three?'none':'';
+  document.getElementById('g1_tp').style.display=p.three?'':'none';
+  document.querySelectorAll('#g1_pbar .lchip').forEach(function(b){b.classList.toggle('active',b.dataset.p===name);});
+  g1Stop();G1.t=0;G1.done=false;G1.last=0;g1Draw();
+}
+function g1Custom(){
+  G1.preset=null;
+  document.querySelectorAll('#g1_pbar .lchip').forEach(function(b){b.classList.remove('active');});
+  g1Stop();G1.t=0;G1.done=false;G1.last=0;g1Draw();
+}
+document.querySelectorAll('#g1_pbar .lchip').forEach(function(b){b.onclick=function(){g1SetPreset(b.dataset.p);};});
+g1El.rv0.oninput=function(){G1.v0=+this.value;g1Custom();};
+g1El.ra.oninput=function(){G1.a=+this.value;g1Custom();};
+g1El.rV.oninput=function(){G1.V=+this.value;g1Custom();};
+g1El.ram.oninput=function(){G1.am=+this.value;g1Custom();};
+
+/* --- 그래프 보기 전환 · 시간 스크러버 · 그래프 드래그 --- */
+document.querySelectorAll('#g1_mbar .lchip').forEach(function(b){
+  b.onclick=function(){
+    G1.mode=b.dataset.g;
+    document.querySelectorAll('#g1_mbar .lchip').forEach(function(x){x.classList.toggle('active',x===b);});
+    g1Draw();
+  };
 });
-[rv0,ra,rt].forEach(e=>e.oninput=draw);
+g1El.scrub.oninput=function(){
+  const mdl=g1model();
+  G1.t=Math.max(0,Math.min(1,+this.value/1000))*mdl.T;
+  G1.done=G1.t>=mdl.T-1e-9;
+  g1Draw();
+};
+function g1Evt(e){
+  const r=cv.getBoundingClientRect();
+  return {x:(e.clientX-r.left)/r.width*G1W,y:(e.clientY-r.top)/r.height*(G1.mode==='all'?586:460)};
+}
+function g1SeekX(lx){
+  const mdl=g1model();
+  const l=G1.mode==='all'?44:48,rr2=G1.mode==='all'?468:466;
+  let u=(lx-l)/(rr2-l);u=Math.max(0,Math.min(1,u));
+  G1.t=u*mdl.T;G1.done=G1.t>=mdl.T-1e-9;g1Draw();
+}
+cv.addEventListener('pointerdown',function(e){
+  const p=g1Evt(e);
+  if(p.y<G1STAGE)return;
+  G1.drag=true;g1Stop();G1.last=0;
+  try{cv.setPointerCapture(e.pointerId);}catch(_){}
+  g1SeekX(p.x);
+  if(e.cancelable)e.preventDefault();
+});
+cv.addEventListener('pointermove',function(e){
+  if(!G1.drag)return;
+  const p=g1Evt(e);g1SeekX(p.x);
+  if(e.cancelable)e.preventDefault();
+});
+function g1EndDrag(e){
+  if(!G1.drag)return;
+  G1.drag=false;
+  try{cv.releasePointerCapture(e.pointerId);}catch(_){}
+}
+cv.addEventListener('pointerup',g1EndDrag);
+cv.addEventListener('pointercancel',g1EndDrag);
+
 
 /* ===== 실험실 2단원: 고정 도르래 A·B (움직이는 아트우드 기계) ===== */
 const atwCv=document.getElementById('cv_atw'),atwCtx=atwCv.getContext('2d');
@@ -3617,6 +3977,7 @@ document.querySelectorAll('#lfbar .uchip').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('#lfbar .uchip').forEach(x=>x.classList.toggle('active',x===b));
   document.querySelectorAll('#t-lab .labp').forEach(p=>p.classList.toggle('active',p.dataset.lab===curLab));
   if(curLab!=='2'&&typeof atwStop==='function')atwStop();
+  if(curLab!=='1'&&typeof g1Stop==='function')g1Stop();
   if(curLab!=='3'&&typeof l3Stop==='function')l3Stop();
   if(curLab!=='5')l5StopLoop();
   labRefresh();
