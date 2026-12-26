@@ -319,7 +319,7 @@ nav .tab:nth-child(4n+4):not(.active){border-color:var(--pastel-coral)}
 #t-lab .labp[data-lab="12"] .panel{border:2px solid var(--pastel-lav)}
 /* 공식카드 수식: '·' 자리에서만 줄바꿈되도록 정리 */
 .formula{word-break:keep-all}
-.formula .fseg{white-space:nowrap}
+.formula .fseg{display:inline-block}
 .formula .fdot{white-space:nowrap;padding:0 1px}
 #cs6{border:2px solid var(--pastel-mint)}
 #cs7{border:2px solid var(--pastel-sky)}
@@ -480,7 +480,7 @@ nav .tab:nth-child(4n+4):not(.active){border-color:var(--pastel-coral)}
     </div>
     <div class="labp" data-lab="4">
       <div class="panel">
-        <div class="labtitle">F = ma · 무게 · 탄성력 실험실</div>
+        <div class="labtitle">F = ma · 무게 · 탄성력 · 도르래 A·B 실험실</div>
         <div class="sub">질량과 알짜힘을 바꿔 가속도·속도 화살표를 확인하고, 무게(지구·달)와 탄성력(훅의 법칙)까지 비교해 보세요. (g = 10 m/s²)</div>
         <div class="cbox" id="f_cbox"><canvas id="fv" width="760" height="360"></canvas></div>
         <div class="stats" id="f_stats">
@@ -986,6 +986,198 @@ nav .tab:nth-child(4n+4):not(.active){border-color:var(--pastel-coral)}
           <label class="csi"><input type="checkbox" data-k="p_cs_23"><span>평균 원자량은 동위 원소 존재비의 가중 평균 (Cl 35×0.75 + 37×0.25 = 35.5)</span></label>
           <label class="csi"><input type="checkbox" data-k="p_cs_24"><span>1몰 = 6.02×10²³개 · 몰 수 = 질량 ÷ 몰질량 · 0°C, 1기압 기체 1몰 = 22.4 L (종류 무관)</span></label>
           <label class="csi"><input type="checkbox" data-k="p_cs_25"><span>질량 보존(원자 종류·수 불변) · 일정 성분비(화합물만) · 기체 반응의 법칙은 아보가드로의 분자설·법칙으로 설명</span></label>
+        </div>
+      </div>
+      <div class="panel cs" id="cs6" data-unit="6단원">
+        <div class="csHead"><div class="csTitle">6단원 · 화학 반응식과 열의 출입</div><span class="csCnt">0/5</span></div>
+        <ul class="csList">
+          <li><b>물리 변화</b> 성질 그대로 · 모양·상태만 (물이 끓는다) &nbsp;→&nbsp; <b>화학 변화</b> 새로운 물질 (철이 녹슨다) — 둘 다 원자 종류·수·질량 불변</li>
+          <li><b>화학 반응식</b> 반응물(왼쪽) → 생성물(오른쪽) · 원자 수가 같도록 계수 맞추기 · 가장 간단한 정수비 (계수 1 생략)</li>
+          <li><b>상태 표시</b> 고체 (s) · 액체 (l) · 기체 (g) · 수용액 (aq) · 기체 발생 ↑ · 앙금 ↓</li>
+          <li><b>계수비 = 몰수비 = 분자 수 비 = 기체 부피비</b> (같은 온도·압력) · <b>질량비 = 계수비 × 화학식량비</b> — 2H₂ + O₂ → 2H₂O: 계수비 2 : 1 : 2, 질량비 1 : 8 : 9</li>
+          <li><b>발열</b> 반응물 E > 생성물 E (주위 온도 ↑ — 연소·중화·금속 산화·산화 칼슘 용해) · <b>흡열</b> 반응물 E < 생성물 E (온도 ↓ — 탄산수소 나트륨 열분해·질산 암모늄 용해·광합성)</li>
+        </ul>
+        <table class="cstable">
+          <thead><tr><th>변화 · 반응</th><th>구분</th><th>원자</th></tr></thead>
+          <tbody>
+            <tr><td>물이 끓는다</td><td>물리 변화</td><td>불변</td></tr>
+            <tr><td>철이 녹슨다</td><td>화학 변화</td><td>불변</td></tr>
+            <tr><td>메테인 연소</td><td>화학 변화 · <span class="hl">발열</span></td><td>불변</td></tr>
+            <tr><td>탄산수소 나트륨 열분해</td><td>화학 변화 · <span class="hl">흡열</span></td><td>불변</td></tr>
+          </tbody>
+        </table>
+        <div class="csSub">시험 전 체크리스트</div>
+        <div class="csCheck">
+          <label class="csi"><input type="checkbox" data-k="p_cs_26"><span>물리 변화·화학 변화 모두 원자의 종류와 수, 질량은 변하지 않는다</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_27"><span>화학 반응식은 원자 수가 같도록 계수를 맞추고 가장 간단한 정수비로 쓴다</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_28"><span>고체 (s)·액체 (l)·기체 (g)·수용액 (aq), 기체 발생 ↑, 앙금 ↓</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_29"><span>계수비 = 몰수비 = 분자 수 비 = 기체 부피비 (같은 온도·압력)</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_30"><span>반응물 E > 생성물 E → 발열(주위 온도 ↑), 반응물 E < 생성물 E → 흡열(주위 온도 ↓)</span></label>
+        </div>
+      </div>
+
+      <div class="panel cs" id="cs7" data-unit="7단원">
+        <div class="csHead"><div class="csTitle">7단원 · 일과 에너지</div><span class="csCnt">0/5</span></div>
+        <ul class="csList">
+          <li><b>일</b> <span class="csF">W = F·s [J]</span> (1 J = 1 N·m) · 힘과 변위가 수직(90°)이면 일은 0</li>
+          <li><b>일률</b> <span class="csF">P = W ÷ t [W]</span> · 1 W = 1 J/s = 1 N·m/s · 일정한 힘·속력이면 P = Fv</li>
+          <li><b>운동 에너지</b> <span class="csF">E_k = ½mv² [J]</span> — 속력의 제곱에 비례 (2배면 4배) · W = ΔE_k</li>
+          <li><b>중력 위치 에너지</b> <span class="csF">E_p = mgh [J]</span> — 기준면 위 (+), 아래 (−) · g = 10 m/s²</li>
+          <li><b>역학적 E = 운동E(K) + 위치E(U) = ½mv² + mgh</b> — 마찰·공기 저항이 없으면 보존 · 마찰이 있으면 mgh = ½mv² + Q (에너지 보존)</li>
+        </ul>
+        <table class="cstable">
+          <thead><tr><th>에너지</th><th>공식</th><th>단위</th></tr></thead>
+          <tbody>
+            <tr><td>일</td><td>W = F·s</td><td>J (N·m)</td></tr>
+            <tr><td>일률</td><td>P = W ÷ t</td><td>W (J/s)</td></tr>
+            <tr><td>운동 에너지</td><td>E_k = ½mv²</td><td>J</td></tr>
+            <tr><td>중력 위치 에너지</td><td>E_p = mgh</td><td>J</td></tr>
+            <tr><td>역학적 에너지</td><td>E = K + U</td><td>J</td></tr>
+          </tbody>
+        </table>
+        <div class="csSub">시험 전 체크리스트</div>
+        <div class="csCheck">
+          <label class="csi"><input type="checkbox" data-k="p_cs_26"><span>일 W = F·s, 힘과 이동 방향이 수직이면 일은 0</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_27"><span>일률 P = W ÷ t, 1 W = 1 J/s (일정한 힘·속력이면 P = Fv)</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_28"><span>운동에너지 E_k = ½mv² — 속력 2배면 4배</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_29"><span>중력 위치에너지 E_p = mgh (기준면 위 +, 아래 −)</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_30"><span>역학적 E = K + U — 마찰 없으면 보존, 마찰 있으면 열E로 전환 (전체 에너지 보존)</span></label>
+        </div>
+      </div>
+
+      <div class="panel cs" id="cs8" data-unit="8단원">
+        <div class="csHead"><div class="csTitle">8단원 · 운동량과 충격량</div><span class="csCnt">0/5</span></div>
+        <ul class="csList">
+          <li><b>운동량</b> <span class="csF">p = mv [kg·m/s]</span> — 크기와 방향(속도 방향)을 가진 벡터</li>
+          <li><b>운동량 보존</b> 외력이 없으면 충돌·융합·분열에서 총 운동량 일정 — m₁v₁ + m₂v₂ = m₁v₁′ + m₂v₂′</li>
+          <li><b>충격량</b> <span class="csF">I = FΔt [N·s]</span> — 힘–시간 그래프 아랫부분 넓이</li>
+          <li><b>충격량 = 운동량 변화량</b> I = FΔt = Δp = mv′ − mv · 평균 힘 F = I ÷ Δt</li>
+          <li><b>충돌 시간과 충격력</b> 충격량이 같을 때 Δt가 길수록 F가 작음 (에어백·방석·손을 뒤로 빼며 받기)</li>
+        </ul>
+        <table class="cstable">
+          <thead><tr><th>양</th><th>공식</th><th>단위</th></tr></thead>
+          <tbody>
+            <tr><td>운동량</td><td>p = mv</td><td>kg·m/s</td></tr>
+            <tr><td>충격량</td><td>I = FΔt</td><td>N·s</td></tr>
+            <tr><td>운동량 변화량</td><td>Δp = mv′ − mv</td><td>kg·m/s</td></tr>
+            <tr><td>평균 충격력</td><td>F = I ÷ Δt</td><td>N</td></tr>
+          </tbody>
+        </table>
+        <div class="csSub">시험 전 체크리스트</div>
+        <div class="csCheck">
+          <label class="csi"><input type="checkbox" data-k="p_cs_26"><span>운동량 p = mv — 방향은 속도의 방향과 같다</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_27"><span>외력이 없으면 충돌 전후 전체 운동량은 보존된다</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_28"><span>충격량 I = FΔt — F–t 그래프 아랫부분 넓이</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_29"><span>충격량은 운동량 그 자체가 아니라 운동량의 변화량 (I = Δp)</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_30"><span>충격량이 같을 때 충돌 시간 Δt가 길수록 충격력 F가 작아진다 (에어백)</span></label>
+        </div>
+      </div>
+
+      <div class="panel cs" id="cs9" data-unit="9단원">
+        <div class="csHead"><div class="csTitle">9단원 · 산과 염기의 반응</div><span class="csCnt">0/5</span></div>
+        <ul class="csList">
+          <li><b>산</b> 수용액에서 H⁺을 내놓음 (신맛 · 푸른 리트머스 → 붉게 · Mg → H₂ · CaCO₃ → CO₂)</li>
+          <li><b>염기</b> 수용액에서 OH⁻을 내놓음 (쓴맛·미끈 · 붉은 리트머스 → 푸르게) — 암모니아(NH₃)도 염기</li>
+          <li><b>지시약</b> BTB 산 노·중 초·염 파 / 페놀프탈레인은 염기성만 붉음 / 메틸오렌지 산 빨·중·염 노</li>
+          <li><b>강산</b> HCl·H₂SO₄·HNO₃ / <b>약산</b> 탄산·아세트산·인산 / <b>강염기</b> NaOH·KOH·Ca(OH)₂ / <b>약염기</b> 암모니아</li>
+          <li><b>중화</b> H⁺ + OH⁻ → H₂O (물 + 염 + 중화열) · <b>중화점</b> H⁺ 몰수 = OH⁻ 몰수 (몰수 × 가수)</li>
+        </ul>
+        <table class="cstable">
+          <thead><tr><th>용액</th><th>BTB</th><th>페놀프탈레인</th></tr></thead>
+          <tbody>
+            <tr><td>산성</td><td><span class="hl">노란색</span></td><td>무색</td></tr>
+            <tr><td>중성</td><td>초록색</td><td>무색</td></tr>
+            <tr><td>염기성</td><td>파란색</td><td><span class="hl">붉은색</span></td></tr>
+          </tbody>
+        </table>
+        <div class="csSub">시험 전 체크리스트</div>
+        <div class="csCheck">
+          <label class="csi"><input type="checkbox" data-k="p_cs_26"><span>산은 H⁺, 염기는 OH⁻를 내놓는 물질 (암모니아도 염기)</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_27"><span>BTB: 산 노란색 · 중성 초록색 · 염기성 파란색</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_28"><span>페놀프탈레인은 염기성에서만 붉은색</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_29"><span>중화 반응: H⁺ + OH⁻ → H₂O, 열(중화열)을 방출한다</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_30"><span>중화점: H⁺ 몰수 = OH⁻ 몰수 = 몰수 × 가수 (H₂SO₄는 2가 산)</span></label>
+        </div>
+      </div>
+
+      <div class="panel cs" id="cs10" data-unit="10단원">
+        <div class="csHead"><div class="csTitle">10단원 · 산화 환원 반응</div><span class="csCnt">0/5</span></div>
+        <ul class="csList">
+          <li><b>산화</b> 산소 얻음 · 전자 잃음 · 산화수 ↑ / <b>환원</b> 산소 잃음 · 전자 얻음 · 산화수 ↓ — 항상 동시에</li>
+          <li><b>산화수</b> 홑원소 = 0 · 화합물에서 원자들의 산화수 합 = 0 (H +1 · O −2)</li>
+          <li><b>전기 음성도</b> F = 4.0 기준, 오른쪽·위로 갈수록 큼 → 큰 원자가 (−) 산화수</li>
+          <li><b>금속의 반응성</b> K > Ca > Na > Mg > Al > Zn > Fe > Ni > Sn > Pb > (H) > Cu > Hg > Ag > Pt > Au</li>
+          <li><b>석출</b> 반응성이 큰 금속 + 작은 금속 이온 → 석출 (Zn + Cu²⁺ → Zn²⁺ + Cu) · 전자 보존 a × (녹은 A 몰수) = b × (석출 B 몰수)</li>
+        </ul>
+        <table class="cstable">
+          <thead><tr><th>반응</th><th>산화되는 것</th><th>환원되는 것</th></tr></thead>
+          <tbody>
+            <tr><td>Zn + Cu²⁺ → Zn²⁺ + Cu</td><td><span class="hl">Zn</span></td><td>Cu²⁺</td></tr>
+            <tr><td>Zn + 2H⁺ → Zn²⁺ + H₂</td><td><span class="hl">Zn</span></td><td>H⁺</td></tr>
+            <tr><td>Cu + 2Ag⁺ → Cu²⁺ + 2Ag</td><td><span class="hl">Cu</span></td><td>Ag⁺</td></tr>
+          </tbody>
+        </table>
+        <div class="csSub">시험 전 체크리스트</div>
+        <div class="csCheck">
+          <label class="csi"><input type="checkbox" data-k="p_cs_26"><span>산화와 환원은 항상 동시에 일어난다</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_27"><span>홑원소 물질의 산화수는 0, 화합물에서 산화수 합은 0</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_28"><span>금속 반응성: K > Ca > Na > Mg > Al > Zn > Fe > (H) > Cu > Ag > Au</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_29"><span>반응성이 큰 금속은 산과 반응해 H₂를 발생시킨다 (Cu는 반응 X)</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_30"><span>전자 보존: Zn + Cu²⁺ → Zn²⁺ + Cu (1 : 1로 반응)</span></label>
+        </div>
+      </div>
+
+      <div class="panel cs" id="cs11" data-unit="11단원">
+        <div class="csHead"><div class="csTitle">11단원 · 전기</div><span class="csCnt">0/5</span></div>
+        <ul class="csList">
+          <li><b>전하와 전기력</b> q = Ne (e = 1.6×10⁻¹⁹ C) · F = k|q₁||q₂| ÷ r² (거리 2배 → 1/4배)</li>
+          <li><b>전류</b> <span class="csF">I = q ÷ t [A]</span> — (+)전하 이동 방향(+극 → −극), 금속 속 전자 이동은 반대</li>
+          <li><b>전압·저항</b> V = W ÷ q [V] · R = ρl ÷ A (길이 비례 · 단면적 반비례)</li>
+          <li><b>옴의 법칙</b> <span class="csF">V = IR</span> — 전류는 전압에 비례, 저항에 반비례 (I–V 그래프 기울기 = 1/R)</li>
+          <li><b>전기 에너지·전력</b> E = VIt = I²Rt = V²t/R [J] · P = VI = I²R = V²/R [W] · 전력량 [Wh] = P × t [h]</li>
+          <li><b>직렬</b> 전류 일정 · V ∝ R · Req = R₁ + R₂ / <b>병렬</b> 전압 일정 · I ∝ 1/R · 1/Req = 1/R₁ + 1/R₂</li>
+        </ul>
+        <table class="cstable">
+          <thead><tr><th>연결</th><th>전류</th><th>전압</th><th>합성 저항</th></tr></thead>
+          <tbody>
+            <tr><td>직렬</td><td>어디서나 같음</td><td>V₁ : V₂ = R₁ : R₂</td><td>Req = R₁ + R₂</td></tr>
+            <tr><td>병렬</td><td>I₁ : I₂ = R₂ : R₁</td><td>두 전구 모두 같음</td><td>1/Req = 1/R₁ + 1/R₂</td></tr>
+          </tbody>
+        </table>
+        <div class="csSub">시험 전 체크리스트</div>
+        <div class="csCheck">
+          <label class="csi"><input type="checkbox" data-k="p_cs_26"><span>전류는 +극 → −극, 금속 속 전자의 이동은 −극 → +극 (반대)</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_27"><span>옴의 법칙 V = IR — I = V ÷ R</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_28"><span>직렬은 전류 일정·전압 분배, 병렬은 전압 일정·전류 분배</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_29"><span>전력 P = VI = I²R = V²/R, 전기 에너지 E = Pt (1 W = 1 J/s)</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_30"><span>전압이 일정할 때 저항 2배 → 소비 전력은 1/2배 (P = V²/R)</span></label>
+        </div>
+      </div>
+
+      <div class="panel cs" id="cs12" data-unit="12단원">
+        <div class="csHead"><div class="csTitle">12단원 · 자기장과 전자기 유도</div><span class="csCnt">0/5</span></div>
+        <ul class="csList">
+          <li><b>자기장·자기력선</b> 나침반 N극이 가리키는 방향 · 자석 밖에서 N → S · 교차 X · 조밀할수록 셈 (단위 T)</li>
+          <li><b>직선 전류</b> 오른손 엄지 = 전류, 네 손가락 = 자기장 (동심원) · B ∝ I · B ∝ 1 ÷ r</li>
+          <li><b>원형 전류·솔레노이드</b> 네 손가락 = 전류, 엄지 = 중심 자기장(N극) · B ∝ N·I (철심 → 전자석)</li>
+          <li><b>자기력</b> <span class="csF">F = BIl sin θ</span> — 자기장·전류 모두에 수직, 플레밍의 왼손 법칙 (전동기) · 나란하면 0</li>
+          <li><b>전자기 유도</b> 코일을 통과하는 자기장의 세기가 변할 때 유도 전류 — 렌츠의 법칙(변화를 방해하는 방향) · 자석을 가만히 두면 0 · 발전기(90°마다 방향 바뀜)</li>
+        </ul>
+        <table class="cstable">
+          <thead><tr><th>법칙</th><th>무엇을 찾나</th></tr></thead>
+          <tbody>
+            <tr><td>오른손 법칙</td><td>전류 → 자기장 방향 (직선·원형·솔레노이드)</td></tr>
+            <tr><td>플레밍의 왼손 법칙</td><td>전류 + 자기장 → <span class="hl">자기력</span> 방향</td></tr>
+            <tr><td>렌츠의 법칙</td><td><span class="hl">유도 전류</span>의 방향 (변화를 방해)</td></tr>
+          </tbody>
+        </table>
+        <div class="csSub">시험 전 체크리스트</div>
+        <div class="csCheck">
+          <label class="csi"><input type="checkbox" data-k="p_cs_26"><span>자기력선은 자석 밖에서 N극 → S극, 교차하지 않는다</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_27"><span>오른손 엄지 = 전류 방향 → 네 손가락 = 자기장 방향</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_28"><span>자기력은 전류·자기장 모두에 수직 (플레밍의 왼손 법칙), 나란하면 0</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_29"><span>전자기 유도는 자기장의 세기가 변할 때만 — 가만히 두면 유도 전류 0</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_30"><span>유도 전류는 렌츠의 법칙 방향, 자석이 셀수록·빠르게·많이 감을수록 세다</span></label>
         </div>
       </div>
     </div>
@@ -3649,7 +3841,61 @@ const CARDS=[
   /* ===== 5단원 보충 2장 (실험식 구하기 · 화학 반응식의 계수) ===== */
   {id:'p5_5',tag:'5단원 · 화학의 언어와 기본 법칙',t:'실험식 구하기',p:'C 40%, H 6.7%, O 53.3%인 화합물의 실험식은?',f:'몰비 = 질량% ÷ 원자량 → CH₂O',tip:'C 40÷12 = 3.33, H 6.7÷1 = 6.7, O 53.3÷16 = 3.33 → 1 : 2 : 1이에요!'},
   {id:'p5_6',tag:'5단원 · 화학의 언어와 기본 법칙',t:'화학 반응식의 계수와 몰비',p:'2H₂ + O₂ → 2H₂O에서 계수 2, 1, 2는 무엇을 뜻할까?',f:'계수 = 입자 수의 비 = 몰비',tip:'수소 2몰 + 산소 1몰 → 물 2몰! 같은 온도·압력에서 기체의 부피비도 2 : 1 : 2예요.'},
-  /* 6~12단원 공식 카드는 여기에 {id:'p6_1',tag:'6단원 · ...',t:'',p:'',f:'',tip:''} 형식으로 이어 붙인다 */
+  /* ===== 6단원 · 화학 반응식과 열의 출입 ===== */
+  {id:'p6_1',tag:'6단원 · 화학 반응식과 열의 출입',t:'물리 변화 vs 화학 변화',p:'물이 끓는 것과 철이 녹스는 것은 무엇이 다를까?',f:'물리 변화 = 모양·상태만 &nbsp;·&nbsp; 화학 변화 = 새로운 물질',tip:'두 변화 모두 원자의 종류와 수, 질량은 변하지 않아요.'},
+  {id:'p6_2',tag:'6단원 · 화학 반응식과 열의 출입',t:'화학 반응식 쓰는 순서',p:'화학 반응식은 어떤 순서로 쓸까?',f:'반응물 → 생성물 &nbsp;·&nbsp; 원자 수가 같도록 계수 맞추기',tip:'계수는 가장 간단한 정수비로! 계수 1은 생략하고, 상태는 (s) (l) (g) (aq), 기체 ↑, 앙금 ↓로 표시해요.'},
+  {id:'p6_3',tag:'6단원 · 화학 반응식과 열의 출입',t:'계수비 = 몰수비 = 부피비',p:'2H₂ + O₂ → 2H₂O에서 계수 2 : 1 : 2는 무엇을 뜻할까?',f:'계수비 = 몰수비 = 분자 수 비 = 기체 부피비',tip:'같은 온도·압력에서 기체의 부피비는 몰비(분자 수 비)와 같아요.'},
+  {id:'p6_4',tag:'6단원 · 화학 반응식과 열의 출입',t:'반응 질량비',p:'2H₂ + O₂ → 2H₂O의 질량비는?',f:'질량비 = 계수비 × 화학식량비 → 4 : 32 : 36 = 1 : 8 : 9',tip:'계수와 1몰의 질량(화학식량)을 곱해 구해요. (H 1, O 16)'},
+  {id:'p6_5',tag:'6단원 · 화학 반응식과 열의 출입',t:'발열 반응 vs 흡열 반응',p:'반응 후 주위 온도가 올라가면? 내려가면?',f:'발열: 반응물 E > 생성물 E &nbsp;·&nbsp; 흡열: 반응물 E < 생성물 E',tip:'연소·중화·금속의 산화는 발열! 탄산수소 나트륨 열분해·질산 암모늄 용해·광합성은 흡열이에요.'},
+  {id:'p6_6',tag:'6단원 · 화학 반응식과 열의 출입',t:'연소 생성물 확인',p:'연소에서 생긴 물과 이산화 탄소는 어떻게 확인할까?',f:'H₂O → 염화 코발트 종이 푸른색 → 붉은색 &nbsp;·&nbsp; CO₂ → 석회수 뿌옇게',tip:'연소는 물질이 산소와 격렬하게 반응해 빛과 열을 내는 현상이에요.'},
+
+  /* ===== 7단원 · 일과 에너지 ===== */
+  {id:'p7_1',tag:'7단원 · 일과 에너지',t:'일 (W = F·s)',p:'힘 F로 물체를 거리 s만큼 밀었을 때 한 일은?',f:'W = F·s [J] &nbsp;·&nbsp; 1 J = 1 N·m',tip:'힘과 변위의 방향이 같을 때 W = F·s! 수직(90°)이면 일은 0이에요.'},
+  {id:'p7_2',tag:'7단원 · 일과 에너지',t:'일률 (P = W ÷ t)',p:'일률은 무엇이고 단위는?',f:'P = <span class="frac"><span class="num">W</span><span class="den">t</span></span> &nbsp;·&nbsp; 1 W = 1 J/s = 1 N·m/s',tip:'단위 시간(1초)당 한 일의 양! 일정한 힘 F로 속력 v로 움직이면 P = Fv.'},
+  {id:'p7_3',tag:'7단원 · 일과 에너지',t:'운동 에너지',p:'속력이 2배가 되면 운동 에너지는 어떻게 될까?',f:'E_k = ½mv² [J]',tip:'운동 에너지는 속력의 제곱에 비례 → 속력 2배면 4배! 물체에 한 일 = 운동E 변화량 (W = ΔE_k).'},
+  {id:'p7_4',tag:'7단원 · 일과 에너지',t:'중력 위치 에너지',p:'기준면보다 h만큼 위에 있으면 위치 에너지는?',f:'E_p = mgh [J]',tip:'기준면은 임의로 정하고 위면 (+), 아래면 (−)! g = 10 m/s².'},
+  {id:'p7_5',tag:'7단원 · 일과 에너지',t:'역학적 에너지 (E = K + U)',p:'마찰이 없을 때 역학적 에너지는 어떻게 될까?',f:'역학적 E = 운동E(K) + 위치E(U) = ½mv² + mgh',tip:'마찰과 공기 저항이 없으면 역학적 에너지는 항상 보존돼요 (mgh₁ + ½mv₁² = mgh₂ + ½mv₂²).'},
+  {id:'p7_6',tag:'7단원 · 일과 에너지',t:'에너지 보존 (마찰이 있을 때)',p:'마찰이 있으면 에너지는 사라질까?',f:'mgh = ½mv² + Q (열에너지)',tip:'줄어든 역학적 E만큼 열E로 전환될 뿐 전체 에너지는 항상 일정해요!'},
+
+  /* ===== 8단원 · 운동량과 충격량 ===== */
+  {id:'p8_1',tag:'8단원 · 운동량과 충격량',t:'운동량 (p = mv)',p:'운동량의 크기와 방향, 단위는?',f:'p = mv [kg·m/s]',tip:'크기와 방향을 가진 벡터! 방향은 속도의 방향과 같아요.'},
+  {id:'p8_2',tag:'8단원 · 운동량과 충격량',t:'운동량 보존 법칙',p:'외력이 없을 때 두 물체가 충돌하면?',f:'m₁v₁ + m₂v₂ = m₁v₁′ + m₂v₂′',tip:'충돌·융합·분열 과정에서 운동량의 총합은 일정하게 보존돼요.'},
+  {id:'p8_3',tag:'8단원 · 운동량과 충격량',t:'충격량 (I = FΔt)',p:'힘 F가 시간 Δt 동안 작용했을 때 충격량은?',f:'I = FΔt [N·s]',tip:'힘–시간 그래프의 아랫부분 넓이가 충격량의 크기! 방향은 힘의 방향과 같아요.'},
+  {id:'p8_4',tag:'8단원 · 운동량과 충격량',t:'충격량 = 운동량 변화량',p:'물체가 받은 충격량과 운동량은 어떤 관계?',f:'I = FΔt = Δp = mv′ − mv',tip:'충격량은 운동량 그 자체가 아니라 운동량의 변화량이에요!'},
+  {id:'p8_5',tag:'8단원 · 운동량과 충격량',t:'충돌 시간과 충격력',p:'에어백·방석이 충격력을 줄여 주는 까닭은?',f:'I = FΔt 일정 &nbsp;·&nbsp; F ∝ 1 ÷ Δt',tip:'충격량이 같을 때 충돌 시간 Δt가 길수록 충격력 F가 작아져요. 손을 뒤로 빼며 받는 것도 같은 원리!'},
+  {id:'p8_6',tag:'8단원 · 운동량과 충격량',t:'운동량 변화량의 계산',p:'v₁에서 v₂로 변할 때 운동량 변화량은?',f:'Δp = mv₂ − mv₁ (부호 = 방향)',tip:'방향을 (+)·(−) 부호로 표시! 반대로 튕겨 나오면 Δp의 크기가 더 커져요.'},
+
+  /* ===== 9단원 · 산과 염기의 반응 ===== */
+  {id:'p9_1',tag:'9단원 · 산과 염기의 반응',t:'산과 염기의 정의',p:'수용액에서 산과 염기는 각각 무엇을 내놓을까?',f:'산 → H⁺ &nbsp;·&nbsp; 염기 → OH⁻',tip:'암모니아(NH₃)는 OH⁻가 없지만 수용액에서 OH⁻ 농도를 높여 염기예요.'},
+  {id:'p9_2',tag:'9단원 · 산과 염기의 반응',t:'지시약의 색 변화',p:'BTB·페놀프탈레인·메틸오렌지는 어떤 색일까?',f:'BTB 산 노·중 초·염 파 &nbsp;·&nbsp; 페놀프탈레인는 염기성만 붉음',tip:'메틸오렌지는 산성 붉은색, 중성·염기성 노란색이에요.'},
+  {id:'p9_3',tag:'9단원 · 산과 염기의 반응',t:'강산·강염기와 이온화도',p:'이온화도가 클수록 강한 산·염기일까?',f:'이온화도 = 이온화된 몰수 ÷ 녹은 몰수',tip:'강산 HCl·H₂SO₄·HNO₃ / 약산 탄산·아세트산·인산 / 강염기 NaOH·KOH·Ca(OH)₂ / 약염기 암모니아!'},
+  {id:'p9_4',tag:'9단원 · 산과 염기의 반응',t:'중화 반응',p:'산과 염기가 반응하면 무엇이 생길까?',f:'H⁺ + OH⁻ → H₂O &nbsp;·&nbsp; 물 + 염 + 중화열',tip:'산·염기의 종류와 관계없이 알짜 이온 반응식은 H⁺ + OH⁻ → H₂O! 중화열도 방출해요.'},
+  {id:'p9_5',tag:'9단원 · 산과 염기의 반응',t:'중화점과 가수',p:'천하점에서 산과 염기의 몰수는 어떤 관계일까?',f:'H⁺ 몰수 = OH⁻ 몰수 &nbsp;·&nbsp; 몰수 × 가수',tip:'황산 H₂SO₄는 2가 산 → 1몰이 H⁺ 2몰을 내요. 중화점은 온도 최고점·지시약 색 변화로 확인!'},
+  {id:'p9_6',tag:'9단원 · 산과 염기의 반응',t:'산·염기의 성질',p:'산과 염기는 금속·탄산 칼슘과 어떻게 반응할까?',f:'산 + Mg → H₂ 기체 &nbsp;·&nbsp; 산 + CaCO₃ → CO₂ 기체',tip:'산은 푸른색 리트머스를 붉게, 염기는 붉은색을 푸르게 바꿔요.'},
+
+  /* ===== 10단원 · 산화 환원 반응 ===== */
+  {id:'p10_1',tag:'10단원 · 산화 환원 반응',t:'산화와 환원의 정의',p:'산소·전자의 관점에서 산화와 환원은?',f:'산화: 산소 얻음·전자 잃음 &nbsp;·&nbsp; 환원: 산소 잃음·전자 얻음',tip:'산화와 환원은 언제나 동시에 일어나요!'},
+  {id:'p10_2',tag:'10단원 · 산화 환원 반응',t:'산화수 규칙',p:'홑원소 물질과 화합물의 산화수는?',f:'홑원소 = 0 &nbsp;·&nbsp; 화합물 원자 산화수 합 = 0',tip:'H은 +1, O은 −2가 보통! CO₂에서 C는 +4예요.'},
+  {id:'p10_3',tag:'10단원 · 산화 환원 반응',t:'전기 음성도',p:'전기 음성도가 큰 원자는 산화수가 어떤가?',f:'F = 4.0 기준 &nbsp;·&nbsp; 오른쪽·위로 갈수록 큼',tip:'전기 음성도가 큰 원자는 전자를 더 세게 끌어당겨 화합물에서 (−) 산화수를 가져요.'},
+  {id:'p10_4',tag:'10단원 · 산화 환원 반응',t:'금속의 반응성과 석출',p:'반응성이 큰 금속을 작은 금속 이온 수용액에 넣으면?',f:'Zn + Cu²⁺ → Zn²⁺ + Cu (Cu 석출)',tip:'K > Ca > Na > Mg > Al > Zn > Fe > Ni > Sn > Pb > (H) > Cu > Hg > Ag > Pt > Au 순!'},
+  {id:'p10_5',tag:'10단원 · 산화 환원 반응',t:'금속과 산의 반응',p:'수소보다 반응성이 큰 금속이 산과 반응하면?',f:'Zn + 2H⁺ → Zn²⁺ + H₂',tip:'구리(Cu)는 수소보다 반응성이 작아 묽은 염산과 반응하지 않아요.'},
+  {id:'p10_6',tag:'10단원 · 산화 환원 반응',t:'전자 보존 법칙',p:'Zn이 Cu²⁺를 환원할 때 전자 수는?',f:'a × (녹은 A 몰수) = b × (석출 B 몰수)',tip:'Zn은 전자 2개를 잃고 Cu²⁺는 전자 2개를 얻어 1 : 1로 반응해요.'},
+
+  /* ===== 11단원 · 전기 ===== */
+  {id:'p11_1',tag:'11단원 · 전기',t:'전하와 전기력',p:'두 점전하 사이의 전기력은 거리에 따라?',f:'F = k·|q₁||q₂| ÷ r²',tip:'같은 전하 척력, 다른 전하 인력! 거리 2배면 힘은 1/4배예요.'},
+  {id:'p11_2',tag:'11단원 · 전기',t:'전류의 방향과 세기',p:'전류의 방향과 전자의 이동 방향은?',f:'I = q ÷ t [A] &nbsp;·&nbsp; 1 A = 1 C/s',tip:'전류는 (+)전하가 움직이는 방향(+극 → −극)! 금속 속 전자 이동은 그 반대 방향이에요.'},
+  {id:'p11_3',tag:'11단원 · 전기',t:'전압과 저항',p:'전압 1 V의 뜻과 저항의 크기는 무엇으로 정할까?',f:'V = W ÷ q [V] &nbsp;·&nbsp; R = ρl ÷ A',tip:'저항은 길이에 비례, 단면적에 반비례! 전류계는 직렬, 전압계는 병렬로 연결해요.'},
+  {id:'p11_4',tag:'11단원 · 전기',t:'옴의 법칙',p:'전류는 전압·저항과 어떤 관계?',f:'V = IR &nbsp;·&nbsp; I = V ÷ R',tip:'전류는 전압에 비례하고 저항에 반비례해요! I–V 그래프의 기울기 = 1/R.'},
+  {id:'p11_5',tag:'11단원 · 전기',t:'전기 에너지와 전력',p:'전기 에너지와 전력은 어떻게 구할까?',f:'E = VIt = I²Rt = V²t/R [J] &nbsp;·&nbsp; P = VI = I²R = V²/R [W]',tip:'전력량 [Wh] = 전력 [W] × 시간 [h]! 1 W = 1 J/s예요.'},
+  {id:'p11_6',tag:'11단원 · 전기',t:'직렬 연결과 병렬 연결',p:'직렬·병렬에서 전류·전압·합성 저항은?',f:'직렬: I 일정 · Req = R₁ + R₂ &nbsp;·&nbsp; 병렬: V 일정 · 1/Req = 1/R₁ + 1/R₂',tip:'직렬은 V ∝ R (큰 저항이 더 밝음), 병렬은 I ∝ 1/R (작은 저항이 더 밝음). 가전제품은 병렬 연결!'},
+
+  /* ===== 12단원 · 자기장과 전자기 유도 ===== */
+  {id:'p12_1',tag:'12단원 · 자기장과 전자기 유도',t:'자기장과 자기력선',p:'자기장의 방향과 자기력선의 특징은?',f:'나침반 N극 방향 &nbsp;·&nbsp; 자석 밖 N → S · 교차 X',tip:'자기력선이 조밀할수록 자기장이 세고, 단위는 테슬라(T)예요.'},
+  {id:'p12_2',tag:'12단원 · 자기장과 전자기 유도',t:'직선 전류 주위의 자기장',p:'직선 도선에 전류가 흐르면 자기장의 모양과 세기는?',f:'동심원 · B ∝ I &nbsp;·&nbsp; B ∝ 1 ÷ r',tip:'오른손 엄지를 전류 방향으로 향하면 네 손가락이 감기는 방향이 자기장이에요.'},
+  {id:'p12_3',tag:'12단원 · 자기장과 전자기 유도',t:'원형 전류와 솔레노이드',p:'원형 도선 중심과 솔레노이드 내부의 자기장은?',f:'원형: B ∝ I ÷ R &nbsp;·&nbsp; 솔레노이드: B ∝ N·I',tip:'솔레노이드 내부에 철심을 넣으면 자기장이 수천 배 강해져요 → 전자석!'},
+  {id:'p12_4',tag:'12단원 · 자기장과 전자기 유도',t:'전류가 받는 자기력',p:'자기장 속 전류가 흐르는 도선이 받는 힘의 크기와 방향은?',f:'F = BIl sin θ &nbsp;·&nbsp; 플레밍의 왼손 법칙',tip:'중지=전류, 검지=자기장, 엄지=자기력! 자기장과 나란하면 힘은 0, 수직일 때 최대예요.'},
+  {id:'p12_5',tag:'12단원 · 자기장과 전자기 유도',t:'전자기 유도와 렌츠의 법칙',p:'코일을 통과하는 자기장이 변하면?',f:'유도 전류는 변화를 방해하는 방향 (렌츠)',tip:'자석을 가까이 하면 밀어내고 멀리 하면 끌어당겨요. 자석을 가만히 두면 유도 전류 0!'},
+  {id:'p12_6',tag:'12단원 · 자기장과 전자기 유도',t:'유도 전류의 세기와 발전기',p:'유도 전류는 언제 세지고, 발전기는 어떻게 전기를 만들까?',f:'자석 셀수록 · 빠르게 · 코일 많이 감을수록 ↑',tip:'발전기는 코일을 회전시켜 유도 전류를 얻고, 90°마다 유도 전류의 방향이 바뀌어요.'}
 ];
 const QUIZ=[
   {tag:'1단원',type:'ox',q:'동위원소는 양성자 수는 같고 중성자 수가 달라 질량수가 다른 원자들이다.',a:'O',e:'양성자 수가 같아 원자번호와 화학적 성질이 같아요.'},
@@ -3687,14 +3933,69 @@ const QUIZ=[
   {tag:'5단원',type:'mc',q:'0°C, 1기압에서 CO₂ 22 g이 차지하는 부피는? (CO₂의 몰질량 = 44 g/mol)',o:['5.6 L','11.2 L','22.4 L','44.8 L'],a:1,e:'22 g ÷ 44 g/mol = 0.5몰 → 0.5 × 22.4 = 11.2 L예요.'},
   {tag:'5단원',type:'mc',q:'질량 백분율이 C 40%, H 6.7%, O 53.3%인 화합물의 실험식은? (C 12, H 1, O 16)',o:['CHO','CH₂O','C₂H₄O','CH₄O'],a:1,e:'몰비 = 40÷12 : 6.7÷1 : 53.3÷16 = 3.33 : 6.7 : 3.33 = 1 : 2 : 1 → CH₂O예요.'},
   {tag:'5단원',type:'ox',q:'화학 반응식에서 계수는 반응하는 입자 수의 비, 즉 몰비를 나타낸다.',a:'O',e:'2H₂ + O₂ → 2H₂O에서 수소 : 산소 : 물의 몰비가 2 : 1 : 2예요.'},
-  /* 6~12단원 퀴즈는 여기에 {tag:'6단원',type:'ox'|'mc',q:'',o:[],a:0,e:''} 형식으로 이어 붙인다 */
+  /* ===== 6단원 · 화학 반응식과 열의 출입 ===== */
+  {tag:'6단원',type:'ox',q:'물리 변화와 화학 변화 모두 원자의 종류와 수는 변하지 않는다.',a:'O',e:'물리 변화는 모양·상태만, 화학 변화는 새로운 물질이 되지만 원자의 종류·수·질량은 그대로예요.'},
+  {tag:'6단원',type:'ox',q:'질산 암모늄이 물에 녹을 때 주위 온도가 높아지는 것은 발열 반응이다.',a:'X',e:'질산 암모늄의 용해는 주위 온도가 낮아지는 흡열 반응이에요.'},
+  {tag:'6단원',type:'ox',q:'기체가 발생하면 ↑, 앙금이 생기면 ↓로 표시한다.',a:'O',e:'생성물 옆에 ↑(기체)나 ↓(앙금)를 붙여 상태의 변화를 나타내요.'},
+  {tag:'6단원',type:'mc',q:'2H₂ + O₂ → 2H₂O에서 H₂와 O₂가 반응하는 질량비는? (H 1, O 16)',o:['1 : 4','1 : 8','1 : 16','2 : 1'],a:1,e:'질량비 = 계수비 × 화학식량비 = (2×2) : (1×32) = 4 : 32 = 1 : 8이에요.'},
+  {tag:'6단원',type:'mc',q:'메테인(CH₄) 16 g이 완전 연소할 때 생성되는 CO₂의 질량은? (C 12, O 16, H 1)',o:['22 g','28 g','44 g','88 g'],a:2,e:'CH₄ + 2O₂ → CO₂ + 2H₂O · CH₄ 1몰(16 g) → CO₂ 1몰(44 g)이에요.'},
+  {tag:'6단원',type:'mc',q:'탄산수소 나트륨을 가열하는 반응과 에너지 출입이 같은 것은?',o:['연소 반응','중화 반응','금속의 산화','질산 암모늄의 용해'],a:3,e:'탄산수소 나트륨의 열분해는 흡열, 질산 암모늄의 용해도 흡열 반응이에요.'},
+
+  /* ===== 7단원 · 일과 에너지 ===== */
+  {tag:'7단원',type:'ox',q:'물체에 작용한 힘과 이동 방향이 수직이면 한 일은 0이다.',a:'O',e:'일 W = F·s cos θ에서 θ = 90°이면 cos 90° = 0 → 일은 0이에요.'},
+  {tag:'7단원',type:'ox',q:'무게 20 N인 물체를 2 m 들어 올리면 한 일은 40 J이다.',a:'O',e:'W = F·s = 20 N × 2 m = 40 J이에요.'},
+  {tag:'7단원',type:'ox',q:'마찰이 있는 빗면에서도 역학적 에너지는 보존된다.',a:'X',e:'마찰이 있으면 역학적 E가 줄어 열E로 전환돼요. 전체 에너지는 보존돼요.'},
+  {tag:'7단원',type:'mc',q:'질량 2 kg인 물체가 10 m/s로 움직일 때 운동 에너지는?',o:['50 J','100 J','200 J','400 J'],a:1,e:'E_k = ½mv² = ½ × 2 × 10² = 100 J이에요.'},
+  {tag:'7단원',type:'mc',q:'일률 50 W로 10초 동안 한 일은?',o:['5 J','50 J','500 J','5,000 J'],a:2,e:'W = P × t = 50 W × 10 s = 500 J이에요.'},
+  {tag:'7단원',type:'mc',q:'질량 3 kg인 물체가 높이 5 m에 있을 때 중력 위치 에너지는? (g = 10 m/s²)',o:['15 J','50 J','150 J','300 J'],a:2,e:'E_p = mgh = 3 × 10 × 5 = 150 J이에요.'},
+
+  /* ===== 8단원 · 운동량과 충격량 ===== */
+  {tag:'8단원',type:'ox',q:'물체가 받은 충격량은 물체의 운동량 그 자체이다.',a:'X',e:'충격량은 운동량의 변화량(Δp)이에요. I = FΔt = mv′ − mv.'},
+  {tag:'8단원',type:'ox',q:'자동차 에어백은 충돌 시간을 길게 해 충격력을 줄이는 장치이다.',a:'O',e:'충격량이 같을 때 Δt가 길수록 F가 작아져요.'},
+  {tag:'8단원',type:'ox',q:'외력이 작용하지 않으면 두 물체가 충돌해도 전체 운동량은 변하지 않는다.',a:'O',e:'운동량 보존 법칙! m₁v₁ + m₂v₂ = m₁v₁′ + m₂v₂′.'},
+  {tag:'8단원',type:'mc',q:'질량 2 kg인 물체가 5 m/s로 움직일 때 운동량의 크기는?',o:['2.5 kg·m/s','5 kg·m/s','10 kg·m/s','20 kg·m/s'],a:2,e:'p = mv = 2 × 5 = 10 kg·m/s예요.'},
+  {tag:'8단원',type:'mc',q:'10 N의 힘이 0.5초 동안 작용했을 때 충격량은?',o:['5 N·s','10 N·s','20 N·s','0.05 N·s'],a:0,e:'I = FΔt = 10 × 0.5 = 5 N·s예요.'},
+  {tag:'8단원',type:'mc',q:'같은 충격량이 작용할 때 충돌 시간이 10배 길어지면 평균 충격력은?',o:['10배','그대로','1/10배','1/100배'],a:2,e:'F = I ÷ Δt → Δt가 10배면 F는 1/10배예요.'},
+
+  /* ===== 9단원 · 산과 염기의 반응 ===== */
+  {tag:'9단원',type:'ox',q:'암모니아(NH₃)는 OH⁻을 포함하지 않지만 염기이다.',a:'O',e:'암모니아는 수용액에서 OH⁻의 농도를 높이므로 염기예요.'},
+  {tag:'9단원',type:'ox',q:'페놀프탈레인 용액은 중성에서 붉은색을 띤다.',a:'X',e:'페놀프탈레인은 염기성에서만 붉은색이고 산성·중성에서는 무색이에요.'},
+  {tag:'9단원',type:'ox',q:'중화 반응은 산과 염기가 반응해 물과 염을 만들고 열을 방출한다.',a:'O',e:'H⁺ + OH⁻ → H₂O · 중화열이 방출돼요.'},
+  {tag:'9단원',type:'mc',q:'BTB 용액이 산성일 때 나타나는 색은?',o:['노란색','초록색','파란색','붉은색'],a:0,e:'BTB는 산성 노란색 · 중성 초록색 · 염기성 파란색이에요.'},
+  {tag:'9단원',type:'mc',q:'0.1 M HCl 100 mL를 완전히 중화하려면 0.1 M NaOH는 몇 mL 필요한가?',o:['50 mL','100 mL','200 mL','400 mL'],a:1,e:'H⁺ 몰수 = 0.1 × 0.1 = 0.01몰 → 같은 몰수의 NaOH 0.1 M은 100 mL예요.'},
+  {tag:'9단원',type:'mc',q:'황산(H₂SO₄) 1몰이 완전히 중화될 때 낼 수 있는 H⁺의 몰수는?',o:['1몰','2몰','3몰','4몰'],a:1,e:'H₂SO₄는 2가 산 → 1몰이 H⁺ 2몰을 내요.'},
+
+  /* ===== 10단원 · 산화 환원 반응 ===== */
+  {tag:'10단원',type:'ox',q:'산화와 환원은 항상 동시에 일어난다.',a:'O',e:'한 물질이 전자를 잃으면 다른 물질이 그 전자를 얻어요.'},
+  {tag:'10단원',type:'ox',q:'홑원소 물질의 산화수는 0이다.',a:'O',e:'Cl₂, O₂, Fe 같은 홑원소 물질의 산화수는 0이에요.'},
+  {tag:'10단원',type:'ox',q:'구리는 묽은 염산과 반응해 수소 기체를 발생한다.',a:'X',e:'구리는 수소보다 반응성이 작아 묽은 염산과 반응하지 않아요.'},
+  {tag:'10단원',type:'mc',q:'H₂O에서 산소의 산화수는?',o:['−2','−1','0','+2'],a:0,e:'H은 +1, O은 −2 → (+1)×2 + (−2) = 0이에요.'},
+  {tag:'10단원',type:'mc',q:'CuSO₄ 수용액에 Zn을 넣었을 때 일어나는 변화는?',o:['Zn이 석출된다','Cu가 석출된다','수소 기체가 발생한다','아무 변화도 없다'],a:1,e:'Zn + Cu²⁺ → Zn²⁺ + Cu · 반응성이 큰 Zn이 녹고 Cu가 석출돼요.'},
+  {tag:'10단원',type:'mc',q:'금속의 반응성 순서로 옳은 것은?',o:['K > Ca > Na > Mg','K > Na > Ca > Mg','Cu > Zn > Fe','Ag > Cu > Zn'],a:0,e:'K > Ca > Na > Mg > Al > Zn > Fe > Ni > Sn > Pb > (H) > Cu > Hg > Ag > Pt > Au예요.'},
+
+  /* ===== 11단원 · 전기 ===== */
+  {tag:'11단원',type:'ox',q:'전류의 방향은 (+)전하가 이동하는 방향과 같고, 금속 속 전자의 이동 방향과는 반대이다.',a:'O',e:'전류는 +극 → −극, 금속 속 전자는 −극 → +극으로 이동해요.'},
+  {tag:'11단원',type:'ox',q:'직렬 연결에서 두 저항에 흐르는 전류의 세기는 같다.',a:'O',e:'직렬 연결은 전류가 어디서나 같고 전압이 나뉘어요.'},
+  {tag:'11단원',type:'ox',q:'전압이 일정할 때 저항이 2배가 되면 소비 전력은 2배가 된다.',a:'X',e:'P = V²/R → 저항이 2배면 전력은 1/2배예요.'},
+  {tag:'11단원',type:'mc',q:'3 Ω 저항에 6 V의 전압을 걸면 전류는?',o:['0.5 A','2 A','3 A','18 A'],a:1,e:'I = V ÷ R = 6 ÷ 3 = 2 A예요.'},
+  {tag:'11단원',type:'mc',q:'전압 10 V, 전류 2 A일 때 소비 전력은?',o:['5 W','12 W','20 W','40 W'],a:2,e:'P = VI = 10 × 2 = 20 W예요.'},
+  {tag:'11단원',type:'mc',q:'저항 4 Ω과 6 Ω을 직렬로 연결하면 합성 저항은?',o:['2.4 Ω','5 Ω','10 Ω','24 Ω'],a:2,e:'직렬: Req = R₁ + R₂ = 4 + 6 = 10 Ω이에요. (병렬이면 2.4 Ω)'},
+
+  /* ===== 12단원 · 자기장과 전자기 유도 ===== */
+  {tag:'12단원',type:'ox',q:'자기력선은 자석의 N극에서 나와 S극으로 들어간다.',a:'O',e:'자석 바깥쪽 자기력선은 N극 → S극 방향이에요.'},
+  {tag:'12단원',type:'ox',q:'자석을 코일 속에 넣고 가만히 두면 유도 전류가 계속 흐른다.',a:'X',e:'자기장의 세기가 변하지 않으므로 유도 전류는 흐르지 않아요.'},
+  {tag:'12단원',type:'ox',q:'솔레노이드 내부에 철심을 넣으면 자기장이 수천 배 강해진다.',a:'O',e:'철심을 넣은 솔레노이드가 전자석이에요.'},
+  {tag:'12단원',type:'mc',q:'직선 도선에 전류가 흐를 때 도선 주위에 생기는 자기장의 모양은?',o:['동심원','직선','나선','타원 두 개'],a:0,e:'직선 전류 주위에는 도선을 중심으로 한 동심원 모양의 자기장이 생겨요.'},
+  {tag:'12단원',type:'mc',q:'자기장 속에서 전류가 흐르는 도선이 받는 힘의 방향을 찾는 법칙은?',o:['오른손 법칙','플레밍의 왼손 법칙','렌츠의 법칙','옴의 법칙'],a:1,e:'플레밍의 왼손 법칙: 중지=전류, 검지=자기장, 엄지=자기력!'},
+  {tag:'12단원',type:'mc',q:'자기장의 방향과 전류의 방향이 나란할 때 도선이 받는 자기력의 크기는?',o:['최대','절반','0','무한'],a:2,e:'F = BIl sin θ에서 θ = 0°이면 sin 0° = 0 → 자기력은 0이에요.'}
 ];
 const kGet=id=>{try{return localStorage.getItem('p_k_'+id)==='1'}catch(e){return false}};
 const kSet=(id,v)=>{try{v?localStorage.setItem('p_k_'+id,'1'):localStorage.removeItem('p_k_'+id)}catch(e){}};
 const updM=()=>document.getElementById('mNum').textContent=CARDS.filter(c=>kGet(c.id)).length+'/'+CARDS.length;
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('active',s.id==='t-'+b.dataset.t));if(b.dataset.t==='lab')labRefresh();else if(typeof stopAllLabAnims==='function')stopAllLabAnims();else stopCondAnim();});
+const fmtF = s => String(s).split(/\s*&nbsp;·&nbsp;\s*|\s+·\s+/).map(x=>'<span class="fseg">'+x+'</span>').join(' <span class="fdot">·</span> ');
 const cg=document.getElementById('cg');
-CARDS.forEach(c=>{const d=kGet(c.id),s=document.createElement('div');s.className='slot';s.innerHTML=`<div class="fc"><div class="face"><div><div class="top"><span class="tag">${c.tag}</span><span class="hint">탭해서 공식 보기</span></div><div class="ftitle">${c.t}</div><p class="fprompt">${c.p}</p></div><div class="bot"><span style="font-size:12px;color:var(--dim)">앞면</span><button type="button" class="kbtn ${d?'done':''}">${d?'O 알겠어요':'알겠어요'}</button></div></div><div class="face back"><div><div class="top"><span class="tag">${c.tag}</span><span class="hint">다시 누르면 앞면</span></div><div class="formula">${c.f}</div><p class="tip">${c.tip}</p></div><div class="bot"><span style="font-size:12px;color:var(--accent)">핵심 팁</span><button type="button" class="kbtn ${d?'done':''}">${d?'O 알겠어요':'알겠어요'}</button></div></div></div>`;const fc=s.querySelector('.fc');fc.onclick=e=>{if(e.target.closest('.kbtn'))return;fc.classList.toggle('flipped')};s.querySelectorAll('.kbtn').forEach(kb=>kb.onclick=e=>{e.stopPropagation();const n=!kGet(c.id);kSet(c.id,n);s.querySelectorAll('.kbtn').forEach(x=>{x.classList.toggle('done',n);x.textContent=n?'O 알겠어요':'알겠어요'});updM()});cg.appendChild(s)});
+CARDS.forEach(c=>{const d=kGet(c.id),s=document.createElement('div');s.className='slot';s.innerHTML=`<div class="fc"><div class="face"><div><div class="top"><span class="tag">${c.tag}</span><span class="hint">탭해서 공식 보기</span></div><div class="ftitle">${c.t}</div><p class="fprompt">${c.p}</p></div><div class="bot"><span style="font-size:12px;color:var(--dim)">앞면</span><button type="button" class="kbtn ${d?'done':''}">${d?'O 알겠어요':'알겠어요'}</button></div></div><div class="face back"><div><div class="top"><span class="tag">${c.tag}</span><span class="hint">다시 누르면 앞면</span></div><div class="formula">${fmtF(c.f)}</div><p class="tip">${c.tip}</p></div><div class="bot"><span style="font-size:12px;color:var(--accent)">핵심 팁</span><button type="button" class="kbtn ${d?'done':''}">${d?'O 알겠어요':'알겠어요'}</button></div></div></div>`;const fc=s.querySelector('.fc');fc.onclick=e=>{if(e.target.closest('.kbtn'))return;fc.classList.toggle('flipped')};s.querySelectorAll('.kbtn').forEach(kb=>kb.onclick=e=>{e.stopPropagation();const n=!kGet(c.id);kSet(c.id,n);s.querySelectorAll('.kbtn').forEach(x=>{x.classList.toggle('done',n);x.textContent=n?'O 알겠어요':'알겠어요'});updM()});cg.appendChild(s)});
 let ql=QUIZ.slice(),qi=0,qsc=0,qw=[],qa=false;
 function rQ(){const st=document.getElementById('qs');if(qi>=ql.length){const p=Math.round(qsc/ql.length*100);st.innerHTML=`<div style="text-align:center;padding:18px"><div style="font-family:'Jua',sans-serif;font-size:44px;color:var(--accent)">${qsc} / ${ql.length}</div><p>정답률 ${p}% · ${p>=80?'완벽해요! 큰 O!':'빗금 친 문제만 한 번 더!'}</p><div class="qa" style="justify-content:center">${qw.length?'<button class="gbtn" id="rw">틀린 문제 다시</button>':''}<button class="pbtn" id="rs">처음부터</button></div></div>`;const rw=document.getElementById('rw');if(rw)rw.onclick=()=>{ql=qw.slice();qi=0;qsc=0;qw=[];rQ()};document.getElementById('rs').onclick=()=>{applyQuizFilter()};return}
 const it=ql[qi];qa=false;const ui=it.type==='ox'?`<div class="ox"><button class="oxb" data-v="O">O</button><button class="oxb" data-v="X">X</button></div>`:`<div class="cl">${it.o.map((x,i)=>`<button class="cb" data-i="${i}">${i+1}. ${x}</button>`).join('')}</div>`;
@@ -4035,7 +4336,7 @@ function forceTime(){const T=3;return ((performance.now()-fT0)/1000%T+T)%T;}
 function forceInfo(){
   const showAtw=(id,on)=>{document.getElementById(id).style.display=on?'':'none';};
   showAtw('f_cbox',fMode!=='atw');showAtw('f_stats',fMode!=='atw');showAtw('f_sgrp',fMode!=='atw');showAtw('f_note',fMode!=='atw');showAtw('f_atw',fMode==='atw');
-  if(fMode==='atw'){if(typeof drawAtwood==='function')drawAtwood();return;}
+  if(fMode==='atw'){document.getElementById('f_lmode').textContent='도르래 A · B (질량 비교)';if(typeof drawAtwood==='function')drawAtwood();return;}
   const fm=+fRm.value,fF=+fRf.value,fk=+fRk.value,fxcm=+fRx.value;
   fSetText('f_lm',fm+' kg');fSetText('f_lf',fF+' N');fSetText('f_lk',fk+' N/m');fSetText('f_lx',fxcm+' cm ('+fmt4(fxcm/100,2)+' m)');
   const show=(id,on)=>{document.getElementById(id).style.display=on?'':'none';};
@@ -4476,7 +4777,84 @@ const TRAPS=[
     a:{h:'흔한 착각', f:'설탕물에도 일정 성분비의 법칙이 성립하고, 기체 반응의 법칙은 돌턴 원자설로 설명된다', p:'혼합물과 화합물, 원자설과 분자설을 섞으면 함정!'},
     b:{h:'정확한 개념', f:'일정 성분비는 화합물에만 · 기체 반응은 원자가 쪼개지는 모순 → 아보가드로 분자설로 설명', p:'질량 보존(원자 종류·수 불변) · 일정 성분비(질량비 일정) · 기체 반응(부피비 정수비)'},
     trap:'<b>질량 보존 · 일정 성분비 · 기체 반응의 법칙을 구별하세요.</b> 기체 반응의 법칙은 아보가드로의 분자설·법칙으로 설명해요.'}
-  /* 6~12단원 함정 카드는 여기에 {tag:'6단원 · ...', title:'', a:{h,f,p}, b:{h,f,p}, trap:''} 형식으로 이어 붙인다 */
+,
+  /* ===== 6~12단원 함정 비교 ===== */
+  {tag:'6단원 · 화학 반응식과 열의 출입', title:'물리 변화 vs 화학 변화 — 원자도 변할까?',
+    a:{h:'흔한 착각', f:'철이 녹스는 화학 변화에서는 원자의 종류와 수가 달라진다', p:'새로운 물질이 생기니 원자도 바뀐다고 생각하기 쉬워요.'},
+    b:{h:'정확한 개념', f:'물리·화학 변화 모두 원자의 종류와 수, 질량은 변하지 않는다', p:'화학 변화는 원자의 배열(결합)만 달라져 새로운 물질이 돼요.'},
+    trap:'<b>화학 변화에서도 원자는 새로 생기거나 사라지지 않아요.</b> 원자의 종류·수·질량은 그대로, 결합 상대만 바뀌는 거예요.'},
+  {tag:'6단원 · 화학 반응식과 열의 출입', title:'발열 vs 흡열 — 온도가 오르면?',
+    a:{h:'흔한 착각', f:'열을 내는 반응이 흡열 반응이다', p:'이름만 보고 헷갈리기 쉬워요.'},
+    b:{h:'정확한 개념', f:'발열 = 열을 내놓아 주위 온도 ↑ (반응물 E > 생성물 E) · 흡열 = 열을 흡수해 주위 온도 ↓', p:'연소·중화·금속 산화·산화 칼슘 용해 = 발열' },
+    trap:'<b>발(發)열 = 열을 발산(내보냄)!</b> 탄산수소 나트륨 열분해·질산 암모늄 용해·광합성은 흡열이에요.'},
+  {tag:'6단원 · 화학 반응식과 열의 출입', title:'계수비 vs 질량비',
+    a:{h:'흔한 착각', f:'2H₂ + O₂ → 2H₂O에서 H₂와 O₂의 질량비는 2 : 1이다', p:'계수 2 : 1을 그대로 질량비로 쓰면 함정!'},
+    b:{h:'정확한 개념', f:'계수비 2 : 1 : 2 (몰비·부피비) · 질량비 = (2×2) : (1×32) : (2×18) = 1 : 8 : 9', p:'질량비 = 계수비 × 화학식량비' },
+    trap:'<b>계수비는 몰비·분자 수 비·기체 부피비, 질량비는 계수비에 화학식량을 곱한 값!</b> 둘을 섞으면 함정이에요.'},
+  {tag:'7단원 · 일과 에너지', title:'일률(W) vs 일(J)',
+    a:{h:'흔한 착각', f:'일과 일률은 같은 것이고, 100 J의 일은 100 W의 일률이다', p:'단위를 섞으면 함정!'},
+    b:{h:'정확한 개념', f:'일 W = F·s [J] · 일률 P = W ÷ t [W] = 1 J/s (얼마나 빨리 했는가)', p:'같은 일도 빠르게 할수록 일률이 커요.'},
+    trap:'<b>일률 = 일 ÷ 시간!</b> 100 J을 10초에 하면 10 W, 2초에 하면 50 W예요. 단위도 J과 W를 구별하세요.'},
+  {tag:'7단원 · 일과 에너지', title:'역학적 에너지 — 마찰이 있으면 사라질까?',
+    a:{h:'흔한 착각', f:'마찰이 있으면 역학적 에너지가 없어지고 에너지도 사라진다', p:'역학적 E만 감소하는 것을 에너지 소멸로 착각!'},
+    b:{h:'정확한 개념', f:'마찰이 있으면 역학적 E는 줄지만 줄어든 만큼 열E(Q)로 전환 → 전체 에너지는 일정', p:'mgh = ½mv² + Q (에너지 보존)'},
+    trap:'<b>사라지는 건 역학적 E뿐, 에너지 총량은 변하지 않아요.</b> mgh = ½mv² + Q!'},
+  {tag:'7단원 · 일과 에너지', title:'운동E는 속력에 비례할까, 제곱에 비례할까?',
+    a:{h:'흔한 착각', f:'속력이 2배가 되면 운동 에너지도 2배가 된다', p:'속력과 속력의 제곱을 혼동!'},
+    b:{h:'정확한 개념', f:'E_k = ½mv² → 속력 2배면 운동E는 4배', p:'½ × m × (2v)² = 4 × (½mv²)'},
+    trap:'<b>운동 에너지는 속력의 제곱에 비례!</b> 속력 3배면 9배예요.'},
+  {tag:'8단원 · 운동량과 충격량', title:'운동량 vs 충격량',
+    a:{h:'흔한 착각', f:'충격량은 물체가 가진 운동량 그 자체이고, 단위도 다르다', p:'운동량과 충격량을 같은 것으로 착각!'},
+    b:{h:'정확한 개념', f:'운동량 p = mv [kg·m/s] · 충격량 I = FΔt = Δp [N·s] — 운동량의 변화량', p:'질량·속도가 있으면 운동량, 힘이 시간만큼 작용하면 충격량' },
+    trap:'<b>충격량 = 운동량 변화량 (I = Δp)!</b> 멈추면 Δp = 0 − mv = −mv, 받은 충격량의 크기는 mv예요.'},
+  {tag:'8단원 · 운동량과 충격량', title:'충돌 시간이 길면 충격력은?',
+    a:{h:'흔한 착각', f:'충돌 시간이 길수록 충격량과 충격력이 모두 커진다', p:'충격량과 충격력을 섞으면 함정!'},
+    b:{h:'정확한 개념', f:'충격량 I는 그대로 · F = I ÷ Δt → Δt가 길수록 충격력 F는 작아진다', p:'에어백·매트·손을 뒤로 빼며 받기 = 같은 원리' },
+    trap:'<b>Δt가 10배 길어지면 F는 1/10배!</b> 같은 운동량 변화를 오래 나눠 받는 거예요.'},
+  {tag:'9단원 · 산과 염기의 반응', title:'중화점 — H⁺ 몰수와 산의 몰수',
+    a:{h:'흔한 착각', f:'황산(H₂SO₄) 1몰은 NaOH 1몰로 완전히 중화된다', p:'가수를 무시하면 함정!'},
+    b:{h:'정확한 개념', f:'H₂SO₄ 1몰은 H⁺ 2몰 → NaOH 2몰이 필요', p:'중화점: H⁺ 몰수 = OH⁻ 몰수 = (몰수 × 가수)'},
+    trap:'<b>가수를 꼭 곱하세요!</b> H₂SO₄는 2가 산 → 1몰이 H⁺ 2몰이에요.'},
+  {tag:'9단원 · 산과 염기의 반응', title:'페놀프탈레인은 중성에서도 붉을까?',
+    a:{h:'흔한 착각', f:'페놀프탈레인은 중성과 염기성에서 모두 붉은색이다', p:'BTB와 섞으면 함정!'},
+    b:{h:'정확한 개념', f:'페놀프탈레인는 염기성에서만 붉은색 · 산성·중성은 무색', p:'BTB: 산 노 · 중 초 · 염 파' },
+    trap:'<b>페놀프탈레인은 염기성 전용!</b> 중화점을 찾을 때는 무색 → 붉은색 순간이에요.'},
+  {tag:'9단원 · 산과 염기의 반응', title:'암모니아는 OH⁻가 없는데 염기?',
+    a:{h:'흔한 착각', f:'OH⁻을 포함하지 않으면 염기가 아니다', p:'OH⁻ 유무만 보면 함정!'},
+    b:{h:'정확한 개념', f:'염기 = 수용액에서 OH⁻을 내놓는 물질 · 암모니아는 수용액에서 OH⁻ 농도를 높여 염기', p:'NH₃ + H₂O → NH₄⁺ + OH⁻' },
+    trap:'<b>암모니아(NH₃)는 대표적인 약염기!</b> OH⁻를 가지고 있지 않아도 물과 반응해 OH⁻를 만들어요.'},
+  {tag:'10단원 · 산화 환원 반응', title:'산화수 — 화합물에서의 합',
+    a:{h:'흔한 착각', f:'화합물에서 각 원자의 산화수는 모두 0이다', p:'홑원소와 화합물의 규칙을 섞으면 함정!'},
+    b:{h:'정확한 개념', f:'홑원소 = 0 · 화합물에서 모든 원자의 산화수 합 = 0', p:'H₂O: (+1)×2 + (−2) = 0 · CO₂: (+4) + (−2)×2 = 0' },
+    trap:'<b>화합물 속 원자들의 산화수 합은 0!</b> O는 보통 −2, H는 +1이에요.'},
+  {tag:'10단원 · 산화 환원 반응', title:'금속의 반응성과 석출',
+    a:{h:'흔한 착각', f:'반응성이 작은 금속일수록 다른 금속 이온을 잘 환원시킨다', p:'반응성의 크고 작음을 뒤집으면 함정!'},
+    b:{h:'정확한 개념', f:'반응성이 큰 금속이 전자를 잃기 쉬워 반응성이 작은 금속 이온을 석출시킨다', p:'Zn + Cu²⁺ → Zn²⁺ + Cu (Cu가 석출)'},
+    trap:'<b>반응성 큰 금속(Zn)이 녹고, 작은 금속(Cu)이 석출!</b> 반응성이 작은 Cu는 묽은 염산과도 반응하지 않아요.'},
+  {tag:'11단원 · 전기', title:'직렬 vs 병렬 — 무엇이 같을까?',
+    a:{h:'흔한 착각', f:'직렬 연결은 전압이 같고, 병렬 연결은 전류가 같다', p:'직렬·병렬의 전류·전압을 바꾸면 함정!'},
+    b:{h:'정확한 개념', f:'직렬: 전류 일정 · V ∝ R · Req = R₁ + R₂ / 병렬: 전압 일정 · I ∝ 1/R · 1/Req = 1/R₁ + 1/R₂', p:'직렬은 저항이 큰 전구가, 병렬은 저항이 작은 전구가 밝아요.'},
+    trap:'<b>직렬 = 전류 같음, 병렬 = 전압 같음!</b> 둘을 바꿔 외우면 바로 함정이에요.'},
+  {tag:'11단원 · 전기', title:'전기 에너지와 전력 — P = V²/R vs I²R',
+    a:{h:'흔한 착각', f:'전압이 2배가 되면 소비 전력도 2배가 된다', p:'P = VI에서 I도 2배가 되는 것을 놓치면 함정!'},
+    b:{h:'정확한 개념', f:'저항 일정 → P = V² ÷ R → 전압 2배면 전력 4배 (전류 일정 → P = I²R)', p:'P = VI = I²R = V²/R' },
+    trap:'<b>저항이 일정하면 V²/R → 전압 2배면 전력 4배!</b> 전류는 V/R로 함께 2배가 돼요.'},
+  {tag:'11단원 · 전기', title:'전류의 방향 vs 전자의 이동 방향',
+    a:{h:'흔한 착각', f:'금속 속에서 전류는 전자가 움직이는 방향(−극 → +극)과 같다', p:'전류를 전자의 흐름으로 착각!'},
+    b:{h:'정확한 개념', f:'전류 = (+)전하 이동 방향 (+극 → −극) · 전자 e⁻는 반대 방향(−극 → +극)으로 느리게 이동', p:'전자의 전하가 (−)라서 운동 방향이 전류와 반대예요.'},
+    trap:'<b>전류는 +극 → −극, 전자는 −극 → +극!</b> 방향이 정확히 반대예요.'},
+  {tag:'12단원 · 자기장과 전자기 유도', title:'오른손 법칙 vs 플레밍의 왼손 법칙',
+    a:{h:'흔한 착각', f:'전류가 받는 자기력의 방향도 오른손 법칙으로 찾는다', p:'두 법칙을 섞으면 함정!'},
+    b:{h:'정확한 개념', f:'전류 → 자기장: 오른손 법칙 (엄지=전류) · 자기력: 플레밍의 왼손 법칙 (중지=전류, 검지=자기장, 엄지=자기력)', p:'자기력은 전류·자기장 모두에 수직!'},
+    trap:'<b>자기장은 오른손, 자기력은 왼손!</b> 전동기는 자기력으로 회전해요.'},
+  {tag:'12단원 · 자기장과 전자기 유도', title:'자석을 가만히 두면 유도 전류는?',
+    a:{h:'흔한 착각', f:'자석을 코일 속에 넣고 가만히 두어도 유도 전류가 계속 흐른다', p:'자기장이 있으면 전류가 흐른다고 생각하면 함정!'},
+    b:{h:'정확한 개념', f:'코일을 통과하는 자기장의 세기가 변할 때만 유도 전류가 흐른다 — 가만히 두면 0', p:'자석이 가까워지면 밀어내고, 멀어지면 끌어당기는 방향(렌츠)'},
+    trap:'<b>전자기 유도의 조건은 자기장의 변화!</b> 정지 상태에서는 자기장이 있어도 유도 전류가 없어요.'},
+  {tag:'12단원 · 자기장과 전자기 유도', title:'자기력이 가장 클 때와 0일 때',
+    a:{h:'흔한 착각', f:'전류가 자기장과 나란할수록 자기력이 가장 크다', p:'sin θ의 90°와 0°를 바꾸면 함정!'},
+    b:{h:'정확한 개념', f:'F = BIl sin θ → 자기장과 전류가 수직(90°)일 때 최대, 나란하면 0', p:'자기력의 방향은 전류·자기장 모두에 수직이에요.'},
+    trap:'<b>나란하면 힘은 0!</b> 수직일 때 sin 90° = 1로 가장 커요.'}
 ];
 
 let curTrapUnit='전체';
@@ -4524,8 +4902,37 @@ const PAIRS=[
   {id:17,u:5,name:'몰',sym:'mol'},
   {id:18,u:5,name:'아보가드로 수',sym:'6.02×10²³'},
   {id:19,u:5,name:'몰부피 (0°C, 1기압)',sym:'22.4 L'},
-  {id:20,u:5,name:'염소의 평균 원자량',sym:'35.5'}
-  /* 6~12단원 짝은 여기에 {id:21,u:6,name:'',sym:''} 형식으로 이어 붙인다 */
+  {id:20,u:5,name:'염소의 평균 원자량',sym:'35.5'},
+  /* ===== 6~12단원 ===== */
+  {id:21,u:6,name:'발열 반응',sym:'주위 온도 ↑'},
+  {id:22,u:6,name:'흡열 반응',sym:'주위 온도 ↓'},
+  {id:23,u:6,name:'기체 발생',sym:'↑'},
+  {id:24,u:6,name:'앙금 발생',sym:'↓'},
+  {id:25,u:7,name:'일',sym:'J (N·m)'},
+  {id:26,u:7,name:'일률',sym:'W (J/s)'},
+  {id:27,u:7,name:'운동 에너지',sym:'½mv²'},
+  {id:28,u:7,name:'중력 위치 에너지',sym:'mgh'},
+  {id:29,u:8,name:'운동량',sym:'p = mv'},
+  {id:30,u:8,name:'충격량',sym:'I = FΔt'},
+  {id:31,u:8,name:'운동량의 단위',sym:'kg·m/s'},
+  {id:32,u:8,name:'충격량과 운동량 변화',sym:'I = Δp'},
+  {id:33,u:9,name:'산',sym:'H⁺'},
+  {id:34,u:9,name:'염기',sym:'OH⁻'},
+  {id:35,u:9,name:'중화 반응',sym:'H⁺ + OH⁻ → H₂O'},
+  {id:36,u:9,name:'BTB 중성',sym:'초록색'},
+  {id:37,u:10,name:'산화',sym:'전자 잃음 · 산화수 ↑'},
+  {id:38,u:10,name:'환원',sym:'전자 얻음 · 산화수 ↓'},
+  {id:39,u:10,name:'홑원소 물질의 산화수',sym:'0'},
+  {id:40,u:10,name:'전기 음성도 기준 (4.0)',sym:'F'},
+  {id:41,u:11,name:'전류',sym:'I = q ÷ t'},
+  {id:42,u:11,name:'전압 · 전위차',sym:'V = W ÷ q'},
+  {id:43,u:11,name:'옴의 법칙',sym:'V = IR'},
+  {id:44,u:11,name:'전력',sym:'P = VI'},
+  {id:45,u:12,name:'자기장의 단위',sym:'T (테슬라)'},
+  {id:46,u:12,name:'전류가 받는 자기력',sym:'F = BIl sin θ'},
+  {id:47,u:12,name:'유도 전류의 방향',sym:'렌츠의 법칙'},
+  {id:48,u:12,name:'솔레노이드 자기장',sym:'B ∝ N·I'}
+
 ];
 
 let curMatchUnit='전체';
@@ -4714,7 +5121,163 @@ const CALC_TPL=[
         hint:'실험식량 × n = 분자량 → n = 분자량 ÷ 실험식량',
         steps:['n = 분자량 ÷ 실험식량',`= ${M} ÷ ${e.m}`,`= ${n}`]};
     }}
-  /* 6~12단원 계산은 여기에 {id:'p_c17',unit:'6단원',topic:'',make(){...}} 형식으로 이어 붙인다 */
+,
+  /* ===== 6~12단원 계산 ===== */
+  {id:'p_c17',unit:'6단원',topic:'계수비 = 몰비',
+    make(){
+      const x=rnd(1,6);
+      return {q:`2H₂ + O₂ → 2H₂O에서 수소(H₂) <b>${x} mol</b>이 완전히 반응할 때 생성되는 물(H₂O)은 몇 mol인가?`, unit:'mol', ans:x, tol:0.01,
+        hint:'계수비 2 : 1 : 2 → 계수비 = 몰수비',
+        steps:['계수비 H₂ : O₂ : H₂O = 2 : 1 : 2','H₂ '+x+' mol → H₂O '+x+' mol',`= ${x} mol`]};
+    }},
+  {id:'p_c18',unit:'6단원',topic:'반응 질량비',
+    make(){
+      const m=pickOne([12,24,36,48]), ans=m*32/12;
+      return {q:`C + O₂ → CO₂에서 탄소 <b>${m} g</b>을 완전 연소시킬 때 필요한 산소의 질량은? (C 12, O 16)`, unit:'g', ans, tol:0.01,
+        hint:'질량비 C : O₂ = 12 : 32',
+        steps:['질량비 C : O₂ = 12 : 32','C '+m+' g → O₂ = '+m+' × 32 ÷ 12',`= ${nf(ans)} g`]};
+    }},
+  {id:'p_c19',unit:'7단원',topic:'한 일 (W = F·s)',
+    make(){
+      const F=pickOne([10,20,30,50]), s=pickOne([2,3,4,5]), ans=F*s;
+      return {q:`물체에 <b>${F} N</b>의 힘을 가해 힘의 방향으로 <b>${s} m</b> 이동시켰다. 한 일은?`, unit:'J', ans, tol:0.01,
+        hint:'W = F·s (힘과 변위 방향이 같을 때)',
+        steps:['W = F·s',`= ${F} × ${s}`,`= ${ans} J`]};
+    }},
+  {id:'p_c20',unit:'7단원',topic:'일률 (P = W ÷ t)',
+    make(){
+      const t=pickOne([5,10,20]), P=pickOne([20,50,100]), W=P*t;
+      return {q:`<b>${W} J</b>의 일을 <b>${t}초</b> 동안 했을 때 일률은?`, unit:'W', ans:P, tol:0.01,
+        hint:'P = W ÷ t · 1 W = 1 J/s',
+        steps:['P = W ÷ t',`= ${W} ÷ ${t}`,`= ${P} W`]};
+    }},
+  {id:'p_c21',unit:'7단원',topic:'운동 에너지 (½mv²)',
+    make(){
+      const m=pickOne([2,4,6,10]), v=pickOne([2,4,6,10]), ans=0.5*m*v*v;
+      return {q:`질량 <b>${m} kg</b>인 물체가 <b>${v} m/s</b>의 속력으로 움직일 때 운동 에너지는?`, unit:'J', ans, tol:0.01,
+        hint:'E_k = ½mv²',
+        steps:['E_k = ½mv²',`= ½ × ${m} × ${v}²`,`= ${nf(ans)} J`]};
+    }},
+  {id:'p_c22',unit:'7단원',topic:'중력 위치 에너지 (mgh)',
+    make(){
+      const m=pickOne([2,3,5,10]), h=pickOne([2,4,5,8]), ans=m*10*h;
+      return {q:`질량 <b>${m} kg</b>인 물체가 높이 <b>${h} m</b>에 있을 때 중력 위치 에너지는? (g = 10 m/s²)`, unit:'J', ans, tol:0.01,
+        hint:'E_p = mgh (g = 10 m/s²)',
+        steps:['E_p = mgh',`= ${m} × 10 × ${h}`,`= ${ans} J`]};
+    }},
+  {id:'p_c23',unit:'7단원',topic:'역학적 E 보존 · 바닥 속력',
+    make(){
+      const h=pickOne([5,20,45,80]), ans=Math.sqrt(2*10*h);
+      return {q:`높이 <b>${h} m</b>에서 가만히 놓은 공이 마찰 없이 굴러 내려왔다. 바닥에 도달할 때 속력은? (g = 10 m/s²)`, unit:'m/s', ans, tol:0.05,
+        hint:'역학적 E 보존: mgh = ½mv² → v = √(2gh)',
+        steps:['mgh = ½mv² → v = √(2gh)',`= √(2 × 10 × ${h})`,`= √${2*10*h} = ${nf(ans)} m/s`]};
+    }},
+  {id:'p_c24',unit:'8단원',topic:'운동량 (p = mv)',
+    make(){
+      const m=pickOne([2,3,4,5,10]), v=pickOne([2,4,5,8,10]), ans=m*v;
+      return {q:`질량 <b>${m} kg</b>인 물체가 <b>${v} m/s</b>로 움직일 때 운동량의 크기는?`, unit:'kg·m/s', ans, tol:0.01,
+        hint:'p = mv',
+        steps:['p = mv',`= ${m} × ${v}`,`= ${ans} kg·m/s`]};
+    }},
+  {id:'p_c25',unit:'8단원',topic:'충격량 (I = FΔt)',
+    make(){
+      const F=pickOne([10,20,40,50]), t=pickOne([0.1,0.2,0.5]), ans=F*t;
+      return {q:`<b>${F} N</b>의 힘이 물체에 <b>${t}초</b> 동안 작용했을 때 충격량의 크기는?`, unit:'N·s', ans, tol:0.01,
+        hint:'I = FΔt',
+        steps:['I = FΔt',`= ${F} × ${t}`,`= ${nf(ans)} N·s`]};
+    }},
+  {id:'p_c26',unit:'8단원',topic:'평균 충격력 (F = I ÷ Δt)',
+    make(){
+      const I=pickOne([10,20,40,60]), t=pickOne([0.1,0.2,0.5]), ans=I/t;
+      return {q:`물체가 크기 <b>${I} N·s</b>의 충격량을 <b>${t}초</b> 동안 받았다. 평균 충격력의 크기는?`, unit:'N', ans, tol:0.01,
+        hint:'I = FΔt → F = I ÷ Δt',
+        steps:['F = I ÷ Δt',`= ${I} ÷ ${t}`,`= ${nf(ans)} N`]};
+    }},
+  {id:'p_c27',unit:'8단원',topic:'운동량 변화량 (Δp = mΔv)',
+    make(){
+      const m=pickOne([2,4,5]), v1=pickOne([4,6,10]), v2=pickOne([1,2,3]), ans=m*(v2-v1);
+      return {q:`질량 <b>${m} kg</b>인 물체의 속도가 <b>+${v1} m/s</b>에서 <b>+${v2} m/s</b>로 변했다. 운동량의 변화량은? (방향은 + 기준)`, unit:'kg·m/s', ans, tol:0.01,
+        hint:'Δp = mv₂ − mv₁ = m(v₂ − v₁) — 부호 = 방향',
+        steps:['Δp = m(v₂ − v₁)',`= ${m} × (${v2} − ${v1})`,`= ${ans} kg·m/s`]};
+    }},
+  {id:'p_c28',unit:'9단원',topic:'중화 · 필요한 염기 부피',
+    make(){
+      const a=pickOne([20,40,50,100]), ans=a;
+      return {q:`<b>0.1 M HCl ${a} mL</b>를 완전히 중화하는 데 필요한 <b>0.1 M NaOH</b>의 부피는?`, unit:'mL', ans, tol:0.01,
+        hint:'H⁺ 몰수 = OH⁻ 몰수 (HCl과 NaOH는 1 : 1)',
+        steps:['H⁺ 몰수 = 0.1 × '+a+' ÷ 1000','OH⁻ 몰수 = 0.1 × V ÷ 1000 → V = '+a,`= ${ans} mL`]};
+    }},
+  {id:'p_c29',unit:'9단원',topic:'중화 · 가수(2가 산)',
+    make(){
+      const a=pickOne([20,40,50,100]), ans=2*a;
+      return {q:`<b>0.1 M H₂SO₄ ${a} mL</b>를 완전히 중화하는 데 필요한 <b>0.1 M NaOH</b>의 부피는?`, unit:'mL', ans, tol:0.01,
+        hint:'H₂SO₄는 2가 산 → H⁺ 몰수 = (몰수 × 2)',
+        steps:['H⁺ 몰수 = 0.1 × '+a+' ÷ 1000 × 2','OH⁻ 몰수와 같아야 하므로 V = 2 × '+a,`= ${ans} mL`]};
+    }},
+  {id:'p_c30',unit:'10단원',topic:'금속 석출 질량',
+    make(){
+      const n=pickOne([0.1,0.2,0.5]), ans=64*n;
+      return {q:`황산 구리(CuSO₄) 수용액에 아연(Zn)을 넣었더니 구리(Cu)가 <b>${n} mol</b> 석출되었다. 석출된 구리의 질량은? (Cu 64)`, unit:'g', ans, tol:0.01,
+        hint:'질량 = 몰수 × 원자량',
+        steps:['Zn + Cu²⁺ → Zn²⁺ + Cu','질량 = '+n+' × 64',`= ${nf(ans)} g`]};
+    }},
+  {id:'p_c31',unit:'10단원',topic:'전자 보존 · 반응 몰수',
+    make(){
+      const n=pickOne([0.1,0.2,0.4,0.5]), ans=n;
+      return {q:`CuSO₄ 수용액에 Zn을 넣으면 Zn + Cu²⁺ → Zn²⁺ + Cu로 반응한다. Cu²⁺ <b>${n} mol</b>이 모두 환원될 때 녹는 Zn은 몇 mol인가?`, unit:'mol', ans, tol:0.01,
+        hint:'전자 보존: Zn 1몰이 전자 2개를 잃고 Cu²⁺ 1몰이 전자 2개를 얻어 1 : 1',
+        steps:['Zn → Zn²⁺ + 2e⁻ · Cu²⁺ + 2e⁻ → Cu','전자 수가 같아 1 : 1로 반응',`= ${n} mol`]};
+    }},
+  {id:'p_c32',unit:'11단원',topic:'옴의 법칙 (I = V ÷ R)',
+    make(){
+      const V=pickOne([6,12,18,24]), R=pickOne([3,4,6,8]), ans=V/R;
+      return {q:`저항 <b>${R} Ω</b>인 저항에 <b>${V} V</b>의 전압을 걸었다. 흐르는 전류는?`, unit:'A', ans, tol:0.01,
+        hint:'옴의 법칙 I = V ÷ R',
+        steps:['I = V ÷ R',`= ${V} ÷ ${R}`,`= ${nf(ans)} A`]};
+    }},
+  {id:'p_c33',unit:'11단원',topic:'소비 전력 (P = VI)',
+    make(){
+      const V=pickOne([6,10,12,20]), I=pickOne([2,3,4,5]), ans=V*I;
+      return {q:`전압 <b>${V} V</b>, 전류 <b>${I} A</b>일 때 소비 전력은?`, unit:'W', ans, tol:0.01,
+        hint:'P = VI',
+        steps:['P = VI',`= ${V} × ${I}`,`= ${ans} W`]};
+    }},
+  {id:'p_c34',unit:'11단원',topic:'전기 에너지 (E = Pt)',
+    make(){
+      const P=pickOne([100,200,500,1000]), t=pickOne([5,10,20,30]), ans=P*t;
+      return {q:`소비 전력이 <b>${P} W</b>인 전열기를 <b>${t}초</b> 동안 사용했을 때 소비한 전기 에너지는?`, unit:'J', ans, tol:0.01,
+        hint:'E = Pt (1 W = 1 J/s)',
+        steps:['E = P × t',`= ${P} × ${t}`,`= ${ans} J`]};
+    }},
+  {id:'p_c35',unit:'11단원',topic:'직렬 합성 저항',
+    make(){
+      const R1=pickOne([2,3,4,6]), R2=pickOne([3,6,8,12]), ans=R1+R2;
+      return {q:`저항 <b>${R1} Ω</b>과 <b>${R2} Ω</b>을 직렬로 연결했을 때 합성 저항은?`, unit:'Ω', ans, tol:0.01,
+        hint:'직렬: Req = R₁ + R₂',
+        steps:['Req = R₁ + R₂',`= ${R1} + ${R2}`,`= ${ans} Ω`]};
+    }},
+  {id:'p_c36',unit:'11단원',topic:'병렬 합성 저항',
+    make(){
+      const pr=pickOne([[2,6],[3,6],[4,4],[6,12],[4,12],[2,2],[3,3],[2,4]]);
+      const R1=pr[0],R2=pr[1],ans=R1*R2/(R1+R2);
+      return {q:`저항 <b>${R1} Ω</b>과 <b>${R2} Ω</b>을 병렬로 연결했을 때 합성 저항은?`, unit:'Ω', ans, tol:0.01,
+        hint:'병렬: 1/Req = 1/R₁ + 1/R₂ → 곱 ÷ 합',
+        steps:['Req = R₁R₂ ÷ (R₁ + R₂)',`= ${R1} × ${R2} ÷ (${R1} + ${R2})`,`= ${nf(ans)} Ω`]};
+    }},
+  {id:'p_c37',unit:'12단원',topic:'자기력 (F = BIl)',
+    make(){
+      const B=pickOne([0.1,0.5,1,2]), I=pickOne([2,4,5,10]), l=pickOne([0.1,0.2,0.5]), ans=B*I*l;
+      return {q:`자기장 <b>${B} T</b> 속에서 <b>${I} A</b>의 전류가 흐르는 길이 <b>${l} m</b>인 도선이 자기장과 수직일 때 받는 자기력은?`, unit:'N', ans, tol:0.01,
+        hint:'F = BIl sin 90° = BIl',
+        steps:['F = BIl sin 90° = BIl',`= ${B} × ${I} × ${l}`,`= ${nf(ans)} N`]};
+    }},
+  {id:'p_c38',unit:'12단원',topic:'직선 전류의 자기장 (비례)',
+    make(){
+      const a=pickOne([2,3,4]), b=pickOne([2,3,4]), ans=a/b;
+      return {q:`직선 도선의 전류를 <b>${a}배</b>, 도선까지의 거리를 <b>${b}배</b>로 하면 자기장의 세기는 몇 배가 되는가?`, unit:'배', ans, tol:0.01,
+        hint:'B ∝ I ÷ r (전류에 비례, 거리에 반비례)',
+        steps:['B ∝ I ÷ r','전류 '+a+'배 → '+a+'배, 거리 '+b+'배 → 1/'+b+'배',`= ${a} ÷ ${b} = ${nf(ans)}배`]};
+    }}
 ];
 
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));

@@ -345,6 +345,8 @@ nav .tab:nth-child(4n+4):not(.active){border-color:var(--pastel-coral)}
 .animrow .pbtn.tapbtn:disabled{background:var(--panel);color:var(--dim);border:1.5px solid var(--line2);cursor:default;transform:none}
 #t-lab .animrow{margin-top:2px}
 #l6_bar.frow{gap:6px}
+#g2_mbar,#g3_mbar{flex-wrap:wrap;overflow-x:visible;white-space:normal}
+#g2_mbar .lchip,#g3_mbar .lchip{white-space:nowrap}
 
 </style>
 </head>
@@ -647,7 +649,7 @@ nav .tab:nth-child(4n+4):not(.active){border-color:var(--pastel-coral)}
         <div class="d4m" data-m="push">
           <div class="labtitle">일과 일률 실험실 · 수평으로 밀기</div>
           <div class="sub">힘 F, 이동 거리 s, 시간 t를 바꿔 보며 한 일 W = Fs와 일률 P = W/t = Fv를 확인해 보세요.</div>
-          <div class="cbox"><canvas id="d4_cv1" width="520" height="400"></canvas></div>
+          <div class="cbox"><canvas id="d4_cv1" width="520" height="360"></canvas></div>
           <div class="stats">
             <div class="st"><div class="sl">한 일 W = Fs</div><div class="sv" id="d4_s1">0</div></div>
             <div class="st"><div class="sl">일률 P = W/t</div><div class="sv" id="d4_s2">0</div></div>
@@ -664,7 +666,7 @@ nav .tab:nth-child(4n+4):not(.active){border-color:var(--pastel-coral)}
         <div class="d4m" data-m="lift" style="display:none">
           <div class="labtitle">일과 일률 실험실 · 끌어올리기</div>
           <div class="sub">질량 m, 높이 h, 시간 t를 바꿔 보며 중력에 맞선 일 W = mgh(g = 10 m/s²)와 일률 P = W/t를 확인해 보세요.</div>
-          <div class="cbox"><canvas id="d4_cv2" width="520" height="400"></canvas></div>
+          <div class="cbox"><canvas id="d4_cv2" width="520" height="360"></canvas></div>
           <div class="stats">
             <div class="st"><div class="sl">무게 W = mg</div><div class="sv" id="d4_l1">0</div></div>
             <div class="st"><div class="sl">한 일 W = mgh</div><div class="sv" id="d4_l2">0</div></div>
@@ -778,7 +780,7 @@ nav .tab:nth-child(4n+4):not(.active){border-color:var(--pastel-coral)}
       <div class="panel">
         <div class="labtitle">열량 실험실 · Q = cmΔT</div>
         <div class="sub">물질(비열 c), 질량 m, 온도 변화 ΔT를 바꿔 보며 필요한 열량을 cal와 J로 함께 확인해 보세요. (1 cal = 4.2 J)</div>
-        <div class="cbox"><canvas id="d7_cv" width="520" height="400"></canvas></div>
+        <div class="cbox"><canvas id="d7_cv" width="520" height="360"></canvas></div>
         <div class="mstrip" id="d7_mbar" role="tablist" aria-label="7단원 물질 선택">
           <button type="button" class="lchip active" data-c="1.00" data-n="물">물 1.00</button>
           <button type="button" class="lchip" data-c="0.22" data-n="알루미늄">알루미늄 0.22</button>
@@ -1079,13 +1081,13 @@ nav .tab:nth-child(4n+4):not(.active){border-color:var(--pastel-coral)}
           <div class="si"><label>자석 위치 <span id="l6_ind_xv">-1.75</span></label><input id="l6_ind_x" type="range" min="-1.75" max="1.75" step="0.02" value="-1.75"></div>
         </div>
         <div class="d14m" data-m="calc" style="display:none">
-        <div class="labbar" id="d14_mbar" role="tablist" aria-label="14단원 실험 선택" style="--n:2;margin-bottom:14px">
+        <div class="labbar" id="d14_cbar" role="tablist" aria-label="14단원 자석 극 방향 선택" style="--n:2;margin-bottom:14px">
           <button type="button" class="lchip active" data-m="in">N극 접근 (Φ 증가)</button>
           <button type="button" class="lchip" data-m="out">N극 멀어짐 (Φ 감소)</button>
         </div>
         <div class="labtitle">전자기 유도 실험실 · 패러데이·렌츠 법칙</div>
         <div class="sub">감은 수 N, 자기선속 변화 ΔΦ, 시간 Δt를 바꿔 보며 유도 기전력 V = N|ΔΦ/Δt|와 렌츠의 법칙에 따른 유도 자기장·유도 전류 방향을 확인해 보세요.</div>
-        <div class="cbox"><canvas id="d14_cv" width="520" height="400"></canvas></div>
+        <div class="cbox"><canvas id="d14_cv" width="520" height="360"></canvas></div>
         <div class="stats">
           <div class="st"><div class="sl">유도 기전력 |V| = N|ΔΦ/Δt|</div><div class="sv" id="d14_s1">0</div></div>
           <div class="st"><div class="sl">자기선속 변화율 ΔΦ/Δt</div><div class="sv" id="d14_s2">0</div></div>
@@ -1547,7 +1549,7 @@ const CARDS=[
   {id:'d2_2',tag:'2단원 · 뉴턴의 운동법칙',t:'관성 법칙 (제1법칙)',p:'알짜힘이 0일 때 물체의 운동 상태는?',f:'ΣF = 0 → 정지 또는 등속도',tip:'질량이 클수록 관성도 커서 운동 상태를 바꾸기 어려워요.'},
   {id:'d2_3',tag:'2단원 · 뉴턴의 운동법칙',t:'가속도 법칙 · 작용·반작용',p:'두 힘이 같고 반대일 때 상쇄되지 않는 경우는?',f:'ΣF = ma &nbsp;·&nbsp; F<sub>AB</sub> = −F<sub>BA</sub>',tip:'작용·반작용은 서로 다른 물체에 작용하므로 절대 상쇄되지 않아요.'},
   {id:'d2_4',tag:'2단원 · 뉴턴의 운동법칙',t:'뉴턴의 제2법칙 (F = ma)',p:'알짜힘·질량·가속도의 관계는?',f:'a = <span class="frac"><span class="num">ΣF</span><span class="den">m</span></span> &nbsp;·&nbsp; ΣF = ma',tip:'가속도 방향은 알짜힘 방향! 질량이 2배면 같은 힘으로 가속도는 1/2이에요.'},
-  {id:'d2_5',tag:'2단원 · 뉴턴의 운동법칙',t:'여러 가지 힘 — 중력 · 탄성력',p:'무게(중력)와 용수철 탄성력은 어떻게 구할까?',f:'중력 W = mg &nbsp;·&nbsp; 탄성력 F = kx',tip:'중력은 지구 중심 방향(g = 10 m/s²), 탄성력은 변형된 방향의 반대 방향(k: 용수철 상수, x: 늘어난/줄어든 길이)!'},
+  {id:'d2_5',tag:'2단원 · 뉴턴의 운동법칙',t:'여러 가지 힘 — 중력 · 탄성력',p:'무게(중력)와 용수철 탄성력은 어떻게 구할까?',f:'중력 W = mg<br>탄성력 F = kx',tip:'중력은 지구 중심 방향(g = 10 m/s²), 탄성력은 변형된 방향의 반대 방향(k: 용수철 상수, x: 늘어난/줄어든 길이)!'},
   {id:'d3_1',tag:'3단원 · 여러 가지 힘',t:'중력 · 무게 · 수직항력',p:'무게와 수평면 위 물체의 수직항력은 어떻게 구할까?',f:'W = mg &nbsp;·&nbsp; N = mg',tip:'아래로 F만큼 누르면 N = mg + F, 위로 F만큼 들면 N = mg − F! 질량은 어디서나 같고 무게는 달에서 1/6배예요.'},
   {id:'d3_2',tag:'3단원 · 여러 가지 힘',t:'탄성력 · 마찰력 · 부력',p:'용수철 · 마찰력 · 부력의 크기는 무엇으로 정해질까?',f:'F = kx &nbsp;·&nbsp; f = μN &nbsp;·&nbsp; B = 밀려난 유체의 무게',tip:'양 끝 50 N이면 탄성력 50 N! 정지마찰력은 가한 힘과 같고, 부력은 잠긴 부피에 비례(물 1 L당 10 N)해요.'},
   {id:'d3_3',tag:'3단원 · 여러 가지 힘',t:'만유인력 법칙',p:'두 물체 사이에 작용하는 만유인력의 크기는?',f:'F = G<span class="frac"><span class="num">Mm</span><span class="den">r²</span></span>',tip:'질량의 곱에 비례하고 거리 제곱에 반비례해요! 거리 2배 → 힘 1/4배.'},
@@ -1563,49 +1565,49 @@ const CARDS=[
   {id:'d5_3',tag:'5단원 · 에너지 보존과 운동량',t:'운동량 보존법칙',p:'외부힘이 없을 때 충돌·분열에서 변하지 않는 것은?',f:'m₁v₁ + m₂v₂ = m₁v₁′ + m₂v₂′',tip:'운동량은 보존되어도 운동 에너지는 줄어들 수 있어요. 충돌 후 운동 에너지가 늘면 에너지 보존법칙 위배!'},
   {id:'d5_4',tag:'5단원 · 에너지 보존과 운동량',t:'낙하 속력 (역학적 에너지 보존)',p:'높이 h에서 가만히 놓은 물체의 지면 도달 속력은?',f:'v = √(2gh)',tip:'mgh = ½mv² → 질량 m이 지워져요! 높이만 같으면 질량과 무관하게 속력이 같아요.'},
   {id:'d5_5',tag:'5단원 · 에너지 보존과 운동량',t:'마찰과 열에너지 · 종단속도',p:'마찰이 있는 수평면을 미끄러진 물체가 멈출 때까지의 거리는?',f:'½mv₀² = f<sub>k</sub>s &nbsp;→&nbsp; s = v₀² ÷ (2μg)',tip:'종단속도에서는 운동 에너지가 일정하고, 감소한 위치 에너지가 모두 열에너지로 바뀌어요!'},
-  {id:'d6_1',tag:'6단원 · 포물선 운동과 주기 운동',t:'수평 투사 · 비스듬히 던지기',p:'포물선 운동의 위치 · 시간 · 최고점은?',f:'x = v₀t &nbsp;·&nbsp; y = ½gt² &nbsp;·&nbsp; t = √(2h ÷ g)',tip:'낙하 시간은 높이에만 관계! 최고점 속력은 v₀cos θ(0 아님), H = v₀y² ÷ 2g, R = v₀x × 2t예요.'},
-  {id:'d6_2',tag:'6단원 · 포물선 운동과 주기 운동',t:'등속 원운동 · 구심력',p:'속력이 일정한 원운동에 가속도가 있는 이유는?',f:'v = 2πr ÷ T &nbsp;·&nbsp; a = v² ÷ r &nbsp;·&nbsp; F = mv² ÷ r',tip:'방향이 계속 변해 속도가 변해요 → 구심 가속도는 원의 중심 방향! 속력 2배면 구심력 4배예요.'},
-  {id:'d6_3',tag:'6단원 · 포물선 운동과 주기 운동',t:'단순조화운동 · 단진자',p:'용수철 진동과 단진자의 주기는 무엇으로 정해질까?',f:'T = 2π√(m ÷ k) &nbsp;·&nbsp; T = 2π√(l ÷ g)',tip:'용수철 주기는 진폭과 무관! 단진자 주기는 질량 · 진폭에 거의 무관하고 l이 4배면 2배예요.'},
+  {id:'d6_1',tag:'6단원 · 포물선 운동과 주기 운동',t:'수평 투사 · 비스듬히 던지기',p:'포물선 운동의 위치 · 시간 · 최고점은?',f:'x = v₀t &nbsp;·&nbsp; y = ½gt²<br>t = √(2h ÷ g)',tip:'낙하 시간은 높이에만 관계! 최고점 속력은 v₀cos θ(0 아님), H = v₀y² ÷ 2g, R = v₀x × 2t예요.'},
+  {id:'d6_2',tag:'6단원 · 포물선 운동과 주기 운동',t:'등속 원운동 · 구심력',p:'속력이 일정한 원운동에 가속도가 있는 이유는?',f:'v = 2πr ÷ T &nbsp;·&nbsp; a = v² ÷ r<br>F = mv² ÷ r',tip:'방향이 계속 변해 속도가 변해요 → 구심 가속도는 원의 중심 방향! 속력 2배면 구심력 4배예요.'},
+  {id:'d6_3',tag:'6단원 · 포물선 운동과 주기 운동',t:'단순조화운동 · 단진자',p:'용수철 진동과 단진자의 주기는 무엇으로 정해질까?',f:'T = 2π√(m ÷ k)<br>T = 2π√(l ÷ g)',tip:'용수철 주기는 진폭과 무관! 단진자 주기는 질량 · 진폭에 거의 무관하고 l이 4배면 2배예요.'},
   {id:'d6_4',tag:'6단원 · 포물선 운동과 주기 운동',t:'비스듬히 던진 운동',p:'v₀, 각도 θ로 비스듬히 던진 물체의 최고점 높이와 수평 도달 거리는?',f:'H = v₀y² ÷ 2g &nbsp;·&nbsp; R = v₀x × 2t',tip:'최고점까지 t = v₀y ÷ g, v₀x = v₀cos θ(일정) · v₀y = v₀sin θ! 최고점 속력은 0이 아니라 v₀cos θ예요.'},
   {id:'d6_5',tag:'6단원 · 포물선 운동과 주기 운동',t:'단순조화운동 — 에너지 보존',p:'용수철 진동에서 위치 에너지와 운동 에너지는 어떻게 바뀔까?',f:'F = −kx &nbsp;·&nbsp; ½kA² = ½mv<sub>max</sub>²',tip:'중앙(x = 0)에서 속력 최대, 변위가 A인 끝에서 위치 에너지 최대! 한 주기 이동 거리 = 4A예요.'},
   {id:'d7_1',tag:'7단원 · 열에너지',t:'비열 · 열용량',p:'물질의 온도를 올리는 데 필요한 열은?',f:'Q = mcΔT &nbsp;·&nbsp; C = mc',tip:'비열이 클수록 같은 열에 온도가 적게 올라요! 물 1 cal/g·℃, 1 cal = 4.2 J이에요.'},
-  {id:'d7_2',tag:'7단원 · 열에너지',t:'열팽창 · 열전도',p:'열팽창과 열전도는 어떤 식으로 나타낼까?',f:'ΔL = L₀αΔT &nbsp;·&nbsp; β = 3α &nbsp;·&nbsp; Q/t = kAΔT ÷ L',tip:'열전도는 A·ΔT에 비례하고 두께 L에 반비례! 복사는 매질 없이 전자기파로 이동해요.'},
+  {id:'d7_2',tag:'7단원 · 열에너지',t:'열팽창 · 열전도',p:'열팽창과 열전도는 어떤 식으로 나타낼까?',f:'ΔL = L₀αΔT &nbsp;·&nbsp; β = 3α<br>Q/t = kAΔT ÷ L',tip:'열전도는 A·ΔT에 비례하고 두께 L에 반비례! 복사는 매질 없이 전자기파로 이동해요.'},
   {id:'d7_3',tag:'7단원 · 열에너지',t:'열평형 · 상태 변화',p:'상태가 변하는 동안의 온도와 열량은?',f:'잃은 열 = 얻은 열 &nbsp;·&nbsp; Q = mL',tip:'상태 변화 동안 온도는 일정! 융해열 80 cal/g, 기화열 540 cal/g이에요.'},
-  {id:'d7_4',tag:'7단원 · 열에너지',t:'온도 변환 · 열의 일당량',p:'섭씨온도를 화씨온도와 절대 온도로 바꾸려면?',f:'T<sub>F</sub> = 9/5 × T<sub>C</sub> + 32 &nbsp;·&nbsp; T = T<sub>C</sub> + 273',tip:'1 cal = 4.2 J! 열량(cal)을 일(J)로 바꿀 때 4.2를 곱해요.'},
-  {id:'d7_5',tag:'7단원 · 열에너지',t:'열의 전달 — 전도 · 대류 · 복사',p:'전도, 대류, 복사는 각각 어떻게 열을 전달할까?',f:'전도 = 입자 진동 &nbsp;·&nbsp; 대류 = 유체의 흐름 &nbsp;·&nbsp; 복사 = 전자기파',tip:'복사는 매질이 필요 없어요! 태양 → 지구, 진공 보온병이 그 예예요.'},
+  {id:'d7_4',tag:'7단원 · 열에너지',t:'온도 변환 · 열의 일당량',p:'섭씨온도를 화씨온도와 절대 온도로 바꾸려면?',f:'T<sub>F</sub> = 9/5 × T<sub>C</sub> + 32<br>T = T<sub>C</sub> + 273',tip:'1 cal = 4.2 J! 열량(cal)을 일(J)로 바꿀 때 4.2를 곱해요.'},
+  {id:'d7_5',tag:'7단원 · 열에너지',t:'열의 전달 — 전도 · 대류 · 복사',p:'전도, 대류, 복사는 각각 어떻게 열을 전달할까?',f:'전도 = 입자 진동<br>대류 = 유체의 흐름<br>복사 = 전자기파',tip:'복사는 매질이 필요 없어요! 태양 → 지구, 진공 보온병이 그 예예요.'},
   {id:'d8_1',tag:'8단원 · 파동',t:'파동의 기본량',p:'파동의 속력 · 진동수 · 파장의 관계는?',f:'v = fλ = λ ÷ T &nbsp;·&nbsp; f = 1 ÷ T',tip:'매질은 제자리에서 진동하고 에너지만 전달! 파장은 마루~마루 최소 거리, 마루~골은 ½λ예요.'},
-  {id:'d8_2',tag:'8단원 · 파동',t:'소리 · 정상파 · 소리의 세기',p:'줄 · 관의 기본 진동과 소리의 세기는?',f:'λ = 2L &nbsp;·&nbsp; f = v ÷ (2L) &nbsp;·&nbsp; I = P ÷ (4πr²)',tip:'줄과 양 끝 열린 관 모두 기본 진동 λ = 2L! 거리 2배면 세기 1/4, 진폭 1/2이에요.'},
+  {id:'d8_2',tag:'8단원 · 파동',t:'소리 · 정상파 · 소리의 세기',p:'줄 · 관의 기본 진동과 소리의 세기는?',f:'λ = 2L &nbsp;·&nbsp; f = v ÷ (2L)<br>I = P ÷ (4πr²)',tip:'줄과 양 끝 열린 관 모두 기본 진동 λ = 2L! 거리 2배면 세기 1/4, 진폭 1/2이에요.'},
   {id:'d8_3',tag:'8단원 · 파동',t:'횡파와 종파',p:'파동의 진동 방향이 진행 방향과 수직인 것과 나란한 것은?',f:'횡파: 진동 ⊥ 진행 &nbsp;·&nbsp; 종파: 진동 ∥ 진행',tip:'횡파 — 수면파·전자기파·S파 / 종파 — 소리·P파!'},
-  {id:'d8_4',tag:'8단원 · 파동',t:'소리 — 진동수와 파장',p:'소리의 가청 진동수와 공기 중 음속, 진동수와 파장의 관계는?',f:'가청 20 Hz~20,000 Hz &nbsp;·&nbsp; 공기 340 m/s &nbsp;·&nbsp; λ = v ÷ f',tip:'같은 매질에서 소리 속력은 진동수와 무관! 진동수가 크면 파장이 짧아져요.'},
+  {id:'d8_4',tag:'8단원 · 파동',t:'소리 — 진동수와 파장',p:'소리의 가청 진동수와 공기 중 음속, 진동수와 파장의 관계는?',f:'가청 20 Hz~20,000 Hz &nbsp;·&nbsp; 공기 340 m/s<br>λ = v ÷ f',tip:'같은 매질에서 소리 속력은 진동수와 무관! 진동수가 크면 파장이 짧아져요.'},
   {id:'d8_5',tag:'8단원 · 파동',t:'간섭과 회절',p:'보강 간섭·상쇄 간섭의 진폭과 회절이 잘 일어나는 조건은?',f:'보강 2A &nbsp;·&nbsp; 상쇄 0 &nbsp;·&nbsp; 회절: 틈이 좁을수록, 파장이 길수록',tip:'보강 간섭은 같은 위상이라 진폭이 2A, 상쇄 간섭은 반대 위상이라 0! 회절은 낮은 소리가 잘 돼요.'},
-  {id:'d9_1',tag:'9단원 · 빛',t:'빛의 반사 · 굴절',p:'입사각 · 굴절각의 기준과 스넬의 법칙은?',f:'입사각 = 반사각 &nbsp;·&nbsp; n = c/v &nbsp;·&nbsp; n₁ sin θ₁ = n₂ sin θ₂',tip:'각은 항상 법선 기준! 경계면과의 각이 주어지면 90°에서 빼요. 작은 n → 큰 n이면 법선 쪽으로 꺾여요.'},
+  {id:'d9_1',tag:'9단원 · 빛',t:'빛의 반사 · 굴절',p:'입사각 · 굴절각의 기준과 스넬의 법칙은?',f:'입사각 = 반사각 &nbsp;·&nbsp; n = c/v<br>n₁ sin θ₁ = n₂ sin θ₂',tip:'각은 항상 법선 기준! 경계면과의 각이 주어지면 90°에서 빼요. 작은 n → 큰 n이면 법선 쪽으로 꺾여요.'},
   {id:'d9_2',tag:'9단원 · 빛',t:'전반사 · 분산 · 빛의 합성',p:'임계각 · 프리즘 · 빛의 삼원색의 핵심은?',f:'sin θ<sub>c</sub> = n₂ ÷ n₁ (n₁ > n₂)',tip:'임계각은 큰 n → 작은 n로 갈 때만! 프리즘은 보라가 맨 위, 빛의 삼원색 빨강+초록+파랑=흰색이에요.'},
   {id:'d9_3',tag:'9단원 · 빛',t:'빛의 합성 · 물체의 색',p:'빛의 삼원색을 모두 합하면? 물체의 색은 어떻게 정해질까?',f:'빨강 + 초록 + 파랑 = 흰색',tip:'R + G = 노랑, R + B = 자홍, G + B = 청록! 조명에 물체의 색이 없으면 검게 보여요.'},
   {id:'d9_4',tag:'9단원 · 빛',t:'빛의 분산 · 무지개',p:'프리즘을 지난 흰빛이 색깔별로 갈라지는 이유는?',f:'파장이 짧을수록 굴절률이 커요 → 보라가 가장 많이 꺾임',tip:'프리즘은 보라가 맨 위! 무지개는 굴절 → 반사 → 굴절 순서예요.'},
   {id:'d9_5',tag:'9단원 · 빛',t:'전반사 조건 · 광섬유',p:'전반사가 일어나는 조건은?',f:'n₁ &gt; n₂ &nbsp;·&nbsp; 입사각 &gt; θ<sub>c</sub> &nbsp;·&nbsp; sin θ<sub>c</sub> = n₂ ÷ n₁',tip:'굴절률이 큰 쪽에서 작은 쪽으로 갈 때만! 프리즘 45° 전반사는 n ≥ √2, 광섬유·레이저에 이용돼요.'},
   {id:'d10_1',tag:'10단원 · 상',t:'거울·렌즈 공식과 상의 구분',p:'상의 거리와 실상 · 허상은 어떻게 구분할까?',f:'1/a + 1/b = 1/f &nbsp;·&nbsp; m = −b ÷ a',tip:'b > 0 실상(도립), b < 0 허상(정립)! f > 0 오목거울·볼록렌즈, f < 0 볼록거울·오목렌즈예요.'},
-  {id:'d10_2',tag:'10단원 · 상',t:'거울 · 렌즈에 의한 상',p:'볼록거울 · 오목렌즈와 오목거울 · 볼록렌즈의 상은?',f:'평면거울: 대칭 허상 &nbsp;·&nbsp; a = 2f → b = 2f',tip:'볼록거울·오목렌즈는 항상 축소 정립허상! 물속 물고기는 실제보다 위에 보여요(작살은 아래).'},
-  {id:'d10_3',tag:'10단원 · 상',t:'평면거울의 상',p:'평면거울에 비친 상의 크기·거리와 최소 거울 길이는?',f:'상의 크기 = 물체 &nbsp;·&nbsp; 대칭 허상 &nbsp;·&nbsp; 최소 거울 = 키 ÷ 2',tip:'거울에 v로 다가가면 상은 2v의 속력으로 가까워지는 것처럼 보여요! 키 160 cm면 길이 80 cm 거울이면 돼요.'},
-  {id:'d10_4',tag:'10단원 · 상',t:'배율 · 상의 크기와 방향',p:'상의 배율과 상이 서는 방향은 어떻게 구할까?',f:'m = −b ÷ a &nbsp;·&nbsp; 상의 크기 = |m| × 물체 크기',tip:'m &lt; 0 → 도립(실상), m &gt; 0 → 정립(허상)! |m| &gt; 1 확대, |m| &lt; 1 축소예요.'},
-  {id:'d10_5',tag:'10단원 · 상',t:'오목거울 · 볼록렌즈의 상',p:'물체를 초점 안과 밖에 놓았을 때 각각 어떤 상이 생길까?',f:'a &gt; f → 도립 실상 &nbsp;·&nbsp; a &lt; f → 확대 정립 허상 &nbsp;·&nbsp; a = 2f → 같은 크기',tip:'a &gt; 2f 축소 도립 실상, f &lt; a &lt; 2f 확대 도립 실상! 허상은 스크린에 맺을 수 없어요.'},
+  {id:'d10_2',tag:'10단원 · 상',t:'거울 · 렌즈에 의한 상',p:'볼록거울 · 오목렌즈와 오목거울 · 볼록렌즈의 상은?',f:'평면거울: 대칭 허상<br>a = 2f → b = 2f',tip:'볼록거울·오목렌즈는 항상 축소 정립허상! 물속 물고기는 실제보다 위에 보여요(작살은 아래).'},
+  {id:'d10_3',tag:'10단원 · 상',t:'평면거울의 상',p:'평면거울에 비친 상의 크기·거리와 최소 거울 길이는?',f:'상의 크기 = 물체 &nbsp;·&nbsp; 대칭 허상<br>최소 거울 = 키 ÷ 2',tip:'거울에 v로 다가가면 상은 2v의 속력으로 가까워지는 것처럼 보여요! 키 160 cm면 길이 80 cm 거울이면 돼요.'},
+  {id:'d10_4',tag:'10단원 · 상',t:'배율 · 상의 크기와 방향',p:'상의 배율과 상이 서는 방향은 어떻게 구할까?',f:'m = −b ÷ a<br>상의 크기 = |m| × 물체 크기',tip:'m &lt; 0 → 도립(실상), m &gt; 0 → 정립(허상)! |m| &gt; 1 확대, |m| &lt; 1 축소예요.'},
+  {id:'d10_5',tag:'10단원 · 상',t:'오목거울 · 볼록렌즈의 상',p:'물체를 초점 안과 밖에 놓았을 때 각각 어떤 상이 생길까?',f:'a &gt; f → 도립 실상<br>a &lt; f → 확대 정립 허상<br>a = 2f → 같은 크기',tip:'a &gt; 2f 축소 도립 실상, f &lt; a &lt; 2f 확대 도립 실상! 허상은 스크린에 맺을 수 없어요.'},
   {id:'d11_1',tag:'11단원 · 전하, 전기력, 전압',t:'전하 · 대전 · 정전기 유도',p:'마찰 · 접촉 · 유도 대전과 접지의 방향은?',f:'전자 1개의 전하량 = −1.6×10⁻¹⁹ C',tip:'마찰 대전은 전자만 이동! (+) 대전체 + 접지 → 금속구 (−) 대전. 순서: 접지 → 접지 끊기 → 대전체 치우기.'},
-  {id:'d11_2',tag:'11단원 · 전하, 전기력, 전압',t:'쿨롱 법칙 · 전위와 전압',p:'전기력과 전위 · 전압은 어떻게 구할까?',f:'F = kq₁q₂ ÷ r² &nbsp;·&nbsp; V = E ÷ q &nbsp;·&nbsp; W = qV',tip:'k = 9.0×10⁹ N·m²/C², 거리 2배면 힘 1/4배! 1 V = 1 J/C, 음전하는 전위가 낮아지면 위치 에너지가 커져요.'},
+  {id:'d11_2',tag:'11단원 · 전하, 전기력, 전압',t:'쿨롱 법칙 · 전위와 전압',p:'전기력과 전위 · 전압은 어떻게 구할까?',f:'F = kq₁q₂ ÷ r² &nbsp;·&nbsp; V = E ÷ q<br>W = qV',tip:'k = 9.0×10⁹ N·m²/C², 거리 2배면 힘 1/4배! 1 V = 1 J/C, 음전하는 전위가 낮아지면 위치 에너지가 커져요.'},
   {id:'d11_3',tag:'11단원 · 전하, 전기력, 전압',t:'마찰 대전 서열',p:'두 물체를 문질렀을 때 어느 쪽이 (+)로 대전될까?',f:'털가죽 &gt; 유리 &gt; 명주 &gt; 고무 &gt; 셀룰로이드 &gt; 에보나이트',tip:'왼쪽일수록 (+)로 대전돼요! 마찰 대전은 전자만 이동 — 전자를 잃으면 (+), 얻으면 (−)예요.'},
-  {id:'d11_4',tag:'11단원 · 전하, 전기력, 전압',t:'정전기 유도 (분극)',p:'대전체를 가까이 했을 때 금속체의 가까운 쪽과 먼 쪽 전하는?',f:'가까운 쪽 = 반대 전하 &nbsp;·&nbsp; 먼 쪽 = 같은 전하',tip:'(+) 대전체 가까운 쪽은 (−)로 분극! 대전체를 둔 채 접지하면 금속구는 (−)로 대전돼요.'},
+  {id:'d11_4',tag:'11단원 · 전하, 전기력, 전압',t:'정전기 유도 (분극)',p:'대전체를 가까이 했을 때 금속체의 가까운 쪽과 먼 쪽 전하는?',f:'가까운 쪽 = 반대 전하<br>먼 쪽 = 같은 전하',tip:'(+) 대전체 가까운 쪽은 (−)로 분극! 대전체를 둔 채 접지하면 금속구는 (−)로 대전돼요.'},
   {id:'d11_5',tag:'11단원 · 전하, 전기력, 전압',t:'전기 위치 에너지의 부호',p:'양전하와 음전하는 전위가 변할 때 위치 에너지가 어떻게 바뀔까?',f:'W = qV &nbsp;·&nbsp; 양전하: 전위 ↑ → E ↑ &nbsp;·&nbsp; 음전하: 전위 ↓ → E ↑',tip:'1 V = 1 J/C이에요. 음전하는 전위가 낮아지면 전기 위치 에너지가 커져요.'},
-  {id:'d12_1',tag:'12단원 · 전류와 전기 회로',t:'전류 · 저항 · 옴의 법칙',p:'전류 · 저항 · 전압의 관계는?',f:'I = q ÷ t &nbsp;·&nbsp; R = ρl ÷ A &nbsp;·&nbsp; V = IR',tip:'전류는 (+)→(−), 전자는 (−)→(+)! 길이 2배 · 단면적 1/2배면 저항은 4배예요.'},
-  {id:'d12_2',tag:'12단원 · 전류와 전기 회로',t:'전력 · 전력량',p:'소비 전력과 전력량은 어떻게 구할까?',f:'P = VI = I²R = V² ÷ R &nbsp;·&nbsp; E = Pt',tip:'전압 일정이면 P ∝ 1/R, 전압 2배면 P 4배! 1 kWh = 3.6×10⁶ J이에요.'},
-  {id:'d12_3',tag:'12단원 · 전류와 전기 회로',t:'직렬 · 병렬 연결',p:'직렬과 병렬에서 같게 유지되는 것은?',f:'직렬 R = R₁ + R₂ &nbsp;·&nbsp; 병렬 1/R = 1/R₁ + 1/R₂',tip:'직렬은 전류가 같고 P ∝ R, 병렬은 전압이 같고 P ∝ 1/R! 병렬 합성저항은 가장 작은 저항보다 작아요.'},
-  {id:'d12_4',tag:'12단원 · 전류와 전기 회로',t:'전류계 · 전압계 · 휘트스톤 브리지',p:'전류계와 전압계는 어떻게 연결하고, 브리지의 저항비는?',f:'전류계: 직렬 &nbsp;·&nbsp; 전압계: 병렬 &nbsp;·&nbsp; R₁ : R<sub>x</sub> = R₂ : R₃',tip:'전류계의 내부저항은 작게, 전압계는 크게! 전류계를 병렬로 연결하면 합선이에요.'},
+  {id:'d12_1',tag:'12단원 · 전류와 전기 회로',t:'전류 · 저항 · 옴의 법칙',p:'전류 · 저항 · 전압의 관계는?',f:'I = q ÷ t &nbsp;·&nbsp; R = ρl ÷ A<br>V = IR',tip:'전류는 (+)→(−), 전자는 (−)→(+)! 길이 2배 · 단면적 1/2배면 저항은 4배예요.'},
+  {id:'d12_2',tag:'12단원 · 전류와 전기 회로',t:'전력 · 전력량',p:'소비 전력과 전력량은 어떻게 구할까?',f:'P = VI = I²R = V² ÷ R<br>E = Pt',tip:'전압 일정이면 P ∝ 1/R, 전압 2배면 P 4배! 1 kWh = 3.6×10⁶ J이에요.'},
+  {id:'d12_3',tag:'12단원 · 전류와 전기 회로',t:'직렬 · 병렬 연결',p:'직렬과 병렬에서 같게 유지되는 것은?',f:'직렬 R = R₁ + R₂<br>병렬 1/R = 1/R₁ + 1/R₂',tip:'직렬은 전류가 같고 P ∝ R, 병렬은 전압이 같고 P ∝ 1/R! 병렬 합성저항은 가장 작은 저항보다 작아요.'},
+  {id:'d12_4',tag:'12단원 · 전류와 전기 회로',t:'전류계 · 전압계 · 휘트스톤 브리지',p:'전류계와 전압계는 어떻게 연결하고, 브리지의 저항비는?',f:'전류계: 직렬 &nbsp;·&nbsp; 전압계: 병렬<br>R₁ : R<sub>x</sub> = R₂ : R₃',tip:'전류계의 내부저항은 작게, 전압계는 크게! 전류계를 병렬로 연결하면 합선이에요.'},
   {id:'d12_5',tag:'12단원 · 전류와 전기 회로',t:'전력량 (전기 에너지)',p:'전열기가 사용한 전력량은 어떻게 구할까?',f:'E = Pt &nbsp;·&nbsp; 1 kWh = 3.6×10⁶ J',tip:'1000 W 전열기를 1시간 쓰면 1 kWh! 전기 요금은 kWh에 단가를 곱해 구해요.'},
-  {id:'d13_1',tag:'13단원 · 자기장과 자기력',t:'전류가 만드는 자기장',p:'직선 · 원형 전류와 솔레노이드의 자기장은?',f:'B = kI ÷ r &nbsp;·&nbsp; B = k′I ÷ R &nbsp;·&nbsp; B = k″nI',tip:'⊙는 종이면 밖, ⊗는 종이면 안쪽! 직선 전류는 엄지=전류, 솔레노이드는 엄지 쪽 끝이 N극이에요.'},
+  {id:'d13_1',tag:'13단원 · 자기장과 자기력',t:'전류가 만드는 자기장',p:'직선 · 원형 전류와 솔레노이드의 자기장은?',f:'B = kI ÷ r &nbsp;·&nbsp; B = k′I ÷ R<br>B = k″nI',tip:'⊙는 종이면 밖, ⊗는 종이면 안쪽! 직선 전류는 엄지=전류, 솔레노이드는 엄지 쪽 끝이 N극이에요.'},
   {id:'d13_2',tag:'13단원 · 자기장과 자기력',t:'자기력 (전하 · 도선)',p:'운동하는 전하와 도선이 받는 자기력은?',f:'F = qvB sin θ &nbsp;·&nbsp; F = BIL sin θ',tip:'자기력은 운동 방향 · 자기장 모두에 수직 → 일을 하지 않아요! 평행한 두 도선은 같은 방향 전류면 인력이에요.'},
-  {id:'d13_3',tag:'13단원 · 자기장과 자기력',t:'자기장의 방향과 표기',p:'자기장의 방향 · ⊙ ⊗ 표기와 단위 변환은?',f:'나침반 N극 방향 &nbsp;·&nbsp; ⊙ = 종이면 밖 · ⊗ = 종이면 안쪽 &nbsp;·&nbsp; 1 T = 10⁴ G',tip:'자석 외부의 자기장은 N극 → S극! 지구 자기장은 약 0.5 G예요.'},
+  {id:'d13_3',tag:'13단원 · 자기장과 자기력',t:'자기장의 방향과 표기',p:'자기장의 방향 · ⊙ ⊗ 표기와 단위 변환은?',f:'나침반 N극 방향<br>⊙ = 종이면 밖 · ⊗ = 종이면 안쪽<br>1 T = 10⁴ G',tip:'자석 외부의 자기장은 N극 → S극! 지구 자기장은 약 0.5 G예요.'},
   {id:'d13_4',tag:'13단원 · 자기장과 자기력',t:'운동하는 전하의 자기력 — 등속 원운동',p:'자기장 속을 수직으로 지나는 전하는 어떻게 움직일까?',f:'F = qvB sin θ → 등속 원운동',tip:'자기력은 운동 방향·자기장 모두에 수직 → 속력이 그대로이고 일을 하지 않아요!'},
-  {id:'d13_5',tag:'13단원 · 자기장과 자기력',t:'평행한 두 도선의 자기력',p:'평행한 두 도선에 같은 방향 / 반대 방향으로 전류가 흐르면?',f:'같은 방향 → 인력(당김) &nbsp;·&nbsp; 반대 방향 → 척력(밀어냄)',tip:'두 도선이 만드는 자기장 속에서 서로 자기력을 주고받아요. 같은 방향이면 서로 당겨요.'},
-  {id:'d14_1',tag:'14단원 · 전자기 유도',t:'자기선속 · 패러데이의 법칙',p:'자기선속과 유도 기전력의 크기는?',f:'Φ = BA cos θ &nbsp;·&nbsp; V = N|ΔΦ ÷ Δt|',tip:'θ는 자기장과 고리 면의 법선이 이루는 각! 자기선속이 변할 때만 유도 전류가 흘러요.'},
-  {id:'d14_2',tag:'14단원 · 전자기 유도',t:'렌츠의 법칙 · 운동하는 도체',p:'유도 전류의 방향과 움직이는 도선의 기전력은?',f:'V = Blv &nbsp;·&nbsp; I = Blv ÷ R &nbsp;·&nbsp; F = IlB',tip:'유도 전류는 자기선속의 변화를 방해! N극이 가까우면 밀어내고, 자기력은 운동을 방해해요.'},
-  {id:'d14_3',tag:'14단원 · 전자기 유도',t:'렌츠의 법칙 — 유도 자기장의 방향',p:'자기선속이 증가·감소할 때 유도 자기장의 방향은?',f:'선속 증가 → 원래와 반대 &nbsp;·&nbsp; 선속 감소 → 원래와 같은 방향',tip:'변화를 방해! 자석이 가까워지면 밀어내고 멀어지면 끌어당겨요.'},
+  {id:'d13_5',tag:'13단원 · 자기장과 자기력',t:'평행한 두 도선의 자기력',p:'평행한 두 도선에 같은 방향 / 반대 방향으로 전류가 흐르면?',f:'같은 방향 → 인력(당김)<br>반대 방향 → 척력(밀어냄)',tip:'두 도선이 만드는 자기장 속에서 서로 자기력을 주고받아요. 같은 방향이면 서로 당겨요.'},
+  {id:'d14_1',tag:'14단원 · 전자기 유도',t:'자기선속 · 패러데이의 법칙',p:'자기선속과 유도 기전력의 크기는?',f:'Φ = BA cos θ<br>V = N|ΔΦ ÷ Δt|',tip:'θ는 자기장과 고리 면의 법선이 이루는 각! 자기선속이 변할 때만 유도 전류가 흘러요.'},
+  {id:'d14_2',tag:'14단원 · 전자기 유도',t:'렌츠의 법칙 · 운동하는 도체',p:'유도 전류의 방향과 움직이는 도선의 기전력은?',f:'V = Blv &nbsp;·&nbsp; I = Blv ÷ R<br>F = IlB',tip:'유도 전류는 자기선속의 변화를 방해! N극이 가까우면 밀어내고, 자기력은 운동을 방해해요.'},
+  {id:'d14_3',tag:'14단원 · 전자기 유도',t:'렌츠의 법칙 — 유도 자기장의 방향',p:'자기선속이 증가·감소할 때 유도 자기장의 방향은?',f:'선속 증가 → 원래와 반대<br>선속 감소 → 원래와 같은 방향',tip:'변화를 방해! 자석이 가까워지면 밀어내고 멀어지면 끌어당겨요.'},
   {id:'d14_4',tag:'14단원 · 전자기 유도',t:'유도 전류가 흐르는 조건',p:'어떤 경우에 유도 전류가 흐를까?',f:'자기선속 Φ = BA cos θ가 변할 때만',tip:'정지·균일 자기장 속 등속도 운동 → ΔΦ = 0이라 유도 전류 0! B-t 그래프 기울기가 0인 구간도 0이에요.'},
   {id:'d14_5',tag:'14단원 · 전자기 유도',t:'유도 현상과 에너지 보존',p:'유도 전류가 흐르면 역학적 에너지는 어떻게 될까?',f:'유도 전류 → 전기에너지 소비 → 역학적 에너지 감소',tip:'구리관 속 자석이 늦게 떨어지는 것도 유도 전류의 자기력이 운동을 방해하기 때문이에요 (t₁ &lt; t₂).'}
 ];
@@ -5203,7 +5205,7 @@ function drawD4Push(){
   setT('d4_lf',F+' N');setT('d4_ls',fN(s,1)+' m');setT('d4_lt',fN(t,1)+' s');
   setT('d4_s1',fN(Wk,1)+' J');setT('d4_s2',fN(P,1)+' W');setT('d4_s3',fN(v,2)+' m/s');setT('d4_s4',fN(Pv,1)+' W');
   $id('d4_n1').innerHTML='<b>W = Fs</b> = '+F+' × '+fN(s,1)+' = <b>'+fN(Wk,1)+' J</b> · <b>P = W/t</b> = '+fN(Wk,1)+' ÷ '+fN(t,1)+' = <b>'+fN(P,1)+' W</b> = '+fN(P,1)+' J/s [W = J/s] · 속력 v = s/t = '+fN(v,2)+' m/s이므로 <b>P = Fv</b> = '+F+' × '+fN(v,2)+' = '+fN(Pv,1)+' W (같아요!)';
-  const cv=$id('d4_cv1'),c=cv.getContext('2d'),W=520,H=400;
+  const cv=$id('d4_cv1'),c=cv.getContext('2d'),W=520,H=360;
   stageBegin(cv,c,W,H);
   const gy=258,x0=62,pxm=36,x1=x0+s*pxm;
   /* 바닥 + 눈금 */
@@ -5239,7 +5241,7 @@ function drawD4Lift(){
   setT('d4_lm',m+' kg');setT('d4_lh',fN(h,1)+' m');setT('d4_lt2',fN(t,1)+' s');
   setT('d4_l1',fN(Wt,1)+' N');setT('d4_l2',fN(Wk,1)+' J');setT('d4_l3',fN(P,1)+' W');setT('d4_l4',fN(v,2)+' m/s');
   $id('d4_n2').innerHTML='무게 <b>mg</b> = '+m+' × 10 = '+fN(Wt,1)+' N · <b>W = mgh</b> = '+fN(Wt,1)+' × '+fN(h,1)+' = <b>'+fN(Wk,1)+' J</b> · <b>P = W/t</b> = '+fN(Wk,1)+' ÷ '+fN(t,1)+' = <b>'+fN(P,1)+' W</b> = '+fN(P,1)+' J/s [W = J/s] · 일정한 속력으로 올리면 힘 F = mg이므로 P = mgv = '+fN(Wt,1)+' × '+fN(v,2)+' = '+fN(Wt*v,1)+' W (같아요!)';
-  const cv=$id('d4_cv2'),c=cv.getContext('2d'),W=520,H=400;
+  const cv=$id('d4_cv2'),c=cv.getContext('2d'),W=520,H=360;
   stageBegin(cv,c,W,H);
   const gy=320,pxh=28,by0=gy-56,by1=by0-h*pxh,bx=152,bw=74,bh=54;
   /* 바닥 */
@@ -5323,7 +5325,8 @@ function drawD6Proj(){
   /* H */
   c.save();c.setLineDash([5,5]);c.strokeStyle='rgba(154,98,0,.7)';c.lineWidth=2;c.beginPath();c.moveTo(50,topY);c.lineTo(50,gy);c.stroke();c.restore();
   c.strokeStyle=G2C.y;c.lineWidth=2.5;c.beginPath();c.moveTo(43,topY+7);c.lineTo(50,topY);c.lineTo(57,topY+7);c.moveTo(43,gy-7);c.lineTo(50,gy);c.lineTo(57,gy-7);c.stroke();
-  g2txt(c,'H = '+H+' m',62,topY+20,G2C.y,'bold 13.5px JetBrains Mono,Pretendard,sans-serif','left');
+  c.fillStyle=PAPER;c.fillRect(61,topY+7,68,17);
+  g2txt(c,'H = '+H+' m',63,topY+20,G2C.y,'bold 13.5px JetBrains Mono,Pretendard,sans-serif','left');
   /* 궤적 */
   c.save();c.setLineDash([8,6]);c.strokeStyle=G2C.mint;c.lineWidth=3;c.beginPath();
   for(let i=0;i<=60;i++){const s=i/60;const px=cx+x*s*sx,py=topY+0.5*10*Math.pow(t*s,2)*sy;i?c.lineTo(px,py):c.moveTo(px,py);}c.stroke();c.restore();
@@ -5379,7 +5382,7 @@ function drawD7(){
   setT('d7_lm',m+' g');setT('d7_lt',dT+' ℃');
   setT('d7_s1',fN(Q,0)+' cal');setT('d7_s2',fN(QJ,0)+' J');setT('d7_s3',fN(C,0)+' cal/℃');setT('d7_s4',d7_c.toFixed(2)+' ('+d7_name+')');
   $id('d7_n').innerHTML='<b>Q = mcΔT</b> = '+m+' × '+d7_c.toFixed(2)+' × '+dT+' = <b>'+fN(Q,0)+' cal</b> → '+fN(Q,0)+' × 4.2 = <b>'+fN(QJ,0)+' J</b> ('+fN(QJ/1000,2)+' kJ) · 1 cal = 4.2 J (1 kcal = 4200 J) · 열용량 C = mc = '+fN(C,0)+' cal/℃ · <b>비열이 클수록 같은 열에 온도가 적게 올라요!</b>';
-  const cv=$id('d7_cv'),c=cv.getContext('2d'),W=520,H=400;
+  const cv=$id('d7_cv'),c=cv.getContext('2d'),W=520,H=360;
   stageBegin(cv,c,W,H);
   const bx=28,bw=124,bt=112,bb=282;
   c.fillStyle=d7_c>=0.9?'#BFE5F7':d7_c>=0.2?'#DDE3E6':'#C7CBD1';
@@ -5423,7 +5426,7 @@ function drawD11(){
   const drawQ=(x,q)=>{const pos=q>0,neg=q<0;
     c.fillStyle=pos?'#FBE6DF':neg?'#DCEEFB':'#EEF2F5';c.strokeStyle=pos?G2C.coral:neg?G2C.mint:'#7A93A8';c.lineWidth=3.5;
     c.beginPath();c.arc(x,cy,R,0,6.283);c.fill();c.stroke();
-    g2txt(c,q>0?'+':q<0?'−':'0',x,cy+11,30,pos?G2C.coral:neg?G2C.mint:'#7A93A8','bold 30px Jua,sans-serif','center');};
+    g2txt(c,q>0?'+':q<0?'−':'0',x,cy+11,pos?G2C.coral:neg?G2C.mint:'#7A93A8','bold 30px Jua,sans-serif','center');};
   drawQ(x1,q1);drawQ(x2,q2);
   g2txt(c,'q₁ = '+q1+' μC',x1,cy-R-12,G2C.ink,'bold 14px JetBrains Mono,Pretendard,sans-serif','center');
   g2txt(c,'q₂ = '+q2+' μC',x2,cy-R-12,G2C.ink,'bold 14px JetBrains Mono,Pretendard,sans-serif','center');
@@ -5494,7 +5497,7 @@ function drawL4(){
   for(let i=0;i<nd;i++){const p=pathAt(loopPts,total*i/nd,false);if(p.x<L+18&&p.y>my-40&&p.y<my+40)continue;c.fillStyle=G2C.green;c.beginPath();c.arc(p.x,p.y,4.5,0,6.2832);c.fill();}
   g2txt(c,'I = V ÷ R = '+V+' ÷ '+R+' = '+I.toFixed(2)+' A',W/2,B+26,G2C.green,'bold 14px JetBrains Mono,Pretendard,sans-serif','center');
   /* ── 아래: I–V 그래프 ── */
-  const gx0=64,gy0=466,gx1=W-28,gyTop=298;
+  const gx0=64,gy0=466,gx1=W-28,gyTop=306;
   c.fillStyle='rgba(20,99,155,.05)';c.fillRect(gx0,gyTop,gx1-gx0,gy0-gyTop);
   const xV=v=>gx0+v/20*(gx1-gx0), yI=i=>gy0-i/20*(gy0-gyTop);
   c.strokeStyle='rgba(22,43,60,.10)';c.lineWidth=1;
@@ -5505,15 +5508,15 @@ function drawL4(){
   g2txt(c,'0',gx0-10,gy0+14,G2C.dim,'600 12px JetBrains Mono,sans-serif','center');
   for(let k=1;k<=4;k++){g2txt(c,String(k*5),xV(k*5),gy0+15,G2C.dim,'600 12px JetBrains Mono,sans-serif','center');g2txt(c,String(k*5),gx0-8,yI(k*5)+4,G2C.dim,'600 12px JetBrains Mono,sans-serif','right');}
   g2txt(c,'V (V)',gx1,gy0+30,G2C.soft,'bold 12.5px JetBrains Mono,sans-serif','right');
-  g2txt(c,'I (A)',gx0+8,gyTop-14,G2C.soft,'bold 12.5px JetBrains Mono,sans-serif','left');
-  g2txt(c,'I–V 그래프 · 기울기 = 1/R',gx0+2,gyTop-14,G2C.mint,'bold 13.5px Pretendard,sans-serif','left');
+  g2txt(c,'I (A)',gx0+8,gyTop-10,G2C.soft,'bold 12.5px JetBrains Mono,sans-serif','left');
+  g2txt(c,'I–V 그래프 · 기울기 = 1/R = '+(1/R).toFixed(3)+' A/V',14,gyTop-34,G2C.mint,'bold 13.5px Pretendard,sans-serif','left');
   /* 기준선 R = 6 Ω (점선) */
   const Rref=6;
   c.save();c.setLineDash([5,5]);c.strokeStyle='rgba(122,147,168,.85)';c.lineWidth=2;c.beginPath();c.moveTo(xV(0),yI(0));c.lineTo(xV(20),yI(20/Rref));c.stroke();c.restore();
-  g2txt(c,'기준 R=6 Ω',Math.min(gx1-4,xV(20)-4),yI(20/Rref)-8,G2C.dim,'600 11.5px Pretendard,sans-serif','right');
+  g2txt(c,'기준 R=6 Ω',gx1-4,yI(20/Rref)-22,G2C.dim,'600 11.5px Pretendard,sans-serif','right');
   /* 이 저항의 직선 I = V/R (0..20 V) */
   c.strokeStyle=G2C.coral;c.lineWidth=3.4;c.beginPath();c.moveTo(xV(0),yI(0));c.lineTo(xV(20),yI(Math.min(20,20/R)));c.stroke();
-  g2txt(c,'R = '+R+' Ω',Math.min(gx1-6,xV(20)-4),yI(Math.min(20,20/R))-10,G2C.coral,'bold 13px JetBrains Mono,Pretendard,sans-serif','right');
+  g2txt(c,'R = '+R+' Ω',gx1-4,yI(Math.min(20,20/R))-8,G2C.coral,'bold 13px JetBrains Mono,Pretendard,sans-serif','right');
   /* 현재 작동점 (V, I) */
   c.save();c.setLineDash([4,4]);c.strokeStyle=G2C.coral;c.lineWidth=1.8;
   c.beginPath();c.moveTo(xV(V),gy0);c.lineTo(xV(V),yI(I));c.lineTo(gx0,yI(I));c.stroke();c.restore();
@@ -5525,7 +5528,7 @@ function drawL4(){
 [l4Vr,l4Rr].forEach(e=>e.oninput=drawL4);
 
 /* ---------- 14단원 · 전자기 유도 공식 계산 (N·ΔΦ·Δt) ---------- */
-let curD14m='anim';
+let curD14m='anim',curD14dir='in';
 function arcArrow(c,cx,cy,r,a0,a1,col,lw){
   c.strokeStyle=col;c.lineWidth=lw;c.lineCap='round';c.beginPath();c.arc(cx,cy,r,a0,a1,a1>a0?false:true);c.stroke();
   const dir=a1>a0?1:-1,ax=cx+r*Math.cos(a1),ay=cy+r*Math.sin(a1);
@@ -5534,7 +5537,7 @@ function arcArrow(c,cx,cy,r,a0,a1,col,lw){
 }
 function drawD14(){
   const N=+$id('d14_n').value,dPhi=+$id('d14_phi').value,dt=+$id('d14_t').value;
-  const rate=dPhi/dt,V=N*rate,inc=curD14m==='in';
+  const rate=dPhi/dt,V=N*rate,inc=curD14dir==='in';
   setT('d14_ln',N+'회');setT('d14_lphi',fN(dPhi,1)+' Wb');setT('d14_lt',fN(dt,1)+' s');
   setT('d14_s1',fN(V,1)+' V');setT('d14_s2',fN(rate,2)+' Wb/s');
   setT('d14_s3',inc?'원래와 반대 (←)':'원래와 같음 (→)');
@@ -5543,15 +5546,15 @@ function drawD14(){
     ? '증가 → 원래와 <b>반대 방향</b>의 유도 자기장(←)이 생겨 자석을 <b>밀어내요</b> · 자석 쪽에서 보면 유도 전류 <b>반시계 ↺</b>'
     : '감소 → 원래와 <b>같은 방향</b>의 유도 자기장(→)이 생겨 자석을 <b>끌어당겨요</b> · 자석 쪽에서 보면 유도 전류 <b>시계 ↻</b>')
     +' · N 2배 → V 2배, Δt 2배 → V 1/2배 · 자기선속이 변할 때만 유도 전류가 흘러요!';
-  const cv=$id('d14_cv'),c=cv.getContext('2d'),W=520,H=400;
+  const cv=$id('d14_cv'),c=cv.getContext('2d'),W=520,H=360;
   stageBegin(cv,c,W,H);
   const oy=178;
   /* 자석 */
   const mx=26,mw=112,mh=64,my=oy-mh/2;
   c.fillStyle=G2C.mint;c.strokeStyle=G2C.edge;c.lineWidth=2.5;rr(c,mx,my,mw/2,mh,8);c.fill();c.stroke();
   c.fillStyle='#C24A2E';c.strokeStyle=G2C.coral;rr(c,mx+mw/2-2,my,mw/2+2,mh,8);c.fill();c.stroke();
-  g2txt(c,'S',mx+mw*0.25,oy+8,20,'#FFFFFF','bold 20px Jua,sans-serif','center');
-  g2txt(c,'N',mx+mw*0.75,oy+8,20,'#FFFFFF','bold 20px Jua,sans-serif','center');
+  g2txt(c,'S',mx+mw*0.25,oy+8,'#FFFFFF','bold 22px Jua,sans-serif','center');
+  g2txt(c,'N',mx+mw*0.75,oy+8,'#FFFFFF','bold 22px Jua,sans-serif','center');
   g2txt(c,'자석',mx+mw/2,my-12,G2C.soft,'bold 13.5px Pretendard,sans-serif','center');
   if(inc)arrow2(c,mx+mw+8,oy+mh/2+22,mx+mw+62,oy+mh/2+22,G2C.coral,4.5);else arrow2(c,mx+mw+62,oy+mh/2+22,mx+mw+8,oy+mh/2+22,G2C.coral,4.5);
   g2txt(c,inc?'접근 (Φ 증가)':'멀어짐 (Φ 감소)',mx+mw+36,oy+mh/2+46,G2C.coral,'bold 13.5px Pretendard,sans-serif','center');
@@ -5569,9 +5572,9 @@ function drawD14(){
   if(inc)arrow2(c,470,oy+114,286,oy+114,G2C.coral,5);else arrow2(c,286,oy+114,470,oy+114,G2C.coral,5);
   g2txt(c,inc?'유도 자기장 ← (반대, 자석을 밀어냄)':'유도 자기장 → (같음, 자석을 끌어당김)',378,oy+140,G2C.coral,'bold 13.5px Pretendard,sans-serif','center');
   /* 유도 전류 회전 방향 */
-  const ccw=inc,ax=478,ay=44;
+  const ccw=inc,ax=492,ay=46;
   if(ccw)arcArrow(c,ax,ay,13,Math.PI*0.5,-Math.PI*1.15,G2C.green,4);else arcArrow(c,ax,ay,13,-Math.PI*0.5,Math.PI*1.15,G2C.green,4);
-  g2txt(c,inc?'반시계 ↺':'시계 ↻',ax-16,ay+5,G2C.green,'bold 13px Pretendard,sans-serif','right');
+  g2txt(c,inc?'반시계 ↺':'시계 ↻',ax-30,ay+5,G2C.green,'bold 13px Pretendard,sans-serif','right');
   g2txt(c,'ΔΦ/Δt = '+fN(rate,2)+' Wb/s',18,H-14,G2C.soft,'bold 13.5px JetBrains Mono,Pretendard,sans-serif','left');
   g2txt(c,'ΔΦ = '+fN(dPhi,1)+' Wb, Δt = '+fN(dt,1)+' s',W-16,H-14,G2C.soft,'bold 13.5px JetBrains Mono,Pretendard,sans-serif','right');
 }
@@ -5602,8 +5605,8 @@ function d14ActiveDraw(){ if(curD14m==='anim'){drawL6();l6Ensure();} else drawD1
 function labRefresh(){
   labMeasure();
   if(curLab==='1')draw();
-  else if(curLab==='2')drawG2();
-  else if(curLab==='3')drawG3();
+  else if(curLab==='2'){applyG2m();drawG2();}
+  else if(curLab==='3'){applyG3m();drawG3();}
   else if(curLab==='4'){ if(curD4m==='push')drawD4Push(); else drawD4Lift(); }
   else if(curLab==='5')d5ActiveDraw();
   else if(curLab==='6')d6ActiveDraw();
@@ -5617,19 +5620,25 @@ function labRefresh(){
   else if(curLab==='14')d14ActiveDraw();
 }
 
-/* 2단원 모드 바 */
+/* 2단원 모드 바 (같은 .g2m 클래스를 쓰는 3단원은 자기 패널 안에서만 전환) */
+function applyG2m(){
+  document.querySelectorAll('#t-lab .labp[data-lab="2"] .g2m').forEach(p=>p.style.display=p.dataset.m===curG2m?'':'none');
+  document.querySelectorAll('#g2_mbar .lchip').forEach(x=>x.classList.toggle('active',x.dataset.m===curG2m));
+}
+function applyG3m(){
+  document.querySelectorAll('#t-lab .labp[data-lab="3"] .g2m').forEach(p=>p.style.display=p.dataset.m===curG3m?'':'none');
+  document.querySelectorAll('#g3_mbar .lchip').forEach(x=>x.classList.toggle('active',x.dataset.m===curG3m));
+}
 document.querySelectorAll('#g2_mbar .lchip').forEach(b=>b.onclick=()=>{
   curG2m=b.dataset.m;
-  document.querySelectorAll('#g2_mbar .lchip').forEach(x=>x.classList.toggle('active',x===b));
-  document.querySelectorAll('.g2m').forEach(p=>p.style.display=p.dataset.m===curG2m?'':'none');
+  applyG2m();
   if(curG2m!=='atwood'&&typeof atwStop==='function')atwStop();
   drawG2();
 });
 /* 3단원 모드 바 */
 document.querySelectorAll('#g3_mbar .lchip').forEach(b=>b.onclick=()=>{
   curG3m=b.dataset.m;
-  document.querySelectorAll('#g3_mbar .lchip').forEach(x=>x.classList.toggle('active',x===b));
-  document.querySelectorAll('.g2m').forEach(p=>p.style.display=p.dataset.m===curG3m?'':'none');
+  applyG3m();
   drawG3();
 });
 /* 4단원 모드 바 */
@@ -5678,6 +5687,12 @@ document.querySelectorAll('#d14_mbar .lchip').forEach(b=>b.onclick=()=>{
     if(t)t.textContent=L6META.induction.t;if(s)s.textContent=L6META.induction.s;
   }
   d14ActiveDraw();
+});
+
+document.querySelectorAll('#d14_cbar .lchip').forEach(b=>b.onclick=()=>{
+  curD14dir=b.dataset.m;
+  document.querySelectorAll('#d14_cbar .lchip').forEach(x=>x.classList.toggle('active',x===b));
+  drawD14();
 });
 
 /* 슬라이더 연결 (디딤 전용) */

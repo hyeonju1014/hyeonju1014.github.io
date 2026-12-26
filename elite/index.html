@@ -1687,8 +1687,58 @@ const kGet=id=>{try{return localStorage.getItem('e_k_'+id)==='1'}catch(e){return
 const kSet=(id,v)=>{try{v?localStorage.setItem('e_k_'+id,'1'):localStorage.removeItem('e_k_'+id)}catch(e){}};
 const updM=()=>document.getElementById('mNum').textContent=CARDS.filter(c=>kGet(c.id)).length+'/'+CARDS.length;
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('active',s.id==='t-'+b.dataset.t));if(b.dataset.t==='lab')labRefresh();});
+
+/* [elite-up] 공식카드를 ‘ · ’ 경계에서만 깔끔하게 줄바꿈 (폭에 맞춰 동적 패킹) */
+function elFmtFormula(f){
+  try{
+    const vw=window.innerWidth;
+    const two=window.matchMedia('(min-width:720px)').matches;
+    const gridW=Math.min(960,vw)-(vw<=420?24:32)-4;
+    const slotW=two?(gridW-14)/2:gridW;
+    const maxW=Math.max(120,slotW-36-20-10);
+    const probe=document.createElement('span');
+    probe.className='formula';
+    probe.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden;display:inline-block;white-space:nowrap;padding:0;border:0;margin:0;width:auto;max-width:none;height:auto';
+    document.body.appendChild(probe);
+    const sepRe=/(\s*&nbsp;·&nbsp;\s*|\s+·\s+|\s+&nbsp;\s+)/;
+    const toks=f.split(sepRe);
+    const atoms=[],seps=[];
+    for(let i=0;i<toks.length;i++){ if(i%2===0)atoms.push(toks[i]); else seps.push(toks[i]); }
+    const w=atoms.map(function(a){probe.innerHTML='<span style="white-space:nowrap">'+a+'</span>';return probe.getBoundingClientRect().width;});
+    probe.innerHTML='&nbsp;·&nbsp;';const dotW=probe.getBoundingClientRect().width;
+    probe.innerHTML='&nbsp;&nbsp;';const spW=probe.getBoundingClientRect().width;
+    probe.remove();
+    const isDot=function(s){return !!(s&&s.indexOf('·')>=0);};
+    const lines=[];let cur=[],curW=0;
+    for(let i=0;i<atoms.length;i++){
+      const sepW=i>0?(isDot(seps[i-1])?dotW:spW):0;
+      const aw=Math.min(w[i],maxW);
+      if(cur.length&&curW+sepW+aw>maxW+0.5){lines.push(cur);cur=[];curW=0;}
+      if(cur.length)curW+=sepW;
+      cur.push(i);curW+=aw;
+    }
+    if(cur.length)lines.push(cur);
+    return lines.map(function(line){
+      return line.map(function(i,k){
+        const pre=(k>0)?(isDot(seps[i-1])?'&nbsp;·&nbsp;':'&nbsp;&nbsp;'):'';
+        if(w[i]<=maxW) return pre+'<span class="fx">'+atoms[i]+'</span>';
+        /* 한 조각이 한 줄보다 길면 공백 단위로만 나눔 (토큰·괄호구 중간에서 끊기지 않게) */
+        let seg=atoms[i], dep=0, inTag=false, toks=[], cur='';
+        for(let q=0;q<seg.length;q++){const ch=seg[q];if(ch==='<')inTag=true;if(ch==='>')inTag=false;if(ch==='('&&!inTag)dep++;if(ch===')'&&!inTag)dep=Math.max(0,dep-1);if(ch===' '&&dep===0&&!inTag){toks.push(cur);cur='';}else cur+=ch;}
+        if(cur)toks.push(cur);
+        return pre+toks.filter(Boolean).map(function(t){return '<span class="fx">'+t+'</span>';}).join(' ');
+      }).join('');
+    }).join('<br>');
+  }catch(e){return f;}
+}
+function elRepackFormulas(){
+  if(typeof CARDS==='undefined')return;
+  document.querySelectorAll('#cg .formula').forEach(function(el,i){ if(CARDS[i]) el.innerHTML=elFmtFormula(CARDS[i].f); });
+}
+window.addEventListener('resize',function(){ clearTimeout(window.__elRz); window.__elRz=setTimeout(function(){ elRepackFormulas(); if(typeof fitCards==='function') fitCards(); },160); });
 const cg=document.getElementById('cg');
-CARDS.forEach(c=>{const d=kGet(c.id),s=document.createElement('div');s.className='slot';s.innerHTML=`<div class="fc"><div class="face"><div><div class="top"><span class="tag">${c.tag}</span><span class="hint">탭해서 공식 보기</span></div><div class="ftitle">${c.t}</div><p class="fprompt">${c.p}</p></div><div class="bot"><span style="font-size:12px;color:var(--dim)">앞면</span><button type="button" class="kbtn ${d?'done':''}">${d?'O 알겠어요':'알겠어요'}</button></div></div><div class="face back"><div><div class="top"><span class="tag">${c.tag}</span><span class="hint">다시 누르면 앞면</span></div><div class="formula">${c.f}</div><p class="tip">${c.tip}</p></div><div class="bot"><span style="font-size:12px;color:var(--accent)">핵심 팁</span><button type="button" class="kbtn ${d?'done':''}">${d?'O 알겠어요':'알겠어요'}</button></div></div></div>`;const fc=s.querySelector('.fc');fc.onclick=e=>{if(e.target.closest('.kbtn'))return;fc.classList.toggle('flipped')};s.querySelectorAll('.kbtn').forEach(kb=>kb.onclick=e=>{e.stopPropagation();const n=!kGet(c.id);kSet(c.id,n);s.querySelectorAll('.kbtn').forEach(x=>{x.classList.toggle('done',n);x.textContent=n?'O 알겠어요':'알겠어요'});updM()});cg.appendChild(s)});
+CARDS.forEach(c=>{const d=kGet(c.id),s=document.createElement('div');s.className='slot';s.innerHTML=`<div class="fc"><div class="face"><div><div class="top"><span class="tag">${c.tag}</span><span class="hint">탭해서 공식 보기</span></div><div class="ftitle">${c.t}</div><p class="fprompt">${c.p}</p></div><div class="bot"><span style="font-size:12px;color:var(--dim)">앞면</span><button type="button" class="kbtn ${d?'done':''}">${d?'O 알겠어요':'알겠어요'}</button></div></div><div class="face back"><div><div class="top"><span class="tag">${c.tag}</span><span class="hint">다시 누르면 앞면</span></div><div class="formula">${elFmtFormula(c.f)}</div><p class="tip">${c.tip}</p></div><div class="bot"><span style="font-size:12px;color:var(--accent)">핵심 팁</span><button type="button" class="kbtn ${d?'done':''}">${d?'O 알겠어요':'알겠어요'}</button></div></div></div>`;const fc=s.querySelector('.fc');fc.onclick=e=>{if(e.target.closest('.kbtn'))return;fc.classList.toggle('flipped')};s.querySelectorAll('.kbtn').forEach(kb=>kb.onclick=e=>{e.stopPropagation();const n=!kGet(c.id);kSet(c.id,n);s.querySelectorAll('.kbtn').forEach(x=>{x.classList.toggle('done',n);x.textContent=n?'O 알겠어요':'알겠어요'});updM()});cg.appendChild(s)});
+elRepackFormulas();
 /* ===== 카드 높이 자동 맞춤 — 320px 등 좁은 폭에서 긴 공식·팁이 카드 밖으로 넘치지 않게 ===== */
 function fitCards(){
   document.querySelectorAll('#cg .slot').forEach(sl=>{
