@@ -1121,7 +1121,7 @@ function g1rangeFor(kind,mdl){
   }
   if(kind==='vt'){
     if(mdl.vMax<1e-6)return {min:0,max:10,step:2};
-    const hi=mdl.vMax*1.1,st=g1nice125(hi,6);
+    const hi=mdl.vMax*1.25,st=g1nice125(hi,6);
     return {min:0,max:Math.ceil(hi/st-1e-9)*st,step:st};
   }
   let amax=0;mdl.segs.forEach(sg=>{amax=Math.max(amax,Math.abs(sg.a));});
@@ -1360,9 +1360,12 @@ function g1DrawPanel(c,P,kind,mdl,cur,T){
   }
   /* v–t 넓이 = 이동거리 안내 */
   if(kind==='vt'&&cur.t>0){
+    const atxt=(P.big?'v–t 아래 넓이 = ':'넓이 = ')+'s = '+cur.s.toFixed(1)+' m';
     c.font='bold '+(mini?11:14)+'px JetBrains Mono, Pretendard, sans-serif';
+    const atw=c.measureText(atxt).width,atx=P.plotL+6,aty=P.plotT+(mini?3:5);
+    c.fillStyle='rgba(246,252,249,.88)';rr(c,atx-4,aty,atw+8,mini?15:20,5);c.fill();
     c.textAlign='left';c.fillStyle=G1C.v;
-    c.fillText((P.big?'v–t 아래 넓이 = ':'넓이 = ')+'s = '+cur.s.toFixed(1)+' m',P.plotL+6,P.plotT+(mini?13:17));
+    c.fillText(atxt,atx,aty+(mini?12:15));
   }
   /* 현재 점 · 점선 보조선 */
   const ct=cur.t,cx=M.x(ct);
