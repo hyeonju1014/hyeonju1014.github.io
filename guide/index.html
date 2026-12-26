@@ -67,8 +67,10 @@ nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bo
 .ftitle{font-family:"Jua",sans-serif;font-size:21px;margin:10px 0 4px}
 .fprompt{font-size:14.5px;color:var(--soft);margin:0}
 .formula{font-family:"JetBrains Mono","Pretendard",sans-serif;font-size:clamp(18px,4.2vw,22px);font-weight:700;color:var(--accent);text-align:center;margin:8px 0 6px;padding:10px;background:var(--accent-soft);border:1px dashed var(--accent-line);border-radius:12px;line-height:1.45}
-.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;font-size:.86em;line-height:1.15}
-.frac .num{border-bottom:2px solid var(--accent);padding:0 5px 2px}.frac .den{padding:2px 5px 0}
+@media(max-width:359px){.formula{font-size:16px;padding:10px 8px}}
+.frac{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;vertical-align:middle;margin:0 4px;font-size:.86em;line-height:1.28;white-space:nowrap}
+.frac .num{border-bottom:2px solid var(--accent);padding:0 6px 3px}
+.frac .den{padding:3px 6px 0}
 /* 평균 속도 v 위줄(overline) — 조합 문자(U+0304)가 모바일에서 밀려 v⁻처럼 보이는 문제를 막는 CSS 윗줄 */
 .vbar{display:inline-block;position:relative;line-height:1.05;font-style:inherit;padding:0 0.04em}
 .vbar::before{content:'';position:absolute;left:0.02em;right:0.02em;top:calc(0.26em - 1.6px);border-top:1.6px solid currentColor}
@@ -926,46 +928,46 @@ details.cs[open]>summary .csTitle::before{content:'▾'}
 <div class="wtoast" id="wToast" role="status" aria-live="polite"></div>
 <script>
 const CARDS=[
-  {id:'g1_1',tag:'1단원 · 운동의 표현',t:'평균 속력 vs 평균 속도',p:'제자리로 돌아왔을 때 둘 중 0이 되는 값은?',f:'속력 = <span class="frac"><span class="num">이동 거리</span><span class="den">시간</span></span> &nbsp; 속도 = <span class="frac"><span class="num">변위</span><span class="den">시간</span></span>',tip:'변위가 0이면 평균 속도 = 0! 이동 거리는 남아서 평균 속력은 0보다 커요.'},
+  {id:'g1_1',tag:'1단원 · 운동의 표현',t:'평균 속력 vs 평균 속도',p:'제자리로 돌아왔을 때 둘 중 0이 되는 값은?',f:'속력 = <span class="frac"><span class="num">이동 거리</span><span class="den">시간</span></span><br>속도 = <span class="frac"><span class="num">변위</span><span class="den">시간</span></span>',tip:'변위가 0이면 평균 속도 = 0! 이동 거리는 남아서 평균 속력은 0보다 커요.'},
   {id:'g1_2',tag:'1단원 · 운동의 표현',t:'가속도 (a)',p:'가속도 방향이 운동 방향과 반대면?',f:'a = <span class="frac"><span class="num">v − v₀</span><span class="den">t</span></span> &nbsp;[m/s²]',tip:'속도가 변하는 방향이 가속도 방향! 반대면 속력이 점점 줄어들어요.'},
-  {id:'g1_3',tag:'1단원 · 운동의 표현',t:'운동 그래프 기울기 · 넓이',p:'v-t 그래프에서 기울기와 넓이는?',f:'기울기 = 가속도 &nbsp;·&nbsp; 넓이 = 변위',tip:'x-t 기울기는 속도, a-t 넓이는 속도 변화량(Δv)이에요.'},
-  {id:'g1_4',tag:'1단원 · 운동의 표현',t:'등가속도 운동의 평균 속도',p:'가속도가 일정할 때 평균 속도는 어떻게 구할까?',f:'<span class="vbar">v</span> = <span class="frac"><span class="num">v₀ + v</span><span class="den">2</span></span> &nbsp;·&nbsp; Δx = <span class="vbar">v</span> × t',tip:'등가속도 운동에선 처음 속도와 나중 속도의 가운데 값이 평균 속도예요! (v-t 사다리꼴 넓이)'},
+  {id:'g1_3',tag:'1단원 · 운동의 표현',t:'운동 그래프 기울기 · 넓이',p:'v-t 그래프에서 기울기와 넓이는?',f:'기울기 = 가속도<br>넓이 = 변위',tip:'x-t 기울기는 속도, a-t 넓이는 속도 변화량(Δv)이에요.'},
+  {id:'g1_4',tag:'1단원 · 운동의 표현',t:'등가속도 운동의 평균 속도',p:'가속도가 일정할 때 평균 속도는 어떻게 구할까?',f:'<span class="vbar">v</span> = <span class="frac"><span class="num">v₀ + v</span><span class="den">2</span></span><br>Δx = <span class="vbar">v</span> × t',tip:'등가속도 운동에선 처음 속도와 나중 속도의 가운데 값이 평균 속도예요! (v-t 사다리꼴 넓이)'},
   {id:'g1_5',tag:'1단원 · 운동의 표현',t:'x-t 그래프 읽기',p:'위치-시간 그래프의 기울기는 무엇을 뜻할까?',f:'x-t 기울기 = 속도',tip:'곡선이면 접선의 기울기가 순간 속도! 기울기가 일정하면 등속도 직선 운동이에요.'},
   {id:'g2_1',tag:'2단원 · 힘과 운동',t:'뉴턴 제2법칙',p:'알짜힘과 질량, 가속도의 관계는?',f:'ΣF = ma',tip:'힘이 클수록 a↑, 질량이 클수록 a↓! 가속도 방향은 알짜힘 방향과 같아요.'},
   {id:'g2_2',tag:'2단원 · 힘과 운동',t:'작용 · 반작용 vs 힘의 평형',p:'두 힘이 같고 반대면 항상 상쇄될까?',f:'F<sub>AB</sub> = −F<sub>BA</sub>',tip:'작용·반작용은 서로 다른 물체에 작용해 상쇄 X! 평형은 같은 물체에 작용해요.'},
   {id:'g2_3',tag:'2단원 · 힘과 운동',t:'움직 도르래의 원리',p:'힘을 절반으로 줄이면 당길 줄 길이는?',f:'F = <span class="frac"><span class="num">W</span><span class="den">2</span></span> &nbsp;·&nbsp; s = 2h',tip:'힘은 1/2로 줄어들고 거리는 2배! 일의 양은 똑같아요.'},
-  {id:'g2_4',tag:'2단원 · 힘과 운동',t:'관성 법칙 (제1법칙)',p:'알짜힘이 0일 때 물체는 어떻게 움직일까?',f:'ΣF = 0 → 정지 또는 등속도 직선 운동',tip:'질량이 클수록 관성이 커서 운동 상태를 바꾸기 어려워요.'},
+  {id:'g2_4',tag:'2단원 · 힘과 운동',t:'관성 법칙 (제1법칙)',p:'알짜힘이 0일 때 물체는 어떻게 움직일까?',f:'ΣF = 0 → 정지 또는<br>등속도 직선 운동',tip:'질량이 클수록 관성이 커서 운동 상태를 바꾸기 어려워요.'},
   {id:'g2_5',tag:'2단원 · 힘과 운동',t:'힘의 합성 · 알짜힘',p:'한 직선 위 두 힘의 알짜힘은?',f:'같은 방향 ΣF = F₁ + F₂<br>반대 방향 ΣF = |F₁ − F₂|',tip:'알짜힘의 방향이 가속도 방향! 알짜힘이 0이면 힘이 평형이에요.'},
-  {id:'g2_6',tag:'2단원 · 힘과 운동',t:'여러 가지 힘 — 중력 · 탄성력',p:'무게(중력)와 용수철 탄성력은 어떻게 구할까?',f:'중력 W = mg &nbsp;·&nbsp; 탄성력 F = kx',tip:'중력은 지구 중심 방향(g=10 m/s²), 탄성력은 변형된 방향의 반대 방향(k: 용수철 상수, x: 늘어난/줄어든 길이)!'},
+  {id:'g2_6',tag:'2단원 · 힘과 운동',t:'여러 가지 힘 — 중력 · 탄성력',p:'무게(중력)와 용수철 탄성력은 어떻게 구할까?',f:'중력 W = mg<br>탄성력 F = kx',tip:'중력은 지구 중심 방향(g=10 m/s²), 탄성력은 변형된 방향의 반대 방향(k: 용수철 상수, x: 늘어난/줄어든 길이)!'},
   {id:'g3_1',tag:'3단원 · 일과 에너지',t:'일의 정의',p:'힘이 한 일은 언제 0이 될까?',f:'W = Fd cos θ [J]',tip:'힘과 변위가 수직(90°)이면 일은 0! 같은 방향이면 +Fd, 반대 방향이면 −Fd예요. 수직항력·장력이 한 일은 항상 0.'},
-  {id:'g3_2',tag:'3단원 · 일과 에너지',t:'운동에너지와 일-운동E 정리',p:'속력이 2배가 되면 운동에너지는?',f:'K = ½mv² [J] &nbsp;·&nbsp; W = ΔK',tip:'운동E는 속력의 제곱에 비례 → 속력 2배면 4배! 알짜힘이 한 일 = 운동E 변화량, 등속 운동이면 알짜힘이 한 일은 0.'},
-  {id:'g3_3',tag:'3단원 · 일과 에너지',t:'중력 · 탄성 위치에너지',p:'위치에너지는 기준면에 따라 달라질까?',f:'U = mgh &nbsp;·&nbsp; U = ½kx² [J]',tip:'h는 기준면부터의 높이(위 +, 아래 −). 용수철은 x만큼 늘리는 데 한 일이 ½kx², 2배 늘리면 일은 4배!'},
-  {id:'g3_4',tag:'3단원 · 일과 에너지',t:'역학적 에너지 보존 · 일률',p:'마찰이 있으면 역학적 에너지는 사라질까?',f:'K + U = 일정 &nbsp;·&nbsp; P = W ÷ t = Fv',tip:'마찰이 한 일(f × 이동 거리)만큼 역학적 E가 줄어 열·소리E로 전환 — 전체 에너지는 일정! 1 J/s = 1 W, 일(J)과 일률(W) 구분.'},
+  {id:'g3_2',tag:'3단원 · 일과 에너지',t:'운동에너지와 일-운동E 정리',p:'속력이 2배가 되면 운동에너지는?',f:'K = <span class="frac"><span class="num">1</span><span class="den">2</span></span>mv² [J]<br>W = ΔK',tip:'운동E는 속력의 제곱에 비례 → 속력 2배면 4배! 알짜힘이 한 일 = 운동E 변화량, 등속 운동이면 알짜힘이 한 일은 0.'},
+  {id:'g3_3',tag:'3단원 · 일과 에너지',t:'중력 · 탄성 위치에너지',p:'위치에너지는 기준면에 따라 달라질까?',f:'U = mgh<br>U = <span class="frac"><span class="num">1</span><span class="den">2</span></span>kx² [J]',tip:'h는 기준면부터의 높이(위 +, 아래 −). 용수철은 x만큼 늘리는 데 한 일이 ½kx², 2배 늘리면 일은 4배!'},
+  {id:'g3_4',tag:'3단원 · 일과 에너지',t:'역학적 에너지 보존 · 일률',p:'마찰이 있으면 역학적 에너지는 사라질까?',f:'K + U = 일정<br>P = <span class="frac"><span class="num">W</span><span class="den">t</span></span> = Fv',tip:'마찰이 한 일(f × 이동 거리)만큼 역학적 E가 줄어 열·소리E로 전환 — 전체 에너지는 일정! 1 J/s = 1 W, 일(J)과 일률(W) 구분.'},
   {id:'g3_5',tag:'3단원 · 일과 에너지',t:'중력이 한 일과 위치에너지 변화',p:'물체가 h만큼 떨어질 때 중력이 한 일은?',f:'W<sub>중력</sub> = −ΔU = mgh',tip:'중력은 아래 방향! 아래로 h만큼 떨어지면 중력이 한 일은 +mgh, 위치E는 mgh만큼 줄어요(ΔU = U나중 − U처음 = −mgh). g = 10 m/s² 기준!'},
-  {id:'g4_1',tag:'4단원 · 전압과 전류',t:'전류의 방향과 세기',p:'전자의 이동 방향과 전류의 방향은?',f:'I = q ÷ t [A] &nbsp;·&nbsp; 1A = 1C/s',tip:'전류는 (+)전하가 움직이는 방향((+)극 → (−)극), 금속 속 전자 이동은 그 반대! 음전하는 운동 반대 방향이 전류예요.'},
-  {id:'g4_2',tag:'4단원 · 전압과 전류',t:'전기력 (쿨롬 법칙)',p:'거리가 2배가 되면 전기력은?',f:'F = k · q₁q₂ ÷ r²',tip:'k = 9×10⁹ N·m²/C² · 전하량의 곱에 비례, 거리 제곱에 반비례 → 거리 2배면 1/4배, 3배면 1/9배. 같은 전하 척력, 다른 전하 인력.'},
-  {id:'g4_3',tag:'4단원 · 전압과 전류',t:'저항과 옴의 법칙',p:'도선의 길이·단면적이 바뀌면 저항은?',f:'R = ρl ÷ A &nbsp;·&nbsp; V = IR',tip:'저항은 길이에 비례, 단면적에 반비례! 한 변이 2배인 정육면체는 길이 2배·단면적 4배 → 저항 1/2배. V-I 그래프의 기울기 = 저항 R.'},
-  {id:'g4_4',tag:'4단원 · 전압과 전류',t:'전기 에너지와 전력',p:'전압·전류·저항으로 전력을 구하면?',f:'E = VIt [J] &nbsp;·&nbsp; P = VI = I²R = V²/R [W]',tip:'전위 V = U/q (1 V = 1 J/C), 전압은 두 점의 전위차. 전압 일정 → V²/R, 전류 일정 → I²R! 저항 일정·전압 2배면 전력은 4배.'},
-  {id:'g4_5',tag:'4단원 · 전압과 전류',t:'전위차와 전압 (1 V의 의미)',p:'전압 1 V는 무엇을 뜻할까?',f:'V = W ÷ q &nbsp;·&nbsp; 1 V = 1 J/C',tip:'1 C의 전하를 옮기는 데 1 J의 일이 들면 1 V! 전압은 두 점 사이의 전위차이고, 전류계는 직렬·전압계는 병렬로 연결해요.'},
-  {id:'g5_1',tag:'5단원 · 전기 회로',t:'직렬 연결',p:'직렬 연결에서 전류와 전압은?',f:'I 일정 &nbsp;·&nbsp; V = V₁ + V₂ &nbsp;·&nbsp; Req = R₁ + R₂',tip:'전압은 저항에 비례(V₁:V₂ = R₁:R₂). 직렬은 전류가 일정 → P = I²R → 큰 저항의 전구가 밝아요.'},
-  {id:'g5_2',tag:'5단원 · 전기 회로',t:'병렬 연결',p:'병렬 연결에서 전압과 전류는?',f:'V 일정 &nbsp;·&nbsp; 1/Req = 1/R₁ + 1/R₂',tip:'전류는 저항에 반비례(I₁:I₂ = R₂:R₁), 저항 2개면 Req = R₁R₂ ÷ (R₁+R₂)(곱/합) — 가장 작은 저항보다 항상 작아요. 병렬은 P = V²/R → 작은 저항이 밝음.'},
-  {id:'g5_3',tag:'5단원 · 전기 회로',t:'혼합 회로 계산 순서',p:'혼합 회로는 어디부터 합성할까?',f:'안쪽 병렬(곱/합) → 바깥 직렬<br>I = V ÷ Req',tip:'가장 안쪽 병렬부터 하나의 저항으로 바꿔 전체 합성 저항과 전체 전류를 구하고, 직렬 전압 분배 → 가지 전류 순으로 풀어요.'},
+  {id:'g4_1',tag:'4단원 · 전압과 전류',t:'전류의 방향과 세기',p:'전자의 이동 방향과 전류의 방향은?',f:'I = <span class="frac"><span class="num">q</span><span class="den">t</span></span> [A]<br>1A = 1C/s',tip:'전류는 (+)전하가 움직이는 방향((+)극 → (−)극), 금속 속 전자 이동은 그 반대! 음전하는 운동 반대 방향이 전류예요.'},
+  {id:'g4_2',tag:'4단원 · 전압과 전류',t:'전기력 (쿨롬 법칙)',p:'거리가 2배가 되면 전기력은?',f:'F = k · <span class="frac"><span class="num">q₁q₂</span><span class="den">r²</span></span>',tip:'k = 9×10⁹ N·m²/C² · 전하량의 곱에 비례, 거리 제곱에 반비례 → 거리 2배면 1/4배, 3배면 1/9배. 같은 전하 척력, 다른 전하 인력.'},
+  {id:'g4_3',tag:'4단원 · 전압과 전류',t:'저항과 옴의 법칙',p:'도선의 길이·단면적이 바뀌면 저항은?',f:'R = <span class="frac"><span class="num">ρl</span><span class="den">A</span></span> &nbsp;·&nbsp; V = IR',tip:'저항은 길이에 비례, 단면적에 반비례! 한 변이 2배인 정육면체는 길이 2배·단면적 4배 → 저항 1/2배. V-I 그래프의 기울기 = 저항 R.'},
+  {id:'g4_4',tag:'4단원 · 전압과 전류',t:'전기 에너지와 전력',p:'전압·전류·저항으로 전력을 구하면?',f:'E = VIt [J]<br>P = VI = I²R = <span class="frac"><span class="num">V²</span><span class="den">R</span></span> [W]',tip:'전위 V = U/q (1 V = 1 J/C), 전압은 두 점의 전위차. 전압 일정 → V²/R, 전류 일정 → I²R! 저항 일정·전압 2배면 전력은 4배.'},
+  {id:'g4_5',tag:'4단원 · 전압과 전류',t:'전위차와 전압 (1 V의 의미)',p:'전압 1 V는 무엇을 뜻할까?',f:'V = <span class="frac"><span class="num">W</span><span class="den">q</span></span> &nbsp;·&nbsp; 1 V = 1 J/C',tip:'1 C의 전하를 옮기는 데 1 J의 일이 들면 1 V! 전압은 두 점 사이의 전위차이고, 전류계는 직렬·전압계는 병렬로 연결해요.'},
+  {id:'g5_1',tag:'5단원 · 전기 회로',t:'직렬 연결',p:'직렬 연결에서 전류와 전압은?',f:'I 일정<br>V = V₁ + V₂<br>Req = R₁ + R₂',tip:'전압은 저항에 비례(V₁:V₂ = R₁:R₂). 직렬은 전류가 일정 → P = I²R → 큰 저항의 전구가 밝아요.'},
+  {id:'g5_2',tag:'5단원 · 전기 회로',t:'병렬 연결',p:'병렬 연결에서 전압과 전류는?',f:'V 일정<br><span class="frac"><span class="num">1</span><span class="den">Req</span></span> = <span class="frac"><span class="num">1</span><span class="den">R₁</span></span> + <span class="frac"><span class="num">1</span><span class="den">R₂</span></span>',tip:'전류는 저항에 반비례(I₁:I₂ = R₂:R₁), 저항 2개면 Req = R₁R₂ ÷ (R₁+R₂)(곱/합) — 가장 작은 저항보다 항상 작아요. 병렬은 P = V²/R → 작은 저항이 밝음.'},
+  {id:'g5_3',tag:'5단원 · 전기 회로',t:'혼합 회로 계산 순서',p:'혼합 회로는 어디부터 합성할까?',f:'안쪽 병렬(곱/합) → 바깥 직렬<br>I = <span class="frac"><span class="num">V</span><span class="den">Req</span></span>',tip:'가장 안쪽 병렬부터 하나의 저항으로 바꿔 전체 합성 저항과 전체 전류를 구하고, 직렬 전압 분배 → 가지 전류 순으로 풀어요.'},
   {id:'g5_4',tag:'5단원 · 전기 회로',t:'전류계 · 전압계 연결',p:'전류계와 전압계는 직렬 · 병렬 중 어디에 연결할까?',f:'전류계 : 직렬연결<br>전압계 : 병렬연결',tip:'전류계 내부 저항 ≈ 0, 전압계 ≈ ∞, (+)단자는 전위 높은 쪽.'},
-  {id:'g5_5',tag:'5단원 · 전기 회로',t:'직렬 · 병렬에서 전구의 밝기',p:'전구 2개를 직렬·병렬로 연결하면 어느 쪽이 밝을까?',f:'직렬: P = I²R (큰 R이 밝음)<br>병렬: P = V²/R (작은 R이 밝음)',tip:'직렬은 전류 일정 → 저항이 큰 쪽이, 병렬은 전압 일정 → 저항이 작은 쪽이 밝아요. 같은 전구 2개를 직렬로 이으면 전체 저항 2배 → 전류 ½, 각 전구는 ¼ 밝기!'},
+  {id:'g5_5',tag:'5단원 · 전기 회로',t:'직렬 · 병렬에서 전구의 밝기',p:'전구 2개를 직렬·병렬로 연결하면 어느 쪽이 밝을까?',f:'직렬: P = I²R<br>(큰 R이 밝음)<br>병렬: P = <span class="frac"><span class="num">V²</span><span class="den">R</span></span><br>(작은 R이 밝음)',tip:'직렬은 전류 일정 → 저항이 큰 쪽이, 병렬은 전압 일정 → 저항이 작은 쪽이 밝아요. 같은 전구 2개를 직렬로 이으면 전체 저항 2배 → 전류 ½, 각 전구는 ¼ 밝기!'},
   {id:'g6_1',tag:'6단원 · 자기장',t:'자기장과 자기력선',p:'자기장의 방향은 무엇으로 정할까?',f:'나침반 N극 방향<br>바깥 자기력선 N → S',tip:'⊙ 종이면 밖, ⊗ 종이면 안쪽. 지구 북극 근처 = S극, 남극 근처 = N극이라 나침반 N극이 북쪽을 가리켜요. 자기력선은 교차하지 않음.'},
-  {id:'g6_2',tag:'6단원 · 자기장',t:'전류에 의한 자기장',p:'직선·원형 전류와 솔레노이드 자기장은?',f:'B = kI/r &nbsp;·&nbsp; B = k′I/R &nbsp;·&nbsp; B = k″nI',tip:'직선: 엄지=전류, 네 손가락=자기장 / 원형: 네 손가락=전류, 엄지=중심 자기장. n = N/l, 엄지 방향 끝이 N극, 철심 → 전자석.'},
-  {id:'g6_3',tag:'6단원 · 자기장',t:'전류·전하가 받는 자기력',p:'도선이 자기장과 나란하면 자기력은?',f:'F = BIL sin θ &nbsp;·&nbsp; F = qvB sin θ',tip:'수직(90°)일 때 최대, 나란하면 0! 힘은 전류·자기장 모두에 수직. 음전하는 운동 반대 방향이 전류, 평행 두 도선은 같은 방향 인력·반대 방향 척력.'},
-  {id:'g6_4',tag:'6단원 · 자기장',t:'전자기 유도 — 렌츠의 법칙',p:'유도 전류는 어느 방향으로 흐를까?',f:'V ∝ N · |ΔB ÷ Δt| &nbsp;·&nbsp; I = V ÷ R',tip:'유도 전류는 자기장의 변화를 방해하는 방향! N극이 가까이 오면 코일 가까운 쪽이 N극이 되어 밀어내요(척력). 역학적 E → 전기 E.'},
-  {id:'g6_5',tag:'6단원 · 자기장',t:'자기력의 방향 — 전동기',p:'전류·자기장과 자기력의 방향 관계는?',f:'자기력 ⊥ 전류 ⊥ 자기장 (서로 수직)',tip:'자기력의 방향은 전류의 방향과 자기장의 방향 모두에 수직! 전류의 방향을 반대로 바꾸면 힘의 방향도 반대로 바뀌고, 전동기는 이 자기력으로 회전해요.'},
-  {id:'g7_1',tag:'7단원 · 파동과 빛',t:'파동의 속력',p:'마루에서 이웃한 골까지의 거리는?',f:'v = fλ = λ ÷ T &nbsp;·&nbsp; f = 1 ÷ T',tip:'마루~골 = ½λ! 매질이 바뀌면 속력·파장만 변하고 진동수는 그대로예요. 파동은 매질이 이동하는 것이 아니라 진동만 전달.'},
+  {id:'g6_2',tag:'6단원 · 자기장',t:'전류에 의한 자기장',p:'직선·원형 전류와 솔레노이드 자기장은?',f:'B = <span class="frac"><span class="num">kI</span><span class="den">r</span></span><br>B = <span class="frac"><span class="num">k′I</span><span class="den">R</span></span><br>B = k″nI',tip:'직선: 엄지=전류, 네 손가락=자기장 / 원형: 네 손가락=전류, 엄지=중심 자기장. n = N/l, 엄지 방향 끝이 N극, 철심 → 전자석.'},
+  {id:'g6_3',tag:'6단원 · 자기장',t:'전류·전하가 받는 자기력',p:'도선이 자기장과 나란하면 자기력은?',f:'F = BIL sin θ<br>F = qvB sin θ',tip:'수직(90°)일 때 최대, 나란하면 0! 힘은 전류·자기장 모두에 수직. 음전하는 운동 반대 방향이 전류, 평행 두 도선은 같은 방향 인력·반대 방향 척력.'},
+  {id:'g6_4',tag:'6단원 · 자기장',t:'전자기 유도 — 렌츠의 법칙',p:'유도 전류는 어느 방향으로 흐를까?',f:'V ∝ N · |<span class="frac"><span class="num">ΔB</span><span class="den">Δt</span></span>|<br>I = <span class="frac"><span class="num">V</span><span class="den">R</span></span>',tip:'유도 전류는 자기장의 변화를 방해하는 방향! N극이 가까이 오면 코일 가까운 쪽이 N극이 되어 밀어내요(척력). 역학적 E → 전기 E.'},
+  {id:'g6_5',tag:'6단원 · 자기장',t:'자기력의 방향 — 전동기',p:'전류·자기장과 자기력의 방향 관계는?',f:'자기력 ⊥ 전류 ⊥ 자기장<br>(서로 수직)',tip:'자기력의 방향은 전류의 방향과 자기장의 방향 모두에 수직! 전류의 방향을 반대로 바꾸면 힘의 방향도 반대로 바뀌고, 전동기는 이 자기력으로 회전해요.'},
+  {id:'g7_1',tag:'7단원 · 파동과 빛',t:'파동의 속력',p:'마루에서 이웃한 골까지의 거리는?',f:'v = fλ = <span class="frac"><span class="num">λ</span><span class="den">T</span></span><br>f = <span class="frac"><span class="num">1</span><span class="den">T</span></span>',tip:'마루~골 = ½λ! 매질이 바뀌면 속력·파장만 변하고 진동수는 그대로예요. 파동은 매질이 이동하는 것이 아니라 진동만 전달.'},
   {id:'g7_2',tag:'7단원 · 파동과 빛',t:'횡파와 종파 · 소리',p:'소리의 높이·세기·맵시는 무엇이 정할까?',f:'높이 = 진동수 · 세기 = 진폭<br>맵시 = 파형',tip:'횡파(진동 ⊥ 진행): 물결파·전자기파·S파 / 종파(진동 ∥ 진행): 소리·P파. 15℃ 공기에서 소리의 속력은 약 340 m/s.'},
-  {id:'g7_3',tag:'7단원 · 파동과 빛',t:'반사와 굴절 (스넬의 법칙)',p:'입사각은 어느 기준으로 재는 각일까?',f:'n = c ÷ v &nbsp;·&nbsp; n₁ sinθ₁ = n₂ sinθ₂',tip:'각은 항상 법선 기준, 입사각 = 반사각! 작은 n → 큰 n으로 갈 때 법선 쪽으로 꺾여요. n = c/v (n이 클수록 속력이 작다).'},
-  {id:'g7_4',tag:'7단원 · 파동과 빛',t:'전반사와 빛의 분산',p:'전반사는 어떤 조건에서 일어날까?',f:'sin θc = 1 ÷ n (큰 n → 작은 n, θ > θc)',tip:'공기→물로 들어갈 때는 전반사 X. 파장이 짧을수록 굴절률이 커서 보라색이 가장 크게 꺾이고, 매질 속에서 빨간색이 가장 빨라요.'},
-  {id:'g7_5',tag:'7단원 · 파동과 빛',t:'굴절률과 매질 속 빛의 파장',p:'빛이 물속으로 들어가면 진동수와 파장은 어떻게 될까?',f:'n = c ÷ v &nbsp;·&nbsp; λ = λ₀ ÷ n',tip:'매질이 바뀌어도 진동수는 그대로! 속력이 1/n배가 되면서 파장도 1/n배로 짧아져요. 유리 속에서 빨간색이 가장 빠르고 보라색이 가장 느려요.'},
+  {id:'g7_3',tag:'7단원 · 파동과 빛',t:'반사와 굴절 (스넬의 법칙)',p:'입사각은 어느 기준으로 재는 각일까?',f:'n = <span class="frac"><span class="num">c</span><span class="den">v</span></span><br>n₁ sinθ₁ = n₂ sinθ₂',tip:'각은 항상 법선 기준, 입사각 = 반사각! 작은 n → 큰 n으로 갈 때 법선 쪽으로 꺾여요. n = c/v (n이 클수록 속력이 작다).'},
+  {id:'g7_4',tag:'7단원 · 파동과 빛',t:'전반사와 빛의 분산',p:'전반사는 어떤 조건에서 일어날까?',f:'sin θc = <span class="frac"><span class="num">1</span><span class="den">n</span></span><br>(큰 n → 작은 n, θ > θc)',tip:'공기→물로 들어갈 때는 전반사 X. 파장이 짧을수록 굴절률이 커서 보라색이 가장 크게 꺾이고, 매질 속에서 빨간색이 가장 빨라요.'},
+  {id:'g7_5',tag:'7단원 · 파동과 빛',t:'굴절률과 매질 속 빛의 파장',p:'빛이 물속으로 들어가면 진동수와 파장은 어떻게 될까?',f:'n = <span class="frac"><span class="num">c</span><span class="den">v</span></span> &nbsp;·&nbsp; λ = <span class="frac"><span class="num">λ₀</span><span class="den">n</span></span>',tip:'매질이 바뀌어도 진동수는 그대로! 속력이 1/n배가 되면서 파장도 1/n배로 짧아져요. 유리 속에서 빨간색이 가장 빠르고 보라색이 가장 느려요.'},
   {id:'g8_1',tag:'8단원 · 상(像)',t:'실상과 허상',p:'실상과 허상은 어떻게 구별할까?',f:'실상 b > 0 (항상 도립)<br>허상 b < 0 (정립)',tip:'실제 빛이 모여 스크린에 맺히면 실상, 연장선이 만나는 곳이면 허상! 평면거울·볼록거울·오목렌즈의 허상은 항상 정립이에요.'},
-  {id:'g8_2',tag:'8단원 · 상(像)',t:'거울·렌즈 방정식과 배율',p:'초점 부호는 어떻게 정할까?',f:'1/a + 1/b = 1/f &nbsp;·&nbsp; m = −b ÷ a',tip:'f > 0: 오목거울·볼록렌즈 / f < 0: 볼록거울·오목렌즈. b > 0 실상(거울 앞·렌즈 반대편), b < 0 허상. m < 0 도립, m > 0 정립.'},
+  {id:'g8_2',tag:'8단원 · 상(像)',t:'거울·렌즈 방정식과 배율',p:'초점 부호는 어떻게 정할까?',f:'<span class="frac"><span class="num">1</span><span class="den">a</span></span> + <span class="frac"><span class="num">1</span><span class="den">b</span></span> = <span class="frac"><span class="num">1</span><span class="den">f</span></span><br>m = −<span class="frac"><span class="num">b</span><span class="den">a</span></span>',tip:'f > 0: 오목거울·볼록렌즈 / f < 0: 볼록거울·오목렌즈. b > 0 실상(거울 앞·렌즈 반대편), b < 0 허상. m < 0 도립, m > 0 정립.'},
   {id:'g8_3',tag:'8단원 · 상(像)',t:'평면거울',p:'전신을 보는 데 필요한 최소 거울 높이는?',f:'x(상) = 2x(거울) − x(물체)<br>보는 속력 = 2v',tip:'상의 크기는 물체와 같고 앞뒤만 바뀐 허상! 최소 거울 높이 = 키 ÷ 2 (거울과의 거리와 무관), 걸어가는 속력이 v면 상을 보는 속력은 2v.'},
-  {id:'g8_4',tag:'8단원 · 상(像)',t:'볼록거울·오목렌즈 · 굴절에 의한 상',p:'볼록거울과 오목렌즈는 어떤 상을 만들까?',f:'항상 축소된 정립허상 (f < 0, |m| < 1)',tip:'물체 위치와 관계없이 항상! 물 밖에서 본 물속 물체는 실제보다 위 → 화살은 보이는 물고기보다 아래쪽, 레이저는 보이는 그대로 겨눠요.'},
+  {id:'g8_4',tag:'8단원 · 상(像)',t:'볼록거울·오목렌즈 · 굴절에 의한 상',p:'볼록거울과 오목렌즈는 어떤 상을 만들까?',f:'항상 축소된 정립허상<br>(f < 0, |m| < 1)',tip:'물체 위치와 관계없이 항상! 물 밖에서 본 물속 물체는 실제보다 위 → 화살은 보이는 물고기보다 아래쪽, 레이저는 보이는 그대로 겨눠요.'},
   {id:'g8_5',tag:'8단원 · 상(像)',t:'오목거울의 상 — 물체 위치에 따라',p:'오목거울은 물체를 어디에 두느냐에 따라 상이 어떻게 달라질까?',f:'a > 2f: 축소 도립실상<br>a = 2f: 등대 도립실상<br>f < a < 2f: 확대 도립실상<br>a < f: 확대 정립허상',tip:'a = f면 반사된 빛이 나란히 진행해 상이 없어요. 오목거울의 허상(a < f)은 항상 정립·확대! 손전등·망원경 반사경에 쓰여요.'}
 ,
 ];
