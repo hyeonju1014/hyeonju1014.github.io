@@ -126,6 +126,8 @@ input[type=range]{width:100%;min-height:36px;accent-color:var(--accent-fill)}
 .animrow .pbtn,.animrow .gbtn{flex:1 1 120px;min-height:46px;padding:0 12px;font-size:15px}
 .animrow .pbtn:active,.animrow .gbtn:active{transform:scale(.97)}
 .animrow .gbtn.speedon{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent)}
+.animrow .pbtn.tapbtn{background:var(--amber)}
+.animrow .pbtn.tapbtn:disabled{background:var(--panel);color:var(--dim);border:1.5px solid var(--line2);cursor:default;transform:none}
 
 /* ===== 추가 기능 1 · 함정 비교 카드 ===== */
 .trapgrid{display:grid;grid-template-columns:1fr;gap:14px}
@@ -655,11 +657,12 @@ details.cs[open]>summary .csTitle::before{content:'▾'}
           <button type="button" class="uchip" data-mode="induction" style="padding:0 12px;font-size:13.5px">전자기 유도</button>
         </div>
         <div class="labtitle" id="l6_title">자석 주위의 자기장 · 철가루와 나침반</div>
-        <div class="sub" id="l6_sub">막대자석 주위에 철가루를 뿌리고 나침반을 옮겨 보세요! 나침반의 N극은 자기장(자기력선) 방향 — N극에서 나와 S극으로 들어가는 쪽 — 을 가리켜요.</div>
+        <div class="sub" id="l6_sub">막대자석 주위에 철가루를 뿌리고 나침반을 옮겨 보세요! 철가루에 ‘톡톡 두드리기’를 하면 자기력선 모양으로 정렬돼요. 나침반의 N극은 자기장(자기력선) 방향 — N극에서 나와 S극으로 들어가는 쪽 — 을 가리켜요.</div>
         <div class="cbox"><canvas id="cv_l6" width="520" height="470"></canvas></div>
         <div class="l6m" data-m="magnet">
           <div class="animrow" role="group" aria-label="철가루 · 나침반 조작">
             <button type="button" class="pbtn" id="l6_sprinkle">✨ 철가루 뿌리기</button>
+            <button type="button" class="pbtn tapbtn" id="l6_tap" disabled>👆 톡톡 두드리기</button>
             <button type="button" class="gbtn" id="l6_clear">치우기</button>
             <button type="button" class="gbtn" id="l6_lines" aria-pressed="false">자기력선 보이기</button>
             <button type="button" class="gbtn" id="l6_flip">N↔S 극 반전</button>
@@ -2347,13 +2350,18 @@ function draw3DHint(c,a,b,text){
 function resetCam(cam,def){cam.yaw=def.yaw;cam.pitch=def.pitch;}
 
 /* ============================================================================
-   모드 1 · 자석 주위의 자기장: 철가루 뿌리기 & 나침반
+   모드 1 · 자석 주위의 자기장: 철가루 뿌리기 & 나침반 (톡톡 두드리기)
    ============================================================================ */
-const MAG={cx:260,cy:252,hl:76,hh:22};
+const MAG={cx:260,cy:240,hl:76,hh:22};
+/* N극에서 나가는 자기력선 발사각(도) — 위·아래 대칭(±)이라 N극 출구 수 = S극 입구 수(4+4=8) */
+const MAG_LINE_ANGLES=[76,80,84,88];
 const l6mag={
   pol:1, /* +1: N극이 오른쪽 */
   linesOn:false, lines:null, linesPol:0,
   filings:[], fstate:'empty', /* empty | falling | settled | clearing */
+  tapCount:0, align:0,        /* 톡톡 두드리기 횟수(0~3)와 정렬도(0~1) */
+  shakeT:-1,                  /* 캔버스 톡톡 진동 경과(초) — -1이면 없음 */
+  guide:null, guidePol:0,     /* 철가루가 모여들 자기력선 위 점 목록 */
   compass:{x:MAG.cx+124,y:MAG.cy-46,tx:MAG.cx+124,ty:MAG.cy-46,ang:-0.9},
   sweep:false, sweepT:0, drag:false, autoSprinkled:false
 };
@@ -2365,60 +2373,36 @@ function magB(x,y,pol){
   bx-=dx*inv;by-=dy*inv;
   return {bx:bx,by:by,bm:Math.hypot(bx,by)};
 }
-function magNewFiling(tx,ty){
-  const B=magB(tx,ty,l6mag.pol);
-  return {x0:tx+(Math.random()-0.5)*70,y0:-18-Math.random()*170,x:tx,y:-26,tx:tx,ty:ty,
-    ang0:Math.random()*Math.PI*2,ang:Math.random()*Math.PI*2,target:Math.atan2(B.by,B.bx),
-    len:5+Math.random()*4.5,w:1.5+Math.random()*0.9,
-    delay:Math.random()*0.5,dur:0.5+Math.random()*0.5,t:0,st:'fall',alpha:0,rise:-1.5-Math.random()*2.5};
+function magInsideMagnet(x,y,pad){
+  pad=pad||0;
+  return Math.abs(x-MAG.cx)<MAG.hl+pad&&Math.abs(y-MAG.cy)<MAG.hh+pad;
 }
-function magSprinkle(){
-  const list=[],W=L6W,H=L6H;
-  let guard=0;
-  while(list.length<290&&guard<8000){
-    guard++;
-    const x=16+Math.random()*(W-32),y=30+Math.random()*(H-46);
-    if(Math.abs(x-MAG.cx)<MAG.hl+14&&Math.abs(y-MAG.cy)<MAG.hh+14)continue;
-    const B=magB(x,y,l6mag.pol);
-    const w=Math.min(1,Math.pow(B.bm/0.0015,0.32));
-    if(Math.random()>w)continue;
-    list.push(magNewFiling(x,y));
+/* N극의 한 점에서 출발해 자기장을 따라 S극의 한 점으로 들어가는 자기력선 한 가닥 */
+function magTraceFieldLine(thetaDeg,pol){
+  const nPx=MAG.cx+pol*MAG.hl,nPy=MAG.cy,sPx=MAG.cx-pol*MAG.hl,sPy=MAG.cy;
+  const th=thetaDeg*Math.PI/180,startR=9,step=3.2,pts=[];
+  let x=nPx+pol*Math.cos(th)*startR,y=nPy-Math.sin(th)*startR;
+  pts.push([x,y]);
+  for(let i=0;i<1200;i++){
+    const B=magB(x,y,pol);if(B.bm<1e-12)break;
+    const mx=x+B.bx/B.bm*step*0.5,my=y+B.by/B.bm*step*0.5;
+    const B2=magB(mx,my,pol);
+    x+=B2.bx/B2.bm*step;y+=B2.by/B2.bm*step;
+    pts.push([x,y]);
+    if(Math.hypot(x-sPx,y-sPy)<7)return {pts:pts,closed:true};
+    if(x<-20||x>L6W+20||y<-20||y>L6H+20)return {pts:pts,closed:false};
   }
-  for(let i=0;i<70;i++){
-    const px=MAG.cx+(i%2?1:-1)*l6mag.pol*MAG.hl;
-    const a=Math.random()*Math.PI*2,rr0=16+Math.pow(Math.random(),1.5)*46;
-    const x=px+Math.cos(a)*rr0,y=MAG.cy+Math.sin(a)*rr0*0.8;
-    if(Math.abs(x-MAG.cx)<MAG.hl-8&&Math.abs(y-MAG.cy)<MAG.hh+2)continue;
-    if(x<14||x>W-14||y<26||y>H-26)continue;
-    list.push(magNewFiling(x,y));
-  }
-  l6mag.filings=list;l6mag.fstate='falling';
-}
-function magClear(){
-  if(!l6mag.filings.length){l6mag.fstate='empty';return;}
-  l6mag.fstate='clearing';
+  return {pts:pts,closed:false};
 }
 function magBuildLines(){
-  const pol=l6mag.pol,W=L6W,H=L6H,out=[];
-  const nPx=MAG.cx+pol*MAG.hl,nPy=MAG.cy,sPx=MAG.cx-pol*MAG.hl,sPy=MAG.cy;
-  const base=pol>0?0:Math.PI;
-  for(let k=0;k<11;k++){
-    const a=base+(k/10-0.5)*2.5;
-    let x=nPx+Math.cos(a)*13,y=nPy+Math.sin(a)*13;
-    const pts=[[x,y]];
-    let ok=true;
-    for(let i=0;i<700;i++){
-      const B=magB(x,y,pol);if(B.bm<1e-9){ok=false;break;}
-      const mx=x+B.bx/B.bm*3.4,my=y+B.by/B.bm*3.4;
-      const B2=magB(mx,my,pol);if(B2.bm<1e-9){ok=false;break;}
-      x+=B2.bx/B2.bm*6.8;y+=B2.by/B2.bm*6.8;
-      pts.push([x,y]);
-      if(x<-24||x>W+24||y<-24||y>H+24){ok=false;break;}
-      if(Math.hypot(x-sPx,y-sPy)<7)break;
+  const pol=l6mag.pol,out=[];
+  for(let i=0;i<MAG_LINE_ANGLES.length;i++){
+    for(let s=-1;s<=1;s+=2){
+      const tr=magTraceFieldLine(s*MAG_LINE_ANGLES[i],pol);
+      if(tr.closed&&tr.pts.length>10)out.push(tr.pts);   /* 캔버스 안에서 N→S로 완결된 가닥만 */
     }
-    if(pts.length>10)out.push(pts);
   }
-  l6mag.lines=out;l6mag.linesPol=pol;
+  l6mag.lines=out;l6mag.linesPol=pol;l6mag.guide=null;
 }
 function lerpAng(a,b,t){
   let d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
@@ -2434,6 +2418,15 @@ function magRegion(cp){
   if(cp.y>MAG.cy+36&&Math.abs(cp.x-MAG.cx)<MAG.hl+40)return {txt:'자석 아래쪽',dn:dn,ds:ds};
   return {txt:cp.y<MAG.cy?'자석 위쪽 바깥':'자석 아래쪽 바깥',dn:dn,ds:ds};
 }
+function magAlignText(){
+  if(l6mag.fstate==='falling')return '뿌리는 중…';
+  if(l6mag.fstate==='clearing')return '치우는 중…';
+  if(l6mag.fstate==='empty'||!l6mag.filings.length)return '없음';
+  if(l6mag.tapCount===0)return '흩어짐';
+  if(l6mag.tapCount===1)return '톡톡 1/3';
+  if(l6mag.tapCount===2)return '톡톡 2/3';
+  return '선명!';
+}
 function magUpdateDOM(){
   const cp=l6mag.compass;
   const B=magB(cp.x,cp.y,l6mag.pol);
@@ -2443,23 +2436,139 @@ function magUpdateDOM(){
   const reg=magRegion(cp);
   const ref=magB(MAG.cx,MAG.cy+120,l6mag.pol).bm;
   const ratio=B.bm/ref;
-  const stTxt=l6mag.fstate==='falling'?'뿌리는 중…':(l6mag.fstate==='settled'?'정렬 완료':(l6mag.fstate==='clearing'?'치우는 중…':'없음'));
+  const stTxt=magAlignText();
   const epos=document.getElementById('l6_mag_pos');if(epos)epos.textContent=reg.txt;
   const edir=document.getElementById('l6_mag_dir');if(edir)edir.textContent=dirs[idx][1]+'('+dirs[idx][0]+') '+Math.round(deg)+'°';
   const eb=document.getElementById('l6_mag_b');if(eb)eb.textContent='×'+ratio.toFixed(1);
-  const es=document.getElementById('l6_mag_state');if(es)es.textContent=stTxt+' ('+l6mag.filings.length+'개)';
+  const es=document.getElementById('l6_mag_state');if(es)es.textContent=stTxt+(l6mag.filings.length?' ('+l6mag.filings.length+'개)':'');
   const en=document.getElementById('l6_mag_note');
   if(en){
     let hint;
     if(reg.txt.indexOf('N극')===0)hint='N극에서 나와 S극으로 휘어 들어가요.';
     else if(reg.txt.indexOf('S극')===0)hint='S극으로 빨려 들어가요.';
     else hint='N극에서 나가 S극으로 들어가는 방향이에요.';
-    en.innerHTML='<b>나침반 위치:</b> '+reg.txt+' · <b>바늘 N극 → '+dirs[idx][1]+'('+dirs[idx][0]+') '+Math.round(deg)+'°</b> — '+hint+' 캔버스 위를 드래그/터치해 나침반을 옮겨 보세요.';
+    en.innerHTML='<b>나침반 위치:</b> '+reg.txt+' · <b>바늘 N극 → '+dirs[idx][1]+'('+dirs[idx][0]+') '+Math.round(deg)+'°</b> — '+hint+' 캔버스 위를 드래그/터치해 나침반을 옮겨 보세요. 철가루는 <b>톡톡 두드리기</b>를 누를 때마다 자기장 방향으로 조금씩 정렬돼요!';
   }
+}
+/* ---------- 철가루: 뿌리기(무작위) → 톡톡 두드리기(3단계 정렬) ---------- */
+function magNewFiling(tx,ty){
+  const ang0=Math.random()*Math.PI*2;
+  return {lx:tx,ly:ty,x0:tx+(Math.random()-0.5)*70,y0:-18-Math.random()*170,
+    x:tx,y:-26,ang0:ang0,ang:ang0,
+    gx:null,gy:null,mv:0,
+    hopWait:0,hopT:-1,hopAmp:0,
+    len:5+Math.random()*4.5,w:1.5+Math.random()*0.9,
+    delay:Math.random()*0.5,dur:0.5+Math.random()*0.5,t:0,st:'fall',alpha:0,rise:-1.5-Math.random()*2.5};
+}
+function magSprinkle(){
+  const list=[],W=L6W,H=L6H;
+  let guard=0;
+  while(list.length<380&&guard<14000){
+    guard++;
+    const x=18+Math.random()*(W-36),y=48+Math.random()*(H-48-38);
+    if(magInsideMagnet(x,y,12))continue;
+    list.push(magNewFiling(x,y));
+  }
+  l6mag.filings=list;l6mag.fstate='falling';
+  l6mag.tapCount=0;l6mag.align=0;l6mag.shakeT=-1;l6mag.guide=null;
+  magSyncTapBtn();
+}
+function magClear(){
+  if(!l6mag.filings.length){l6mag.fstate='empty';magSyncTapBtn();return;}
+  l6mag.fstate='clearing';
+  l6mag.shakeT=-1;
+  magSyncTapBtn();
+}
+/* 철가루가 모여들 자기력선 위 점 목록(자석 몸체 밖 부분만) */
+function magBuildGuide(){
+  if(!l6mag.lines||l6mag.linesPol!==l6mag.pol)magBuildLines();
+  const list=[];
+  l6mag.lines.forEach(function(pts){
+    let i0=-1,i1=-1;
+    for(let i=0;i<pts.length;i++){
+      const p=pts[i];
+      const vis=!magInsideMagnet(p[0],p[1],9)&&p[0]>14&&p[0]<L6W-14&&p[1]>46&&p[1]<L6H-30;
+      if(vis){if(i0<0)i0=i;i1=i;}
+    }
+    if(i0>=0&&i1-i0>24)list.push({pts:pts,i0:i0,i1:i1});
+  });
+  l6mag.guide=list;l6mag.guidePol=l6mag.pol;
+}
+function magAssignAllTargets(){
+  if(!l6mag.guide||l6mag.guidePol!==l6mag.pol)magBuildGuide();
+  const G=l6mag.guide;if(!G||!G.length)return;
+  const fs=l6mag.filings.filter(function(f){return f.st==='settled';});
+  const cap=Math.ceil(fs.length/G.length);
+  const filled=new Array(G.length).fill(0);
+  /* (철가루, 가닥) 쌍을 가까운 순으로 훑으며 가닥마다 정원까지 배정 — 가까운 자기력선 위로 이동 */
+  const pairs=[];
+  for(let fi=0;fi<fs.length;fi++){
+    const f=fs[fi];
+    for(let ci=0;ci<G.length;ci++){
+      const g=G[ci],pts=g.pts;let best=1e18,bk=0;
+      for(let i=g.i0;i<=g.i1;i+=2){
+        const dx=pts[i][0]-f.lx,dy=pts[i][1]-f.ly,d=dx*dx+dy*dy;
+        if(d<best){best=d;bk=i;}
+      }
+      pairs.push({fi:fi,ci:ci,d:best,k:bk});
+    }
+  }
+  pairs.sort(function(a,b){return a.d-b.d;});
+  const taken=new Array(fs.length).fill(false);
+  const groups=G.map(function(){return [];});
+  const MAXD2=100*100;   /* 너무 먼 철가루는 억지로 끌지 않고 흩어진 채로 둠 */
+  for(let pi=0;pi<pairs.length;pi++){
+    const pr=pairs[pi];
+    if(taken[pr.fi]||filled[pr.ci]>=cap||pr.d>MAXD2)continue;
+    taken[pr.fi]=true;filled[pr.ci]++;
+    groups[pr.ci].push({f:fs[pr.fi],k:pr.k});
+  }
+  /* 가닥마다 흩어진 철가루를 곡선을 따라 고르게(자기장이 센 극 부근에 조금 더) 배분 */
+  for(let ci=0;ci<G.length;ci++){
+    const g=G[ci],pts=g.pts,arr=groups[ci];if(!arr.length)continue;
+    arr.sort(function(a,b){return a.k-b.k;});
+    const m=arr.length;
+    for(let j=0;j<m;j++){
+      const u=(j+0.5)/m,sgn=u<0.5?-1:1,v=Math.abs(u*2-1);
+      const q=0.5+sgn*0.5*Math.pow(v,0.78);       /* 양 끝(N극·S극) 부근으로 조금씩 응집 */
+      const k=Math.round(g.i0+(g.i1-g.i0)*q);
+      const pa=pts[Math.max(g.i0,k-1)],pb=pts[Math.min(g.i1,k+1)];
+      const tx=pb[0]-pa[0],ty=pb[1]-pa[1],tl=Math.hypot(tx,ty)||1;
+      const off=(Math.random()-0.5)*3.4;          /* 가닥 폭을 살짝 흩어 실제 철가루처럼 */
+      arr[j].f.gx=pts[k][0]-ty/tl*off;arr[j].f.gy=pts[k][1]+tx/tl*off;
+    }
+  }
+}
+function magTap(){
+  const ok=l6mag.fstate==='settled'&&l6mag.filings.length>0;
+  if(!ok)return false;
+  l6mag.shakeT=0;
+  if(l6mag.tapCount>=3)return true;   /* 이미 선명 — 진동만 살짝 */
+  l6mag.tapCount++;
+  l6mag.align=l6mag.tapCount/3;
+  if(l6mag.tapCount===1||!l6mag.guide||l6mag.guidePol!==l6mag.pol)magAssignAllTargets();
+  for(let i=0;i<l6mag.filings.length;i++){
+    const f=l6mag.filings[i];if(f.st!=='settled')continue;
+    f.hopWait=Math.random()*0.12;f.hopT=-1;f.hopAmp=6+Math.random()*8;
+  }
+  magSyncTapBtn();magUpdateDOM();
+  return true;
+}
+function magSyncTapBtn(){
+  const btn=document.getElementById('l6_tap');if(!btn)return;
+  const usable=l6mag.fstate==='settled'&&l6mag.filings.length>0;
+  btn.disabled=!usable;
+  if(l6mag.tapCount>=3)btn.textContent='✅ 톡톡 3/3 · 선명!';
+  else if(l6mag.tapCount>0)btn.textContent='👆 톡톡 '+l6mag.tapCount+'/3';
+  else btn.textContent='👆 톡톡 두드리기';
 }
 function drawMagnetMode(c){
   const W=L6W,H=L6H,cx=MAG.cx,cy=MAG.cy,hl=MAG.hl,hh=MAG.hh,pol=l6mag.pol;
-  /* 1) 자기력선 (토글) */
+  /* 톡톡 진동: 캔버스 전체를 아주 짧게 흔듦 */
+  let shx=0,shy=0;
+  if(l6mag.shakeT>=0){const u=Math.min(1,l6mag.shakeT/0.36),a=(1-u)*4.2;shx=Math.sin(u*34)*a;shy=Math.cos(u*26)*a*0.75;}
+  c.save();c.translate(shx,shy);
+  /* 1) 자기력선 (토글) — 모두 N극에서 S극으로 완결된 대칭 곡선 */
   if(l6mag.linesOn){
     if(!l6mag.lines||l6mag.linesPol!==pol)magBuildLines();
     c.strokeStyle='rgba(29,100,136,.42)';c.lineWidth=2;
@@ -2470,11 +2579,14 @@ function drawMagnetMode(c){
     });
     c.fillStyle='rgba(29,100,136,.75)';
     l6mag.lines.forEach(function(pts){
-      for(let i=18;i<pts.length-4;i+=30){
+      const n=pts.length;
+      const marks=[Math.round(n*0.22),Math.round(n*0.5),Math.round(n*0.78)];
+      for(let mi=0;mi<marks.length;mi++){
+        const i=marks[mi];if(i<1||i>=n-1)continue;
         const a=pts[i-1],b=pts[i+1];
         const ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
         c.save();c.translate(pts[i][0],pts[i][1]);c.rotate(ang);
-        c.beginPath();c.moveTo(6,0);c.lineTo(-4,-4.2);c.lineTo(-4,4.2);c.closePath();c.fill();
+        c.beginPath();c.moveTo(6.5,0);c.lineTo(-4.5,-4.6);c.lineTo(-4.5,4.6);c.closePath();c.fill();
         c.restore();
       }
     });
@@ -2483,10 +2595,12 @@ function drawMagnetMode(c){
   for(let i=0;i<l6mag.filings.length;i++){
     const f=l6mag.filings[i];
     if(f.alpha<=0.02)continue;
+    let hx=0,hy=0;
+    if(f.hopT>=0){const u=Math.min(1,f.hopT/0.34);hy=-f.hopAmp*Math.sin(Math.PI*u);hx=Math.sin(u*Math.PI*3)*1.5;}
     const ca=Math.cos(f.ang)*f.len/2,sa=Math.sin(f.ang)*f.len/2;
     c.globalAlpha=f.alpha;
     c.strokeStyle='#465852';c.lineWidth=f.w;c.lineCap='round';
-    c.beginPath();c.moveTo(f.x-ca,f.y-sa);c.lineTo(f.x+ca,f.y+sa);c.stroke();
+    c.beginPath();c.moveTo(f.x+hx-ca,f.y+hy-sa);c.lineTo(f.x+hx+ca,f.y+hy+sa);c.stroke();
     c.globalAlpha=1;
   }
   /* 3) 자석 막대 */
@@ -2529,38 +2643,48 @@ function drawMagnetMode(c){
   g2txt(c,'N',nx2,ny2+5,'#D8452B','bold 15px Jua,sans-serif','center');
   g2txt(c,'드래그해 이동',cp.x,cp.y+48,G2C.soft,'bold 12.5px Pretendard,sans-serif','center');
 
-  /* 5) 안내 pill */
-  g2pill(c,l6mag.linesOn?'자기력선 보임':'자기력선 숨김',14,12,l6mag.linesOn?G2C.mint:G2C.soft,'bold 13.5px Pretendard,sans-serif','left');
+  /* 5) 안내 pill · 상태 문구 */
+  g2pill(c,l6mag.linesOn?('자기력선 보임 · N출구 '+l6mag.lines.length+'(=S입구)'):'자기력선 숨김',14,12,l6mag.linesOn?G2C.mint:G2C.soft,'bold 13.5px Pretendard,sans-serif','left');
   g2pill(c,'N극: '+(pol>0?'오른쪽':'왼쪽'),W-14,12,G2C.coral,'bold 14px Jua,sans-serif','right');
-  g2txt(c,l6mag.filings.length?('철가루가 자기장 방향으로 정렬돼요 ('+l6mag.filings.length+'개)'):'‘철가루 뿌리기’를 눌러 보세요',16,H-14,G2C.soft,'bold 13.5px Pretendard,sans-serif','left');
+  let bt;
+  if(!l6mag.filings.length)bt='‘철가루 뿌리기’를 눌러 보세요';
+  else if(l6mag.fstate==='falling')bt='철가루가 흩어지며 떨어지는 중…';
+  else if(l6mag.fstate==='clearing')bt='철가루를 치우는 중…';
+  else if(l6mag.tapCount===0)bt='톡톡 0/3 — 아직 무작위! ‘톡톡 두드리기’를 눌러 보세요';
+  else if(l6mag.tapCount===1)bt='톡톡 1/3 — 자기장 방향으로 조금씩 정렬…';
+  else if(l6mag.tapCount===2)bt='톡톡 2/3 — 자기력선 모양이 보이기 시작!';
+  else bt='톡톡 3/3 · 선명! — 철가루가 자기력선을 따라 정렬됐어요';
+  g2txt(c,bt,16,H-14,G2C.soft,'bold 13.5px Pretendard,sans-serif','left');
+  c.restore();
 }
 function magStep(dt){
   let moving=false;
-  /* 철가루 */
-  if(l6mag.fstate==='falling'||l6mag.fstate==='clearing'){
+  /* 캔버스 톡톡 진동 */
+  if(l6mag.shakeT>=0){l6mag.shakeT+=dt;if(l6mag.shakeT>0.36)l6mag.shakeT=-1;else moving=true;}
+  /* 철가루 떨어뜨리기 */
+  if(l6mag.fstate==='falling'){
     let allDone=true;
     for(let i=0;i<l6mag.filings.length;i++){
       const f=l6mag.filings[i];
       if(f.st==='settled')continue;
-      if(f.st==='fall'){
-        if(f.delay>0){f.delay-=dt;allDone=false;continue;}
-        f.t+=dt;
-        const p=Math.min(1,f.t/f.dur);
-        const e=p*p;
-        f.y=f.y0+(f.ty-f.y0)*e;
-        f.x=f.x0+(f.tx-f.x0)*Math.min(1,p*1.25);
-        f.alpha=Math.min(1,p*6);
-        const align=Math.max(0,(p-0.42)/0.58);
-        const B=magB(f.x,f.y,l6mag.pol);
-        f.target=Math.atan2(B.by,B.bx);
-        f.ang=lerpAng(f.ang0,f.target,align);
-        if(p>=1){f.st='settled';f.x=f.tx;f.y=f.ty;f.ang=f.target;f.alpha=1;}
-        else allDone=false;
-      }
+      if(f.delay>0){f.delay-=dt;allDone=false;continue;}
+      f.t+=dt;
+      const p=Math.min(1,f.t/f.dur),e=p*p;
+      f.y=f.y0+(f.ly-f.y0)*e;
+      f.x=f.x0+(f.lx-f.x0)*Math.min(1,p*1.25);
+      f.alpha=Math.min(1,p*6);
+      f.ang=f.ang0+(1-p)*2.6;
+      if(p>=1){
+        f.st='settled';f.x=f.lx;f.y=f.ly;f.alpha=1;
+        const B=magB(f.lx,f.ly,l6mag.pol);       /* 뿌린 직후: 대체로 무작위, 약하게만 기울어짐 */
+        f.ang0=lerpAng(f.ang0,Math.atan2(B.by,B.bx),0.10);
+        f.ang=f.ang0;f.mv=0;
+      } else allDone=false;
     }
-    if(allDone&&l6mag.fstate==='falling')l6mag.fstate='settled';
+    if(allDone){l6mag.fstate='settled';magSyncTapBtn();magUpdateDOM();}
     moving=true;
   }
+  /* 철가루 치우기 */
   if(l6mag.fstate==='clearing'){
     let any=false;
     for(let i=0;i<l6mag.filings.length;i++){
@@ -2568,20 +2692,38 @@ function magStep(dt){
       f.alpha-=dt*2.4;f.y+=f.rise*dt*38;f.x+=Math.sin(i)*dt*10;
       if(f.alpha>0)any=true;
     }
-    if(!any){l6mag.filings=[];l6mag.fstate='empty';}
+    if(!any){l6mag.filings=[];l6mag.fstate='empty';l6mag.tapCount=0;l6mag.align=0;l6mag.guide=null;magSyncTapBtn();}
     else moving=true;
   }
-  /* 극 반전 → 철가루 각도 재정렬 */
-  if(l6mag.filings.length){
+  /* 톡톡 두드리기: 튀어 오르며 자기장 접선 방향 회전 + 자기력선 위·극 부근으로 이동·응집 */
+  if(l6mag.fstate==='settled'){
     for(let i=0;i<l6mag.filings.length;i++){
-      const f=l6mag.filings[i];
-      if(f.st!=='settled')continue;
-      const B=magB(f.tx,f.ty,l6mag.pol);
-      const tg=Math.atan2(B.by,B.bx);
-      f.target=tg;
-      f.ang=lerpAng(f.ang,f.target,Math.min(1,dt*6));
-      let d=Math.abs(((f.target-f.ang+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI);
-      if(d>0.01)moving=true;
+      const f=l6mag.filings[i];if(f.st!=='settled')continue;
+      if(f.hopWait>0){f.hopWait-=dt;if(f.hopWait<=0){f.hopWait=0;f.hopT=0;}moving=true;}
+      else if(f.hopT>=0){f.hopT+=dt;if(f.hopT>0.34)f.hopT=-1;else moving=true;}
+      if(f.gx!=null){
+        const Bg=magB(f.gx,f.gy,l6mag.pol);
+        const tgt=Math.atan2(Bg.by,Bg.bx);
+        const goal=lerpAng(f.ang0,tgt,l6mag.align);
+        f.ang=lerpAng(f.ang,goal,Math.min(1,dt*8));
+        const dA=Math.abs(((goal-f.ang+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI);
+        if(dA>0.008)moving=true;
+        if(Math.abs(f.mv-l6mag.align)>0.002){
+          f.mv+=(l6mag.align-f.mv)*Math.min(1,dt*4.5);
+          if(Math.abs(f.mv-l6mag.align)<=0.002)f.mv=l6mag.align;
+          moving=true;
+        }
+        f.x=f.lx+(f.gx-f.lx)*f.mv;f.y=f.ly+(f.gy-f.ly)*f.mv;
+      } else {
+        /* 먼 곳의 철가루: 자리는 그대로, 제자리에서 자기장 방향으로만 돎 */
+        const Bg=magB(f.lx,f.ly,l6mag.pol);
+        const tgt=Math.atan2(Bg.by,Bg.bx);
+        const goal=lerpAng(f.ang0,tgt,l6mag.align);
+        f.ang=lerpAng(f.ang,goal,Math.min(1,dt*8));
+        const dA=Math.abs(((goal-f.ang+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI);
+        if(dA>0.008)moving=true;
+      }
+      if(f.hopWait>0||f.hopT>=0)moving=true;
     }
   }
   /* 나침반 위치·바늘 */
@@ -2774,36 +2916,41 @@ function drawSolenoidMode(c){
     for(let i=0;i<=40;i++){const th=2*Math.PI*i/40;rpts.push([a*Math.cos(th),yy,-a*Math.sin(th)]);}
     addSeg3(c,prims,cam,rpts,{col:'#A7D3BF',backCol:'#A7D3BF',lw:1.6,backLw:1.4,alpha:0.75,backAlpha:0.4,frontZ:0});
   });
-  /* 내부 균일 자기장 (S→N) */
-  const strength=Math.min(1,l6sol.I*l6sol.N/32),alphaF=0.55+0.42*strength;
-  const offs=[[-0.25,-0.08],[0.25,-0.08],[-0.25,0.24],[0.25,0.24],[0,0.08]];
-  offs.forEach(function(o){
-    const y0=-dir*0.72,y1=dir*0.78;
-    const p0=prj(cam,o[0],y0,o[1]),p1=prj(cam,o[0],y1,o[1]);
-    prims.push({z:p0.z+0.02,f:function(){
-      c.strokeStyle='#8C6200';c.globalAlpha=alphaF;c.lineWidth=4.6*((p0.f+p1.f)/2);c.lineCap='round';
-      c.beginPath();c.moveTo(p0.x,p0.y);c.lineTo(p1.x,p1.y);c.stroke();
-      const ang=Math.atan2(p1.y-p0.y,p1.x-p0.x),hl2=12*((p0.f+p1.f)/2);
-      c.fillStyle='#8C6200';
-      c.beginPath();c.moveTo(p1.x,p1.y);c.lineTo(p1.x-hl2*Math.cos(ang-.42),p1.y-hl2*Math.sin(ang-.42));c.lineTo(p1.x-hl2*Math.cos(ang+.42),p1.y-hl2*Math.sin(ang+.42));c.closePath();c.fill();
-      c.globalAlpha=1;
-    }});
-  });
-  /* 바깥 되돌이 자기장 (N → S) */
-  [-1,1].forEach(function(sx){
-    const lp=[];
-    for(let i=0;i<=48;i++){
-      const t=(dir>0?1:-1)*2*Math.PI*i/48;
-      lp.push([sx*1.06*Math.sin(t),1.42*Math.cos(t),0]);
+  /* 닫힌 자기력선 6가닥 — 코일 속(금색, S→N) → N극 윗면 출구 → 바깥을 돌아 내려와(파랑, N→S) → S극 아랫면 입구 → 코일 속
+     — 가닥마다 N극 출구 1개·S극 입구 1개(6:6), dir<0이면 극과 진행 방향이 함께 뒤집힘 */
+  const strength=Math.min(1,l6sol.I*l6sol.N/32),alphaF=0.6+0.35*strength;
+  const solLoops=[{phi:0,ri:0.16},{phi:0,ri:0.36},{phi:Math.PI,ri:0.16},{phi:Math.PI,ri:0.36},{phi:Math.PI/2,ri:0.26},{phi:-Math.PI/2,ri:0.26}];
+  const solIn={col:'#8C6200',backCol:'#8C6200',lw:3.4,backLw:2.8,alpha:alphaF,backAlpha:0.26,frontZ:0};
+  const solOut={col:'#1D6488',backCol:'#1D6488',lw:2.4,backLw:1.9,alpha:0.85,backAlpha:0.24,frontZ:0};
+  solLoops.forEach(function(lq){
+    const ri=lq.ri,ro=1.05,rc=(ri+ro)/2,w2=(ro-ri)/2,hh2=1.42,NN=96;
+    const cs=Math.cos(lq.phi),sn=Math.sin(lq.phi),pts=[];
+    for(let i=0;i<=NN;i++){
+      const t=(dir>0?1:-1)*2*Math.PI*i/NN;
+      const rho=rc-w2*Math.cos(t),yy=hh2*Math.sin(t);
+      pts.push([rho*cs,yy,rho*sn]);
     }
-    addSeg3(c,prims,cam,lp,{col:'#1D6488',backCol:'#1D6488',lw:2.3,backLw:1.8,alpha:0.8,backAlpha:0.24,frontZ:-0.35});
-    for(let k=0;k<2;k++){
-      const t=(dir>0?1:-1)*(Math.PI/3+k*Math.PI);
-      const p=[sx*1.06*Math.sin(t),1.42*Math.cos(t),0];
-      const dt2=0.06*(dir>0?1:-1);
-      const q=[sx*1.06*Math.sin(t+dt2),1.42*Math.cos(t+dt2),0];
-      addArrow3(c,prims,cam,p,[q[0]-p[0],q[1]-p[1],q[2]-p[2]],7,'#1D6488',0.85);
+    const isIn=function(p){return Math.abs(p[1])<=hl&&Math.hypot(p[0],p[2])<=a;};
+    let run=[pts[0]],runIn=isIn(pts[0]);
+    for(let i=1;i<=NN;i++){
+      const cur=isIn(pts[i]);
+      run.push(pts[i]);
+      if(cur!==runIn||i===NN){
+        addSeg3(c,prims,cam,run,runIn?solIn:solOut);
+        run=[pts[i]];runIn=cur;
+      }
     }
+    /* 화살표: 코일 속(위로 S→N) 1개 + 바깥(아래로 N→S) 1개 */
+    [0.24,Math.PI].forEach(function(tt){
+      const t=(dir>0?1:-1)*tt;
+      const rho=rc-w2*Math.cos(t),yy=hh2*Math.sin(t);
+      const p=[rho*cs,yy,rho*sn];
+      const dt2=(dir>0?1:-1)*0.07;
+      const rho2=rc-w2*Math.cos(t+dt2),yy2=hh2*Math.sin(t+dt2);
+      const q=[rho2*cs,yy2,rho2*sn];
+      const pr=prj(cam,p[0],p[1],p[2]);
+      addArrow3(c,prims,cam,p,[q[0]-p[0],q[1]-p[1],q[2]-p[2]],7,isIn(p)?'#8C6200':'#1D6488',pr.z>=0?0.88:0.34,pr.z+0.001);
+    });
   });
   paint3(c,prims);
   /* N · S 극 */
@@ -3253,7 +3400,7 @@ document.querySelectorAll('#l8_bar .lchip').forEach(b=>b.onclick=()=>{
    실험실 6단원 모드 전환 · 포인터 · 애니메이션 루프 · 초기화
    ============================================================================ */
 const L6META={
-  magnet:{t:'자석 주위의 자기장 · 철가루와 나침반',s:'막대자석 주위에 철가루를 뿌리고 나침반을 옮겨 보세요! 나침반의 N극은 자기장(자기력선) 방향 — N극에서 나와 S극으로 들어가는 쪽 — 을 가리켜요.'},
+  magnet:{t:'자석 주위의 자기장 · 철가루와 나침반',s:'막대자석 주위에 철가루를 뿌리고 나침반을 옮겨 보세요! 철가루에 ‘톡톡 두드리기’를 하면 자기력선 모양으로 정렬돼요. 나침반의 N극은 자기장(자기력선) 방향 — N극에서 나와 S극으로 들어가는 쪽 — 을 가리켜요.'},
   wire:{t:'직선 전류 주위의 자기장 (3D)',s:'전류의 방향과 세기를 바꿔 보세요! 오른손 엄지를 전류 방향으로 향하면 네 손가락이 감기는 방향이 자기장이에요 (B = kI/r). 캔버스를 드래그해 3D로 돌려 보세요!'},
   loop:{t:'원형 전류 주위의 자기장 (3D)',s:'원형 도선에 전류가 흐르면 도선 안쪽에는 한쪽으로 뻗는 자기장이 생겨요. 오른손 네 손가락을 전류 방향으로 감으면 엄지가 N극 방향! 전류 방향을 바꿔 N·S극이 뒤집히는 걸 확인하세요.'},
   solenoid:{t:'솔레노이드(코일) 속 자기장 (3D)',s:'코일 안쪽에는 나란하고 균일한 자기장이 생기고, 바깥에서는 N극에서 S극으로 되돌아가요. 전류·감은 수를 바꿔 자기장 세기(B ∝ NI)와 N·S극을 확인하세요.'},
@@ -3342,7 +3489,8 @@ l6Cv.addEventListener('pointercancel',l6PtrEnd);
 l6Cv.addEventListener('pointerleave',function(ev){if(l6drag&&l6drag.type==='cam'&&ev.buttons===0)l6PtrEnd();});
 
 /* --- 모드 1(자석) 버튼 --- */
-document.getElementById('l6_sprinkle').onclick=function(){magSprinkle();l6Ensure();};
+document.getElementById('l6_sprinkle').onclick=function(){magSprinkle();magUpdateDOM();l6Ensure();};
+document.getElementById('l6_tap').onclick=function(){magTap();drawL6();l6Ensure();};
 document.getElementById('l6_clear').onclick=function(){magClear();l6Ensure();};
 document.getElementById('l6_lines').onclick=function(){
   l6mag.linesOn=!l6mag.linesOn;
@@ -3352,8 +3500,8 @@ document.getElementById('l6_lines').onclick=function(){
 };
 document.getElementById('l6_flip').onclick=function(){
   l6mag.pol*=-1;
-  l6mag.lines=null;
-  drawL6();l6Ensure();
+  l6mag.lines=null;l6mag.guide=null;
+  magUpdateDOM();drawL6();l6Ensure();
 };
 document.getElementById('l6_sweep').onclick=function(){
   l6mag.sweep=!l6mag.sweep;
