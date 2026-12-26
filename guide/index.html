@@ -303,6 +303,10 @@ details.cs[open]>summary .csTitle::before{content:'▾'}
 #t-lab canvas{width:100%;height:auto;border-radius:10px}
 #cv{touch-action:pan-y}
 #cv_l6{touch-action:none}
+#cv_elas{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+#cv_elas.dragging{cursor:grabbing}
+.fehint{display:flex;align-items:center;gap:6px;margin:-2px 0 4px;padding:8px 12px;border-radius:12px;background:var(--accent-soft);border:1px dashed var(--accent-line);color:var(--accent);font-size:13.5px;font-weight:700;line-height:1.4}
+.fehint .fhIco{font-size:15px;line-height:1;flex:0 0 auto}
 .l6m{min-width:0}
 /* 6단원 실험 선택 칩: 2줄 3×2 배치(가로 넘침 없음) */
 #l6_bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:2px 2px 10px}
@@ -524,7 +528,8 @@ details.cs[open]>summary .csTitle::before{content:'▾'}
         <div class="g2m" data-m="elastic" style="display:none">
           <div class="labtitle">탄성력 (F = kx) 실험실</div>
           <div class="sub">용수철을 늘리거나 압축해 보세요! 탄성력은 변위 x와 반대 방향으로 작용해요. (x = 0이 평형점)</div>
-          <div class="cbox"><canvas id="cv_elas" width="520" height="440"></canvas></div>
+          <div class="cbox"><canvas id="cv_elas" width="520" height="440" aria-label="용수철에 연결된 물체 m을 손으로 좌우로 끌어 변위를 바꿔 보는 그림"></canvas></div>
+          <div class="fehint" id="fe_hint"><span class="fhIco" aria-hidden="true">✋</span><span>물체 m을 좌우로 끌어 보세요!</span></div>
           <div class="note" id="fe_note" aria-live="polite" style="margin:0 0 12px;line-height:1.55"></div>
           <div class="stats">
             <div class="st"><div class="sl">용수철 상수 k</div><div class="sv" id="fe_k">40 N/m</div></div>
@@ -2025,9 +2030,11 @@ document.querySelectorAll('#fg_pbar .lchip').forEach(b=>b.onclick=()=>{
 });
 fgMr.oninput=drawGrav;
 
-/* ===== 실험실 2단원: 탄성력 (F = kx) ===== */
+/* ===== 실험실 2단원: 탄성력 (F = kx) — 손으로 끌어 당기기 ===== */
 const feCv=document.getElementById('cv_elas'),feCtx=feCv.getContext('2d');
 const feKr=document.getElementById('fe_kr'),feXr=document.getElementById('fe_xr');
+const FE={W:520,H:440,PX:165,eqX:248,wallX:68,by:216,bh:72,bw:92,arrowY:170,step:0.05,min:-0.5,max:0.5};
+let feDrag=null;
 function drawSpring(c,x0,x1,y,amp,coils){
   const L=x1-x0;
   c.save();c.strokeStyle='#3E6153';c.lineWidth=3.5;c.lineJoin='round';c.lineCap='round';
@@ -2037,6 +2044,52 @@ function drawSpring(c,x0,x1,y,amp,coils){
   c.lineTo(sx,y);
   for(let i=0;i<n;i++){const px=sx+span*(i+0.5)/n;c.lineTo(px,y+(i%2?-amp:amp));}
   c.lineTo(ex,y);c.lineTo(x1,y);c.stroke();c.restore();
+}
+function fePose(x){
+  if(x>1e-9)return 'pull';
+  if(x<-1e-9)return 'push';
+  if(feDrag)return feDrag.dir>0?'pull':feDrag.dir<0?'push':'idle';
+  return 'idle';
+}
+/* 물체 m을 잡는 귀여운 손(벡터). rightX = 물체 오른쪽 면, pose: pull(오른쪽으로 잡아당김) · push(왼쪽으로 밀기) · idle(대기) */
+function drawFeHand(c,rightX,midY,pose){
+  const line='#8E5238',skin='#FFDDC9',skinHi='#FFF1E8',
+        sleeve='#A6E1CB',sleeveLine='#2B7A63',cuff='#6FC4A7';
+  const grip=(pose==='pull'),push=(pose==='push');
+  const off=grip?-19:push?3:15;
+  c.save();
+  c.translate(rightX+off,midY);
+  if(pose==='idle')c.rotate(-0.07);
+  else if(push)c.rotate(0.04);
+  c.lineJoin='round';c.lineCap='round';
+  /* 소매 */
+  c.fillStyle=sleeve;c.strokeStyle=sleeveLine;c.lineWidth=2.6;
+  rr(c,56,-17,44,34,11);c.fill();c.stroke();
+  /* 커프스 */
+  c.fillStyle=cuff;rr(c,49,-21,15,42,7);c.fill();c.stroke();
+  /* 엄지 (손바닥 뒤에 두어 경계가 자연스럽게 이어지게) */
+  const t1x=34,t1y=-16,t2x=grip?-4:push?27:26,t2y=grip?-33:push?-39:-37;
+  c.strokeStyle=line;c.lineWidth=21;c.beginPath();c.moveTo(t1x,t1y);c.lineTo(t2x,t2y);c.stroke();
+  c.strokeStyle=skin;c.lineWidth=16;c.beginPath();c.moveTo(t1x,t1y);c.lineTo(t2x,t2y);c.stroke();
+  /* 손바닥 + 네 손가락 (둥근 장갑 모양) */
+  c.beginPath();
+  c.moveTo(52,-17);
+  c.bezierCurveTo(44,-24.5,32,-26,20,-24.5);
+  c.bezierCurveTo(8,-23,0,-16,0,-8);
+  c.lineTo(0,8);
+  c.bezierCurveTo(0,16,8,23,20,24.5);
+  c.bezierCurveTo(32,26,44,24.5,52,17);
+  c.closePath();
+  c.fillStyle=skin;c.fill();
+  c.strokeStyle=line;c.lineWidth=2.6;c.stroke();
+  /* 손가락 구분선 */
+  c.strokeStyle='rgba(142,82,56,.55)';c.lineWidth=1.8;
+  [-11.5,0,11.5].forEach(function(yy){c.beginPath();c.moveTo(3,yy);c.lineTo(grip?18:16,yy);c.stroke();});
+  /* 손등 하이라이트 */
+  c.fillStyle=skinHi;c.globalAlpha=.6;
+  c.beginPath();c.ellipse(33,-13,9,4.2,-0.25,0,Math.PI*2);c.fill();
+  c.globalAlpha=1;
+  c.restore();
 }
 function drawElas(){
   const k=+feKr.value,x=+feXr.value;
@@ -2051,36 +2104,43 @@ function drawElas(){
   document.getElementById('fe_f').textContent=F.toFixed(1)+' N'+(absx<1e-9?'':' · '+dir+' 복원력');
   document.getElementById('fe_e').textContent=E.toFixed(2)+' J';
   document.getElementById('fe_note').innerHTML=absx<1e-9
-    ?'<b>x = 0 (평형점)</b>: 용수철이 변형되지 않아 탄성력 <b>F = 0 N</b>, 저장된 탄성 에너지도 0 J이에요. 슬라이더를 움직여 늘리거나 압축해 보세요!'
+    ?'<b>x = 0 (평형점)</b>: 용수철이 변형되지 않아 탄성력 <b>F = 0 N</b>, 저장된 탄성 에너지도 0 J이에요. 물체 m을 손으로 좌우로 끌거나 슬라이더를 움직여 늘리거나 압축해 보세요!'
     :'<b>F = −kx</b> · |F| = '+k+' × '+absx.toFixed(2)+' = <b>'+F.toFixed(1)+' N</b> → <b style="color:var(--warn)">'+dir+' 복원력</b> (변위 x의 반대 방향!) · 저장된 탄성 에너지 ½kx² = '+E.toFixed(2)+' J';
-  const W=520,H=440,c=feCtx;
+  const W=FE.W,H=FE.H,c=feCtx;
   stageBegin(feCv,c,W,H);
-  const wallX=68,eqX=284,by=216,bh=72,bw=92,midY=by+bh/2;
-  const bx=eqX+x*190;
+  const wallX=FE.wallX,eqX=FE.eqX,by=FE.by,bh=FE.bh,bw=FE.bw,arrowY=FE.arrowY,midY=by+bh/2;
+  const bx=eqX+x*FE.PX;
   /* 벽 */
   c.fillStyle='#3E6153';c.fillRect(wallX-14,88,16,300);
   c.strokeStyle='rgba(62,97,83,.55)';c.lineWidth=2;
   for(let yy=102;yy<388;yy+=22){c.beginPath();c.moveTo(wallX-14,yy);c.lineTo(wallX-30,yy-14);c.stroke();}
   /* 바닥 기준선 */
   c.strokeStyle='rgba(20,48,38,.18)';c.lineWidth=2;c.beginPath();c.moveTo(30,388);c.lineTo(W-24,388);c.stroke();
-  /* 평형점 점선 */
-  c.save();c.setLineDash([6,6]);c.strokeStyle='rgba(20,48,38,.5)';c.lineWidth=2;c.beginPath();c.moveTo(eqX,92);c.lineTo(eqX,376);c.stroke();c.restore();
+  /* 평형점 점선 (아래 변위 화살표·라벨과 겹치지 않게 y=318에서 멈춤) */
+  c.save();c.setLineDash([6,6]);c.strokeStyle='rgba(20,48,38,.5)';c.lineWidth=2;c.beginPath();c.moveTo(eqX,92);c.lineTo(eqX,318);c.stroke();c.restore();
   g2txt(c,'평형점 x = 0',eqX+8,110,G2C.soft,'bold 14.5px Pretendard,sans-serif','left');
-  /* 용수철 */
-  drawSpring(c,wallX+2,bx,midY,22,10);
+  /* 용수철 (늘어나면 길게·압축되면 짧게, 코일 진폭도 변형에 맞게) */
+  const spLen=bx-(wallX+2);
+  const amp=Math.max(12,Math.min(27,22*spLen/182));
+  drawSpring(c,wallX+2,bx,midY,amp,10);
   /* 블록 */
   c.fillStyle=G2C.block;c.strokeStyle=G2C.ink;c.lineWidth=2.5;rr(c,bx,by,bw,bh,10);c.fill();c.stroke();
   c.fillStyle=G2C.ink;c.font='bold 21px Jua,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('m',bx+bw/2,midY);
   c.textBaseline='alphabetic';
-  /* 변위 x 화살표 */
+  /* 손 (블록 오른쪽에서 잡아당기거나 밀기) */
+  const pose=fePose(x);
+  drawFeHand(c,bx+bw,midY,pose);
+  if(pose==='idle')g2txt(c,'←→ 끌어 보세요',bx+bw+67,midY+66,G2C.mint,'bold 12.5px Pretendard,sans-serif','center');
+  /* 변위 x 화살표 + 라벨 (점선과 겹치지 않게 흰 알약 배경) */
   if(absx>1e-9){
-    arrow2(c,eqX,326,bx,326,G2C.mint,2.8,15);
-    g2txt(c,'x = '+xTxt,(eqX+bx)/2,356,G2C.mint,'bold 15px JetBrains Mono,Pretendard,sans-serif','center');
+    const span=bx-eqX;
+    if(Math.abs(span)>2.5)arrow2(c,eqX,330,bx,330,G2C.mint,2.8,Math.min(15,Math.max(7,Math.abs(span))));
+    g2pill(c,'x = '+xTxt,(eqX+bx)/2,342,G2C.mint,'bold 15px JetBrains Mono,Pretendard,sans-serif','center');
   }else{
-    g2txt(c,'x = 0 (평형점)',eqX+12,356,G2C.mint,'bold 15px JetBrains Mono,Pretendard,sans-serif','left');
+    g2pill(c,'x = 0 (평형점)',eqX,342,G2C.mint,'bold 15px JetBrains Mono,Pretendard,sans-serif','center');
   }
   /* 복원력 화살표 (변위의 반대 방향) */
-  const arrowY=170,sxC=bx+bw/2;
+  const sxC=bx+bw/2;
   if(absx>1e-9&&F>0.05){
     const len=Math.min(140,20+F*1.5);
     const sg=-Math.sign(x);
@@ -2096,6 +2156,41 @@ function drawElas(){
   g2txt(c,'k = '+k+' N/m',16,52,G2C.soft,'bold 15px JetBrains Mono,Pretendard,sans-serif','left');
 }
 [feKr,feXr].forEach(e=>e.oninput=drawElas);
+/* 직접 드래그: 물체 m(또는 손)을 좌우로 끌면 변위 x가 실시간으로 바뀜 */
+function feSetX(v){
+  let nv=Math.max(FE.min,Math.min(FE.max,Math.round(v/FE.step)*FE.step));
+  nv=Math.round(nv*100)/100;
+  feXr.value=nv.toFixed(2);
+  return nv;
+}
+feCv.addEventListener('pointerdown',function(e){
+  const p=evtPos(e,feCv,FE.W,FE.H);
+  const bx=FE.eqX+(+feXr.value)*FE.PX;
+  if(!inRect(p.x,p.y,bx-26,FE.by-52,FE.bw+26+120,FE.bh+104))return;
+  feDrag={id:e.pointerId,off:p.x-(bx+FE.bw/2),dir:0};
+  try{feCv.setPointerCapture(e.pointerId);}catch(_){}
+  feCv.classList.add('dragging');
+  if(e.cancelable)e.preventDefault();
+  drawElas();
+});
+feCv.addEventListener('pointermove',function(e){
+  if(!feDrag||e.pointerId!==feDrag.id)return;
+  const p=evtPos(e,feCv,FE.W,FE.H);
+  const raw=(p.x-feDrag.off-FE.eqX-FE.bw/2)/FE.PX;
+  const prev=+feXr.value;
+  const nx=feSetX(raw);
+  if(nx>prev+1e-9)feDrag.dir=1;else if(nx<prev-1e-9)feDrag.dir=-1;
+  drawElas();
+  if(e.cancelable)e.preventDefault();
+});
+function feEndDrag(e){
+  if(!feDrag||(e&&e.pointerId!==feDrag.id))return;
+  try{feCv.releasePointerCapture(feDrag.id);}catch(_){}
+  feDrag=null;feCv.classList.remove('dragging');
+  drawElas();
+}
+feCv.addEventListener('pointerup',feEndDrag);
+feCv.addEventListener('pointercancel',feEndDrag);
 
 /* ===== 실험실 2단원: 마찰력 (f) ===== */
 const ffCv=document.getElementById('cv_fric'),ffCtx=ffCv.getContext('2d');
@@ -3841,9 +3936,14 @@ function drawLoopMode(c){
    ============================================================================ */
 const l6sol={dir:1,I:2,N:8,cam:{yaw:-0.58,pitch:0.3},phase:0};
 const SOL_DEF={yaw:-0.58,pitch:0.3};
+/* 전자 e⁻ 속도(논리 px/s) = 전류 I에 비례 + 상한 — 직선 전류·원형 전류와 같은 규칙.
+   이전: phase 0.26+0.10I 바퀴/s (N=8에서 794~3054 px/s) → 지금: 18 px/s per A, 상한 60 px/s (약 1/25 이하) */
+const SOL_KELE=18,SOL_VMAX=60,SOL_A=0.62,SOL_HL=0.95,SOL_SCALE=98;
+function l6SolEleSpeed(I){return Math.min(SOL_KELE*I,SOL_VMAX);}
+function l6SolPxLen(Nt){return 2*Math.PI*SOL_A*Nt*SOL_SCALE;}
 function drawSolenoidMode(c){
-  const W=L6W,H=L6H,cam={yaw:l6sol.cam.yaw,pitch:l6sol.cam.pitch,scale:98,cx:W/2,cy:H/2-4,dist:7};
-  const dir=l6sol.dir,prims=[],a=0.62,hl=0.95,Nt=l6sol.N;
+  const W=L6W,H=L6H,cam={yaw:l6sol.cam.yaw,pitch:l6sol.cam.pitch,scale:SOL_SCALE,cx:W/2,cy:H/2-4,dist:7};
+  const dir=l6sol.dir,prims=[],a=SOL_A,hl=SOL_HL,Nt=l6sol.N;
   /* 코일 권선 */
   const steps=Nt*20,pts=[];
   for(let i=0;i<=steps;i++){
@@ -3851,12 +3951,16 @@ function drawSolenoidMode(c){
     pts.push([a*Math.cos(th),(2*u-1)*hl,-a*Math.sin(th)]);
   }
   addSeg3(c,prims,cam,pts,{col:'#B4632B',backCol:'#B4632B',lw:3.6,backLw:2.7,alpha:0.98,backAlpha:0.28,frontZ:0,glow:'#E8A063'});
-  /* 전류 점 */
-  for(let k=0;k<11;k++){
-    let u=((l6sol.phase*1.6+k/11)%1+1)%1;
-    if(dir<0)u=1-u;
+  /* 전자 e⁻ — 하늘색 원 + 흰 − : 전류와 반대 방향으로 천천히 이동 (5단원·직선/원형 전류와 같은 그림) */
+  const NELE=Math.max(10,Math.round(Nt*1.5));
+  const zr=a*Math.max(0.35,Math.cos(cam.pitch));
+  for(let k=0;k<NELE;k++){
+    let u=((l6sol.phase+k/NELE)%1+1)%1;
+    if(dir>0)u=1-u;   /* dir>0(전류 아래→위)이면 전자 e⁻는 위→아래로 */
     const th=2*Math.PI*Nt*u;
-    addDot3(c,prims,cam,[a*Math.cos(th),(2*u-1)*hl,-a*Math.sin(th)],5.6,'#E4674F');
+    const pt=[a*Math.cos(th),(2*u-1)*hl,-a*Math.sin(th)];
+    const az=prj(cam,pt[0],pt[1],pt[2]).z;
+    addElectron3(c,prims,cam,pt,7.0,0.55+0.45*Math.max(0,Math.min(1,(az+zr)/(2*zr))));
   }
   /* 양 끝 원 (실린더 안내) */
   [-hl,hl].forEach(function(yy){
@@ -3900,6 +4004,18 @@ function drawSolenoidMode(c){
       addArrow3(c,prims,cam,p,[q[0]-p[0],q[1]-p[1],q[2]-p[2]],7,isIn(p)?'#8C6200':'#1D6488',pr.z>=0?0.88:0.34,pr.z+0.001);
     });
   });
+  /* 전류 I — 코일 도선을 따라 흐르는 코랄 화살표 (흰 테두리, 전류 방향) — 보기 좋게 고르게 배치 */
+  const nArr=Math.min(5,Nt),duArr=0.22/(2*Math.PI*Nt*a)*(dir>0?1:-1);
+  for(let i=0;i<nArr;i++){
+    const m=Math.floor(i*Nt/nArr),uc=(0.68+m)/Nt;
+    const u0=uc-duArr/2,u1=uc+duArr/2;
+    const t0=2*Math.PI*Nt*u0,t1=2*Math.PI*Nt*u1;
+    const p0=[a*Math.cos(t0),(2*u0-1)*hl,-a*Math.sin(t0)];
+    const p1=[a*Math.cos(t1),(2*u1-1)*hl,-a*Math.sin(t1)];
+    const prm=prj(cam,(p0[0]+p1[0])/2,(p0[1]+p1[1])/2,(p0[2]+p1[2])/2);
+    const al=prm.z>=0?0.96:0.36;
+    prims.push({z:prm.z+0.02,f:(function(P0,P1,AL){return function(){l6CurArrow3(c,cam,P0,P1,8,16,4.2,AL);};})(p0,p1,al)});
+  }
   paint3(c,prims);
   /* N · S 극 */
   const topP=prj(cam,0,1.16,0),botP=prj(cam,0,-1.16,0);
@@ -3912,6 +4028,9 @@ function drawSolenoidMode(c){
   g2pill(c,'감은 수 N = '+Nt+' · 전류 I = '+l6sol.I+'배',14,12,G2C.mint,'bold 14px JetBrains Mono,Pretendard,sans-serif','left');
   g2pill(c,'B ∝ N·I → ×'+(l6sol.I*l6sol.N/8).toFixed(1),W-14,12,G2C.y,'bold 14px JetBrains Mono,Pretendard,sans-serif','right');
   g2txt(c,'코일 안: 나란하고 균일한 자기장(S→N) · 코일 밖: N극 → S극으로 되돌아감',16,H-72,G2C.soft,'bold 13.5px Pretendard,sans-serif','left');
+  /* 범례 — 5단원 회로·직선/원형 전류와 동일 */
+  l5Legend(c,14,H-43,'cur','전류 I','left');
+  l5Legend(c,W-14,H-43,'ele','전자 e⁻ (전류 반대)','right');
   draw3DHint(c,W,H);
   /* DOM 동기화 */
   const ep=document.getElementById('l6_sol_pole');if(ep)ep.textContent=nTop?'위쪽이 N극':'아래쪽이 N극';
@@ -3919,7 +4038,7 @@ function drawSolenoidMode(c){
   const eb=document.getElementById('l6_sol_b');if(eb)eb.textContent='×'+(l6sol.I*l6sol.N/8).toFixed(1)+' (∝ N·I)';
   const en=document.getElementById('l6_sol_n');if(en)en.textContent=Nt+'번';
   const em=document.getElementById('l6_sol_note');
-  if(em)em.innerHTML='<b>솔레노이드</b> — 코일 안쪽에는 나란하고 균일한 자기장이 '+(nTop?'아래(S)→위(N)':'위(S)→아래(N)')+' 방향으로 생기고, 바깥에서는 N극에서 나와 S극으로 되돌아가요. B ∝ N·I → 지금은 기준(8번·1배)의 <b>×'+(l6sol.I*l6sol.N/8).toFixed(1)+'배</b> (감은 수 '+Nt+'번, 전류 '+l6sol.I+'배).';
+  if(em)em.innerHTML='<b>솔레노이드</b> — 코일 안쪽에는 나란하고 균일한 자기장이 '+(nTop?'아래(S)→위(N)':'위(S)→아래(N)')+' 방향으로 생기고, 바깥에서는 N극에서 나와 S극으로 되돌아가요. 전류 I(코랄 화살표)는 코일 도선을 따라 '+(nTop?'아래 → 위':'위 → 아래')+'로 흐르고, 전자 e⁻(하늘색 원)는 그 반대인 '+(nTop?'위 → 아래':'아래 → 위')+'로 천천히 움직여요. B ∝ N·I → 지금은 기준(8번·1배)의 <b>×'+(l6sol.I*l6sol.N/8).toFixed(1)+'배</b> (감은 수 '+Nt+'번, 전류 '+l6sol.I+'배).';
 }
 
 /* ============================================================================
@@ -4905,7 +5024,7 @@ const L6META={
   magnet:{t:'자석 주위의 자기장 · 철가루와 나침반',s:'막대자석 주위에 철가루를 뿌리고 나침반을 옮겨 보세요! 철가루에 ‘톡톡 두드리기’를 하면 자기력선 모양으로 정렬돼요. 나침반의 N극은 자기장(자기력선) 방향 — N극에서 나와 S극으로 들어가는 쪽 — 을 가리켜요.'},
   wire:{t:'직선 전류 주위의 자기장 (3D)',s:'전류의 방향과 세기를 바꿔 보세요! 오른손 엄지를 전류 방향으로 향하면 네 손가락이 감기는 방향이 자기장이에요 (B = kI/r). 전류 I는 코랄 화살표, 전자 e⁻(하늘색 원)는 전류와 반대 방향으로 천천히 흘러요. 캔버스를 드래그해 3D로 돌려 보세요!'},
   loop:{t:'원형 전류 주위의 자기장 (3D)',s:'원형 도선에 전류가 흐르면 도선 안쪽에는 한쪽으로 뻗는 자기장이 생겨요. 자기력선은 도선을 둘러싼 입체(도넛 모양) 고리로, 3D로 돌려 보면 사방에서 같은 방향으로 도는 걸 볼 수 있어요. 오른손 네 손가락을 전류 방향으로 감으면 엄지가 N극 방향! 전류 방향을 바꿔 N·S극이 뒤집히는 걸 확인하세요.'},
-  solenoid:{t:'솔레노이드(코일) 속 자기장 (3D)',s:'코일 안쪽에는 나란하고 균일한 자기장이 생기고, 바깥에서는 N극에서 S극으로 되돌아가요. 전류·감은 수를 바꿔 자기장 세기(B ∝ NI)와 N·S극을 확인하세요.'},
+  solenoid:{t:'솔레노이드(코일) 속 자기장 (3D)',s:'코일 안쪽에는 나란하고 균일한 자기장이 생기고, 바깥에서는 N극에서 S극으로 되돌아가요. 전류 I는 코일 도선을 따라 흐르는 코랄 화살표, 전자 e⁻(하늘색 원)는 전류와 반대 방향으로 천천히 움직여요. 전류·감은 수를 바꿔 자기장 세기(B ∝ NI)와 N·S극을 확인하고, 캔버스를 드래그해 3D로 돌려 보세요!'},
   induction:{t:'전자기 유도 · 렌츠의 법칙 (3D)',s:'자석을 코일 가까이/멀리 움직이면 자기 선속이 변하고 유도 전류가 생겨 검류계 바늘이 움직여요. 자석이 멈추면 유도 전류는 0! 렌츠 법칙(변화를 방해하는 방향)을 확인하세요.'},
   force:{t:'도선이 받는 자기력 (3D)',s:'N극과 S극 사이 자기장 속 도선에 전류를 흘리면 도선이 자기력을 받아 움직여요! 오른손 네 손가락을 전류 I 방향으로 펴고 손바닥을 자기장 B(N→S) 방향으로 향하면 엄지가 자기력 F의 방향(오른손 법칙 I × B = F). 전류·극을 반대로 바꾸면 힘의 방향이 반대로, 전류 I를 키우면 F = BIL이 커져 더 빠르게 움직여요. 캔버스를 드래그해 3D로 돌려 보세요!'}
 };
@@ -4927,7 +5046,7 @@ function l6Tick(ts){
   let need=false;
   if(l6mode==='wire'){l6wire.phase+=dt*(l6WireEleSpeed(l6wire.I)/WIRE_PXLEN);need=true;}
   else if(l6mode==='loop'){l6loop.phase+=dt*(l6LoopEleSpeed(l6loop.I)/LOOP_PXLEN);need=true;}
-  else if(l6mode==='solenoid'){l6sol.phase+=dt*(0.26+0.10*l6sol.I);need=true;}
+  else if(l6mode==='solenoid'){l6sol.phase+=dt*(l6SolEleSpeed(l6sol.I)/l6SolPxLen(l6sol.N));need=true;}
   else if(l6mode==='induction'){need=indStep(dt);}
   else if(l6mode==='force'){need=frcStep(dt);}
   else if(l6mode==='magnet'){need=magStep(dt);}
