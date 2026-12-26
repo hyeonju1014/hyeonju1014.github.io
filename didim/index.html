@@ -4009,11 +4009,17 @@ function drawWireMode(c){
     const y0=-1.45+2.9*i/segN,y1=-1.45+2.9*(i+1)/segN;
     addSeg3(c,prims,cam,[[0,y0,0],[0,y1,0]],{col:'#3D5870',backCol:'#3D5870',lw:9,backLw:8,alpha:0.98,backAlpha:0.6,frontZ:0});
   }
-  /* 전하(전류) 점 */
-  for(let k=0;k<7;k++){
-    const frac=((l6wire.phase+k/7)%1+1)%1;
+  /* 전류 I 화살표 (코랄 #C94D2A) — 도선을 따라 전류 방향으로 */
+  for(let k=0;k<3;k++){
+    const frac=((l6wire.phase+k/3)%1+1)%1;
+    const y=dir>0?(-1.2+frac*2.4):(1.2-frac*2.4);
+    addArrow3(c,prims,cam,[0.15,y,0],[0,dir,0],9.5,'#C94D2A',0.98,null);
+  }
+  /* 전자 e⁻ (하늘색 ●⁻ #2F93D8) — 전류와 반대 방향, 0.4×로 천천히 */
+  for(let k=0;k<5;k++){
+    const frac=(((-l6wire.phase*0.4)+k/5)%1+1)%1;
     const y=dir>0?(-1.45+frac*2.9):(1.45-frac*2.9);
-    addDot3(c,prims,cam,[0,y,0],8.5,'#E4674F');
+    addElectron3(c,prims,cam,[0,y,0],8.5);
   }
   paint3(c,prims);
   /* 라벨 */
@@ -4027,6 +4033,7 @@ function drawWireMode(c){
   g2pill(c,'위에서 보면: '+(dir>0?'시계 반대 방향':'시계 방향'),14,48,G2C.mint,'bold 13.5px Pretendard,sans-serif','left');
   g2pill(c,'B = kI / r · I = '+l6wire.I+' A',W-14,12,G2C.mint,'bold 14px JetBrains Mono,Pretendard,sans-serif','right');
   g2txt(c,'오른손 엄지 = 전류 방향 → 네 손가락이 감기는 쪽이 자기장!',16,H-72,G2C.soft,'bold 13.5px Pretendard,sans-serif','left');
+  g2txt(c,'● 코랄 화살표 = 전류 I (＋→－)   ● 하늘색 − = 전자 e⁻ (－→＋, 반대 방향·천천히)',16,H-96,G2C.soft,'bold 13px Pretendard,sans-serif','left');
   draw3DHint(c,W,H);
   /* DOM 동기화 */
   const ei=document.getElementById('l6_wire_i');if(ei)ei.textContent=l6wire.I+' A';
@@ -4034,7 +4041,7 @@ function drawWireMode(c){
   const er=document.getElementById('l6_wire_rot');if(er)er.textContent=dir>0?'시계 반대 방향':'시계 방향';
   const eb=document.getElementById('l6_wire_b');if(eb)eb.textContent='×'+l6wire.I.toFixed(1)+' (I에 비례)';
   const en=document.getElementById('l6_wire_note');
-  if(en)en.innerHTML='<b>B = kI ÷ r</b> — 전류 I = '+l6wire.I+' A가 '+(dir>0?'위쪽 ↑':'아래쪽 ↓')+'으로 흐르면, 오른손 엄지를 '+(dir>0?'위':'아래')+'로 향할 때 네 손가락이 '+(dir>0?'시계 반대 방향':'시계 방향')+'으로 감겨요. 도선을 둘러싼 자기장 고리는 도선에서 멀수록(r↑) 약해지고, 전류가 셀수록(I↑) 셉니다.';
+  if(en)en.innerHTML='<b>B = kI ÷ r</b> — 전류 I = '+l6wire.I+' A가 '+(dir>0?'위쪽 ↑':'아래쪽 ↓')+'으로 흐르면, 오른손 엄지를 '+(dir>0?'위':'아래')+'로 향할 때 네 손가락이 '+(dir>0?'시계 반대 방향':'시계 방향')+'으로 감겨요. 도선을 둘러싼 자기장 고리는 도선에서 멀수록(r↑) 약해지고, 전류가 셀수록(I↑) 셉니다. 코랄 화살표 = 전류 I(＋→－), 하늘색 ●⁻ = 전자 e⁻(－→＋, 전류의 반대 방향으로 천천히).';
 }
 
 /* ============================================================================
