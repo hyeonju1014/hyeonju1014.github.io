@@ -2101,11 +2101,11 @@ function drawElas(){
   document.getElementById('fe_lx').textContent=xTxt;
   document.getElementById('fe_k').textContent=k+' N/m';
   document.getElementById('fe_x').textContent=xTxt+' ('+stateTxt+')';
-  document.getElementById('fe_f').textContent=F.toFixed(1)+' N'+(absx<1e-9?'':' · '+dir+' 복원력');
+  document.getElementById('fe_f').textContent=F.toFixed(1)+' N'+(absx<1e-9?'':' · '+dir+' 탄성력');
   document.getElementById('fe_e').textContent=E.toFixed(2)+' J';
   document.getElementById('fe_note').innerHTML=absx<1e-9
     ?'<b>x = 0 (평형점)</b>: 용수철이 변형되지 않아 탄성력 <b>F = 0 N</b>, 저장된 탄성 에너지도 0 J이에요. 물체 m을 손으로 좌우로 끌거나 슬라이더를 움직여 늘리거나 압축해 보세요!'
-    :'<b>F = −kx</b> · |F| = '+k+' × '+absx.toFixed(2)+' = <b>'+F.toFixed(1)+' N</b> → <b style="color:var(--warn)">'+dir+' 복원력</b> (변위 x의 반대 방향!) · 저장된 탄성 에너지 ½kx² = '+E.toFixed(2)+' J';
+    :'<b>F = −kx</b> · |F| = '+k+' × '+absx.toFixed(2)+' = <b>'+F.toFixed(1)+' N</b> → <b style="color:var(--warn)">'+dir+' 탄성력</b> (변위 x의 반대 방향!) · 저장된 탄성 에너지 ½kx² = '+E.toFixed(2)+' J';
   const W=FE.W,H=FE.H,c=feCtx;
   stageBegin(feCv,c,W,H);
   const wallX=FE.wallX,eqX=FE.eqX,by=FE.by,bh=FE.bh,bw=FE.bw,arrowY=FE.arrowY,midY=by+bh/2;
@@ -2139,7 +2139,7 @@ function drawElas(){
   }else{
     g2pill(c,'x = 0 (평형점)',eqX,342,G2C.mint,'bold 15px JetBrains Mono,Pretendard,sans-serif','center');
   }
-  /* 복원력 화살표 (변위의 반대 방향) */
+  /* 탄성력 화살표 (변위의 반대 방향) */
   const sxC=bx+bw/2;
   if(absx>1e-9&&F>0.05){
     const len=Math.min(140,20+F*1.5);
@@ -2147,7 +2147,7 @@ function drawElas(){
     const ex=Math.max(34,Math.min(W-24,sxC+sg*len));
     c.save();c.setLineDash([4,4]);c.strokeStyle='rgba(20,48,38,.35)';c.lineWidth=1.5;c.beginPath();c.moveTo(sxC,by);c.lineTo(sxC,arrowY);c.stroke();c.restore();
     arrow2(c,sxC,arrowY,ex,arrowY,G2C.coral,5.5,17);
-    g2pill(c,'F = '+F.toFixed(1)+' N ('+dir+' 복원력)',Math.max(120,Math.min(W-120,(sxC+ex)/2)),arrowY-40,G2C.coral,'bold 14.5px JetBrains Mono,Pretendard,sans-serif','center');
+    g2pill(c,'F = '+F.toFixed(1)+' N ('+dir+' 탄성력)',Math.max(120,Math.min(W-120,(sxC+ex)/2)),arrowY-40,G2C.coral,'bold 14.5px JetBrains Mono,Pretendard,sans-serif','center');
   }else{
     g2pill(c,'F = 0 N (평형점)',sxC,arrowY-40,G2C.mint,'bold 14.5px JetBrains Mono,Pretendard,sans-serif','center');
   }
