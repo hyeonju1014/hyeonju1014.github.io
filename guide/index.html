@@ -2581,7 +2581,7 @@ function l5DrawCurrentArrow(c,x,y,ang){
   c.restore();
 }
 function l5ArrowLabel(c,s,x,y,align,size){
-  c.save();c.font='bold '+(size||16)+'px Jua,Pretendard,sans-serif';c.textAlign=align||'center';c.textBaseline='alphabetic';
+  c.save();c.font='bold '+(size||16)+'px JetBrains Mono,Pretendard,sans-serif';c.textAlign=align||'center';c.textBaseline='alphabetic';
   c.lineJoin='round';c.strokeStyle='rgba(246,252,249,.96)';c.lineWidth=5;c.strokeText(s,x,y);
   c.fillStyle=L5CUR;c.fillText(s,x,y);c.restore();
 }
@@ -2602,19 +2602,19 @@ function l5Arrows(){
       {x:L,y:316,a:-Math.PI/2,lbl:'I',lx:L-24,ly:322,la:'right'}
     ];
   }
-  const jx=196,rx=396;
+  const jx=196,rx=440;
   return [
     {x:L,y:144,a:-Math.PI/2,lbl:'I',lx:L-24,ly:150,la:'right'},
     {x:jx,y:188,a:Math.PI/2},
     {x:228,y:T,a:0},
-    {x:356,y:T,a:0,lbl:'I₁',lx:356,ly:T-15,la:'center',sz:15},
+    {x:378,y:T,a:0,lbl:'I₁',lx:378,ly:T-15,la:'center',sz:15},
     {x:228,y:my,a:0},
-    {x:356,y:my,a:0,lbl:'I₂',lx:356,ly:my-16,la:'center',sz:15},
+    {x:378,y:my,a:0,lbl:'I₂',lx:378,ly:my-16,la:'center',sz:15},
     {x:rx,y:169,a:Math.PI/2},
     {x:rx,y:292,a:Math.PI/2,lbl:'I',lx:rx+13,ly:298,la:'left'},
-    {x:340,y:B,a:Math.PI},
-    {x:250,y:B,a:Math.PI,lbl:'I',lx:250,ly:B-14,la:'center'},
-    {x:160,y:B,a:Math.PI},
+    {x:390,y:B,a:Math.PI},
+    {x:280,y:B,a:Math.PI,lbl:'I',lx:280,ly:B-14,la:'center'},
+    {x:170,y:B,a:Math.PI},
     {x:L,y:316,a:-Math.PI/2,lbl:'I',lx:L-24,ly:322,la:'right'}
   ];
 }
@@ -2653,7 +2653,7 @@ function drawL5(){
   stageBegin(l5Cv,c,W,H);
   const L=70,T=108,Rr=452,B=352,my=(T+B)/2;
   const swx=106,sw2=148;
-  const jx=196,rx=396;
+  const jx=196,rx=440;
   const wireCol=l5on?'#3E6153':'#9DB1A9';
   const showCur=l5on&&(l5view==='both'||l5view==='cur');
   const showEle=l5on&&(l5view==='both'||l5view==='ele');
@@ -2709,7 +2709,7 @@ function drawL5(){
     g2txt(c,'직렬: 어디서나 전류 I가 같아요 · V ∝ R (I²R → 큰 저항이 더 밝아요)',16,B+56,G2C.soft,'bold 14.5px Pretendard,sans-serif','left');
     g2txt(c,'Req = R₁ + R₂ = '+D.R1+' + '+D.R2+' = '+D.Req.toFixed(2)+' Ω',16,B+84,G2C.soft,'bold 14.5px JetBrains Mono,Pretendard,sans-serif','left');
   }else{
-    const b1x=288,br=28;
+    const b1x=292,br=28;
     /* 전자 e⁻: 합류점 → 가지 → 다시 합쳐져 배터리 +극으로 */
     if(showEle){
       l5DrawElectrons(c,[[L,my-12],[L,T],[swx,T],[sw2,T],[jx,T]],D,D.I,[batBox,swBox]);
@@ -2721,9 +2721,9 @@ function drawL5(){
     l5DrawBulb(c,b1x,T,br,D.P1);
     l5DrawBulb(c,b1x,my,br,D.P2);
     g2txt(c,'R₁ = '+D.R1+' Ω',b1x,T-br-13,'#1D6488','bold 15.5px JetBrains Mono,Pretendard,sans-serif','center');
-    g2txt(c,'V₁ = '+D.V1.toFixed(2)+' V · I₁ = '+D.I1.toFixed(2)+' A',b1x,T+br+24,G2C.y,'bold 15px JetBrains Mono,Pretendard,sans-serif','center');
+    g2txt(c,'V₁ = '+D.V1.toFixed(2)+' V · I₁ = '+D.I1.toFixed(2)+' A',210,T+br+24,G2C.y,'bold 14px JetBrains Mono,Pretendard,sans-serif','left');
     g2txt(c,'R₂ = '+D.R2+' Ω',b1x,my-br-13,'#1D6488','bold 15.5px JetBrains Mono,Pretendard,sans-serif','center');
-    g2txt(c,'V₂ = '+D.V2.toFixed(2)+' V · I₂ = '+D.I2.toFixed(2)+' A',b1x,my+br+24,G2C.y,'bold 15px JetBrains Mono,Pretendard,sans-serif','center');
+    g2txt(c,'V₂ = '+D.V2.toFixed(2)+' V · I₂ = '+D.I2.toFixed(2)+' A',210,my+br+24,G2C.y,'bold 14px JetBrains Mono,Pretendard,sans-serif','left');
     if(showCur)l5DrawArrows(c);
     g2txt(c,'전체 전류 I = I₁ + I₂ = '+D.I.toFixed(2)+' A  ·  Req = '+D.Req.toFixed(2)+' Ω',(L+Rr)/2,B+28,G2C.green,'bold 16.5px JetBrains Mono,Pretendard,sans-serif','center');
     g2txt(c,'병렬: 두 전구의 전압 V가 같아요 · I ∝ 1/R (V²/R → 작은 저항이 더 밝아요)',16,B+56,G2C.soft,'bold 14.5px Pretendard,sans-serif','left');
