@@ -306,6 +306,8 @@ details.cs[open]>summary .csTitle::before{content:'▾'}
 #cv_l6{touch-action:none}
 #cv_elas{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
 #cv_elas.dragging{cursor:grabbing}
+#cv_l3p{touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none}
+#cv_l3p.dragging{cursor:grabbing}
 .fehint{display:flex;align-items:center;gap:6px;margin:-2px 0 4px;padding:8px 12px;border-radius:12px;background:var(--accent-soft);border:1px dashed var(--accent-line);color:var(--accent);font-size:13.5px;font-weight:700;line-height:1.4}
 .fehint .fhIco{font-size:15px;line-height:1;flex:0 0 auto}
 .l6m{min-width:0}
@@ -635,6 +637,11 @@ html[data-gate="locked"] .gate-lock{display:flex;flex-direction:column;align-ite
     </div>
     <div class="labp" data-lab="3">
       <div class="panel">
+        <div class="mstrip" id="g3_mbar" role="tablist" aria-label="3단원 실험 선택" style="margin-bottom:4px">
+          <button type="button" class="lchip active" data-m="incline">빗면 공 굴러가기</button>
+          <button type="button" class="lchip" data-m="pull">손으로 당기기 · F–x·K–x·v–x</button>
+        </div>
+        <div class="g3m" data-m="incline">
         <div class="labtitle">빗면 공 굴러가기 · 일 · 에너지 보존 실험실</div>
         <div class="sub">높이 h에서 출발한 공이 빗면(30°)을 따라 내려가요! 위치에너지가 운동에너지로 바뀌고, 마찰이 있으면 일부가 열로 손실돼요. (g = 10 m/s²)</div>
         <div class="cbox"><canvas id="cv_l3" width="520" height="440"></canvas></div>
@@ -660,6 +667,40 @@ html[data-gate="locked"] .gate-lock{display:flex;flex-direction:column;align-ite
           <div class="labbar" id="l3_fbar" role="tablist" aria-label="마찰 선택" style="--n:2;margin-bottom:0">
             <button type="button" class="lchip active" data-f="0">무마찰</button>
             <button type="button" class="lchip" data-f="1">마찰 있음 (μ = 0.25)</button>
+          </div>
+        </div>
+        </div>
+        <div class="g3m" data-m="pull" style="display:none">
+          <div class="labtitle">손으로 당기기 · F–x · K–x · v–x 3단 연동 실험실</div>
+          <div class="sub">사람 손이 물체를 오른쪽으로 당기면, 그 아래 <b>F–x</b>(밑넓이 = 한 일 W) · <b>K–x</b>(운동E) · <b>v–x</b>(위치에 따른 속력) 그래프가 같은 x축(0~10 m)으로 실시간 연동돼요. v = √(2K ÷ m)이라 일정한 힘이면 v–x는 직선이 아니라 <b>√x 곡선</b>으로 완만하게 눕는답니다!</div>
+          <div class="cbox"><canvas id="cv_l3p" width="520" height="744" aria-label="사람 손이 물체를 오른쪽으로 당기는 장면과 F–x·K–x·v–x 그래프 3개"></canvas></div>
+          <div class="fehint" id="l3p_hint"><span class="fhIco" aria-hidden="true">✋</span><span>손잡이(물체·손)를 잡고 오른쪽으로 끌어 보세요! 아래 세 그래프가 실시간으로 함께 그려져요.</span></div>
+          <div class="animrow" role="group" aria-label="손으로 당기기 재생 조절">
+            <button type="button" class="pbtn" id="l3p_play">▶ 자동 당기기</button>
+            <button type="button" class="gbtn" id="l3p_pause">⏸ 일시정지</button>
+            <button type="button" class="gbtn" id="l3p_reset">↺ 초기화</button>
+            <button type="button" class="gbtn speedbtn" id="l3p_slow" aria-pressed="false">0.5× 느리게</button>
+          </div>
+          <div class="stats">
+            <div class="st"><div class="sl">위치 x</div><div class="sv" id="l3p_sx">0.0 m</div></div>
+            <div class="st"><div class="sl">힘 F</div><div class="sv" id="l3p_sf">10.0 N</div></div>
+            <div class="st"><div class="sl">누적 일 W</div><div class="sv" id="l3p_sw">0.0 J</div></div>
+            <div class="st"><div class="sl">운동E K (= W)</div><div class="sv" id="l3p_sk">0.0 J</div></div>
+            <div class="st"><div class="sl">속력 v = √(2K ÷ m)</div><div class="sv" id="l3p_sv">0.0 m/s</div></div>
+          </div>
+          <div class="note" id="l3p_note" aria-live="polite" style="margin:0 0 14px;line-height:1.55"></div>
+          <div class="sgrp2">
+            <div class="si"><label>물체 위치 x <span id="l3p_lx">0.0 m</span></label><input id="l3p_xr" type="range" min="0" max="10" step="0.1" value="0" aria-label="물체 위치 x (손으로 끌기와 같은 값)"></div>
+            <div class="si"><label>질량 m <span id="l3p_lm">2 kg</span></label><input id="l3p_mr" type="range" min="1" max="5" step="0.5" value="2" aria-label="물체 질량 m"></div>
+          </div>
+          <div class="si" style="margin-top:12px">
+            <label>힘 패턴 프리셋 <span style="font-weight:600;color:var(--dim)">누르면 바로 바뀌어요</span></label>
+            <div class="labbar" id="l3p_pbar" role="tablist" aria-label="힘 패턴 프리셋 선택" style="--n:2;margin-bottom:0">
+              <button type="button" class="lchip active" data-p="const" style="min-height:56px">① 일정한 힘 <span class="kf">F = 10 N</span></button>
+              <button type="button" class="lchip" data-p="ramp" style="min-height:56px">② 점점 세게 <span class="kf">0 → 20 N (삼각형)</span></button>
+              <button type="button" class="lchip" data-p="step" style="min-height:56px">③ 2구간 계단 <span class="kf">0~5 m 12 N · 5~10 m 4 N</span></button>
+              <button type="button" class="lchip" data-p="dec" style="min-height:56px">④ 밀다가 멈춤 <span class="kf">16 N → 0 N (감소)</span></button>
+            </div>
           </div>
         </div>
       </div>
@@ -2712,6 +2753,291 @@ document.querySelectorAll('#l3_fbar .lchip').forEach(b=>b.onclick=()=>{
   l3Reset();
 });
 [l3M,l3H].forEach(e=>e.oninput=l3Reset);
+
+/* ===== 실험실 3단원 (새 탭): 손으로 당기기 → F–x · K–x · v–x 3단 연동 실험실 ===== */
+const l3pCv=document.getElementById('cv_l3p'),l3pCtx=l3pCv.getContext('2d');
+const l3pXr=document.getElementById('l3p_xr'),l3pMr=document.getElementById('l3p_mr');
+const L3PW=520,L3PH=744;
+const L3PG={SX0:46,SX1:426,GND:170,PL:58,PR:506,GT:200};   /* 장면 트랙 x:0~10 m → SX0~SX1 · 그래프 plot PL~PR · 첫 그래프 top */
+/* 힘 패턴 4종: segs = [x0, x1, 기울기, 절편] (F(x) = 기울기·x + 절편), W(x) = ∫₀ˣ F ds */
+const L3PP={
+  const:{name:'일정한 힘',sub:'F = 10 N',segs:[[0,10,0,10]],
+    F:x=>10,W:x=>10*x,
+    tip:'일정한 힘 → W = Fx (K–x는 원점을 지나는 직선!) · v–x는 √x 곡선으로 완만하게 눕지요.'},
+  ramp:{name:'점점 세게',sub:'0 → 20 N (삼각형)',segs:[[0,10,2,0]],
+    F:x=>2*x,W:x=>x*x,
+    tip:'힘이 점점 세지니 K–x(x²)는 아래로 볼록 휘어 오르고, v–x는 오히려 오른쪽 위로 뻗는 직선이 돼요!'},
+  step:{name:'2구간 계단',sub:'0~5 m 12 N · 5~10 m 4 N',segs:[[0,5,0,12],[5,10,0,4]],
+    F:x=>x<=5?12:4,W:x=>12*Math.min(x,5)+4*Math.max(0,x-5),
+    tip:'x = 5 m에서 힘이 12 N → 4 N으로 뚝! K–x·v–x 기울기도 그 지점에서 함께 꺾여요.'},
+  dec:{name:'밀다가 멈춤(감소)',sub:'16 N → 0 N (감소)',segs:[[0,10,-1.6,16]],
+    F:x=>Math.max(0,16-1.6*x),W:x=>16*x-0.8*x*x,
+    tip:'힘이 16 N → 0 N으로 줄어드는 만큼 K–x는 위로 볼록, v–x는 x = 10 m에서 꼭대기(기울기 0)에 닿아요.'}
+};
+const l3p={x:0,preset:'const',playing:false,slow:false,done:false,last:0,raf:null,drag:null};
+function l3pValue(x){
+  const P=L3PP[l3p.preset],m=+l3pMr.value;
+  x=Math.max(0,Math.min(10,x));
+  const F=P.F(x),W=Math.max(0,P.W(x)),K=W,v=Math.sqrt(2*K/m);
+  return {x:x,m:m,F:F,W:W,K:K,v:v,P:P};
+}
+function l3pVmax(st){
+  const vTop=Math.sqrt(2*st.P.W(10)/st.m),cand=[5,10,15,20];
+  for(let i=0;i<cand.length;i++)if(cand[i]>=vTop*1.02)return cand[i];
+  return 20;
+}
+function l3pStop(){l3p.playing=false;if(l3p.raf){cancelAnimationFrame(l3p.raf);l3p.raf=null;}}
+function l3pReset(){l3pStop();l3p.x=0;l3p.done=false;l3p.last=0;drawL3P();}
+function l3pPlay(){
+  l3pStop();
+  if(l3p.done||l3p.x>=10-1e-9){l3p.x=0;l3p.done=false;}
+  l3p.playing=true;l3p.last=0;
+  l3p.raf=requestAnimationFrame(l3pTick);
+}
+function l3pTick(ts){
+  if(!l3p.playing){l3p.raf=null;return;}
+  const visible=document.getElementById('t-lab').classList.contains('active')&&curLab==='3'&&curG3m==='pull';
+  if(!visible){l3pStop();drawL3P();return;}
+  if(!l3p.last)l3p.last=ts;
+  let dt=(ts-l3p.last)/1000;l3p.last=ts;
+  if(dt<0)dt=0;if(dt>0.08)dt=0.08;
+  l3p.x=Math.min(10,l3p.x+dt*2.0*(l3p.slow?0.5:1));   /* 손이 끄는 속도: 초당 2 m → 0~10 m 약 5초 (느리게는 10초) */
+  if(l3p.x>=10-1e-9){l3p.x=10;l3p.done=true;l3p.playing=false;}
+  drawL3P();
+  if(l3p.playing)l3p.raf=requestAnimationFrame(l3pTick);else l3p.raf=null;
+}
+function l3pNoteHtml(st){
+  const fr='<span class="frac"><span class="num">1</span><span class="den">2</span></span>';
+  const v2=0.5*st.m*st.v*st.v;
+  return '<b>F–x 그래프 민트 넓이 = 한 일 W = '+st.W.toFixed(1)+' J</b> → W = ΔK이므로 <b>K = '+st.K.toFixed(1)+' J</b> · v = √(2K ÷ m) = √(2 × '+st.K.toFixed(1)+' ÷ '+st.m+') = <b>'+st.v.toFixed(1)+' m/s</b> '+
+    '<span style="color:var(--soft)">(확인: '+fr+'mv² = '+v2.toFixed(1)+' J)</span><br>'+st.P.tip;
+}
+function l3pSyncDom(st){
+  document.getElementById('l3p_lx').textContent=st.x.toFixed(1)+' m';
+  document.getElementById('l3p_lm').textContent=st.m+' kg';
+  document.getElementById('l3p_sx').textContent=st.x.toFixed(1)+' m';
+  document.getElementById('l3p_sf').textContent=st.F.toFixed(1)+' N';
+  document.getElementById('l3p_sw').textContent=st.W.toFixed(1)+' J';
+  document.getElementById('l3p_sk').textContent=st.K.toFixed(1)+' J';
+  document.getElementById('l3p_sv').textContent=st.v.toFixed(1)+' m/s';
+  l3pXr.value=String(Math.round(st.x*10)/10);
+  document.getElementById('l3p_note').innerHTML=l3pNoteHtml(st);
+}
+function l3pFPts(P,xEnd){
+  const out=[];
+  for(let i=0;i<P.segs.length;i++){
+    const s=P.segs[i],a=Math.min(s[0],xEnd),b=Math.min(s[1],xEnd);
+    if(b<=a+1e-9)continue;
+    out.push([a,s[2]*a+s[3]],[b,s[2]*b+s[3]]);
+  }
+  return out;
+}
+function l3pSamplePts(P,m,kind,xEnd){
+  const out=[];
+  if(xEnd<=0)return [[0,0]];
+  const N=Math.max(2,Math.ceil(xEnd/0.05)),xs=[];
+  for(let i=0;i<=N;i++)xs.push(xEnd*i/N);
+  for(let i=0;i<P.segs.length;i++){
+    const s=P.segs[i];
+    if(s[0]>0&&s[0]<xEnd-1e-9)xs.push(s[0]);
+    if(s[1]>0&&s[1]<xEnd-1e-9)xs.push(s[1]);
+  }
+  xs.sort((a,b)=>a-b);
+  for(let i=0;i<xs.length;i++){
+    const s=xs[i],K=Math.max(0,P.W(s));
+    out.push([s,kind==='K'?K:Math.sqrt(2*K/m)]);
+  }
+  return out;
+}
+function drawL3P(){
+  const st=l3pValue(l3p.x),P=st.P,m=st.m,x=st.x;
+  const W=L3PW,H=L3PH,c=l3pCtx,S=L3PG;
+  stageBegin(l3pCv,c,W,H);
+  l3pSyncDom(st);
+  const SX0=S.SX0,SX1=S.SX1,GND=S.GND;
+  const sx=SX0+(x/10)*(SX1-SX0);
+
+  /* ---------- 장면: 사람 손이 물체를 오른쪽으로 당김 ---------- */
+  g2txt(c,'힘 패턴 · '+P.name+' ('+P.sub+')',14,24,G2C.soft,'bold 13.5px Pretendard,sans-serif','left');
+  const stTxt=l3p.playing?'손으로 당기는 중':(l3p.drag?'손으로 끄는 중':(l3p.done?'도착! x = 10 m':(x>0?'x = '+x.toFixed(1)+' m에서 멈춤':'정지')));
+  g2pill(c,stTxt,W-12,8,l3p.done?G2C.coral:(l3p.playing?G2C.green:G2C.y),'bold 13.5px Jua,sans-serif','right');
+  /* 물체 위 실시간 수치 카드 (2행: x·F·W / K·v) */
+  const mono='bold 12.5px JetBrains Mono,Pretendard,sans-serif';
+  c.font=mono;
+  const wA=Math.max(c.measureText('x = 10.0 m').width,c.measureText('K = 100.0 J').width);
+  const wB=Math.max(c.measureText('F = 20.0 N').width,c.measureText('v = 14.1 m/s').width);
+  const wC=c.measureText('W = 100.0 J').width;
+  const cpad=10,cgap=11,cw=Math.ceil(cpad*2+wA+cgap+wB+cgap+wC),ch=58,ct=38;
+  const cl=Math.max(8,Math.min(W-8-cw,sx-cw/2));
+  const c2=cl+cpad+wA+cgap,c3=c2+wB+cgap;
+  c.fillStyle='#FFFFFF';c.strokeStyle='#9FD8C2';c.lineWidth=1.6;rr(c,cl,ct,cw,ch,11);c.fill();c.stroke();
+  c.beginPath();c.moveTo(sx-8,ct+ch);c.lineTo(sx+8,ct+ch);c.lineTo(sx,ct+ch+7);c.closePath();c.fillStyle='#FFFFFF';c.fill();
+  c.strokeStyle='#9FD8C2';c.lineWidth=1.6;c.beginPath();c.moveTo(sx-8,ct+ch);c.lineTo(sx,ct+ch+7);c.lineTo(sx+8,ct+ch);c.stroke();
+  c.fillStyle='#FFFFFF';c.fillRect(sx-7.4,ct+ch-1.8,14.8,2.8);
+  g2txt(c,'x = '+x.toFixed(1)+' m',cl+cpad,ct+23,G2C.ink,mono,'left');
+  g2txt(c,'F = '+st.F.toFixed(1)+' N',c2,ct+23,G2C.coral,mono,'left');
+  g2txt(c,'W = '+st.W.toFixed(1)+' J',c3,ct+23,'#0D7A5F',mono,'left');
+  g2txt(c,'K = '+st.K.toFixed(1)+' J',cl+cpad,ct+45,'#1D6488',mono,'left');
+  g2txt(c,'v = '+st.v.toFixed(1)+' m/s',c2,ct+45,G2C.y,mono,'left');
+  /* 힘 F 화살표 (오른쪽으로) */
+  const arY=114;
+  if(st.F>0.05){
+    const al=14+Math.min(1,st.F/20)*66;
+    arrow2(c,sx,arY,sx+al,arY,G2C.coral,4.5,13);
+    g2txt(c,'F',sx-6,arY+5,G2C.coral,'bold 15px Jua,sans-serif','right');
+  }else{
+    g2txt(c,'F = 0 N',sx,arY+5,G2C.coral,'bold 12.5px JetBrains Mono,Pretendard,sans-serif','center');
+  }
+  /* 바닥(트랙) · x 자 눈금 */
+  c.strokeStyle='#3E6153';c.lineWidth=2.5;c.beginPath();c.moveTo(22,GND);c.lineTo(W-14,GND);c.stroke();
+  for(let i=0;i<=10;i++){
+    const tx=SX0+(i/10)*(SX1-SX0);
+    c.strokeStyle='rgba(20,48,38,.55)';c.lineWidth=1.4;
+    c.beginPath();c.moveTo(tx,GND);c.lineTo(tx,GND+(i%2===0?7:4));c.stroke();
+    if(i%2===0)g2txt(c,String(i),tx,GND+19,G2C.dim,'bold 10.5px JetBrains Mono,Pretendard,sans-serif','center');
+  }
+  g2txt(c,'x (m)',SX1+14,GND+19,G2C.dim,'bold 10.5px JetBrains Mono,Pretendard,sans-serif','left');
+  /* 물체(블록) */
+  const bw=48,bh=42,by=GND-bh,midY=GND-bh/2;
+  c.fillStyle=G2C.block;c.strokeStyle='#0D7A5F';c.lineWidth=2.5;rr(c,sx-bw/2,by,bw,bh,9);c.fill();c.stroke();
+  g2txt(c,'m',sx,by+17,G2C.ink,'bold 12px Jua,sans-serif','center');
+  g2txt(c,st.m+' kg',sx,by+34,'#0D7A5F','bold 11px JetBrains Mono,Pretendard,sans-serif','center');
+  /* 손잡이 + 손 (오른쪽에서 잡아당김) */
+  c.fillStyle=G2C.y;rr(c,sx+bw/2-2,midY-7,11,14,4);c.fill();
+  c.save();c.translate(sx+bw/2+8,midY);c.scale(0.58,0.58);drawFeHand(c,0,0,'pull');c.restore();
+
+  /* ---------- 아래 3단 그래프: 같은 x축 0~10 m로 세로 정렬 ---------- */
+  const strokePts=function(pts,gx,gy){c.beginPath();pts.forEach((p,i)=>{if(i)c.lineTo(gx(p[0]),gy(p[1]));else c.moveTo(gx(p[0]),gy(p[1]));});c.stroke();};
+  const fillPts=function(pts,gx,gy){c.beginPath();c.moveTo(gx(pts[0][0]),gy(0));pts.forEach(p=>c.lineTo(gx(p[0]),gy(p[1])));c.lineTo(gx(pts[pts.length-1][0]),gy(0));c.closePath();c.fill();};
+  const curMarker=function(gx,gy,px,py,pTop,pBot,col){
+    const cx=gx(px),cy=gy(py);
+    c.save();c.setLineDash([4,4]);c.strokeStyle='rgba(20,48,38,.38)';c.lineWidth=1.4;c.beginPath();c.moveTo(cx,pTop);c.lineTo(cx,pBot);c.stroke();c.restore();
+    c.fillStyle=col;c.globalAlpha=.18;c.beginPath();c.arc(cx,cy,10,0,6.2832);c.fill();c.globalAlpha=1;
+    c.fillStyle='#FFFFFF';c.strokeStyle=col;c.lineWidth=2.6;c.beginPath();c.arc(cx,cy,5.2,0,6.2832);c.fill();c.stroke();
+  };
+  const graphBase=function(o){
+    const top=o.top,pTop=top+28,pBot=top+136,ph=pBot-pTop,PL=S.PL,PR=S.PR;
+    const gx=function(v){return PL+(v/10)*(PR-PL);};
+    const gy=function(val){return pBot-Math.max(0,Math.min(o.ymax,val))/o.ymax*ph;};
+    c.fillStyle='#FFFFFF';c.strokeStyle='#CBE6DA';c.lineWidth=1.2;rr(c,6,top,W-12,168,12);c.fill();c.stroke();
+    g2txt(c,o.title,14,top+19,G2C.soft,'bold 13.5px Pretendard,sans-serif','left');
+    g2txt(c,o.valTxt,PR,top+19,o.col,'bold 14.5px JetBrains Mono,Pretendard,sans-serif','right');
+    o.yticks.forEach(function(t,i){
+      const yy=gy(t);
+      c.strokeStyle=t===0?'rgba(20,48,38,.5)':'rgba(20,48,38,.10)';c.lineWidth=t===0?1.5:1;
+      c.beginPath();c.moveTo(PL,yy);c.lineTo(PR,yy);c.stroke();
+      g2txt(c,(i===o.yticks.length-1)?(t+' '+o.unit):String(t),PL-7,yy+3.5,G2C.dim,'bold 10.5px JetBrains Mono,Pretendard,sans-serif','right');
+    });
+    for(let i=0;i<=10;i++){
+      const xx=gx(i);
+      if(i%2===0&&i>0){c.strokeStyle='rgba(20,48,38,.07)';c.lineWidth=1;c.beginPath();c.moveTo(xx,pTop);c.lineTo(xx,pBot);c.stroke();}
+      c.strokeStyle='rgba(20,48,38,.5)';c.lineWidth=1.3;c.beginPath();c.moveTo(xx,pBot);c.lineTo(xx,pBot+(i%2===0?5:3));c.stroke();
+      if(i%2===0)g2txt(c,String(i),xx,pBot+17,G2C.dim,'bold 10.5px JetBrains Mono,Pretendard,sans-serif','center');
+    }
+    c.strokeStyle='rgba(20,48,38,.5)';c.lineWidth=1.5;c.beginPath();c.moveTo(PL,pTop-4);c.lineTo(PL,pBot);c.stroke();
+    return {gx:gx,gy:gy,pTop:pTop,pBot:pBot};
+  };
+
+  /* ① F–x 그래프: 밑넓이 = 한 일 W */
+  (function(){
+    const top=S.GT;
+    const G=graphBase({top:top,ymax:20,yticks:[0,5,10,15,20],unit:'N',col:'#0D7A5F',
+      title:'F–x 그래프 · 민트 밑넓이 = 한 일 W',valTxt:'W = '+st.W.toFixed(1)+' J'});
+    const all=l3pFPts(P,10),part=l3pFPts(P,x);
+    c.strokeStyle='rgba(13,122,95,.34)';c.lineWidth=2;if(all.length>1)strokePts(all,G.gx,G.gy);
+    if(x>0&&part.length>1){
+      c.fillStyle='rgba(13,122,95,.24)';fillPts(part,G.gx,G.gy);
+      c.strokeStyle='#0D7A5F';c.lineWidth=2.6;strokePts(part,G.gx,G.gy);
+    }
+    curMarker(G.gx,G.gy,x,st.F,G.pTop,G.pBot,'#0D7A5F');
+  })();
+
+  /* ② K–x 그래프: W = ΔK → 누적 일 그대로 운동E */
+  (function(){
+    const top=S.GT+178;
+    const G=graphBase({top:top,ymax:100,yticks:[0,25,50,75,100],unit:'J',col:'#1D6488',
+      title:'K–x 그래프 · W = ΔK → K = 누적 일 W',valTxt:'K = '+st.K.toFixed(1)+' J'});
+    const all=l3pSamplePts(P,m,'K',10),part=l3pSamplePts(P,m,'K',x);
+    c.strokeStyle='rgba(29,100,136,.34)';c.lineWidth=2;strokePts(all,G.gx,G.gy);
+    if(x>0){
+      c.fillStyle='rgba(29,100,136,.18)';fillPts(part,G.gx,G.gy);
+      c.strokeStyle='#1D6488';c.lineWidth=2.6;strokePts(part,G.gx,G.gy);
+    }
+    curMarker(G.gx,G.gy,x,st.K,G.pTop,G.pBot,'#1D6488');
+  })();
+
+  /* ③ v–x 그래프: v = √(2K ÷ m) → 일정한 힘이면 √x 곡선 */
+  (function(){
+    const top=S.GT+356,vmax=l3pVmax(st),vt=[];
+    for(let t=0;t<=vmax;t+=5)vt.push(t);
+    const G=graphBase({top:top,ymax:vmax,yticks:vt,unit:'m/s',col:G2C.y,
+      title:'v–x 그래프 · v = √(2K ÷ m)',valTxt:'v = '+st.v.toFixed(1)+' m/s'});
+    const all=l3pSamplePts(P,m,'v',10),part=l3pSamplePts(P,m,'v',x);
+    if(l3p.preset==='const'){
+      const vEnd=Math.sqrt(2*P.W(10)/m);
+      c.save();c.setLineDash([6,5]);c.strokeStyle='rgba(20,48,38,.42)';c.lineWidth=1.8;
+      c.beginPath();c.moveTo(G.gx(0),G.gy(0));c.lineTo(G.gx(10),G.gy(vEnd));c.stroke();c.restore();
+      g2txt(c,'직선이면 이 모양',G.gx(7.5),G.gy(vEnd*0.75)+14,'rgba(62,97,83,.92)','bold 11px Pretendard,sans-serif','center');
+      g2txt(c,'√x 곡선!',G.gx(3.5),G.gy(Math.sqrt(2*P.W(3.5)/m))-10,'#8C6200','bold 11.5px Jua,sans-serif','center');
+    }
+    c.strokeStyle='rgba(140,98,0,.34)';c.lineWidth=2;strokePts(all,G.gx,G.gy);
+    if(x>0){
+      c.fillStyle='rgba(140,98,0,.12)';fillPts(part,G.gx,G.gy);
+      c.strokeStyle='#8C6200';c.lineWidth=2.6;strokePts(part,G.gx,G.gy);
+    }
+    curMarker(G.gx,G.gy,x,st.v,G.pTop,G.pBot,'#8C6200');
+  })();
+}
+document.getElementById('l3p_play').onclick=l3pPlay;
+document.getElementById('l3p_pause').onclick=function(){l3pStop();drawL3P();};
+document.getElementById('l3p_reset').onclick=l3pReset;
+document.getElementById('l3p_slow').onclick=function(){
+  l3p.slow=!l3p.slow;this.classList.toggle('speedon',l3p.slow);this.setAttribute('aria-pressed',l3p.slow?'true':'false');
+  drawL3P();
+};
+document.querySelectorAll('#l3p_pbar .lchip').forEach(b=>b.onclick=()=>{
+  l3p.preset=b.dataset.p;
+  document.querySelectorAll('#l3p_pbar .lchip').forEach(x=>x.classList.toggle('active',x===b));
+  l3pReset();
+});
+l3pXr.addEventListener('input',function(){l3pStop();l3p.x=Math.max(0,Math.min(10,+this.value));l3p.done=(l3p.x>=10-1e-9);drawL3P();});
+l3pMr.addEventListener('input',function(){drawL3P();});
+/* 직접 드래그: 손잡이(물체+손)나 트랙을 마우스·터치로 좌우로 끌면 x가 실시간으로 바뀜 */
+function l3pSetFromPointer(p){
+  const S=L3PG;
+  let v=(p.x-l3p.drag.off-S.SX0)/(S.SX1-S.SX0)*10;
+  v=Math.max(0,Math.min(10,Math.round(v*10)/10));
+  l3p.x=v;l3p.done=(v>=10-1e-9);
+}
+l3pCv.addEventListener('pointerdown',function(e){
+  const p=evtPos(e,l3pCv,L3PW,L3PH),S=L3PG;
+  const sx=S.SX0+(l3p.x/10)*(S.SX1-S.SX0);
+  const onGrip=inRect(p.x,p.y,sx-34,110,118,80);
+  const onTrack=p.y>=118&&p.y<=196&&p.x>=18&&p.x<=512;
+  if(!onGrip&&!onTrack)return;
+  l3pStop();
+  l3p.drag={id:e.pointerId,off:onGrip?(p.x-sx):0};
+  try{l3pCv.setPointerCapture(e.pointerId);}catch(_){}
+  l3pCv.classList.add('dragging');
+  if(!onGrip)l3pSetFromPointer(p);
+  if(e.cancelable)e.preventDefault();
+  drawL3P();
+});
+l3pCv.addEventListener('pointermove',function(e){
+  if(!l3p.drag||e.pointerId!==l3p.drag.id)return;
+  const p=evtPos(e,l3pCv,L3PW,L3PH);
+  l3pSetFromPointer(p);
+  drawL3P();
+  if(e.cancelable)e.preventDefault();
+});
+function l3pEndDrag(e){
+  if(!l3p.drag||(e&&e.pointerId!==l3p.drag.id))return;
+  try{l3pCv.releasePointerCapture(l3p.drag.id);}catch(_){}
+  l3p.drag=null;l3pCv.classList.remove('dragging');
+  drawL3P();
+}
+l3pCv.addEventListener('pointerup',l3pEndDrag);
+l3pCv.addEventListener('pointercancel',l3pEndDrag);
 
 /* ===== 실험실 4단원: 옴의 법칙 (V = IR) — 움직이는 애니메이션 실험실 ===== */
 const l4Cv=document.getElementById('cv_l4'),l4Ctx=l4Cv.getContext('2d');
@@ -5399,6 +5725,8 @@ document.querySelectorAll('#l6_frc_pbar .lchip').forEach(b=>b.onclick=()=>{
    공통 글루: 2단원 미니 실험 전환 · 실험실 탭 갱신 · 크기 대응 · 초기화
    ============================================================================ */
 let curG2m='atwood';
+let curG3m='incline';
+function drawG3(){if(curG3m==='pull')drawL3P();else drawL3();}
 function drawG2(){
   if(curG2m==='atwood')drawAtwood();
   else if(curG2m==='pulley')drawGuide2();
@@ -5415,7 +5743,7 @@ function labRefresh(){
   labMeasure();
   if(curLab==='1')draw();
   else if(curLab==='2')drawG2();
-  else if(curLab==='3')drawL3();
+  else if(curLab==='3')drawG3();
   else if(curLab==='4'){drawL4();l4Ensure();}
   else if(curLab==='5'){drawL5();l5Ensure();}
   else if(curLab==='6'){drawL6();if(l6mode==='magnet')l6MaybeAutoSprinkle();l6Ensure();}
@@ -5429,6 +5757,14 @@ document.querySelectorAll('#g2_mbar .lchip').forEach(b=>b.onclick=()=>{
   if(typeof atwPause==='function'&&curG2m!=='atwood')atwPause();
   drawG2();
 });
+document.querySelectorAll('#g3_mbar .lchip').forEach(b=>b.onclick=()=>{
+  curG3m=b.dataset.m;
+  document.querySelectorAll('#g3_mbar .lchip').forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('.g3m').forEach(p=>p.style.display=p.dataset.m===curG3m?'':'none');
+  if(curG3m!=='incline'&&typeof l3Stop==='function')l3Stop();
+  if(curG3m!=='pull'&&typeof l3pStop==='function')l3pStop();
+  labRefresh();
+});
 document.querySelectorAll('#lfbar .uchip').forEach(b=>b.onclick=()=>{
   curLab=b.dataset.lab;
   document.querySelectorAll('#lfbar .uchip').forEach(x=>x.classList.toggle('active',x===b));
@@ -5436,7 +5772,7 @@ document.querySelectorAll('#lfbar .uchip').forEach(b=>b.onclick=()=>{
   if(curLab!=='2'&&typeof atwStop==='function')atwStop();
   if(curLab!=='7'&&typeof l7wStop==='function')l7wStop();
   if(curLab!=='1'&&typeof g1Stop==='function')g1Stop();
-  if(curLab!=='3'&&typeof l3Stop==='function')l3Stop();
+  if(curLab!=='3'){if(typeof l3Stop==='function')l3Stop();if(typeof l3pStop==='function')l3pStop();}
   if(curLab!=='4')l4StopLoop();
   if(curLab!=='5')l5StopLoop();
   labRefresh();
@@ -5453,7 +5789,7 @@ window.addEventListener('resize',function(){
 updM();rQ();draw();
 labMeasure();
 drawGuide2();drawCompose();drawDecomp();drawUniv();drawGrav();drawElas();drawFric();drawNorm();drawTen();
-drawL3();drawL4();drawL5();drawL6();drawL7();l7wDraw();drawL8();
+drawL3();drawL3P();drawL4();drawL5();drawL6();drawL7();l7wDraw();drawL8();
 
 
 // Unit filters (auto-derived from tag prefix like '1단원')
