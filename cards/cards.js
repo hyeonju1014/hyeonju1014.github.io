@@ -10,10 +10,30 @@
   if (h) {
     try { h = decodeURIComponent(h); } catch (e) { h = ''; }
     if (h && PUBLISHED_SLUGS.indexOf(h) !== -1) {
-      location.replace(h + '.html');
+      location.replace(h + '.html' + location.search);
       return;
     }
   }
+
+  /* 반별 카드 링크(?class=CODE)로 들어오면 `학습실 앱 열기 →`에도 같은 ?class=CODE를 전달.
+     ?class=가 없으면 버튼 아래에 작은 안내를 붙인다(학습실 앱은 반별 링크로만 열려요). */
+  (function () {
+    var code = '';
+    try { code = (new URLSearchParams(location.search).get('class') || '').trim(); } catch (e) {}
+    var appBtn = document.querySelector('.btn-app');
+    if (!appBtn) return;
+    if (code) {
+      var base = appBtn.getAttribute('href') || '';
+      if (base) {
+        appBtn.setAttribute('href', base + (base.indexOf('?') === -1 ? '?' : '&') + 'class=' + encodeURIComponent(code));
+      }
+      return;
+    }
+    var note = document.createElement('p');
+    note.className = 'app-note';
+    note.textContent = '문자로 받은 반별 링크로 열려요';
+    appBtn.parentNode.insertAdjacentElement('afterend', note);
+  })();
 
   var zoom = document.getElementById('zoom');
   var openBtn = document.getElementById('cardBtn');
