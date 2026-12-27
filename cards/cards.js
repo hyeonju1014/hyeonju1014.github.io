@@ -1,6 +1,20 @@
-/* 복습카드 상세 페이지 — 전체화면 확대 (탭해서 크게 보기) */
+/* 복습카드 — 루트 해시(#guide-1) 리다이렉트 + 단원 상세 전체화면 확대 */
 (function () {
   'use strict';
+
+  /* 빌드할 때 공개된 단원 slug 목록으로 채워진다 (work/cards-page/build_cards.py) */
+  var PUBLISHED_SLUGS = ["guide-1", "guide-2", "didim-1", "didim-2", "elite-1", "elite-2", "prime-1", "prime-2"];
+
+  /* /cards/#guide-1 처럼 단원 해시로 들어오면 그 단원 카드 화면으로 바로 이동 */
+  var h = location.hash.slice(1);
+  if (h) {
+    try { h = decodeURIComponent(h); } catch (e) { h = ''; }
+    if (h && PUBLISHED_SLUGS.indexOf(h) !== -1) {
+      location.replace(h + '.html');
+      return;
+    }
+  }
+
   var zoom = document.getElementById('zoom');
   var openBtn = document.getElementById('cardBtn');
   if (!zoom || !openBtn) return;

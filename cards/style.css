@@ -1,4 +1,4 @@
-/* 노현주 선생님 복습카드 링크 페이지 — 공통 스타일 (허브 + 단원 상세) */
+/* 노현주 선생님 복습카드 링크 페이지 — 공통 스타일 (안내 + 단원 상세) */
 :root{
   --font-ui:"Pretendard","Pretendard Variable","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
   --font-display:"Jua","Pretendard","Apple SD Gothic Neo",sans-serif;
@@ -29,13 +29,7 @@ button{font-family:inherit}
 
 /* ───────── 단원 상세 페이지 ───────── */
 .page{max-width:500px;margin:0 auto;padding:8px 12px calc(20px + env(safe-area-inset-bottom))}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px}
-.back{
-  display:inline-flex;align-items:center;gap:4px;text-decoration:none;font-size:13px;font-weight:800;
-  color:var(--accent-d);background:#fff;border:1.5px solid var(--accent-line);border-radius:999px;
-  padding:6px 12px;line-height:1.2;box-shadow:0 3px 10px rgba(18,60,50,.06)
-}
-.back:active{transform:scale(.97)}
+.topbar{display:flex;align-items:center;justify-content:center;gap:8px;min-height:38px}
 .brand{font-size:11.5px;font-weight:700;color:var(--dim);letter-spacing:-.1px;white-space:nowrap}
 
 .head{text-align:center;padding:8px 2px 0}
@@ -111,55 +105,25 @@ button{font-family:inherit}
 .zoom-note{flex:0 0 auto;margin:0;text-align:center;color:rgba(255,255,255,.72);font-size:11.5px;padding:6px 12px calc(8px + env(safe-area-inset-bottom))}
 html.zoom-open,body.zoom-open{overflow:hidden}
 
-/* ───────── 목록 허브 ───────── */
-body.hub{--bg:#F2F7F4;--glow:#DFF0E8;--ink:#16302A;--soft:#45635A;--dim:#6D857C}
-.wrap{max-width:720px;margin:0 auto;padding:10px 12px 36px}
-.hero{text-align:center;padding:8px 6px 2px}
+/* ───────── 루트 안내 페이지 (카드·교재 목록 비노출) ───────── */
+body.notice{--bg:#F2F7F4;--glow:#DFF0E8;--ink:#16302A;--soft:#45635A;--dim:#6D857C}
+.wrap{
+  max-width:480px;margin:0 auto;padding:20px 14px 36px;min-height:100vh;min-height:100dvh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center
+}
+.notice-card{
+  width:100%;text-align:center;background:#fff;border:1.5px solid #CFE2D8;border-radius:22px;
+  padding:30px 20px 26px;box-shadow:0 10px 26px rgba(18,60,50,.08)
+}
 .badge{
   display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid #CFE2D8;color:#3F6157;
   font-weight:800;font-size:12px;padding:5px 12px;border-radius:999px;box-shadow:0 3px 10px rgba(18,60,50,.05)
 }
 .badge i{width:7px;height:7px;border-radius:50%;background:#0E8366;display:inline-block}
-.hero h1{margin:9px 0 4px;font-family:var(--font-display);font-weight:400;font-size:clamp(28px,7.8vw,38px);line-height:1.15;color:#12322A}
-.lead{margin:0 auto;max-width:460px;font-size:13px;color:#4C675C;line-height:1.55}
+.notice-card h1{margin:12px 0 6px;font-family:var(--font-display);font-weight:400;font-size:clamp(30px,8.6vw,40px);line-height:1.15;color:#12322A}
+.lead{margin:0 auto;max-width:320px;font-size:15px;color:#4C675C;line-height:1.6}
 .lead b{color:#0B6E56}
-.jump{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:11px 0 2px}
-.jump a{
-  display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;background:#fff;
-  border:1.5px solid var(--accent-line);color:var(--accent-d);font-size:12px;font-weight:800;text-decoration:none;line-height:1.5
-}
-.jump a i{width:7px;height:7px;border-radius:50%;background:var(--accent);display:inline-block}
-.book{
-  margin-top:12px;background:#fff;border:1.5px solid var(--accent-line);border-radius:20px;padding:11px 11px 12px;
-  box-shadow:0 8px 22px rgba(18,60,50,.08);scroll-margin-top:8px
-}
-.book-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 9px}
-.book-head h2{
-  display:flex;align-items:center;gap:7px;margin:0;font-family:var(--font-display);font-weight:400;font-size:20px;
-  line-height:1.2;color:var(--accent-d);letter-spacing:-.2px
-}
-.book-head h2 .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);display:inline-block;flex:0 0 auto}
-.app-link{
-  flex:0 0 auto;font-size:12px;font-weight:800;color:var(--accent-d);text-decoration:none;background:var(--accent-soft);
-  border:1px solid var(--accent-line);padding:4px 10px;border-radius:999px;white-space:nowrap
-}
-.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.tile{
-  display:flex;flex-direction:column;text-decoration:none;color:inherit;border-radius:14px;background:var(--bg);
-  border:1px solid var(--accent-line);overflow:hidden;transition:transform .12s ease
-}
-.tile:active{transform:scale(.985)}
-.tile:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.tile .thumb{display:block;background:#fff;aspect-ratio:4/5;overflow:hidden}
-.tile .thumb img{display:block;width:100%;height:100%;object-fit:cover}
-.tile-meta{display:flex;flex-direction:column;gap:1px;padding:7px 9px 8px;background:#fff;flex:1 1 auto}
-.tile-unit{font-size:11px;font-weight:800;color:var(--accent);line-height:1.3}
-.tile-title{font-family:var(--font-display);font-size:14.5px;line-height:1.25;color:var(--ink);letter-spacing:-.2px;overflow-wrap:anywhere}
-.hub-note{
-  margin:13px 0 0;padding:11px 14px;background:#fff;border:1px dashed #CFE2D8;border-radius:16px;color:#4C675C;
-  font-size:12px;line-height:1.55;text-align:center
-}
-.hub-note b{color:#12322A}
+.notice-sub{margin:14px 0 0;padding-top:12px;border-top:1px dashed #D5E3DC;font-size:12px;color:#6D857C;line-height:1.5}
 .hub-foot{margin:14px 0 0;text-align:center;font-size:11.5px;color:#6D857C;line-height:1.5}
 
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
