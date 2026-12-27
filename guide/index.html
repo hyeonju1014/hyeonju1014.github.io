@@ -308,6 +308,8 @@ details.cs[open]>summary .csTitle::before{content:'▾'}
 #cv_elas.dragging{cursor:grabbing}
 #cv_l3p{touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none}
 #cv_l3p.dragging{cursor:grabbing}
+#cv_l3u{touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none}
+#cv_l3u.dragging{cursor:grabbing}
 .fehint{display:flex;align-items:center;gap:6px;margin:-2px 0 4px;padding:8px 12px;border-radius:12px;background:var(--accent-soft);border:1px dashed var(--accent-line);color:var(--accent);font-size:13.5px;font-weight:700;line-height:1.4}
 .fehint .fhIco{font-size:15px;line-height:1;flex:0 0 auto}
 .l6m{min-width:0}
@@ -640,6 +642,7 @@ html[data-gate="locked"] .gate-lock{display:flex;flex-direction:column;align-ite
         <div class="mstrip" id="g3_mbar" role="tablist" aria-label="3단원 실험 선택" style="margin-bottom:4px">
           <button type="button" class="lchip active" data-m="incline">빗면 공 굴러가기</button>
           <button type="button" class="lchip" data-m="pull">손으로 당기기 · F–x·K–x·v–x</button>
+          <button type="button" class="lchip" data-m="springU">용수철 탄성 위치E · F–x·U–x</button>
         </div>
         <div class="g3m" data-m="incline">
         <div class="labtitle">빗면 공 굴러가기 · 일 · 에너지 보존 실험실</div>
@@ -700,6 +703,38 @@ html[data-gate="locked"] .gate-lock{display:flex;flex-direction:column;align-ite
               <button type="button" class="lchip" data-p="ramp" style="min-height:56px">② 점점 세게 <span class="kf">0 → 20 N (삼각형)</span></button>
               <button type="button" class="lchip" data-p="step" style="min-height:56px">③ 2구간 계단 <span class="kf">0~5 m 12 N · 5~10 m 4 N</span></button>
               <button type="button" class="lchip" data-p="dec" style="min-height:56px">④ 밀다가 멈춤 <span class="kf">16 N → 0 N (감소)</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="g3m" data-m="springU" style="display:none">
+          <div class="labtitle">용수철 탄성 위치에너지 · F–x · U–x 연동 실험실</div>
+          <div class="sub">용수철을 손으로 <b>잡아당기면(x &gt; 0)</b> 늘어나고 <b>누르면(x &lt; 0)</b> 압축돼요. 아래 <b>F–x</b> 그래프의 민트 삼각형 넓이(½ × 밑변 x × 높이 kx)가 바로 저장된 <b>탄성 위치에너지 U = ½kx²</b>! <b>U–x</b> 그래프는 아래로 볼록한 포물선이라 당겨도 눌러도 U ≥ 0이고, x가 2배면 U는 4배가 돼요.</div>
+          <div class="cbox"><canvas id="cv_l3u" width="520" height="744" aria-label="왼쪽 벽에 고정된 수평 용수철을 손으로 잡아당기거나 누르는 장면과 F–x·U–x 그래프 2개"></canvas></div>
+          <div class="fehint" id="l3u_hint"><span class="fhIco" aria-hidden="true">✋</span><span>물체(손)를 잡고 좌우로 끌어 보세요! 오른쪽으로 당기면 +x, 왼쪽으로 누르면 −x — 아래 두 그래프의 점이 실시간으로 함께 움직여요.</span></div>
+          <div class="animrow" role="group" aria-label="용수철 진동 재생 조절">
+            <button type="button" class="pbtn" id="l3u_play">▶ 진동 보기</button>
+            <button type="button" class="gbtn" id="l3u_pause">⏸ 일시정지</button>
+            <button type="button" class="gbtn" id="l3u_reset">↺ 초기화</button>
+            <button type="button" class="gbtn speedbtn" id="l3u_slow" aria-pressed="false">0.5× 느리게</button>
+          </div>
+          <div class="stats">
+            <div class="st"><div class="sl">변형량 x</div><div class="sv" id="l3u_sx">0.00 m</div></div>
+            <div class="st"><div class="sl">가한 힘 F = kx</div><div class="sv" id="l3u_sf">0.0 N</div></div>
+            <div class="st"><div class="sl">탄성력 (방향)</div><div class="sv" id="l3u_sfel">0 N (평형)</div></div>
+            <div class="st"><div class="sl">탄성 위치E U = ½kx²</div><div class="sv" id="l3u_su">0.00 J</div></div>
+          </div>
+          <div class="note" id="l3u_note" aria-live="polite" style="margin:0 0 14px;line-height:1.55"></div>
+          <div class="sgrp2">
+            <div class="si"><label>물체 위치 x <span id="l3u_lx">0.00 m</span></label><input id="l3u_xr" type="range" min="-0.5" max="0.5" step="0.01" value="0" aria-label="물체 위치 x (−0.50 m ~ +0.50 m, 손으로 끌기와 같은 값)"></div>
+            <div class="si"><label>용수철 상수 k <span id="l3u_lk">100 N/m</span></label><input id="l3u_kr" type="range" min="20" max="200" step="10" value="100" aria-label="용수철 상수 k (20 ~ 200 N/m)"></div>
+          </div>
+          <div class="si" style="margin-top:12px">
+            <label>프리셋 <span style="font-weight:600;color:var(--dim)">누르면 바로 바뀌어요</span></label>
+            <div class="labbar" id="l3u_pbar" role="tablist" aria-label="용수철 프리셋 선택" style="--n:2;margin-bottom:0">
+              <button type="button" class="lchip active" data-p="eq" style="min-height:56px">① 평형 <span class="kf">x = 0</span></button>
+              <button type="button" class="lchip" data-p="pull" style="min-height:56px">② 잡아당김 <span class="kf">x = +0.30 m</span></button>
+              <button type="button" class="lchip" data-p="max" style="min-height:56px">③ 최대 당김 <span class="kf">x = +0.50 m</span></button>
+              <button type="button" class="lchip" data-p="comp" style="min-height:56px">④ 압축 <span class="kf">x = −0.30 m</span></button>
             </div>
           </div>
         </div>
@@ -3038,6 +3073,326 @@ function l3pEndDrag(e){
 }
 l3pCv.addEventListener('pointerup',l3pEndDrag);
 l3pCv.addEventListener('pointercancel',l3pEndDrag);
+
+/* ===== 실험실 3단원 (새 탭): 용수철 탄성 위치에너지 → F–x · U–x 연동 실험실 ===== */
+const l3uCv=document.getElementById('cv_l3u'),l3uCtx=l3uCv.getContext('2d');
+const l3uXr=document.getElementById('l3u_xr'),l3uKr=document.getElementById('l3u_kr');
+const L3UW=520,L3UH=744;
+const L3UG={XM:0.5,PX:290,CX0:282,GND:266,BH:54,BW:44,MID:239,PL:58,PR:506,GT:348,GH:178,GG:190,PTOP:32,PBOT:150};
+const L3UP={eq:0,pull:0.30,max:0.50,comp:-0.30};
+const L3UC={f:'#B8422B',fel:'#1D6488',u:'#0D7A5F',uSoft:'rgba(13,122,95,.24)'};
+const l3u={x:0,preset:'eq',playing:false,slow:false,last:0,raf:null,drag:null,phase:0};
+function l3uValue(x,k){
+  x=Math.max(-0.5,Math.min(0.5,x));
+  const F=k*x,U=0.5*k*x*x;
+  return {x:x,k:k,F:F,Fabs:Math.abs(F),U:U,dir:x>1e-9?'left':x<-1e-9?'right':'none'};
+}
+function l3uNiceStep(v){
+  if(!(v>0))return 1;
+  const p=Math.pow(10,Math.floor(Math.log10(v))),m=v/p;
+  return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p;
+}
+function l3uSigned(v,d){
+  const eps=Math.pow(10,-d)/2;
+  if(Math.abs(v)<eps)return (0).toFixed(d);
+  return (v>0?'+':'−')+Math.abs(v).toFixed(d);
+}
+function l3uTickNum(t){
+  const r=Math.round(t*100)/100;
+  return r<0?'−'+Math.abs(r):String(r);
+}
+function l3uPresetAt(x){
+  for(const p in L3UP){if(Math.abs(L3UP[p]-x)<1e-9)return p;}
+  return null;
+}
+function l3uMarkPreset(p){
+  l3u.preset=p;
+  document.querySelectorAll('#l3u_pbar .lchip').forEach(b=>b.classList.toggle('active',b.dataset.p===p));
+}
+function l3uSetX(v){
+  v=Math.max(-0.5,Math.min(0.5,v));
+  v=Math.round(v*100)/100;
+  if(Math.abs(v)<0.005)v=0;
+  l3u.x=v;
+  l3uXr.value=v.toFixed(2);
+}
+function l3uStop(){l3u.playing=false;if(l3u.raf){cancelAnimationFrame(l3u.raf);l3u.raf=null;}}
+function l3uReset(){l3uStop();l3uSetX(0);l3uMarkPreset('eq');drawL3U();}
+function l3uPlay(){
+  if(l3u.playing)return;
+  l3uStop();
+  l3u.phase=Math.asin(Math.max(-1,Math.min(1,l3u.x/0.5)));
+  l3uMarkPreset(null);
+  l3u.playing=true;l3u.last=0;
+  l3u.raf=requestAnimationFrame(l3uTick);
+}
+function l3uTick(ts){
+  if(!l3u.playing){l3u.raf=null;return;}
+  const visible=document.getElementById('t-lab').classList.contains('active')&&curLab==='3'&&curG3m==='springU';
+  if(!visible){l3uStop();drawL3U();return;}
+  if(!l3u.last)l3u.last=ts;
+  let dt=(ts-l3u.last)/1000;l3u.last=ts;
+  if(dt<0)dt=0;if(dt>0.08)dt=0.08;
+  const w=2*Math.PI/4.0;   /* 주기 4초: 0 → +0.50 → 0 → −0.50 → 0 */
+  l3u.phase+=dt*w*(l3u.slow?0.5:1);
+  l3u.x=Math.round(Math.sin(l3u.phase)*0.5*100)/100;
+  l3uXr.value=l3u.x.toFixed(2);
+  drawL3U();
+  if(l3u.playing)l3u.raf=requestAnimationFrame(l3uTick);else l3u.raf=null;
+}
+function l3uNoteHtml(v){
+  const fr='<span class="frac"><span class="num">1</span><span class="den">2</span></span>';
+  if(v.dir==='none'){
+    return '<b>x = 0 (평형)</b>: 용수철이 변형되지 않아 가한 힘 <b>F = kx = 0 N</b>, 탄성력도 0 N, 저장된 탄성 위치에너지 <b>U = 0 J</b>예요. 물체(손)를 잡고 좌우로 끌거나 x 슬라이더를 움직여 보세요!';
+  }
+  const ax=Math.abs(v.x).toFixed(2), sign=v.x>0?'+':'−';
+  const dirTxt=v.dir==='left'?'← 왼쪽':'→ 오른쪽';
+  const area='밑변 '+ax+' m × 높이 '+v.Fabs.toFixed(1)+' N ÷ 2 = '+v.U.toFixed(2)+' J';
+  return '<b>F = kx = '+v.k+' × '+sign+ax+' = '+l3uSigned(v.F,1)+' N</b> · 탄성력은 변형의 반대 방향 <b>'+dirTxt+' '+v.Fabs.toFixed(1)+' N</b><br>'+'탄성 위치에너지 <b>U = '+fr+'kx² = '+fr+' × '+v.k+' × '+ax+'² = '+v.U.toFixed(2)+' J</b> — F–x 그래프의 민트 삼각형 넓이('+area+')와 같아요.<br>'+ (v.x>0?'오른쪽으로 당김(x > 0)':'왼쪽으로 압축(x < 0)')+' — 당겨도 눌러도 <b>U는 항상 +</b>, x가 2배가 되면 U는 <b>4배</b>!';
+}
+function l3uSyncDom(v){
+  const xTxt=v.dir==='none'?'0.00 m':l3uSigned(v.x,2)+' m';
+  document.getElementById('l3u_sx').textContent=xTxt;
+  document.getElementById('l3u_sf').textContent=l3uSigned(v.F,1)+' N';
+  document.getElementById('l3u_sfel').textContent=v.dir==='none'?'0 N (평형)':(v.dir==='left'?'← 왼쪽 ':'→ 오른쪽 ')+v.Fabs.toFixed(1)+' N';
+  document.getElementById('l3u_su').textContent=v.U.toFixed(2)+' J';
+  document.getElementById('l3u_lx').textContent=xTxt;
+  document.getElementById('l3u_lk').textContent=v.k+' N/m';
+  document.getElementById('l3u_note').innerHTML=l3uNoteHtml(v);
+}
+function drawL3U(){
+  const k=+l3uKr.value,x=l3u.x,v=l3uValue(x,k);
+  const F=v.F,Fabs=v.Fabs,U=v.U;
+  const W=L3UW,H=L3UH,c=l3uCtx,S=L3UG,GND=S.GND,MID=S.MID,BT=GND-S.BH;
+  stageBegin(l3uCv,c,W,H);
+  l3uSyncDom(v);
+  const cx=S.CX0+x*S.PX,bx=cx-S.BW/2;
+
+  /* ---------- 장면: 왼쪽 벽에 고정된 수평 용수철 + 물체 + 사람 손 ---------- */
+  g2txt(c,'용수철 상수 k = '+k+' N/m',14,23,G2C.ink,'bold 15.5px Jua,sans-serif','left');
+  const stTxt=l3u.playing?'진동 중'+(l3u.slow?' (0.5×)':''):(l3u.drag?(x>1e-9?'손으로 당기는 중':x<-1e-9?'손으로 누르는 중':'손으로 잡음'):(v.dir==='none'?'평형 (x = 0)':(x>0?'잡아당김 (x > 0)':'압축 (x < 0)')));
+  g2pill(c,stTxt,W-12,8,l3u.playing?G2C.green:G2C.y,'bold 13.5px Jua,sans-serif','right');
+
+  /* 실시간 수치 카드 (용수철 위) */
+  const mono='bold 13px JetBrains Mono,Pretendard,sans-serif';
+  const r1a='x = '+(v.dir==='none'?'0.00':l3uSigned(x,2))+' m', r1b='F = kx = '+l3uSigned(F,1)+' N';
+  const r2a='U = ½kx² = '+U.toFixed(2)+' J';
+  const r2b=v.dir==='none'?'탄성력 0 N (평형)':('탄성력 '+(v.dir==='left'?'← 왼쪽 ':'→ 오른쪽 ')+Fabs.toFixed(1)+' N');
+  c.font=mono;
+  const wA=Math.max(c.measureText(r1a).width,c.measureText(r2a).width);
+  const wB=Math.max(c.measureText(r1b).width,c.measureText(r2b).width);
+  const cpad=11,cgap=14,cw=Math.ceil(cpad*2+wA+cgap+wB),ch=64,ct=38;
+  const cl=Math.round((W-cw)/2);
+  c.fillStyle='#FFFFFF';c.strokeStyle='#9FD8C2';c.lineWidth=1.6;rr(c,cl,ct,cw,ch,12);c.fill();c.stroke();
+  g2txt(c,r1a,cl+cpad,ct+24,G2C.ink,mono,'left');
+  g2txt(c,r1b,cl+cpad+wA+cgap,ct+24,v.dir==='none'?G2C.dim:L3UC.f,mono,'left');
+  g2txt(c,r2a,cl+cpad,ct+48,L3UC.u,mono,'left');
+  g2txt(c,r2b,cl+cpad+wA+cgap,ct+48,v.dir==='none'?G2C.dim:L3UC.fel,mono,'left');
+
+  /* 평형선 x = 0 */
+  c.save();c.setLineDash([6,6]);c.strokeStyle='rgba(20,48,38,.5)';c.lineWidth=2;c.beginPath();c.moveTo(S.CX0,110);c.lineTo(S.CX0,GND);c.stroke();c.restore();
+  g2txtHalo(c,'평형 x = 0',S.CX0-6,204,G2C.soft,'bold 13.5px Pretendard,sans-serif','right');
+
+  /* 힘 화살표 두 줄: 가한 힘 F (코랄) · 탄성력 (파랑) */
+  const FY=142,EY=182;
+  if(v.dir!=='none'){
+    const sg=x>0?1:-1, alen=14+56*Math.sqrt(Math.min(1,Fabs/100));
+    c.save();c.setLineDash([3,4]);c.strokeStyle='rgba(20,48,38,.28)';c.lineWidth=1.4;c.beginPath();c.moveTo(cx,FY-12);c.lineTo(cx,BT);c.stroke();c.restore();
+    /* 가한 힘 F */
+    arrow2(c,cx,FY,cx+sg*alen,FY,L3UC.f,4.5,12);
+    const tF='가한 힘 F = '+l3uSigned(F,1)+' N';
+    c.font='bold 12.5px JetBrains Mono,Pretendard,sans-serif';
+    const twF=c.measureText(tF).width, mxF=cx+sg*alen/2;
+    g2txtHalo(c,tF,Math.max(twF/2+6,Math.min(W-twF/2-6,mxF)),FY-9,L3UC.f,'bold 12.5px JetBrains Mono,Pretendard,sans-serif','center');
+    /* 탄성력 (변형의 반대 방향) */
+    arrow2(c,cx,EY,cx-sg*alen,EY,L3UC.fel,4.5,12);
+    const tE='탄성력 '+Fabs.toFixed(1)+' N '+(v.dir==='left'?'← 왼쪽':'→ 오른쪽');
+    c.font='bold 12.5px JetBrains Mono,Pretendard,sans-serif';
+    const twE=c.measureText(tE).width, mxE=cx-sg*alen/2;
+    g2txtHalo(c,tE,Math.max(twE/2+6,Math.min(W-twE/2-6,mxE)),EY-9,L3UC.fel,'bold 12.5px JetBrains Mono,Pretendard,sans-serif','center');
+  }else{
+    g2pill(c,'평형 — 가한 힘 0 N · 탄성력 0 N',W/2,148,G2C.dim,'bold 13.5px Jua,sans-serif','center');
+  }
+
+  /* 왼쪽 벽 */
+  c.fillStyle='#3E6153';c.fillRect(28,116,16,150);
+  c.strokeStyle='rgba(62,97,83,.55)';c.lineWidth=2;
+  for(let yy=130;yy<262;yy+=20){c.beginPath();c.moveTo(28,yy);c.lineTo(14,yy-13);c.stroke();}
+  /* 수평 용수철 */
+  const spLen=bx-44;
+  if(spLen>18){
+    const amp=Math.max(12,Math.min(26,22*spLen/216));
+    drawSpring(c,44,bx,MID,amp,9);
+  }
+  /* 바닥(트랙) · x 자 눈금 */
+  c.strokeStyle='#3E6153';c.lineWidth=2.5;c.beginPath();c.moveTo(18,GND);c.lineTo(W-10,GND);c.stroke();
+  for(let i=-5;i<=5;i++){
+    const tx=S.CX0+i*0.1*S.PX;
+    c.strokeStyle='rgba(20,48,38,.55)';c.lineWidth=1.5;c.beginPath();c.moveTo(tx,GND);c.lineTo(tx,GND+(i%5===0?8:4));c.stroke();
+  }
+  g2txt(c,'−0.50',S.CX0-0.5*S.PX,GND+21,G2C.dim,'bold 10.5px JetBrains Mono,Pretendard,sans-serif','center');
+  g2txt(c,'0',S.CX0,GND+21,G2C.dim,'bold 10.5px JetBrains Mono,Pretendard,sans-serif','center');
+  g2txt(c,'+0.50',S.CX0+0.5*S.PX,GND+21,G2C.dim,'bold 10.5px JetBrains Mono,Pretendard,sans-serif','center');
+  g2txt(c,'x (m)',W-12,GND+21,G2C.dim,'bold 10.5px JetBrains Mono,Pretendard,sans-serif','right');
+  /* 물체(블록) */
+  c.fillStyle=G2C.block;c.strokeStyle='#0D7A5F';c.lineWidth=2.5;rr(c,bx,BT,S.BW,S.BH,9);c.fill();c.stroke();
+  g2txt(c,'m',cx,BT+24,G2C.ink,'bold 15px Jua,sans-serif','center');
+  g2txt(c,'물체',cx,BT+42,'#0D7A5F','bold 11.5px Pretendard,sans-serif','center');
+  /* 손 (물체 오른쪽에서 잡아당기기 / 왼쪽으로 누르기) */
+  const pose=v.dir==='none'?(l3u.drag?(l3u.drag.dir>0?'pull':l3u.drag.dir<0?'push':'idle'):'idle'):(x>0?'pull':'push');
+  c.save();c.translate(bx+S.BW,MID);c.scale(0.58,0.58);drawFeHand(c,0,0,pose);c.restore();
+  /* 변형량 x 화살표 + 라벨 */
+  if(v.dir!=='none'){
+    const span=cx-S.CX0;
+    if(Math.abs(span)>3)arrow2(c,S.CX0,302,cx,302,G2C.mint,2.8,Math.min(13,Math.max(7,Math.abs(span))));
+    g2pill(c,'x = '+l3uSigned(x,2)+' m ('+(x>0?'당김':'압축')+')',(S.CX0+cx)/2,310,G2C.mint,'bold 14px JetBrains Mono,Pretendard,sans-serif','center');
+  }else{
+    g2pill(c,'x = 0 (평형)',S.CX0,310,G2C.mint,'bold 14px JetBrains Mono,Pretendard,sans-serif','center');
+  }
+
+  /* ---------- 아래 2단 그래프: 같은 x축(−0.5 ~ +0.5 m, 가운데 0)으로 세로 정렬 ---------- */
+  const gx=function(xm){return S.PL+(xm+0.5)*(S.PR-S.PL);};
+  const frame=function(top,title,valTxt,valCol){
+    c.fillStyle='#FFFFFF';c.strokeStyle='#CBE6DA';c.lineWidth=1.2;rr(c,6,top,W-12,S.GH,12);c.fill();c.stroke();
+    g2txt(c,title,14,top+20,G2C.soft,'bold 13px Pretendard,sans-serif','left');
+    g2txt(c,valTxt,S.PR,top+20,valCol,'bold 14px JetBrains Mono,Pretendard,sans-serif','right');
+  };
+  const xaxis=function(pTop,pBot){
+    for(let i=-5;i<=5;i++){
+      const xm=i*0.1,xx=gx(xm);
+      if(i!==0){c.strokeStyle='rgba(20,48,38,.07)';c.lineWidth=1;c.beginPath();c.moveTo(xx,pTop);c.lineTo(xx,pBot);c.stroke();}
+      c.strokeStyle='rgba(20,48,38,.5)';c.lineWidth=1.3;c.beginPath();c.moveTo(xx,pBot);c.lineTo(xx,pBot+(i%5===0?6:4));c.stroke();
+      const lab=i===0?'0':(xm<0?'−'+Math.abs(xm).toFixed(1):xm.toFixed(1));
+      g2txt(c,lab,xx,pBot+18,(i===0?G2C.soft:G2C.dim),'bold 10.5px JetBrains Mono,Pretendard,sans-serif','center');
+    }
+    c.strokeStyle='rgba(20,48,38,.55)';c.lineWidth=1.6;c.beginPath();c.moveTo(gx(0),pTop);c.lineTo(gx(0),pBot);c.stroke();
+  };
+  const curPoint=function(px,py,col,pTop,pBot){
+    c.save();c.setLineDash([4,4]);c.strokeStyle='rgba(20,48,38,.35)';c.lineWidth=1.3;c.beginPath();c.moveTo(px,pTop);c.lineTo(px,pBot);c.stroke();c.restore();
+    c.fillStyle=col;c.globalAlpha=.18;c.beginPath();c.arc(px,py,10,0,6.2832);c.fill();c.globalAlpha=1;
+    c.fillStyle='#FFFFFF';c.strokeStyle=col;c.lineWidth=2.6;c.beginPath();c.arc(px,py,5.2,0,6.2832);c.fill();c.stroke();
+  };
+
+  /* ① F–x 그래프: 직선 F = kx · 삼각형 밑넓이 = 탄성 위치에너지 U */
+  (function(){
+    const top=S.GT,pTop=top+S.PTOP,pBot=top+S.PBOT,ph=pBot-pTop,y0=(pTop+pBot)/2;
+    const step=l3uNiceStep(k*0.25);          /* Fmax(0.5k)의 절반 → 위아래 대칭 눈금 */
+    const ymax=step*2;
+    const gy=function(val){return y0-Math.max(-ymax,Math.min(ymax,val))/ymax*(ph/2);};
+    const valTxt=v.dir==='none'?'밑넓이 = 0 J':(x>0?'밑넓이 = U = '+U.toFixed(2)+' J':'밑넓이(크기) = +U = '+U.toFixed(2)+' J');
+    frame(top,'F–x 그래프 · 직선 F = kx · 민트 삼각형 넓이 = U',valTxt,L3UC.u);
+    [ymax,step,0,-step,-ymax].forEach(function(t,i){
+      const yy=gy(t);
+      c.strokeStyle=t===0?'rgba(20,48,38,.55)':'rgba(20,48,38,.10)';c.lineWidth=t===0?1.5:1;
+      c.beginPath();c.moveTo(S.PL,yy);c.lineTo(S.PR,yy);c.stroke();
+      g2txt(c,(i===0?l3uTickNum(t)+' N':l3uTickNum(t)),S.PL-7,yy+3.5,(t===0?G2C.soft:G2C.dim),'bold 10.5px JetBrains Mono,Pretendard,sans-serif','right');
+    });
+    xaxis(pTop,pBot);
+    /* 직선 F = kx 전체(연한 코랄) */
+    c.strokeStyle='rgba(184,66,43,.35)';c.lineWidth=2;c.beginPath();c.moveTo(gx(-0.5),gy(-0.5*k));c.lineTo(gx(0.5),gy(0.5*k));c.stroke();
+    if(v.dir!=='none'){
+      /* x = 0 ~ x 삼각형 밑넓이 = U (반투명 민트) */
+      c.beginPath();c.moveTo(gx(0),gy(0));c.lineTo(gx(x),gy(0));c.lineTo(gx(x),gy(F));c.closePath();
+      c.fillStyle=L3UC.uSoft;c.fill();
+      c.save();c.setLineDash([4,3]);c.strokeStyle='rgba(13,122,95,.7)';c.lineWidth=1.4;c.stroke();c.restore();
+      /* 0 → x 직선 강조 */
+      c.strokeStyle=L3UC.f;c.lineWidth=2.8;c.beginPath();c.moveTo(gx(0),gy(0));c.lineTo(gx(x),gy(F));c.stroke();
+      /* 삼각형 안 넓이 라벨 (충분히 클 때만) */
+      const lab=(x>0?'넓이 = U = ':'넓이(크기) = +U = ')+U.toFixed(2)+' J';
+      c.font='bold 11.5px Pretendard,sans-serif';
+      if((2/3)*Math.abs(x)*(S.PR-S.PL)>=c.measureText(lab).width+12){
+        g2txtHalo(c,lab,gx(x*2/3),gy(F/3)+4.2,'#0B6A52','bold 11.5px Pretendard,sans-serif','center');
+      }
+    }
+    curPoint(gx(x),gy(F),L3UC.f,pTop,pBot);
+  })();
+
+  /* ② U–x 그래프: 아래로 볼록한 포물선 U = ½kx² — 당겨도 눌러도 항상 U ≥ 0 */
+  (function(){
+    const top=S.GT+S.GG,pTop=top+S.PTOP,pBot=top+S.PBOT,ph=pBot-pTop;
+    const umax=0.125*k;
+    const step=l3uNiceStep(umax/3),ymax=step*3;
+    const gy=function(val){return pBot-Math.max(0,Math.min(ymax,val))/ymax*ph;};
+    frame(top,'U–x 그래프 · U = ½kx² (아래로 볼록, 항상 U ≥ 0)','U = '+U.toFixed(2)+' J',L3UC.u);
+    [0,step,2*step,3*step].forEach(function(t,i){
+      const yy=gy(t);
+      c.strokeStyle=t===0?'rgba(20,48,38,.55)':'rgba(20,48,38,.10)';c.lineWidth=t===0?1.5:1;
+      c.beginPath();c.moveTo(S.PL,yy);c.lineTo(S.PR,yy);c.stroke();
+      g2txt(c,(i===3?l3uTickNum(t)+' J':l3uTickNum(t)),S.PL-7,yy+3.5,(t===0?G2C.soft:G2C.dim),'bold 10.5px JetBrains Mono,Pretendard,sans-serif','right');
+    });
+    xaxis(pTop,pBot);
+    /* 포물선 전체(연한 초록) */
+    c.strokeStyle='rgba(13,122,95,.35)';c.lineWidth=2;c.beginPath();
+    for(let i=0;i<=96;i++){const xm=-0.5+i/96;const px=gx(xm),py=gy(0.5*k*xm*xm);if(i)c.lineTo(px,py);else c.moveTo(px,py);}
+    c.stroke();
+    /* 2배 → 4배 기준 점 (x = ±0.25 m) */
+    [-0.25,0.25].forEach(function(xm){const px=gx(xm),py=gy(0.5*k*xm*xm);c.fillStyle='rgba(13,122,95,.6)';c.beginPath();c.arc(px,py,3.8,0,6.2832);c.fill();});
+    if(v.dir!=='none'){
+      /* 0 → x 포물선 강조 */
+      const N=Math.max(2,Math.ceil(Math.abs(x)/0.01));
+      c.strokeStyle=L3UC.u;c.lineWidth=2.8;c.beginPath();
+      for(let i=0;i<=N;i++){const xm=x*i/N;const px=gx(xm),py=gy(0.5*k*xm*xm);if(i)c.lineTo(px,py);else c.moveTo(px,py);}
+      c.stroke();
+      /* 현재 U 높이 막대 + 가로 안내선 */
+      const px=gx(x),py=gy(U);
+      c.fillStyle='rgba(13,122,95,.16)';c.fillRect(px-5,py,10,pBot-py);
+      c.save();c.setLineDash([4,4]);c.strokeStyle='rgba(13,122,95,.55)';c.lineWidth=1.3;c.beginPath();c.moveTo(S.PL,py);c.lineTo(px,py);c.stroke();c.restore();
+    }
+    curPoint(gx(x),gy(U),L3UC.u,pTop,pBot);
+    g2txtHalo(c,'x가 2배(0.25 → 0.50 m)면 U는 4배!',gx(0),pTop+18,'#0B6A52','bold 11.5px Pretendard,sans-serif','center');
+  })();
+  g2txt(c,'F–x 민트 넓이 = 탄성 위치E U · U–x는 포물선(아래로 볼록) → x가 2배면 U는 4배!',14,H-12,G2C.soft,'bold 12px Pretendard,sans-serif','left');
+}
+document.getElementById('l3u_play').onclick=l3uPlay;
+document.getElementById('l3u_pause').onclick=function(){l3uStop();l3uMarkPreset(l3uPresetAt(l3u.x));drawL3U();};
+document.getElementById('l3u_reset').onclick=l3uReset;
+document.getElementById('l3u_slow').onclick=function(){
+  l3u.slow=!l3u.slow;this.classList.toggle('speedon',l3u.slow);this.setAttribute('aria-pressed',l3u.slow?'true':'false');
+  drawL3U();
+};
+document.querySelectorAll('#l3u_pbar .lchip').forEach(b=>b.onclick=()=>{
+  l3uStop();l3uMarkPreset(b.dataset.p);l3uSetX(L3UP[b.dataset.p]);drawL3U();
+});
+l3uXr.addEventListener('input',function(){l3uStop();l3uSetX(+this.value);l3uMarkPreset(l3uPresetAt(l3u.x));drawL3U();});
+l3uKr.addEventListener('input',function(){drawL3U();});
+/* 직접 드래그: 물체(손)를 좌우로 끌면 변위 x가 실시간으로 바뀜 · 트랙을 누르면 그 위치로 이동 */
+l3uCv.addEventListener('pointerdown',function(e){
+  const p=evtPos(e,l3uCv,L3UW,L3UH),S=L3UG;
+  const cx=S.CX0+l3u.x*S.PX,bx=cx-S.BW/2;
+  const onGrip=inRect(p.x,p.y,bx-8,S.MID-60,S.BW+118,118);
+  const onTrack=p.y>=S.MID-40&&p.y<=S.GND+16&&p.x>=S.CX0-S.XM*S.PX-12&&p.x<=S.CX0+S.XM*S.PX+12;
+  if(!onGrip&&!onTrack)return;
+  l3uStop();
+  l3u.drag={id:e.pointerId,dir:0,off:onGrip?(p.x-cx):0};
+  try{l3uCv.setPointerCapture(e.pointerId);}catch(_){}
+  l3uCv.classList.add('dragging');
+  if(!onGrip){
+    const nx=(p.x-S.CX0)/S.PX;
+    l3u.drag.dir=nx>l3u.x+1e-9?1:nx<l3u.x-1e-9?-1:0;
+    l3uSetX(nx);
+  }
+  l3uMarkPreset(l3uPresetAt(l3u.x));
+  if(e.cancelable)e.preventDefault();
+  drawL3U();
+});
+l3uCv.addEventListener('pointermove',function(e){
+  if(!l3u.drag||e.pointerId!==l3u.drag.id)return;
+  const p=evtPos(e,l3uCv,L3UW,L3UH),S=L3UG;
+  const prev=l3u.x;
+  l3uSetX((p.x-l3u.drag.off-S.CX0)/S.PX);
+  if(l3u.x>prev+1e-9)l3u.drag.dir=1;else if(l3u.x<prev-1e-9)l3u.drag.dir=-1;
+  l3uMarkPreset(l3uPresetAt(l3u.x));
+  drawL3U();
+  if(e.cancelable)e.preventDefault();
+});
+function l3uEndDrag(e){
+  if(!l3u.drag||(e&&e.pointerId!==l3u.drag.id))return;
+  try{l3uCv.releasePointerCapture(l3u.drag.id);}catch(_){}
+  l3u.drag=null;l3uCv.classList.remove('dragging');
+  drawL3U();
+}
+l3uCv.addEventListener('pointerup',l3uEndDrag);
+l3uCv.addEventListener('pointercancel',l3uEndDrag);
 
 /* ===== 실험실 4단원: 옴의 법칙 (V = IR) — 움직이는 애니메이션 실험실 ===== */
 const l4Cv=document.getElementById('cv_l4'),l4Ctx=l4Cv.getContext('2d');
@@ -5726,7 +6081,7 @@ document.querySelectorAll('#l6_frc_pbar .lchip').forEach(b=>b.onclick=()=>{
    ============================================================================ */
 let curG2m='atwood';
 let curG3m='incline';
-function drawG3(){if(curG3m==='pull')drawL3P();else drawL3();}
+function drawG3(){if(curG3m==='pull')drawL3P();else if(curG3m==='springU')drawL3U();else drawL3();}
 function drawG2(){
   if(curG2m==='atwood')drawAtwood();
   else if(curG2m==='pulley')drawGuide2();
@@ -5763,6 +6118,7 @@ document.querySelectorAll('#g3_mbar .lchip').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.g3m').forEach(p=>p.style.display=p.dataset.m===curG3m?'':'none');
   if(curG3m!=='incline'&&typeof l3Stop==='function')l3Stop();
   if(curG3m!=='pull'&&typeof l3pStop==='function')l3pStop();
+  if(curG3m!=='springU'&&typeof l3uStop==='function')l3uStop();
   labRefresh();
 });
 document.querySelectorAll('#lfbar .uchip').forEach(b=>b.onclick=()=>{
@@ -5772,7 +6128,7 @@ document.querySelectorAll('#lfbar .uchip').forEach(b=>b.onclick=()=>{
   if(curLab!=='2'&&typeof atwStop==='function')atwStop();
   if(curLab!=='7'&&typeof l7wStop==='function')l7wStop();
   if(curLab!=='1'&&typeof g1Stop==='function')g1Stop();
-  if(curLab!=='3'){if(typeof l3Stop==='function')l3Stop();if(typeof l3pStop==='function')l3pStop();}
+  if(curLab!=='3'){if(typeof l3Stop==='function')l3Stop();if(typeof l3pStop==='function')l3pStop();if(typeof l3uStop==='function')l3uStop();}
   if(curLab!=='4')l4StopLoop();
   if(curLab!=='5')l5StopLoop();
   labRefresh();
