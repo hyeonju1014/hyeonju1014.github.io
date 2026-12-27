@@ -6,7 +6,7 @@
 <script id="gate-early">/* 반별 링크 잠금: ?class= 없는 웹 방문은 첫 화면부터 안내 카드만(깜빡임 방지) */(function(){try{var h=location.hostname||"";var local=(h===""||h==="localhost"||h==="127.0.0.1"||h==="[::1]");var inApp=!/^https?:$/.test(location.protocol)||/pickle/i.test(navigator.userAgent||"");if(!inApp&&!local&&!/[?&]class=/.test(location.search)){document.documentElement.setAttribute("data-gate","locked");}}catch(e){}})();</script>
 <title>프라임물화 학습실</title>
 <!-- deployed-head:start -->
-<meta name="description" content="노현주 선생님 1~12단원 · 공식 카드 72 · 퀴즈 72 · 함정 비교 41 · 짝맞추기 · 계산 연습 · 1분 요약 · 오답 노트 · 보어 원자 모형·전도성·자동차 그래프·도르래 A·B·빗면 공 E·운동량·옴의 법칙·회로·자기장 3D 실험실">
+<meta name="description" content="노현주 선생님 1~12단원 · 공식 카드 72 · 퀴즈 72 · 함정 비교 41 · 짝맞추기 · 계산 연습 · 1분 요약 · 오답 노트 · 원자·원소·분자·물질 비교·보어 원자 모형·전도성·자동차 그래프·도르래 A·B·빗면 공 E·운동량·옴의 법칙·회로·자기장 3D 실험실">
 <meta name="theme-color" content="#F6F2FC">
 <link rel="canonical" href="https://hyeonju1014.github.io/prime/">
 <!-- Open Graph / KakaoTalk · Facebook -->
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="노현주 선생님 물리·화학 학습실">
 <meta property="og:title" content="노현주 선생님 프라임물화 학습실">
-<meta property="og:description" content="노현주 선생님 1~12단원 · 공식 카드 72 · 퀴즈 72 · 함정 비교 41 · 짝맞추기 · 계산 연습 · 1분 요약 · 오답 노트 · 보어 원자 모형·전도성·자동차 그래프·도르래 A·B·빗면 공 E·운동량·옴의 법칙·회로·자기장 3D 실험실">
+<meta property="og:description" content="노현주 선생님 1~12단원 · 공식 카드 72 · 퀴즈 72 · 함정 비교 41 · 짝맞추기 · 계산 연습 · 1분 요약 · 오답 노트 · 원자·원소·분자·물질 비교·보어 원자 모형·전도성·자동차 그래프·도르래 A·B·빗면 공 E·운동량·옴의 법칙·회로·자기장 3D 실험실">
 <meta property="og:url" content="https://hyeonju1014.github.io/prime/">
 <meta property="og:image" content="https://hyeonju1014.github.io/og/prime.png">
 <meta property="og:image:type" content="image/png">
@@ -24,7 +24,7 @@
 <!-- Twitter / X · 메신저 미리보기 -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="노현주 선생님 프라임물화 학습실">
-<meta name="twitter:description" content="노현주 선생님 1~12단원 · 공식 카드 72 · 퀴즈 72 · 함정 비교 41 · 짝맞추기 · 계산 연습 · 1분 요약 · 오답 노트 · 보어 원자 모형·전도성·자동차 그래프·도르래 A·B·빗면 공 E·운동량·옴의 법칙·회로·자기장 3D 실험실">
+<meta name="twitter:description" content="노현주 선생님 1~12단원 · 공식 카드 72 · 퀴즈 72 · 함정 비교 41 · 짝맞추기 · 계산 연습 · 1분 요약 · 오답 노트 · 원자·원소·분자·물질 비교·보어 원자 모형·전도성·자동차 그래프·도르래 A·B·빗면 공 E·운동량·옴의 법칙·회로·자기장 3D 실험실">
 <meta name="twitter:image" content="https://hyeonju1014.github.io/og/prime.png">
 <!-- 아이콘 -->
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -330,6 +330,46 @@ nav .tab:nth-child(4n+4):not(.active){border-color:var(--pastel-coral)}
 #cs11{border:2px solid var(--pastel-mint)}
 #cs12{border:2px solid var(--pastel-sky)}
 
+/* ===== 실험실 1단원: 원자 · 원소 · 분자 · 물질 비교 실험실 ===== */
+.l1m{min-width:0}
+#mc_exbar .lchip,#mc_stbar .lchip{min-height:52px;line-height:1.15}
+@media(min-width:760px){#mc_exbar{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.mcnow{display:inline-flex;align-items:center;max-width:100%;margin:2px 0 8px;padding:5px 12px;border-radius:999px;background:var(--accent-soft);border:1px dashed var(--accent-line);color:var(--accent);font-size:12.5px;font-weight:700;line-height:1.35;word-break:keep-all}
+.mcgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+@media(min-width:760px){.mcgrid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}}
+.mcleft,.mcright{min-width:0;display:flex;flex-direction:column;gap:10px}
+.mcleft .cbox{margin:0}
+.mcleft .animrow{margin:0}
+.mcleft .note{margin-top:0}
+.mcs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mcsc{display:flex;flex-direction:column;gap:1px;align-items:flex-start;text-align:left;min-height:66px;min-width:0;padding:9px 10px 8px;border-radius:12px;border:1.5px solid var(--line2);background:var(--cell);color:var(--chalk);font-family:"Pretendard",sans-serif;cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
+.mcsc:active{transform:scale(.98)}
+.mcsc .mcsk{font-size:12px;font-weight:700;color:var(--soft);display:flex;align-items:center;gap:5px;line-height:1.2}
+.mcsc .mcsk em{font-style:normal;font-size:11px;padding:1px 6px;border-radius:999px;background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-line)}
+.mcsc b{font-family:"Jua",sans-serif;font-weight:400;font-size:clamp(18px,4.6vw,21px);color:var(--accent);line-height:1.25;word-break:keep-all}
+.mcsc .mcd{font-size:11.5px;font-weight:600;color:var(--soft);line-height:1.35;word-break:keep-all}
+.mcsc.active{background:var(--accent-soft);border-color:var(--accent-fill);border-style:solid;box-shadow:0 0 0 2px rgba(109,63,224,.14)}
+.note.warn{background:var(--warn-soft);border-left-color:var(--warn-fill);color:var(--warn)}
+.note.warn b{color:var(--warn)}
+.mcqbox{background:var(--paper);border:1.5px solid var(--line2);border-radius:14px;padding:11px 12px 12px;min-width:0}
+.mcqh{font-family:"Jua",sans-serif;font-size:17px;color:var(--accent);display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px}
+.mcqh span{font-family:"Pretendard",sans-serif;font-size:11.5px;font-weight:700;color:var(--soft);background:var(--accent-soft);border:1px dashed var(--accent-line);border-radius:999px;padding:2px 8px;white-space:nowrap}
+.mcq{margin:0 0 11px;padding:0 0 11px;border-bottom:1px dashed var(--line)}
+.mcq:last-child{margin-bottom:0;padding-bottom:0;border-bottom:0}
+.mcqt{font-size:13.5px;font-weight:700;line-height:1.5;margin:0 0 8px;word-break:keep-all}
+.mcqt .n{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;margin-right:5px;border-radius:50%;background:var(--accent-fill);color:#fff;font-family:"JetBrains Mono",sans-serif;font-size:12px;vertical-align:-2px}
+.mco{display:flex;gap:6px;flex-wrap:wrap}
+.mcb{flex:1 1 0;min-width:62px;min-height:44px;padding:4px 8px;border-radius:11px;border:1.5px solid var(--line2);background:var(--panel);color:var(--chalk);font-family:"Pretendard",sans-serif;font-size:13.5px;font-weight:700;cursor:pointer;line-height:1.25}
+.mcb:active{transform:scale(.97)}
+.mcb.ok{background:var(--ok-fill);color:#fff;border-color:var(--ok-fill)}
+.mcb.no{background:var(--warn-fill);color:#fff;border-color:var(--warn-fill)}
+.mcb:disabled{cursor:default}
+.mce{display:none;margin-top:7px;padding:8px 10px;border-radius:10px;background:var(--accent-soft);font-size:12.5px;line-height:1.5;color:var(--chalk)}
+.mce.show{display:block}
+.mce.no{background:var(--warn-soft)}
+.mce b{color:var(--accent)}
+.mce.no b{color:var(--warn)}
+
 /* ==== class-gate:css:start · 강사 브랜딩 + 반별 진도 잠금 (2026-12-27) ==== */
 .tbrand{display:inline-flex;align-items:center;gap:7px;font-family:"Jua",sans-serif;font-weight:400;font-size:clamp(13px,3.4vw,15px);line-height:1;color:var(--accent);background:linear-gradient(135deg,var(--accent-soft) 0%,var(--panel) 100%);border:1.5px solid var(--accent-line);border-radius:999px;padding:6px 13px 6px 11px;margin:0 0 7px;letter-spacing:.01em;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.02)}
 .tbrand .tmark{font-size:.86em;color:var(--rail);line-height:1}
@@ -403,6 +443,11 @@ html[data-gate="locked"] .gate-lock{display:flex;flex-direction:column;align-ite
     </div>
     <div class="labp" data-lab="1">
       <div class="panel">
+        <div class="labbar" id="l1_bar" role="tablist" aria-label="1단원 실험 선택" style="--n:2;margin-bottom:12px">
+          <button type="button" class="lchip active" data-l1m="bohr">보어 원자 모형<span class="kf">전자 껍질 채우기</span></button>
+          <button type="button" class="lchip" data-l1m="cmp">원자·원소·분자·물질<span class="kf">4단계 비교 실험</span></button>
+        </div>
+        <div class="l1m" data-l1m="bohr">
         <div class="labtitle">보어 원자 모형 빌더</div>
         <div class="sub">원자번호 Z를 바꿔 보며 K·L·M 껍질에 전자가 채워지는 모습과 원소의 주기·족을 확인해 보세요.</div>
         <div class="cbox"><canvas id="bv" width="760" height="420"></canvas></div>
@@ -417,6 +462,46 @@ html[data-gate="locked"] .gate-lock{display:flex;flex-direction:column;align-ite
           <input id="b_rz" type="range" min="1" max="18" step="1" value="6">
         </div>
         <div class="note" id="b_note"></div>
+        </div>
+        <div class="l1m" data-l1m="cmp" style="display:none">
+          <div class="labtitle">원자 · 원소 · 분자 · 물질 비교 실험실</div>
+          <div class="sub" style="word-break:keep-all">같은 그림을 놓고 <b>원소(종류) · 원자(개수) · 분자(묶음) · 물질(전체)</b>를 하나씩 켜 보며 3초 만에 구분해 보세요.</div>
+          <div class="labbar" id="mc_exbar" role="tablist" aria-label="비교 예시 선택" style="--n:2;margin-bottom:8px">
+            <button type="button" class="lchip active" data-ex="h2o">물 (H₂O)<span class="kf">1분자</span></button>
+            <button type="button" class="lchip" data-ex="2h2o">물 2분자 (2H₂O)<span class="kf">분자 2개 · 원자 6개</span></button>
+            <button type="button" class="lchip" data-ex="oo">산소 vs 오존<span class="kf">O₂ · O₃ 함정 비교</span></button>
+            <button type="button" class="lchip" data-ex="fe">철 (Fe)<span class="kf">금속 · 분자 없음</span></button>
+          </div>
+          <div class="labbar" id="mc_stbar" role="tablist" aria-label="4단계 하이라이트 선택" style="--n:4;margin-bottom:8px">
+            <button type="button" class="lchip active" data-st="element">① 원소<span class="kf">종류</span></button>
+            <button type="button" class="lchip" data-st="atom">② 원자<span class="kf">개수</span></button>
+            <button type="button" class="lchip" data-st="molecule">③ 분자<span class="kf">묶음</span></button>
+            <button type="button" class="lchip" data-st="substance">④ 물질<span class="kf">전체</span></button>
+          </div>
+          <div class="mcnow" id="mc_now">지금 비교 · 물 1분자 (H₂O)</div>
+          <div class="mcgrid">
+            <div class="mcleft">
+              <div class="cbox" id="mc_cbox"><canvas id="cv_mc" width="480" height="440" aria-label="원자·원소·분자·물질 비교 그림"></canvas></div>
+              <div class="animrow" role="group" aria-label="분자 추가 조작">
+                <button type="button" class="pbtn" id="mc_add">＋ 분자 추가</button>
+                <button type="button" class="gbtn" id="mc_reset">↺ 초기화</button>
+              </div>
+              <div class="note" id="mc_insight" aria-live="polite"></div>
+            </div>
+            <div class="mcright">
+              <div class="mcs" id="mc_sum" role="group" aria-label="4칸 비교 요약">
+                <button type="button" class="mcsc active" data-s="element"><span class="mcsk">원소 <em>종류</em></span><b id="mc_v_element">2가지</b><span class="mcd" id="mc_d_element">H · O</span></button>
+                <button type="button" class="mcsc" data-s="atom"><span class="mcsk">원자 <em>개수</em></span><b id="mc_v_atom">3개</b><span class="mcd" id="mc_d_atom">H 2 + O 1</span></button>
+                <button type="button" class="mcsc" data-s="molecule"><span class="mcsk">분자 <em>묶음</em></span><b id="mc_v_molecule">1개</b><span class="mcd" id="mc_d_molecule">H₂O × 1</span></button>
+                <button type="button" class="mcsc" data-s="substance"><span class="mcsk">물질 <em>전체</em></span><b id="mc_v_substance">물</b><span class="mcd" id="mc_d_substance">마시는 물 · 얼음 · 수증기</span></button>
+              </div>
+              <div class="mcqbox">
+                <div class="mcqh">즉석 함정 체크 <span>2문항</span></div>
+                <div id="mc_qs"></div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
     <div class="labp" data-lab="2">
@@ -4238,6 +4323,427 @@ function drawBohr(){
 }
 b_rz.oninput=drawBohr;
 
+/* ===== 실험실 1단원: 원자 · 원소 · 분자 · 물질 비교 실험실 ===== */
+const MCW=480, MCH=440;
+const MCEL={
+  H:{fill:'#9AD8F5',stroke:'#1D6488',txt:'#0C3A55',soft:'#E3F2FC',name:'수소',label:'H 수소'},
+  O:{fill:'#F6AFA4',stroke:'#B8422B',txt:'#6B1D0E',soft:'#FBE4DF',name:'산소',label:'O 산소'},
+  Fe:{fill:'#CDBF8E',stroke:'#6F5E24',txt:'#3A2F0B',soft:'#F1EBD8',name:'철',label:'Fe 철'}
+};
+const MCST={
+  element:{no:'1',label:'원소',mean:'종류',col:'#1D6488',bg:'#E3F2FC'},
+  atom:{no:'2',label:'원자',mean:'개수',col:'#5B32C9',bg:'#EDE5FC'},
+  molecule:{no:'3',label:'분자',mean:'묶음',col:'#0A766C',bg:'#DFF3EF'},
+  substance:{no:'4',label:'물질',mean:'전체',col:'#8C6200',bg:'#F5EAD0'}
+};
+const MC={ex:'h2o',mols:1,st:'element',t0:0,animMs:0,raf:null};
+const mcCv=document.getElementById('cv_mc'),mcCtx=mcCv.getContext('2d');
+function mcKind(){return MC.ex==='oo'?'oo':MC.ex==='fe'?'fe':'water';}
+function mcNowName(){
+  const k=mcKind();
+  if(k==='water'){const n=MC.mols;return n===1?'물 1분자 (H₂O)':'물 '+n+'분자 ('+n+'H₂O)';}
+  if(k==='oo')return '산소(O₂) vs 오존(O₃)';
+  return '철 (Fe) — 금속';
+}
+function mcFacts(){
+  const k=mcKind();
+  if(k==='water'){
+    const n=MC.mols;
+    return {
+      element:{pill:'2가지',v:'2가지',d:'H · O'},
+      atom:{pill:(3*n)+'개',v:(3*n)+'개',d:'H '+(2*n)+' + O '+n},
+      molecule:{pill:n+'개',v:n+'개',d:'H₂O × '+n},
+      substance:{pill:'물',v:'물',d:'마시는 물 · 얼음 · 수증기'}
+    };
+  }
+  if(k==='oo'){
+    return {
+      element:{pill:'1가지',v:'1가지',d:'O (산소 원소 하나)'},
+      atom:{pill:'5개',v:'5개',d:'O₂ 2개 + O₃ 3개'},
+      molecule:{pill:'2개',v:'2개',d:'O₂ · O₃ (구조가 달라요)'},
+      substance:{pill:'2가지 물질',v:'산소 vs 오존',d:'서로 다른 물질!'}
+    };
+  }
+  return {
+    element:{pill:'1가지',v:'1가지',d:'Fe (철 원소 하나)'},
+    atom:{pill:'12개',v:'12개',d:'Fe 원자 12개 (격자)'},
+    molecule:{pill:'없음!',v:'없음!',d:'분자 단위 없음 — 원자 격자'},
+    substance:{pill:'철',v:'철',d:'금속 덩어리 · 못 · 자동차'}
+  };
+}
+function mcTake(st){
+  const k=mcKind();
+  if(k==='water'){
+    const n=MC.mols;
+    if(st==='element')return 'H와 O 두 가지 원소 — 분자가 늘어도 그대로!';
+    if(st==='atom')return n===1?'H 2개 + O 1개 = 원자 3개':('H '+(2*n)+'개 + O '+n+'개 = 원자 '+(3*n)+'개 ('+n+'배!)');
+    if(st==='molecule')return n===1?'H–O–H 한 묶음 = 물 분자 1개':('H–O–H 묶음이 물 분자 → 모두 '+n+'개');
+    return '마시는 물 · 얼음 · 수증기 — 모두 같은 물질!';
+  }
+  if(k==='oo'){
+    if(st==='element')return '둘 다 O 한 가지 원소 → 종류가 같아요!';
+    if(st==='atom')return 'O₂ 2개 + O₃ 3개 = 원자 5개 (수는 달라요!)';
+    if(st==='molecule')return 'O₂(2개 묶음) vs O₃(3개 묶음) — 묶음이 달라요!';
+    return '원소가 같아도 서로 다른 물질! (산소 vs 오존)';
+  }
+  if(st==='element')return 'Fe 한 가지 원소 — 종류는 1가지!';
+  if(st==='atom')return 'Fe 원자 12개가 규칙적으로 배열!';
+  if(st==='molecule')return '분자 단위 없음 — 원자 격자 덩어리!';
+  return '철 원자 덩어리 = 금속 철 (못 · 자동차 · 철근)';
+}
+function mcInsight(){
+  const k=mcKind(),st=MC.st,n=MC.mols;
+  if(k==='water'){
+    if(st==='element')return '<b>원소(종류)</b> · 물은 <b>H(수소), O(산소) 2가지</b> 원소로 이루어져요. 분자를 더해도 원소 종류는 그대로!';
+    if(st==='atom')return '<b>원자(개수)</b> · H '+(2*n)+'개 + O '+n+'개 = <b>원자 '+(3*n)+'개</b>'+(n>1?' — 1분자(3개)의 '+n+'배!':'');
+    if(st==='molecule')return '<b>분자(묶음)</b> · H–O–H 세 원자가 한 묶음으로 움직이는 <b>물 분자 '+n+'개</b>';
+    return '<b>물질(전체)</b> · 물 분자가 모여 이루어진 <b>물</b> — 마시는 물, 얼음, 수증기 모두 같은 물질!';
+  }
+  if(k==='oo'){
+    if(st==='element')return '<b>원소(종류)</b> · O₂도 O₃도 <b>O 한 가지 원소</b>로만 만들어졌어요.';
+    if(st==='atom')return '<b>원자(개수)</b> · O₂는 O <b>2개</b>, O₃는 O <b>3개</b> → 한 분자에 든 원자 수가 달라요!';
+    if(st==='molecule')return '<b>분자(묶음)</b> · O–O(2개 묶음)와 O–O–O(3개 묶음)는 <b>서로 다른 분자</b>!';
+    return '<b>⚠ 핵심 함정</b> · 원소가 같아도 <b>분자를 이루는 원자 수(구조)가 다르면 서로 다른 물질</b>! O₂ = 숨 쉬는 산소, O₃ = 오존층의 오존.';
+  }
+  if(st==='element')return '<b>원소(종류)</b> · 철은 <b>Fe 한 가지 원소</b>로만 이루어져요.';
+  if(st==='atom')return '<b>원자(개수)</b> · Fe 원자 <b>12개</b>가 규칙적으로 배열된 그림이에요.';
+  if(st==='molecule')return '<b>분자(묶음)</b> · 철은 <b>분자 단위 없음</b> — 원자들이 촘촘히 쌓인 <b>원자 격자</b> 덩어리예요.';
+  return '<b>물질(전체)</b> · 철 원자 덩어리 = 금속 <b>철</b> — 못, 자동차, 철근처럼 단단하고 전기가 통해요.';
+}
+function mcQuestions(){
+  const k=mcKind();
+  if(k==='water'){
+    const n=MC.mols;
+    if(n===1)return [
+      {type:'ox',q:'물(H₂O) 1분자는 원소 2가지로 이루어져 있다.',a:'O',e:'수소(H)와 산소(O) — 원소 2가지로 만들어졌어요.'},
+      {type:'mc',q:'물 1분자에 들어 있는 원자는 모두 몇 개일까?',o:['2개','3개','4개'],a:1,e:'H 2개 + O 1개 = 원자 3개! 원소 2가지와 원자 3개를 구분해요.'}
+    ];
+    return [
+      {type:'ox',q:'물 '+n+'분자('+n+'H₂O)가 되면 원소의 종류도 '+n+'배로 늘어난다.',a:'X',e:'원소는 H, O 2가지 그대로! 늘어나는 건 원자·분자 수뿐이에요.'},
+      {type:'mc',q:'물 '+n+'분자에 들어 있는 원자는 모두 몇 개일까?',o:['3개',(3*n)+'개',(6*n)+'개'],a:1,e:'H '+(2*n)+'개 + O '+n+'개 = 원자 '+(3*n)+'개! (1분자 3개 × '+n+')'}
+    ];
+  }
+  if(k==='oo')return [
+    {type:'mc',q:'산소(O₂)와 오존(O₃)에 공통으로 들어 있는 원소는?',o:['H','O','O와 H'],a:1,e:'둘 다 O(산소) 한 가지 원소로만 이루어져 있어요.'},
+    {type:'ox',q:'원소가 O 한 가지로 같으므로 산소와 오존은 같은 물질이다.',a:'X',e:'O₂는 O 2개, O₃는 O 3개가 묶인 분자 — 구조가 달라 서로 다른 물질이에요!'}
+  ];
+  return [
+    {type:'ox',q:'철(Fe)은 철 원자가 규칙적으로 배열된 금속이라 분자 단위가 없다.',a:'O',e:'철은 원자 격자로 이루어진 금속 — 독립된 분자 단위가 없어요.'},
+    {type:'mc',q:'철 그림에 있는 원소는 몇 가지일까? (원자 12개)',o:['1가지','2가지','12가지'],a:0,e:'모두 Fe(철) 한 가지 원소! 12는 원소 종류가 아니라 원자 개수예요.'}
+  ];
+}
+
+/* --- 그리기 도우미 --- */
+function mcPop(t){const c1=1.70158,c3=c1+1;return Math.max(0,1+c3*Math.pow(t-1,3)+c1*Math.pow(t-1,2));}
+function mcElap(){return matchMedia('(prefers-reduced-motion: reduce)').matches?99999:(performance.now()-MC.t0);}
+function mcAtomDraw(c,x,y,r,el,opt){
+  const E=MCEL[el];
+  if(opt&&opt.glow){
+    c.save();c.globalAlpha=.26;c.beginPath();c.arc(x,y,r+5,0,6.2832);c.strokeStyle=E.stroke;c.lineWidth=5;c.stroke();c.restore();
+  }
+  c.beginPath();c.arc(x,y,r,0,6.2832);c.fillStyle=E.fill;c.fill();
+  c.lineWidth=Math.max(2.6,r*0.11);c.strokeStyle=E.stroke;c.stroke();
+  c.fillStyle=E.txt;c.font='400 '+Math.round(r*0.95)+'px "Jua","Pretendard",sans-serif';c.textAlign='center';c.textBaseline='middle';
+  c.fillText(el,x,y+1);
+  c.textBaseline='alphabetic';c.textAlign='left';
+  if(opt&&opt.badge&&opt.pop>0.02){
+    const a=opt.pop,bx=x+r*0.78,by=y-r*0.78,br=11.5*a;
+    c.beginPath();c.arc(bx,by,br,0,6.2832);c.fillStyle='#5B32C9';c.fill();
+    c.lineWidth=2;c.strokeStyle='#FBF8FF';c.stroke();
+    c.fillStyle='#FFFFFF';c.font='700 '+Math.round(12.5*Math.min(1,a)+0.5)+'px "JetBrains Mono","Pretendard",sans-serif';c.textAlign='center';c.textBaseline='middle';
+    c.fillText(String(opt.num),bx,by+1);
+    c.textBaseline='alphabetic';c.textAlign='left';
+  }
+}
+function mcBondDraw(c,x1,y1,x2,y2,w,col){
+  c.strokeStyle=col||'#8E7BB0';c.lineWidth=w||6.5;c.lineCap='round';
+  c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();
+}
+function mcTab(c,cx,y,text,alpha,col,bg){
+  alpha=alpha==null?1:alpha;if(alpha<=0.01)return 0;
+  c.save();c.globalAlpha=alpha;
+  c.font='700 13px Pretendard,sans-serif';
+  const tw=c.measureText(text).width,w=tw+18,h=23;
+  rr(c,cx-w/2,y-h/2,w,h,11.5);
+  c.fillStyle=bg||'#FFFFFF';c.fill();c.lineWidth=1.8;c.strokeStyle=col||'#0A766C';c.stroke();
+  c.fillStyle=col||'#0A766C';c.textAlign='center';c.textBaseline='middle';
+  c.fillText(text,cx,y+1);
+  c.textBaseline='alphabetic';c.textAlign='left';c.restore();
+  return w;
+}
+function mcCapsule(c,x,y,w,h,r,alpha,label){
+  if(alpha<=0.01)return;
+  c.save();c.globalAlpha=alpha;
+  rr(c,x,y,w,h,r);c.fillStyle='rgba(10,118,108,.055)';c.fill();
+  c.setLineDash([7,5]);c.lineWidth=2.6;c.strokeStyle='#0A766C';c.stroke();c.setLineDash([]);
+  c.restore();
+  if(label)mcTab(c,x+w/2,y,label,alpha);
+}
+function mcHeader(c,st,pill){
+  const S=MCST[st];
+  c.beginPath();c.arc(30,31,14,0,6.2832);c.fillStyle=S.col;c.fill();
+  c.fillStyle='#FFFFFF';c.font='400 17px "Jua","Pretendard",sans-serif';c.textAlign='center';c.textBaseline='middle';
+  c.fillText(S.no,30,32);
+  c.textBaseline='alphabetic';c.textAlign='left';
+  c.fillStyle=S.col;c.font='400 23px "Jua","Pretendard",sans-serif';
+  c.fillText(S.label+' = '+S.mean,52,39);
+  const pillCol=(st==='molecule'&&mcKind()==='fe')?'#B53752':S.col;
+  g2pill(c,pill,462,13,pillCol,'700 18px Pretendard,sans-serif','right',18);
+}
+function mcLegend(c,els,note){
+  let x=20;const y=53,h=30;
+  els.forEach(el=>{
+    const E=MCEL[el];c.font='700 15px Pretendard,sans-serif';
+    const tw=c.measureText(E.label).width,w=tw+42;
+    rr(c,x,y,w,h,15);c.fillStyle=E.soft;c.fill();c.lineWidth=1.8;c.strokeStyle=E.stroke;c.stroke();
+    c.beginPath();c.arc(x+16,y+15,7.5,0,6.2832);c.fillStyle=E.fill;c.fill();c.lineWidth=2;c.strokeStyle=E.stroke;c.stroke();
+    c.fillStyle=E.txt;c.textAlign='left';c.textBaseline='middle';c.fillText(E.label,x+29,y+16);
+    x+=w+7;
+  });
+  if(note){c.font='700 13.5px Pretendard,sans-serif';c.fillStyle='#5B32C9';c.textAlign='right';c.textBaseline='middle';c.fillText(note,462,y+16);}
+  c.textBaseline='alphabetic';c.textAlign='left';
+}
+function mcTakePill(c,st){
+  const S=MCST[st],txt=mcTake(st);
+  c.font='700 16px Pretendard,sans-serif';
+  const tw=c.measureText(txt).width,pw=Math.min(456,tw+32),ph=32,px=240-pw/2,py=396;
+  rr(c,px,py,pw,ph,12);c.fillStyle=S.bg;c.fill();
+  c.fillStyle=S.col;c.textAlign='center';c.textBaseline='middle';
+  c.fillText(txt,240,py+ph/2+1);
+  c.textBaseline='alphabetic';c.textAlign='left';
+}
+function mcBand(c,line1,line2){
+  rr(c,20,350,440,74,16);c.fillStyle='rgba(255,255,255,.93)';c.fill();
+  c.lineWidth=2;c.strokeStyle='#D9C48E';c.stroke();
+  c.textAlign='center';c.textBaseline='middle';
+  c.fillStyle='#5B32C9';c.font='400 20px "Jua","Pretendard",sans-serif';c.fillText(line1,240,376);
+  c.fillStyle='#544970';c.font='700 13.5px Pretendard,sans-serif';c.fillText(line2,240,402);
+  c.textBaseline='alphabetic';c.textAlign='left';
+}
+function mcWash(c,fill,stroke){
+  rr(c,10,10,460,420,24);c.fillStyle=fill;c.fill();c.lineWidth=2.5;c.strokeStyle=stroke;c.stroke();
+}
+
+/* --- 예시별 그리기 --- */
+function mcWaterLayout(n){
+  if(n===1)return {pts:[{x:240,y:214}],s:1.35};
+  if(n===2)return {pts:[{x:130,y:214},{x:350,y:214}],s:1.05};
+  if(n===3)return {pts:[{x:84,y:214},{x:240,y:214},{x:396,y:214}],s:0.9};
+  return {pts:[{x:136,y:150},{x:344,y:150},{x:136,y:281},{x:344,y:281}],s:1};
+}
+function mcDrawWater(c,st,el,animOn){
+  const n=MC.mols,L=mcWaterLayout(n);
+  L.pts.forEach((p,mi)=>{
+    const s=L.s,cx=p.x,cy=p.y;
+    if(st==='molecule'){
+      const alpha=animOn?Math.max(0,Math.min(1,(el-mi*110)/280)):1;
+      mcCapsule(c,cx-76*s,cy-52*s,152*s,106*s,30*s,alpha,(mi+1)+'번 분자 · H₂O');
+    }
+    mcBondDraw(c,cx-45*s,cy-21*s,cx,cy+19*s,6.5*s,'#8E7BB0');
+    mcBondDraw(c,cx+45*s,cy-21*s,cx,cy+19*s,6.5*s,'#8E7BB0');
+    const defs=[{el:'H',x:-45,y:-21,r:18},{el:'H',x:45,y:-21,r:18},{el:'O',x:0,y:19,r:26}];
+    defs.forEach((a,ai)=>{
+      const gi=mi*3+ai;
+      let pop=1;
+      if(st==='atom'&&animOn){const dt=el-gi*110;pop=dt<=0?0:dt<210?mcPop(dt/210):1;}
+      mcAtomDraw(c,cx+a.x*s,cy+a.y*s,a.r*s,a.el,{glow:st==='element',badge:st==='atom',num:gi+1,pop:pop});
+    });
+  });
+}
+function mcDrawOO(c,st,el,animOn){
+  const o2=[{x:88,y:206},{x:156,y:206}];
+  const o3=[{x:358,y:178},{x:320,y:230},{x:396,y:230}];
+  if(st==='molecule'){
+    const a1=animOn?Math.max(0,Math.min(1,el/280)):1;
+    const a2=animOn?Math.max(0,Math.min(1,(el-120)/280)):1;
+    mcCapsule(c,48,146,148,112,30,a1,'1번 분자 · O₂');
+    mcCapsule(c,284,138,148,128,30,a2,'2번 분자 · O₃');
+  }
+  mcBondDraw(c,108,196,136,196,5,'#8E7BB0');
+  mcBondDraw(c,108,216,136,216,5,'#8E7BB0');
+  mcBondDraw(c,358,178,320,230,6,'#8E7BB0');
+  mcBondDraw(c,358,178,396,230,6,'#8E7BB0');
+  c.save();c.setLineDash([5,6]);c.strokeStyle='rgba(38,28,59,.18)';c.lineWidth=2;
+  c.beginPath();c.moveTo(240,98);c.lineTo(240,322);c.stroke();c.restore();
+  c.beginPath();c.arc(240,206,17,0,6.2832);c.fillStyle='#FFFFFF';c.fill();c.lineWidth=2;c.strokeStyle='#C4AEF0';c.stroke();
+  c.fillStyle='#5B32C9';c.font='400 15px "Jua",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('vs',240,207);
+  c.textBaseline='alphabetic';c.textAlign='left';
+  const defs=o2.map((p,i)=>({x:p.x,y:p.y,r:27,gi:i})).concat(o3.map((p,i)=>({x:p.x,y:p.y,r:26,gi:i+2})));
+  defs.forEach(d=>{
+    let pop=1;
+    if(st==='atom'&&animOn){const dt=el-d.gi*110;pop=dt<=0?0:dt<210?mcPop(dt/210):1;}
+    mcAtomDraw(c,d.x,d.y,d.r,'O',{glow:st==='element',badge:st==='atom',num:d.gi+1,pop:pop});
+  });
+}
+const MCFE={cols:[144,208,272,336],rows:[158,220,282],r:19};
+function mcDrawFe(c,st,el,animOn){
+  const F=MCFE;
+  if(st==='molecule'){
+    const alpha=animOn?Math.max(0,Math.min(1,el/350)):1;
+    c.save();c.globalAlpha=alpha;
+    rr(c,86,112,308,224,26);c.fillStyle='rgba(140,98,0,.05)';c.fill();
+    c.setLineDash([7,5]);c.lineWidth=2.6;c.strokeStyle='#8C6200';c.stroke();c.setLineDash([]);
+    c.restore();
+    mcTab(c,240,112,'분자 단위 없음 — 원자 격자!',alpha,'#8C6200','#FFF8E6');
+  }
+  c.save();c.strokeStyle='rgba(140,98,0,.38)';c.lineWidth=2.5;c.setLineDash([4,4]);
+  F.rows.forEach(y=>{c.beginPath();c.moveTo(F.cols[0],y);c.lineTo(F.cols[3],y);c.stroke();});
+  F.cols.forEach(x=>{c.beginPath();c.moveTo(x,F.rows[0]);c.lineTo(x,F.rows[2]);c.stroke();});
+  c.restore();
+  let gi=0;
+  F.rows.forEach(y=>F.cols.forEach(x=>{
+    let pop=1;
+    if(st==='atom'&&animOn){const dt=el-gi*110;pop=dt<=0?0:dt<210?mcPop(dt/210):1;}
+    mcAtomDraw(c,x,y,F.r,'Fe',{glow:st==='element',badge:st==='atom',num:gi+1,pop:pop});
+    gi++;
+  }));
+}
+function mcDraw(){
+  if(!mcCv)return;
+  const cv=mcCv,c=mcCtx;
+  stageBegin(cv,c,MCW,MCH);
+  const st=MC.st,k=mcKind(),facts=mcFacts();
+  const elRaw=mcElap();
+  const animOn=MC.animMs>0&&elRaw<MC.animMs;
+  const el=animOn?elRaw:99999;
+  const totalAtoms=k==='water'?3*MC.mols:k==='oo'?5:12;
+  let pill=facts[st].pill;
+  if(st==='atom'){const shown=Math.max(1,Math.min(totalAtoms,Math.floor(el/110)+1));pill=shown+'개';}
+  if(st==='substance'){
+    if(k==='water')mcWash(c,'#EAF4FD','#A9D3EE');
+    else if(k==='fe')mcWash(c,'#F6F1DF','#D0BE8A');
+    else{
+      c.save();rr(c,10,10,460,420,24);c.clip();
+      c.fillStyle='#E6F3FC';c.fillRect(10,10,230,420);c.fillStyle='#F9EEF3';c.fillRect(240,10,230,420);c.restore();
+      rr(c,10,10,460,420,24);c.lineWidth=2.5;c.strokeStyle='#D8C3E8';c.stroke();
+    }
+  }
+  mcHeader(c,st,pill);
+  if(st==='element'){
+    mcLegend(c,k==='water'?['H','O']:k==='oo'?['O']:['Fe'],k==='oo'?'둘 다 같은 원소 O!':'색이 같으면 같은 원소');
+  }
+  if(k==='water')mcDrawWater(c,st,el,animOn);
+  else if(k==='oo')mcDrawOO(c,st,el,animOn);
+  else mcDrawFe(c,st,el,animOn);
+  if(k==='oo'){
+    if(st==='substance'){
+      c.textAlign='center';c.textBaseline='middle';
+      c.fillStyle='#1D6488';c.font='400 19px "Jua","Pretendard",sans-serif';c.fillText('산소 (O₂)',122,300);
+      c.fillStyle='#544970';c.font='700 13.5px Pretendard,sans-serif';c.fillText('숨 쉬는 산소',122,323);
+      c.fillStyle='#B8422B';c.font='400 19px "Jua","Pretendard",sans-serif';c.fillText('오존 (O₃)',358,300);
+      c.fillStyle='#544970';c.font='700 13.5px Pretendard,sans-serif';c.fillText('오존층의 오존',358,323);
+      c.textBaseline='alphabetic';c.textAlign='left';
+      mcBand(c,'원소는 같아도 → 서로 다른 물질!','O₂(2개)와 O₃(3개)는 분자 구조가 달라요');
+    }else{
+      c.textAlign='center';c.textBaseline='middle';c.fillStyle='#544970';c.font='700 14px Pretendard,sans-serif';
+      c.fillText('O₂ · 산소 분자',122,292);c.fillText('O₃ · 오존 분자',358,292);
+      c.textBaseline='alphabetic';c.textAlign='left';
+    }
+  }
+  if(st==='substance'){
+    if(k==='water')mcBand(c,'물 (H₂O) — 마시는 물','얼음 · 수증기로 변해도 같은 물질!');
+    else if(k==='fe')mcBand(c,'철 (Fe) — 금속 덩어리','못 · 자동차 · 철근처럼 쓰이는 단단한 금속');
+  }else{
+    mcTakePill(c,st);
+  }
+}
+
+/* --- 애니메이션 · UI 렌더 --- */
+function mcStop(){if(MC.raf){cancelAnimationFrame(MC.raf);MC.raf=null;}}
+function mcStartAnim(){
+  mcStop();
+  const st=MC.st,k=mcKind();
+  let ms=0;
+  if(st==='atom'){const na=k==='water'?3*MC.mols:k==='oo'?5:12;ms=na*110+320;}
+  else if(st==='molecule'){ms=k==='water'?MC.mols*110+380:k==='oo'?120+380:450;}
+  MC.animMs=ms;MC.t0=performance.now();
+  if(!ms||matchMedia('(prefers-reduced-motion: reduce)').matches){mcDraw();return;}
+  const step=()=>{
+    mcDraw();
+    if(performance.now()-MC.t0<MC.animMs){MC.raf=requestAnimationFrame(step);}
+    else{MC.raf=null;mcDraw();}
+  };
+  MC.raf=requestAnimationFrame(step);
+}
+function mcRenderQuiz(){
+  const host=document.getElementById('mc_qs');if(!host)return;
+  host.innerHTML='';
+  mcQuestions().forEach((q,qi)=>{
+    const card=document.createElement('div');card.className='mcq';
+    const t=document.createElement('div');t.className='mcqt';t.innerHTML='<span class="n">'+(qi+1)+'</span>'+q.q;
+    const opts=document.createElement('div');opts.className='mco';
+    const labels=q.type==='ox'?['O','X']:q.o;
+    labels.forEach((lb,i)=>{
+      const b=document.createElement('button');b.type='button';b.className='mcb';b.textContent=lb;
+      b.onclick=()=>{
+        if(card.dataset.done)return;
+        const ok=q.type==='ox'?lb===q.a:i===q.a;
+        card.dataset.done='1';
+        opts.querySelectorAll('button').forEach((x,j)=>{
+          x.disabled=true;
+          const xok=q.type==='ox'?x.textContent===q.a:j===q.a;
+          if(xok)x.classList.add('ok');else if(x===b)x.classList.add('no');
+        });
+        const e=document.createElement('div');e.className='mce show'+(ok?'':' no');
+        e.innerHTML='<b>'+(ok?'정답! ':'한 번 더! ')+'</b>'+q.e;
+        card.appendChild(e);
+      };
+      opts.appendChild(b);
+    });
+    card.appendChild(t);card.appendChild(opts);host.appendChild(card);
+  });
+}
+function mcRender(anim){
+  const facts=mcFacts(),k=mcKind();
+  document.querySelectorAll('#mc_exbar .lchip').forEach(b=>{
+    const ex=b.dataset.ex;
+    let on=false;
+    if(k==='water')on=(ex==='h2o'&&MC.mols===1)||(ex==='2h2o'&&MC.mols===2);
+    else on=(ex===MC.ex);
+    b.classList.toggle('active',on);
+  });
+  document.querySelectorAll('#mc_stbar .lchip').forEach(b=>b.classList.toggle('active',b.dataset.st===MC.st));
+  ['element','atom','molecule','substance'].forEach(s=>{
+    document.getElementById('mc_v_'+s).textContent=facts[s].v;
+    document.getElementById('mc_d_'+s).textContent=facts[s].d;
+    const card=document.querySelector('.mcsc[data-s="'+s+'"]');if(card)card.classList.toggle('active',s===MC.st);
+  });
+  const now=document.getElementById('mc_now');if(now)now.textContent='지금 비교 · '+mcNowName();
+  const add=document.getElementById('mc_add'),rst=document.getElementById('mc_reset');
+  if(k==='water'){
+    add.disabled=MC.mols>=4;
+    add.textContent=MC.mols>=4?'＋ 분자 4개 (최대)':'＋ 분자 추가';
+    rst.disabled=false;
+  }else{
+    add.disabled=true;add.textContent='＋ 분자 추가 (물 전용)';
+    rst.disabled=true;
+  }
+  const note=document.getElementById('mc_insight');
+  if(note){note.innerHTML=mcInsight();note.classList.toggle('warn',k==='oo'&&MC.st==='substance');}
+  mcRenderQuiz();
+  if(anim===false){MC.animMs=0;MC.t0=0;mcDraw();}
+  else mcStartAnim();
+}
+document.querySelectorAll('#mc_exbar .lchip').forEach(b=>b.onclick=()=>{
+  const ex=b.dataset.ex;MC.ex=ex;
+  if(ex==='h2o')MC.mols=1;else if(ex==='2h2o')MC.mols=2;
+  mcRender(true);
+});
+document.querySelectorAll('#mc_stbar .lchip').forEach(b=>b.onclick=()=>{MC.st=b.dataset.st;mcRender(true);});
+document.querySelectorAll('.mcsc[data-s]').forEach(b=>b.onclick=()=>{MC.st=b.dataset.s;mcRender(true);});
+document.getElementById('mc_add').onclick=()=>{if(mcKind()!=='water'||MC.mols>=4)return;MC.mols++;mcRender(true);};
+document.getElementById('mc_reset').onclick=()=>{if(mcKind()!=='water')return;MC.mols=MC.ex==='2h2o'?2:1;mcRender(true);};
+let l1mode='bohr';
+document.querySelectorAll('#l1_bar .lchip').forEach(b=>b.onclick=()=>{
+  l1mode=b.dataset.l1m;
+  document.querySelectorAll('#l1_bar .lchip').forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('.l1m').forEach(p=>p.style.display=p.dataset.l1m===l1mode?'':'none');
+  labMeasure();
+  if(l1mode==='bohr'){mcStop();drawBohr();}
+  else mcRender(true);
+});
+function mcInit(){mcRender(false);}
+
 /* ===== 실험실 2단원: 결합 종류 & 전기 전도성 실험기 ===== */
 const COND={
   nacl:{name:'NaCl (염화 나트륨)',bond:'이온 결합',carrier:'이온 (Na⁺, Cl⁻)'},
@@ -4438,12 +4944,13 @@ function stopAllLabAnims(){
   if(typeof l4Stop==='function')l4Stop();
   if(typeof l6StopAll==='function')l6StopAll();
   if(typeof imStop==='function')imStop();
+  if(typeof mcStop==='function')mcStop();
 }
 function labRefresh(){
   labMeasure();
   stopAllLabAnims();
   if(curLab==='3'){ if(typeof g1DrawAll==='function')g1DrawAll(); draw(); }
-  else if(curLab==='1'){ drawBohr(); }
+  else if(curLab==='1'){ if(l1mode==='cmp'){ mcRender(true); } else drawBohr(); }
   else if(curLab==='2'){ initCond(); drawCond(); startCondAnim(); }
   else if(curLab==='4'){ fT0=performance.now(); forceUpdate(); if(fMode==='ma'&&document.getElementById('t-lab').classList.contains('active'))startForceAnim(); }
   else if(curLab==='5'){ molUpdate(); startMolAnim(); }
@@ -4465,7 +4972,7 @@ window.addEventListener('resize',function(){
   labRzT=setTimeout(function(){
     labMeasure();
     if(!document.getElementById('t-lab').classList.contains('active'))return;
-    if(curLab==='1')drawBohr();
+    if(curLab==='1'){if(l1mode==='cmp')mcDraw();else drawBohr();}
     else if(curLab==='2')drawCond();
     else if(curLab==='3'){g1DrawAll();draw();}
     else if(curLab==='4'){if(fMode==='atw')drawAtwood();else forceUpdate();}
@@ -5751,6 +6258,7 @@ wInit();
 labMeasure();
 try{
   drawBohr(); initCond(); drawCond(); draw(); g1DrawAll(); forceUpdate(); molUpdate();
+  mcInit();
   l3Reset(); imReset(); drawL4(); drawL5(); drawL6();
 }catch(e){ console.error(e); }
 </script>
