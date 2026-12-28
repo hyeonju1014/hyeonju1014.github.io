@@ -132,6 +132,16 @@ input[type=range]{width:100%;min-height:36px;accent-color:var(--accent-fill)}
 .animrow .pbtn.tapbtn{background:var(--amber)}
 .animrow .pbtn.tapbtn:disabled{background:var(--panel);color:var(--dim);border:1.5px solid var(--line2);cursor:default;transform:none}
 
+/* ===== 8단원 드래그형 거울·렌즈 실험실 바로 열기 ===== */
+.draggate{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0 0;padding:11px 13px;border-radius:14px;background:var(--accent-soft);border:1.5px dashed var(--accent-line)}
+.draggate[hidden]{display:none}
+.draggate .dg-t{flex:1 1 190px;min-width:0;font-size:13.5px;font-weight:800;color:var(--chalk);line-height:1.45;word-break:keep-all}
+.draggate .dg-t small{display:block;margin-top:2px;font-size:12px;font-weight:600;color:var(--soft);line-height:1.4}
+.dglink{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:46px;padding:0 16px;border-radius:999px;background:var(--accent-fill);color:#FFFFFF;font-family:"Pretendard",sans-serif;font-size:14px;font-weight:800;text-decoration:none;box-shadow:0 4px 0 #0B6B55;white-space:nowrap;text-align:center}
+.dglink:active{transform:translateY(2px);box-shadow:0 2px 0 #0B6B55}
+.dglink:focus-visible{outline:2.5px solid var(--accent2);outline-offset:2px}
+#t-lab .draggate{margin:14px 0 2px}
+
 /* ===== 추가 기능 1 · 함정 비교 카드 ===== */
 .trapgrid{display:grid;grid-template-columns:1fr;gap:14px}
 @media(min-width:760px){.trapgrid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
@@ -378,7 +388,12 @@ html[data-gate="locked"] .gate-lock{display:flex;flex-direction:column;align-ite
     <button class="tab" data-t="wrong" type="button">오답 노트<span class="wbadge" id="wBadge" hidden></span></button>
     <button class="tab" data-t="cheat" type="button">1분 요약</button>
   </nav>
-  <section class="sec active" id="t-cards"><div class="frow" id="cfbar" role="tablist" aria-label="단원 선택"></div><div class="grid" id="cg"></div></section>
+  <section class="sec active" id="t-cards"><div class="frow" id="cfbar" role="tablist" aria-label="단원 선택"></div>
+    <div class="draggate" id="u8LabGate" hidden>
+      <span class="dg-t">🔬 8단원 · 상(像) — 직접 끌어 보는 거울·렌즈 실험실<small>물체를 좌우로 끌면 상의 위치·크기·종류가 실시간으로 바뀌어요. 볼록·오목 거울, 볼록·오목 렌즈, 평면 거울까지!</small></span>
+      <a class="dglink" href="https://hyeonju1014.github.io/guide/labs/mirror-lens.html" target="_blank" rel="noopener noreferrer">🔬 드래그형 실험실 크게 열기 ↗</a>
+    </div>
+    <div class="grid" id="cg"></div></section>
   <section class="sec" id="t-quiz"><div class="frow" id="qfbar" role="tablist" aria-label="퀴즈 단원 선택"></div><div class="panel" id="qs"></div></section>
   <section class="sec" id="t-lab">
     <div class="frow" id="lfbar" role="tablist" aria-label="실험실 단원 선택">
@@ -1055,6 +1070,10 @@ html[data-gate="locked"] .gate-lock{display:flex;flex-direction:column;align-ite
         <div class="sgrp2">
           <div class="si"><label>물체 거리 a <span id="l8_la">30 cm</span></label><input id="l8_ar" type="range" min="5" max="60" step="5" value="30"></div>
           <div class="si"><label>초점거리 |f| <span id="l8_lf">20 cm</span></label><input id="l8_fr" type="range" min="5" max="20" step="5" value="20"></div>
+        </div>
+        <div class="draggate">
+          <span class="dg-t">🔬 직접 끌어 보는 드래그형 거울·렌즈 실험실<small>물체를 마우스·손가락으로 좌우로 끌면 상이 실시간으로 바뀌어요. 프리셋으로 a &gt; 2f · a = 2f · f &lt; a &lt; 2f · a = f · a &lt; f를 바로 확인!</small></span>
+          <a class="dglink" href="https://hyeonju1014.github.io/guide/labs/mirror-lens.html" target="_blank" rel="noopener noreferrer">🔬 드래그형 실험실 크게 열기 ↗</a>
         </div>
       </div>
     </div>
@@ -6519,6 +6538,8 @@ function applyCardFilter() {
     const u = unitOf(CARDS[idx].tag);
     slot.style.display = (curCardUnit === '전체' || u === curCardUnit) ? '' : 'none';
   });
+  const u8LabGate = document.getElementById('u8LabGate');
+  if (u8LabGate) u8LabGate.hidden = !(curCardUnit === '8단원');
   renderUnitBar('cfbar', curCardUnit, u => { curCardUnit = u; applyCardFilter(); });
 }
 
