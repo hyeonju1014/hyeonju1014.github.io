@@ -374,6 +374,44 @@ html[data-gate="locked"] .gate-lock{display:flex;flex-direction:column;align-ite
 .foot .fnote{display:block;margin-top:2px}
 /* ==== class-gate:css:end ==== */
 
+/* ==== quickbar:css:start · 이용 안내 · 학습 우선순위 · 복습카드 (2026-12-29) ==== */
+.qbar{display:flex;flex-direction:column;gap:8px;margin:0 0 12px;padding:10px 11px 9px;border-radius:16px;background:var(--panel);border:1.5px solid var(--line2);box-shadow:var(--shadow);min-width:0}
+.qbar-row{display:flex;gap:8px;min-width:0}
+.qbtn{flex:1 1 0;min-width:0;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 10px;border-radius:999px;font-family:"Pretendard",sans-serif;font-size:14px;font-weight:800;line-height:1.2;text-decoration:none;cursor:pointer;white-space:nowrap}
+.qbtn-guide{border:1.5px solid var(--accent-line);background:var(--accent-soft);color:var(--accent)}
+.qbtn-cards{border:1.5px solid var(--accent-fill);background:var(--accent-fill);color:#FFFFFF}
+.qbtn:active{transform:scale(.98)}
+.qbtn:focus-visible{outline:2.5px solid var(--accent2);outline-offset:2px}
+@media(max-width:359px){.qbtn{font-size:13px;padding:0 6px}}
+.qprio{display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;font-size:12.5px;font-weight:700;color:var(--soft);line-height:1.4;word-break:keep-all}
+.qtag{display:inline-flex;align-items:center;gap:5px;min-width:0}
+.qb{display:inline-flex;align-items:center;min-height:22px;padding:0 7px;border-radius:999px;font-family:"Pretendard",sans-serif;font-size:11.5px;font-weight:800;line-height:1;white-space:nowrap}
+.qb.must{background:var(--accent-fill);color:#FFFFFF}
+.qb.extra{background:var(--panel);color:var(--accent2);border:1.5px dashed var(--line2)}
+html.qmodal-open,html.qmodal-open body{overflow:hidden}
+.qmodal{position:fixed;inset:0;z-index:1000;display:flex;align-items:flex-end;justify-content:center}
+.qmodal[hidden]{display:none}
+.qm-bg{position:absolute;inset:0;background:rgba(12,28,24,.46)}
+.qm-card{position:relative;width:100%;max-width:540px;max-height:88vh;max-height:88dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--panel);border:1.5px solid var(--line2);border-bottom:6px solid var(--rail);border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.2)}
+@media(min-width:640px){.qmodal{align-items:center;padding:20px}.qm-card{border-radius:22px;padding:20px 22px 18px;box-shadow:var(--shadow)}}
+.qm-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.qm-title{font-family:"Jua",sans-serif;font-size:22px;font-weight:400;color:var(--chalk);margin:0;line-height:1.25}
+.qm-sub{font-size:12.5px;color:var(--soft);margin:2px 0 0;font-weight:600}
+.qm-close{flex:0 0 auto;min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line2);background:var(--panel);color:var(--chalk);font-family:"Pretendard",sans-serif;font-size:14px;font-weight:800;cursor:pointer}
+.qm-close:active{transform:scale(.98)}
+.qm-sec{margin-top:11px;padding:11px 12px;border-radius:14px;background:var(--paper);border:1px solid var(--line);min-width:0}
+.qm-h{font-family:"Jua",sans-serif;font-size:16.5px;font-weight:400;color:var(--accent);margin:0 0 6px;line-height:1.3}
+.qm-sec ul{margin:0;padding:0;list-style:none}
+.qm-sec li{position:relative;padding-left:12px;font-size:13.5px;line-height:1.58;color:var(--chalk);word-break:keep-all;margin:0 0 4px}
+.qm-sec li:last-child{margin-bottom:0}
+.qm-sec li::before{content:"";position:absolute;left:1px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--accent-line)}
+.qm-sec p{margin:0;font-size:13.5px;line-height:1.6;color:var(--chalk);word-break:keep-all}
+.qm-sec b{color:var(--accent)}
+.qm-code{font-family:"JetBrains Mono","Pretendard",monospace;font-size:12px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:1px 5px;color:var(--accent);white-space:nowrap}
+.qm-mine{display:inline-block;margin-left:3px;padding:0 6px;border-radius:999px;background:var(--accent-fill);color:#FFFFFF;font-size:11px;font-weight:800;line-height:1.6;white-space:nowrap;vertical-align:1px}
+.qm-small{display:block;font-size:12px;color:var(--soft);font-weight:600;margin-top:1px}
+.qm-foot{margin:12px 0 0;text-align:center;font-size:12px;color:var(--dim)}
+/* ==== quickbar:css:end ==== */
 </style>
 </head>
 <body>
@@ -398,6 +436,18 @@ html[data-gate="locked"] .gate-lock{display:flex;flex-direction:column;align-ite
     <div class="pill"><div class="n" id="mNum">0/0</div><div class="l">외운 공식</div></div>
   </header>
   <div class="gate-scope" id="gateScope" hidden></div>
+<!-- quickbar:html:start -->
+  <div class="qbar" id="qbar" role="region" aria-label="빠른 안내">
+    <div class="qbar-row">
+      <button type="button" class="qbtn qbtn-guide" id="qGuideBtn" aria-haspopup="dialog" aria-controls="qGuideModal">📖 이용 안내</button>
+      <a class="qbtn qbtn-cards" id="qCardsLink" href="https://hyeonju1014.github.io/cards/didim-2.html">🃏 복습카드 <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="qprio" aria-label="학습 우선순위">
+      <span class="qtag"><span class="qb must">[필수]</span> 본편 복습카드 · 핵심 학습지</span>
+      <span class="qtag"><span class="qb extra">[보충·심화]</span> 단원별 추가문제 · 시험 대비 20문항</span>
+    </div>
+  </div>
+<!-- quickbar:html:end -->
     <nav aria-label="학습 메뉴">
     <button class="tab active" data-t="cards" type="button">공식카드</button>
     <button class="tab" data-t="lab" type="button">실험실</button>
@@ -1592,7 +1642,56 @@ html[data-gate="locked"] .gate-lock{display:flex;flex-direction:column;align-ite
   </section>
   <footer class="foot"><span class="fteam">노현주 선생님 · 물리·화학</span><span class="fnote">디딤물리 학생·학부모 공유용 학습실</span></footer>
 </div>
-<div class="wtoast" id="wToast" role="status" aria-live="polite"></div>
+<!-- quickbar:modal:start -->
+<div class="qmodal" id="qGuideModal" role="dialog" aria-modal="true" aria-labelledby="qGuideTitle" hidden>
+  <div class="qm-bg" id="qGuideBg"></div>
+  <div class="qm-card" role="document">
+    <div class="qm-head">
+      <div>
+        <h2 class="qm-title" id="qGuideTitle">📖 이용 안내</h2>
+        <p class="qm-sub">노현주 선생님 자료실 · 디딤물리 학습실</p>
+      </div>
+      <button type="button" class="qm-close" id="qGuideClose" aria-label="이용 안내 닫기">닫기 ✕</button>
+    </div>
+
+    <section class="qm-sec">
+      <h3 class="qm-h">📝 ① 과제 제출 방법</h3>
+      <ul>
+        <li><b>물리길라잡이 · 디딤물리 · 엘리트물리학 수업</b> → <span class="qm-code">시리우스 LMS</span> <span class="qm-code">siriuslms.net</span> 로그인 → 해당 반 숙제에 사진으로 제출 <span class="qm-mine">이 교재 수업</span></li>
+        <li><b>프라임물화 수업</b> → <span class="qm-code">더클래스</span> <span class="qm-code">psiscience.smartara.co.kr</span> 로그인 → 과제 · 온라인 시험 응시</li>
+      </ul>
+      <p class="qm-small">로그인 후 해당 반 숙제(또는 온라인 시험)에 사진으로 제출해요.</p>
+    </section>
+
+    <section class="qm-sec">
+      <h3 class="qm-h">⏰ ② 과제 마감 안내</h3>
+      <ul>
+        <li>과제 제출 · 온라인 시험 응시 마감은 <b>수업 하루 전 23:59</b>까지예요.
+          <span class="qm-small">예: 금요일 수업 → 목요일 23:59 · 화·목 수업 → 월요일 / 수요일 23:59</span></li>
+        <li>마감 시각을 넘기지 않도록 미리 제출해 주세요.</li>
+      </ul>
+    </section>
+
+    <section class="qm-sec">
+      <h3 class="qm-h">📚 ③ 학습실 · 복습카드 활용법</h3>
+      <ul>
+        <li><span class="qb must">[필수]</span> <b>본편 복습카드 · 핵심 학습지</b> — 수업 직후 <b>공식카드 → 퀴즈</b> 순서로 꼭 확인!</li>
+        <li><span class="qb extra">[보충·심화]</span> <b>단원별 추가문제 · 시험 대비 20문항</b> — 여유 있을 때 도전해요.</li>
+        <li><b>복습카드</b> 버튼 → 단원별 핵심 공식 카드(이미지로 저장 가능)</li>
+        <li><b>실험실 · 함정 비교 · 계산 연습 · 짝 맞추기 · 오답 노트 · 1분 요약</b> 탭으로 부족한 부분을 채워요.</li>
+        <li>퀴즈 점수와 오답 노트는 내 기기에만 저장돼요.</li>
+      </ul>
+    </section>
+
+    <section class="qm-sec">
+      <h3 class="qm-h">💡 ④ 첫 2주 이후엔 이 버튼으로 상시 확인</h3>
+      <p>LMS 사용 가이드 문자는 개강 첫 <b>1~2주</b>(또는 중도 입반 직후)에만 보내 드려요. 그 뒤에는 궁금할 때마다 학습실 상단의 <b>이용 안내</b> 버튼을 눌러 확인해 주세요.</p>
+    </section>
+
+    <p class="qm-foot">노현주 선생님 · 물리·화학</p>
+  </div>
+</div>
+<!-- quickbar:modal:end --><div class="wtoast" id="wToast" role="status" aria-live="polite"></div>
 <script>
 
 /* ==== class-gate:js:start · 반별 진도 잠금 게이트 (공통, 2026-12-27) ====
@@ -6904,6 +7003,57 @@ function wInit(){
 wInit();
 
 </script>
+<!-- quickbar:script:start -->
+<script>
+(function(){
+  var QB_SLUG='didim';
+  try{
+    /* 복습카드 바로가기: 공개된 최신 카드(2단원)를 기본으로 하되,
+       반별 진도 잠금(__GATE.max)이 있으면 그 진도에 맞는 카드로 연결하고 ?class= 코드를 그대로 넘긴다. */
+    var link=document.getElementById('qCardsLink');
+    if(link){
+      var latest=2, n=latest;
+      try{
+        if(typeof __GATE!=='undefined' && __GATE.mode==='limited'){
+          n=Math.max(1, Math.min(latest, Number(__GATE.max)||1));
+        }
+      }catch(e){}
+      var url='https://hyeonju1014.github.io/cards/'+QB_SLUG+'-'+n+'.html';
+      try{
+        if(typeof __GATE!=='undefined' && __GATE.code) url+='?class='+encodeURIComponent(__GATE.code);
+      }catch(e){}
+      link.setAttribute('href', url);
+    }
+  }catch(e){}
+  try{
+    var modal=document.getElementById('qGuideModal'), btn=document.getElementById('qGuideBtn'),
+        closeBtn=document.getElementById('qGuideClose'), bg=document.getElementById('qGuideBg');
+    if(!modal||!btn) return;
+    var lastFocus=null;
+    function openGuide(){
+      lastFocus=document.activeElement;
+      modal.hidden=false;
+      document.documentElement.classList.add('qmodal-open');
+      btn.setAttribute('aria-expanded','true');
+      if(closeBtn) closeBtn.focus();
+    }
+    function closeGuide(){
+      if(modal.hidden) return;
+      modal.hidden=true;
+      document.documentElement.classList.remove('qmodal-open');
+      btn.setAttribute('aria-expanded','false');
+      if(lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+    btn.setAttribute('aria-expanded','false');
+    btn.addEventListener('click', openGuide);
+    if(closeBtn) closeBtn.addEventListener('click', closeGuide);
+    if(bg) bg.addEventListener('click', closeGuide);
+    modal.addEventListener('click', function(e){ if(e.target===modal) closeGuide(); });
+    document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeGuide(); });
+  }catch(e){}
+})();
+</script>
+<!-- quickbar:script:end -->
 </body>
 </html>
 
