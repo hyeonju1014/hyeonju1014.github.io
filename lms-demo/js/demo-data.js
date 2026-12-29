@@ -77,20 +77,22 @@ window.LMS_DEMO = (function () {
 
     /* ---------- 학생 ---------- */
     const students = [];
-    function addStudents(classId, names, prefix, phones) {
+    function addStudents(classId, names, prefix, parentPhones, studentPhones) {
       names.forEach(function (name, i) {
         students.push({
           id: 'stu-' + prefix + '-' + (i + 1), classId: classId, name: name,
-          phone: (phones && phones[i]) || '', /* 데모 샘플 번호 · 빈 값은 “번호 미입력” */
+          parentPhone: (parentPhones && parentPhones[i]) || '', /* 데모 샘플 번호 · 빈 값은 “번호 미입력” */
+          studentPhone: (studentPhones && studentPhones[i]) || '',
           active: true, withdrawnAt: null, createdAt: ago(24 * 12)
         });
       });
     }
     addStudents('cls-guide', ['김민준', '이서연', '박도윤', '최지우', '정하은', '강시우', '조윤서', '한예린'], 'g',
-      ['010-0000-0001', '010-0000-0002', '010-0000-0003', '', '', '', '', '']);
-    addStudents('cls-didim', ['오은찬', '서지호', '임채원', '문가온', '배하윤'], 'd', ['010-0000-0101', '', '', '', '']);
-    addStudents('cls-elite', ['신도현', '유나윤', '남지후', '백서아'], 'e', ['010-0000-0201', '', '', '']);
-    addStudents('cls-prime', ['구민재', '양세진', '탁하린', '하은결'], 'p', ['010-0000-0301', '', '', '']);
+      ['010-0000-0001', '010-0000-0002', '010-0000-0003', '', '', '', '', ''],
+      ['010-0000-1001', '010-0000-1002', '', '010-0000-1004', '', '', '', '']);
+    addStudents('cls-didim', ['오은찬', '서지호', '임채원', '문가온', '배하윤'], 'd', ['010-0000-0101', '', '', '', ''], ['010-0000-1101', '', '', '', '']);
+    addStudents('cls-elite', ['신도현', '유나윤', '남지후', '백서아'], 'e', ['010-0000-0201', '', '', ''], ['010-0000-1201', '', '', '']);
+    addStudents('cls-prime', ['구민재', '양세진', '탁하린', '하은결'], 'p', ['010-0000-0301', '', '', ''], ['010-0000-1301', '', '', '']);
 
     /* ---------- 숙제 ---------- */
     const assignments = [
@@ -320,7 +322,7 @@ window.LMS_DEMO = (function () {
     var cardsBase = 'https://hyeonju1014.github.io/cards/';
     var lessons = [
       { id: 'les-g-1', classId: 'cls-guide', unit: '1단원', title: '1-1. 속력과 평균 속력', youtubeUrl: 'https://youtu.be/SVz1mL1o158', publishAt: ago(70), description: '속력과 평균 속력의 뜻, 200 m ÷ 10 s 같은 기본 계산, v–t 그래프 읽는 법까지 정리해요.\n연습 클립(실제 일부 공개 YouTube): [261227_돌림힘 평형, 일과 에너지] (앞부분 연습 클립)', resources: [
-        { title: '1단원 개념 학습지 (PDF)', url: '', kind: 'pdf' },
+        { title: '1단원 복습 정리 노트 (PDF)', url: './materials/guide-u1-sample-note.pdf', kind: 'pdf' },
         { title: '속력 계산 연습 문제 (PDF)', url: '', kind: 'pdf' }
       ] },
       { id: 'les-g-2', classId: 'cls-guide', unit: '1단원', title: '1-2. 가속도와 등가속도 운동', youtubeUrl: '', publishAt: ago(18), description: '가속도의 뜻과 v = v₀ + at 공식, g = 10 m/s² 기준 예제 풀이.', resources: [
@@ -356,7 +358,7 @@ window.LMS_DEMO = (function () {
     ];
 
     return {
-      version: 5,
+      version: 6,
       seededAt: new Date(t.getTime()).toISOString(),
       classes: classes,
       students: students,

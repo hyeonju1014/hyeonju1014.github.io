@@ -49,29 +49,35 @@
   var STUDY = {
     guide: {
       name: '물리길라잡이 학습실', host: 'hyeonju1014.github.io/guide/',
-      url: 'https://hyeonju1014.github.io/guide/',
+      url: 'https://hyeonju1014.github.io/guide/', classCode: '270101_g',
       desc: '공식 카드 · 실험실 · 퀴즈 · 계산 연습 · 오답 노트 · 1분 요약',
       labs: ['1단원 자동차 주행 실험실 — s–t · v–t · a–t 그래프', '2~3단원 도르래 · 용수철 · 빗면 실험실', '4~6단원 회로 · 3D 자기장 · 자기력 실험실', '단원별 공식 카드 · 퀴즈 · 오답 노트']
     },
     didim: {
       name: '디딤물리 학습실', host: 'hyeonju1014.github.io/didim/',
-      url: 'https://hyeonju1014.github.io/didim/',
+      url: 'https://hyeonju1014.github.io/didim/', classCode: '270103_d',
       desc: '공식 카드 · 실험실 · 퀴즈 · 계산 연습 · 오답 노트 · 1분 요약',
       labs: ['1단원 운동 그래프 실험실', '단원별 공식 카드 · 퀴즈 · 계산 연습', '단원별 움직이는 실험실']
     },
     elite: {
       name: '엘리트물리학 학습실', host: 'hyeonju1014.github.io/elite/',
-      url: 'https://hyeonju1014.github.io/elite/',
+      url: 'https://hyeonju1014.github.io/elite/', classCode: '270107_e',
       desc: '공식 카드 · 실험실 · 퀴즈 · 계산 연습 · 오답 노트 · 1분 요약',
       labs: ['1단원 운동 그래프 실험실', '단원별 공식 카드 · 퀴즈 · 계산 연습', '단원별 움직이는 실험실']
     },
     prime: {
       name: '프라임물화 학습실', host: 'hyeonju1014.github.io/prime/',
-      url: 'https://hyeonju1014.github.io/prime/',
+      url: 'https://hyeonju1014.github.io/prime/', classCode: '270103_p',
       desc: '공식 카드 · 실험실 · 퀴즈 · 계산 연습 · 오답 노트 · 1분 요약',
       labs: ['1단원 원자 · 원소 · 분자 · 물질 4단계 비교 실험', '단원별 공식 카드 · 퀴즈 · 계산 연습', '단원별 움직이는 실험실']
     }
   };
+
+  /* 반별 학습실 링크: ?class=<실제 반 코드> 를 붙여야 잠금 화면 없이 바로 열려요 */
+  function studyRoomUrl(cls) {
+    var st = STUDY[cls.textbook] || STUDY.guide;
+    return st.url + '?class=' + encodeURIComponent(st.classCode);
+  }
 
   /* ============================================================
      작은 도우미들
@@ -264,7 +270,8 @@
     modal: null,
     newItem: null,
     confirm: null,
-    rosterBusy: false
+    rosterBusy: false,
+    smsTarget: 'parent'
   };
 
   /* ============================================================
@@ -610,13 +617,14 @@
     return head +
       '<div class="card desc-card"><p class="field-label">숙제 안내</p><p class="desc-text">' + fmt(a.description || '안내문이 없어요.') + '</p></div>' +
       '<div class="card upload-card">' +
-        '<div class="upload-head"><h3>사진으로 제출하기</h3><span class="counter">' + photos.length + ' / 10장</span></div>' +
+        '<div class="upload-head"><h3>사진으로 제출하기</h3><span class="counter">' + photos.length + ' / 30장</span></div>' +
         '<label class="upload-drop ' + (photos.length ? 'has' : '') + '">' +
           '<input type="file" id="hw-file" accept="image/*" multiple hidden>' +
           '<span class="up-icon">' + ICON.camera + '</span>' +
           '<b>' + (photos.length ? '사진 더 고르기' : '공책 사진 고르기') + '</b>' +
-          '<small>카메라 촬영 또는 앨범에서 여러 장 선택</small>' +
+          '<small>카메라 촬영 또는 앨범에서 여러 장 선택 · 최대 30장</small>' +
         '</label>' +
+        '<p class="hint center upload-limit">사진은 한 번에 <b>최대 30장</b>까지 올릴 수 있어요.</p>' +
         (photos.length
           ? '<div class="photo-grid preview">' + photos.map(function (p, i) {
               return '<figure class="photo-tile"><img src="' + esc(p) + '" alt="선택한 사진 ' + (i + 1) + '"><button class="rm" data-action="rm-photo" data-idx="' + i + '" aria-label="사진 삭제">' + ICON.x + '</button><figcaption>' + (i + 1) + '쪽</figcaption></figure>';
@@ -1045,9 +1053,9 @@
         '<h3>' + esc(st.name) + '</h3>' +
         '<p class="muted">' + esc(st.desc) + '</p>' +
         '<div class="study-actions">' +
-          '<a class="btn primary wide" href="' + st.url + '" target="_blank" rel="noopener">🧪 학습실 열기 ↗</a>' +
+          '<a class="btn primary wide" id="study-open-link" href="' + esc(studyRoomUrl(cls)) + '" target="_blank" rel="noopener">🧪 학습실 열기 ↗</a>' +
         '</div>' +
-        '<p class="study-url">' + esc(st.host) + '</p>' +
+        '<p class="study-url">' + esc(st.host + '?class=' + st.classCode) + '</p>' +
       '</section>' +
       '<section class="sec-head"><h3 class="sec-title">단원별 복습카드</h3><span class="sec-count" id="unit-count">' + unlocked + ' / ' + total + '단원 열림</span></section>' +
       '<div class="unit-progress card book-' + cls.textbook + '">' +
@@ -1145,51 +1153,133 @@
   }
 
   /* ---------- 폰 문자 (sms: 링크에 자동 문구 채우기) ---------- */
-  function smsHref(phone, msg) {
-    var num = String(phone || '').replace(/[^0-9+]/g, '');
-    if (!num) num = '01000000000'; /* 데모 샘플 번호 */
-    return 'sms:' + num + '?body=' + encodeURIComponent(msg);
+  /* 문자 수신 대상: 학부모(parent) · 학생(student) · 둘 다(both) — 기본 학부모 */
+  var SMS_TARGETS = [['parent', '학부모'], ['student', '학생'], ['both', '둘 다']];
+  function smsTarget() {
+    var t = state.smsTarget;
+    return (t === 'student' || t === 'both') ? t : 'parent';
+  }
+  function digitsOnly(v) { return String(v || '').replace(/[^0-9+]/g, ''); }
+  function stParentPhone(st) { return String(st.parentPhone || st.phone || '').trim(); }
+  function stStudentPhone(st) { return String(st.studentPhone || '').trim(); }
+  function smsNumbers(st, target) {
+    target = target || smsTarget();
+    var p = digitsOnly(stParentPhone(st)), s = digitsOnly(stStudentPhone(st));
+    if (target === 'parent') return p ? [p] : [];
+    if (target === 'student') return s ? [s] : [];
+    return [p, s].filter(function (n, i, a) { return n && a.indexOf(n) === i; });
+  }
+  function smsHref(phones, msg) {
+    var arr = Array.isArray(phones) ? phones : [phones];
+    var nums = arr.map(digitsOnly).filter(Boolean);
+    if (!nums.length) nums = ['01000000000']; /* 데모 샘플 번호 */
+    return 'sms:' + nums.join(',') + '?body=' + encodeURIComponent(msg);
   }
   function smsPhoneTitle(st) {
-    return st.phone ? st.phone : '전화번호 미입력 · 데모 샘플 번호(010-0000-0000)로 열려요';
+    var target = smsTarget();
+    var p = stParentPhone(st), s = stStudentPhone(st);
+    if (target === 'parent') return p ? '학부모 ' + p : '학부모 번호 미입력 · 데모 샘플 번호(010-0000-0000)로 열려요';
+    if (target === 'student') return s ? '학생 ' + s : '학생 번호 미입력 · 데모 샘플 번호(010-0000-0000)로 열려요';
+    if (p && s) return '학부모 ' + p + ' + 학생 ' + s;
+    if (p) return '학부모 ' + p + ' (학생 번호 미입력)';
+    if (s) return '학생 ' + s + ' (학부모 번호 미입력)';
+    return '번호 미입력 · 데모 샘플 번호(010-0000-0000)로 열려요';
   }
   function buildSmsMessage(d, st, opts) {
     opts = opts || {};
+    var target = opts.target || smsTarget();
+    var head = '[노현주 선생님 자료실] ';
     if (opts.focusAttempt) {
       var att = opts.focusAttempt;
       var ex = d.exams.filter(function (x) { return x.id === att.examId; })[0];
       var wrong = (att.detail || []).map(function (x, i) { return x.correct ? null : (i + 1); }).filter(Boolean);
-      var fl = ['[노현주 선생님 자료실] ' + st.name + ' 학생!'];
-      fl.push('[' + (ex ? ex.title : '온라인 시험') + '] 정답률이 ' + att.accuracy + '% (' + att.correctCount + '/' + att.totalCount + ')로 나왔어.');
-      if (wrong.length) fl.push('틀린 문항: ' + wrong.join(', ') + '번 — 해설 꼭 확인하고 다시 풀어 보자!');
-      fl.push('강의 · 자료 탭의 1단원 강의와 복습카드, 학습실을 보고 오면 훨씬 쉬워질 거야. 화이팅!');
+      var exTitle = ex ? ex.title : '온라인 시험';
+      var scoreTxt = att.accuracy + '% (' + att.correctCount + '/' + att.totalCount + ')';
+      var wrongTxt = wrong.length ? wrong.join(', ') + '번' : '';
+      var fl;
+      if (target === 'parent') {
+        fl = [head + '안녕하세요, ' + st.name + ' 어머님.'];
+        fl.push('[' + exTitle + '] 정답률이 ' + scoreTxt + '로 나왔습니다.');
+        if (wrongTxt) fl.push('틀린 문항: ' + wrongTxt + ' — 해설을 확인하고 다시 풀어 볼 수 있게 살펴봐 주세요.');
+        fl.push('강의 · 자료 탭의 1단원 강의와 복습카드, 학습실도 함께 활용해 주시면 좋겠습니다. 감사합니다.');
+      } else if (target === 'both') {
+        fl = [head + st.name + ' 학생, 학부모님께 안내드려요.'];
+        fl.push('[' + exTitle + '] 정답률이 ' + scoreTxt + '로 나왔어요.');
+        if (wrongTxt) fl.push('틀린 문항: ' + wrongTxt + ' — 해설을 꼭 확인하고 다시 풀어 보면 좋겠어요.');
+        fl.push('강의 · 자료 탭의 1단원 강의와 복습카드, 학습실을 함께 보면 훨씬 쉬워질 거예요. 화이팅!');
+      } else {
+        fl = [head + st.name + ' 학생!'];
+        fl.push('[' + exTitle + '] 정답률이 ' + scoreTxt + '로 나왔어.');
+        if (wrongTxt) fl.push('틀린 문항: ' + wrongTxt + ' — 해설 꼭 확인하고 다시 풀어 보자!');
+        fl.push('강의 · 자료 탭의 1단원 강의와 복습카드, 학습실을 보고 오면 훨씬 쉬워질 거야. 화이팅!');
+      }
       return fl.join('\n');
     }
     var missHw = d.assignments.filter(function (a) { return a.required && !d.submissions.some(function (s) { return s.assignmentId === a.id && s.studentId === st.id; }); });
     var missEx = d.exams.filter(function (e) { return !d.attempts.some(function (a) { return a.examId === e.id && a.studentId === st.id; }); });
-    var lines = ['[노현주 선생님 자료실] ' + st.name + ' 학생!'];
+    var hwLine, exLine;
     if (missHw.length || missEx.length) {
-      lines.push('이번 주에 아직 못 한 게 있어서 알려 줄게 : )');
-      if (missHw.length) lines.push('· 못 낸 숙제: ' + missHw.map(function (a) { return a.title + ' (' + fmtDate(a.dueAt) + ' 마감)'; }).join(' / '));
-      if (missEx.length) lines.push('· 안 본 시험: ' + missEx.map(function (e) { return e.title + ' (' + fmtDate(e.dueAt) + ' 마감)'; }).join(' / '));
-      lines.push('마감 전에 숙제는 사진으로 올리고, 시험도 꼭 봐 줘! 모르는 건 언제든 물어봐~');
-    } else {
-      var hwSubs = d.assignments.filter(function (a) { return d.submissions.some(function (s) { return s.assignmentId === a.id && s.studentId === st.id; }); }).length;
-      var exSubs = d.exams.filter(function (e) { return d.attempts.some(function (a) { return a.examId === e.id && a.studentId === st.id; }); }).length;
-      var atts = d.attempts.filter(function (a) { return a.studentId === st.id; })
-        .sort(function (x, y) { return new Date(y.submittedAt) - new Date(x.submittedAt); });
-      lines.push('이번 주 숙제·시험 정리해 줄게!');
-      lines.push('· 숙제 ' + hwSubs + ' / ' + d.assignments.length + '개 제출');
-      lines.push('· 시험 ' + exSubs + ' / ' + d.exams.length + '개 응시' + (atts.length ? ' (정답률 ' + atts[0].accuracy + '%)' : ''));
-      lines.push('이번 주도 잘했어! 궁금한 점은 언제든 물어봐 : )');
+      if (missHw.length) hwLine = '· 못 낸 숙제: ' + missHw.map(function (a) { return a.title + ' (' + fmtDate(a.dueAt) + ' 마감)'; }).join(' / ');
+      if (missEx.length) exLine = '· 안 본 시험: ' + missEx.map(function (e) { return e.title + ' (' + fmtDate(e.dueAt) + ' 마감)'; }).join(' / ');
+      var lines = [];
+      if (target === 'parent') {
+        lines = [head + '안녕하세요, ' + st.name + ' 어머님.', '이번 주에 아직 완료되지 않은 숙제·시험이 있어 안내드립니다.'];
+        if (hwLine) lines.push(hwLine);
+        if (exLine) lines.push(exLine);
+        lines.push('마감 전에 숙제는 사진으로 제출하고, 시험도 꼭 응시할 수 있도록 확인 부탁드립니다. 감사합니다.');
+      } else if (target === 'both') {
+        lines = [head + st.name + ' 학생, 학부모님께 안내드려요.', '이번 주에 아직 못 한 게 있어서 알려드려요.'];
+        if (hwLine) lines.push(hwLine);
+        if (exLine) lines.push(exLine);
+        lines.push('마감 전에 숙제는 사진으로 올리고, 시험도 꼭 봐 주세요. 모르는 건 언제든 물어봐요!');
+      } else {
+        lines = [head + st.name + ' 학생!', '이번 주에 아직 못 한 게 있어서 알려 줄게 : )'];
+        if (hwLine) lines.push(hwLine);
+        if (exLine) lines.push(exLine);
+        lines.push('마감 전에 숙제는 사진으로 올리고, 시험도 꼭 봐 줘! 모르는 건 언제든 물어봐~');
+      }
+      return lines.join('\n');
     }
-    return lines.join('\n');
+    var hwSubs = d.assignments.filter(function (a) { return d.submissions.some(function (s) { return s.assignmentId === a.id && s.studentId === st.id; }); }).length;
+    var exSubs = d.exams.filter(function (e) { return d.attempts.some(function (a) { return a.examId === e.id && a.studentId === st.id; }); }).length;
+    var atts = d.attempts.filter(function (a) { return a.studentId === st.id; })
+      .sort(function (x, y) { return new Date(y.submittedAt) - new Date(x.submittedAt); });
+    var sumLines = ['· 숙제 ' + hwSubs + ' / ' + d.assignments.length + '개 제출',
+      '· 시험 ' + exSubs + ' / ' + d.exams.length + '개 응시' + (atts.length ? ' (정답률 ' + atts[0].accuracy + '%)' : '')];
+    var doneLines;
+    if (target === 'parent') {
+      doneLines = [head + '안녕하세요, ' + st.name + ' 어머님.', '이번 주 숙제·시험 현황을 알려드립니다.'].concat(sumLines);
+      doneLines.push('이번 주도 잘 마쳤습니다. 궁금한 점은 언제든 연락 주세요. 감사합니다.');
+    } else if (target === 'both') {
+      doneLines = [head + st.name + ' 학생, 학부모님께 이번 주 숙제·시험 현황을 알려드려요.'].concat(sumLines);
+      doneLines.push('이번 주도 잘했어요! 궁금한 점은 언제든 물어봐요 :)');
+    } else {
+      doneLines = [head + st.name + ' 학생!', '이번 주 숙제·시험 정리해 줄게!'].concat(sumLines);
+      doneLines.push('이번 주도 잘했어! 궁금한 점은 언제든 물어봐 : )');
+    }
+    return doneLines.join('\n');
   }
   function smsActions(st, msg) {
+    var target = smsTarget();
     return '<span class="sms-actions">' +
-      '<a class="btn tiny sms" href="' + esc(smsHref(st.phone, msg)) + '" title="' + esc(smsPhoneTitle(st)) + '">📱 폰 문자</a>' +
-      '<button class="btn tiny ghost" data-action="copy-sms" data-msg="' + esc(msg) + '" title="문자를 열지 않고 문구만 복사">문구 복사</button>' +
+      '<a class="btn tiny sms" href="' + esc(smsHref(smsNumbers(st, target), msg)) + '" data-sms-target="' + target + '" title="' + esc(smsPhoneTitle(st)) + '">📱 폰 문자</a>' +
+      '<button class="btn tiny ghost" data-action="copy-sms" data-msg="' + esc(msg) + '" data-sms-target="' + target + '" title="문자를 열지 않고 문구만 복사">문구 복사</button>' +
     '</span>';
+  }
+  function smsTargetRow() {
+    var target = smsTarget();
+    var hint = target === 'parent' ? '정중한 존댓말 · 학부모 번호로'
+      : (target === 'student' ? '다정한 선생님 톤 · 학생 번호로' : '공용 톤 · 학부모·학생 번호 함께 연결');
+    return '<div class="sms-target-row">' +
+      '<span class="sms-target-label">수신 대상</span>' +
+      '<div class="sms-target" role="group" aria-label="문자 수신 대상">' +
+        SMS_TARGETS.map(function (x) {
+          var on = x[0] === target;
+          return '<button type="button" class="sms-target-btn ' + (on ? 'on' : '') + '" data-action="sms-target" data-target="' + x[0] + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + x[1] + '</button>';
+        }).join('') +
+      '</div>' +
+      '<span class="sms-target-hint">' + hint + '</span>' +
+    '</div>';
   }
 
   function renderTeacher() {
@@ -1226,6 +1316,7 @@
             '<button class="btn ghost" data-action="export-csv">⬇ CSV 내보내기</button>' +
           '</div>' +
         '</div>' +
+        smsTargetRow() +
         '<div class="sms-banner-row">' +
           '<p class="sms-notice"><span class="sms-ico">📱</span><span class="sms-text">폰 문자 버튼은 <b>소수 개별(5~10명) 발송용</b>이에요 · 단체 반복 발송은 스팸 차단 주의</span></p>' +
           '<div class="sms-self-test">' +
@@ -1429,7 +1520,7 @@
         var on = s.active !== false;
         return '<div class="roster-row ' + (on ? '' : 'off') + '">' +
           '<span class="mini-avatar">' + esc(s.name.slice(0, 1)) + '</span>' +
-          '<div class="roster-main"><b>' + esc(s.name) + '</b><small>' + (on ? '재원' : '퇴원' + (s.withdrawnAt ? ' · ' + fmtDate(s.withdrawnAt) : '')) + (s.phone ? ' · ' + esc(s.phone) : ' · 번호 미입력') + '</small></div>' +
+          '<div class="roster-main"><b>' + esc(s.name) + '</b><small>' + (on ? '재원' : '퇴원' + (s.withdrawnAt ? ' · ' + fmtDate(s.withdrawnAt) : '')) + (stParentPhone(s) || stStudentPhone(s) ? ' · 학부모 ' + esc(stParentPhone(s) || '미입력') + ' / 학생 ' + esc(stStudentPhone(s) || '미입력') : ' · 번호 미입력') + '</small></div>' +
           '<button class="switch ' + (on ? 'on' : '') + '" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" data-action="toggle-student" data-id="' + s.id + '" data-active="' + (on ? '1' : '0') + '" title="' + (on ? '눌러서 퇴원 처리' : '눌러서 재원 복귀') + '"><i></i><span>' + (on ? '재원' : '퇴원') + '</span></button>' +
         '</div>';
       }).join('') + '</div>' +
@@ -1827,8 +1918,8 @@
   async function addPhotos(fileList) {
     var files = Array.prototype.slice.call(fileList || []);
     if (!files.length) return;
-    var room = 10 - state.hwDraft.photos.length;
-    if (room <= 0) { toast('사진은 최대 10장까지 올릴 수 있어요'); return; }
+    var room = 30 - state.hwDraft.photos.length;
+    if (room <= 0) { toast('사진은 최대 30장까지 올릴 수 있어요'); return; }
     var take = files.slice(0, room);
     try {
       var urls = [];
@@ -1837,7 +1928,7 @@
         if (u) urls.push(u);
       }
       state.hwDraft.photos = state.hwDraft.photos.concat(urls);
-      if (files.length > room) toast('사진은 최대 10장까지라 ' + room + '장만 담았어요');
+      if (files.length > room) toast('사진은 최대 30장까지라 ' + room + '장만 담았어요');
       rerender(renderStudent);
     } catch (err) {
       toast('사진을 읽지 못했어요. 다시 골라 주세요.');
@@ -2355,6 +2446,18 @@
           state.rosterBusy = false;
           toast(err.message || '변경에 실패했어요.');
         });
+        break;
+      }
+
+      case 'sms-target': {
+        var nt = t.dataset.target;
+        if (nt !== 'parent' && nt !== 'student' && nt !== 'both') break;
+        if (nt === smsTarget()) break;
+        state.smsTarget = nt;
+        var sy = window.scrollY;
+        renderTeacher();
+        window.scrollTo(0, sy);
+        toast('문자 수신 대상: ' + ({ parent: '학부모', student: '학생', both: '둘 다' })[nt]);
         break;
       }
 

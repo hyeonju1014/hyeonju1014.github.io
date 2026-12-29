@@ -16,7 +16,7 @@
   var IS_SUPABASE = !!(SUPABASE_URL && SUPABASE_KEY);
 
   var DEMO_KEY = 'hyeonju-lms-demo-v2';
-  var DEMO_VERSION = 5;
+  var DEMO_VERSION = 6;
   /* 교재별 전체 단원 수 (v2 진도 단원 스위치 · 복습카드 목록) */
   var UNIT_TOTAL = { guide: 8, didim: 14, elite: 15, prime: 12 };
   var DEMO_PASSWORD = 'teacher';
@@ -115,6 +115,20 @@
           if (l.id === 'les-g-1' && !l.youtubeUrl) l.youtubeUrl = 'https://youtu.be/SVz1mL1o158';
         });
         v = 5;
+      }
+      if (v < 6) {
+        /* v2.2: 문자 수신 대상 분리(학부모·학생) + les-g-1 첫 자료 실제 PDF 연결 */
+        (db.students || []).forEach(function (s) {
+          if (s.parentPhone == null) s.parentPhone = s.phone || '';
+          if (s.studentPhone == null) s.studentPhone = '';
+        });
+        (db.lessons || []).forEach(function (l) {
+          if (l.id === 'les-g-1' && l.resources && l.resources[0] && l.resources[0].kind !== 'link') {
+            l.resources[0].title = '1단원 복습 정리 노트 (PDF)';
+            l.resources[0].url = './materials/guide-u1-sample-note.pdf';
+          }
+        });
+        v = 6;
       }
       if (v !== db.version) {
         db.version = v;
@@ -427,7 +441,12 @@
     };
   }
   function mapStudent(r) {
-    return { id: r.id, classId: r.class_id, name: r.name, active: r.is_active !== false, withdrawnAt: r.withdrawn_at || null };
+    return {
+      id: r.id, classId: r.class_id, name: r.name,
+      parentPhone: r.parent_phone || r.phone || '', studentPhone: r.student_phone || '',
+      phone: r.parent_phone || r.phone || '',
+      active: r.is_active !== false, withdrawnAt: r.withdrawn_at || null
+    };
   }
   function mapLesson(r) {
     return {

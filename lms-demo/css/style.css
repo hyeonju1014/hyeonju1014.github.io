@@ -919,3 +919,25 @@ a.unit-card:hover { border-color: var(--book-line); transform: translateY(-1px);
   .uc-note { min-width: 0; flex-basis: 100%; }
   .sms-self-test small { flex-basis: 100%; }
 }
+
+/* ============================================================
+   v2.2 — 문자 수신 대상 토글(학부모·학생·둘 다) · 모바일 sticky 이름 열
+   ============================================================ */
+.sms-target-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; }
+.sms-target-label { font-size: 12.5px; font-weight: 800; color: var(--ink2); white-space: nowrap; }
+.sms-target { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: #FFFFFF; border: 1.5px solid var(--line); box-shadow: var(--shadow-sm); }
+.sms-target-btn { border: 0; background: transparent; padding: 7px 15px; border-radius: 999px; font-size: 12.5px; font-weight: 800; color: var(--ink2); white-space: nowrap; cursor: pointer; }
+.sms-target-btn.on { background: var(--mint-soft); color: var(--mint-deep); box-shadow: inset 0 0 0 1.5px var(--mint-line); }
+.sms-target-hint { font-size: 11.5px; color: var(--ink3); }
+
+@media (max-width: 760px) {
+  .data-table th:first-child, .data-table .td-name { position: sticky; left: 0; z-index: 2; }
+  .data-table th:first-child { background: #FFFFFF; box-shadow: 1px 0 0 var(--line); }
+  .data-table .td-name { background: #FFFFFF; box-shadow: 1px 0 0 var(--line); }
+  .data-table tr.row-none .td-name { background: #FBFCFB; }
+  .data-table tr.row-focus .td-name { background: #FFF7F9; }
+  .sms-target-btn { padding: 7px 13px; }
+  .sms-target-hint { flex-basis: 100%; }
+}
+
+.upload-limit { margin: 6px 0 10px; }
