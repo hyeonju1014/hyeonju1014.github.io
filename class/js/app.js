@@ -11,6 +11,9 @@
   var modalRoot = document.getElementById('modal-root');
   var toastRoot = document.getElementById('toast-root');
   var SESSION_KEY = 'hyeonju-lms-student-session';
+  /* 진행 중인 시험(답안·문항 위치·시작/종료 시각)을 새로고침·탭 전환 뒤에도 그대로 잇도록 저장합니다. */
+  var EXAM_SESSION_KEY = 'hyeonju-lms-exam-session';
+  var netState = { checked: false, ok: null };
 
   var BOOK = {
     guide: { name: '물리길라잡이', units: 8 },
@@ -124,10 +127,39 @@
   function logoMark() {
     return '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="5" fill="currentColor"/><ellipse cx="20" cy="20" rx="16" ry="6.4" fill="none" stroke="currentColor" stroke-width="2.2" transform="rotate(-28 20 20)"/><ellipse cx="20" cy="20" rx="16" ry="6.4" fill="none" stroke="currentColor" stroke-width="2.2" transform="rotate(32 20 20)"/></svg>';
   }
-  function modePill() {
-    return LMS.mode === 'supabase'
-      ? '<span class="mode-pill live">● Supabase 연결됨</span>'
-      : '<span class="mode-pill demo">데모 모드 · 이 브라우저에만 저장</span>';
+  /* 연결 배지 — 데모는 데모 표시, 실제 서비스는 확인된 상태만 보여 줍니다(연결이 끊기면 '연결 확인 필요'). */
+  function modePillHtml() {
+    if (LMS.mode !== 'supabase') return '<span class="mode-pill demo">데모 모드 · 이 브라우저에만 저장</span>';
+    var ok = netState.ok;
+    var cls = ok === false ? 'off' : (ok === true ? 'live' : 'checking');
+    var txt = ok === false ? '● 연결 확인 필요' : (ok === true ? '● 온라인 연결됨' : '● 연결 확인 중');
+    return '<span class="mode-pill ' + cls + '" id="mode-pill">' + txt + '</span>';
+  }
+  function refreshModePill() {
+    if (LMS.mode !== 'supabase') return;
+    var el = document.getElementById('mode-pill');
+    if (!el) return;
+    var ok = netState.ok;
+    el.className = 'mode-pill ' + (ok === false ? 'off' : (ok === true ? 'live' : 'checking'));
+    el.textContent = ok === false ? '● 연결 확인 필요' : (ok === true ? '● 온라인 연결됨' : '● 연결 확인 중');
+  }
+  function checkConnection() {
+    if (LMS.mode !== 'supabase' || !LMS.ping) { netState.checked = true; netState.ok = true; return Promise.resolve(true); }
+    return LMS.ping().then(function (ok) {
+      netState.checked = true;
+      netState.ok = !!ok;
+      refreshModePill();
+      return !!ok;
+    });
+  }
+  function noteNetworkError(err) {
+    if (err && err.code === 'NETWORK') {
+      netState.checked = true;
+      netState.ok = false;
+      refreshModePill();
+      return true;
+    }
+    return false;
   }
   function youtubeId(url) {
     var m = String(url || '').match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([A-Za-z0-9_-]{11})/);
@@ -143,8 +175,69 @@
   function totalUnits(cls) {
     return (cls && BOOK[cls.textbook] && BOOK[cls.textbook].units) || 15;
   }
+  /* 복습카드 링크 — 반 코드(?class=CODE)를 꼭 붙여야 카드 안의 「학습실 앱 열기 →」도 같은 반 학습실로 열립니다. */
   function cardUrlFor(book, unit) {
-    return CARDS_BASE + book + '-' + unit + '.html';
+    var code = encodeURIComponent(studyClassCode(state.cls || { textbook: book }));
+    return CARDS_BASE + book + '-' + unit + '.html?class=' + code;
+  }
+  /* 아직 배포되지 않은 복습카드인지 미리 확인 — 카드 목록 파일(/cards/cards.js 의 PUBLISHED_SLUGS)을 보고
+     없으면 'missing', 있으면 'ok'. 목록을 읽지 못하면(네트워크 문제) 원래대로 열어 둡니다. */
+  var cardProbeCache = {};
+  var cardsManifest = { at: 0, slugs: null };
+  function fetchPublishedCards() {
+    var now = Date.now();
+    if (cardsManifest.slugs && now - cardsManifest.at < 60000) return Promise.resolve(cardsManifest.slugs);
+    if (typeof fetch !== 'function') return Promise.resolve(null);
+    return fetch(CARDS_BASE + 'cards.js', { cache: 'no-store' })
+      .then(function (res) { return res.ok ? res.text() : null; })
+      .then(function (txt) {
+        if (!txt) return null;
+        var m = txt.match(/PUBLISHED_SLUGS\s*=\s*\[([^\]]*)\]/);
+        if (!m) return null;
+        var slugs = {};
+        (m[1].match(/["']([^"']+)["']/g) || []).forEach(function (q) { slugs[q.slice(1, -1)] = true; });
+        cardsManifest.at = now;
+        cardsManifest.slugs = slugs;
+        return slugs;
+      })
+      .catch(function () { return null; });
+  }
+  function cardSlugOf(url) {
+    var m = String(url || '').match(/\/cards\/([^/?#]+)\.html/);
+    return m ? m[1] : '';
+  }
+  function probeCard(url) {
+    if (!url) return Promise.resolve('ok');
+    if (cardProbeCache[url]) return Promise.resolve(cardProbeCache[url]);
+    var slug = cardSlugOf(url);
+    if (!slug) return Promise.resolve('ok');
+    return fetchPublishedCards().then(function (slugs) {
+      if (!slugs) return 'ok';
+      cardProbeCache[url] = slugs[slug] ? 'ok' : 'missing';
+      return cardProbeCache[url];
+    });
+  }
+  function markCardMissing(el) {
+    if (!el || el.classList.contains('is-missing')) return;
+    el.classList.remove('is-open');
+    el.classList.add('is-locked', 'is-missing');
+    el.removeAttribute('href');
+    el.removeAttribute('data-action');
+    el.setAttribute('aria-disabled', 'true');
+    el.setAttribute('data-open', '0');
+    var sm = el.querySelector('.unit-main small');
+    if (sm) sm.textContent = '📚 준비 중 — 곧 열려요';
+    var go = el.querySelector('.unit-go');
+    if (go && go.parentNode) go.parentNode.removeChild(go);
+  }
+  function probeStudyCards() {
+    var nodes = app.querySelectorAll('.unit-card.is-open[data-url]');
+    Array.prototype.forEach.call(nodes, function (el) {
+      var url = el.getAttribute('data-url') || '';
+      probeCard(url).then(function (st) {
+        if (st === 'missing' && document.body.contains(el)) markCardMissing(el);
+      });
+    });
   }
   /* v2: 지금 학생에게 열려 있는 진도 단원 (학생 데이터 → 반 정보 순) */
   function unlockedUnit() {
@@ -268,6 +361,7 @@
     loginMid: '',          /* v4.1: 동명이인+뒷4자리 충돌 시 2차 확인 — 휴대폰 가운데 4자리 */
     loginNeedMid: false,   /* v4.1: 가운데 4자리 입력칸 표시 여부 */
     tError: '',
+    tEmail: '',
     teacherClasses: [],
     teacherClassId: null,
     teacherData: null,
@@ -289,6 +383,7 @@
      ============================================================ */
   async function boot() {
     try { await LMS.ready(); } catch (e) { console.error(e); }
+    checkConnection(); /* 연결 배지를 실제 상태로 */
     try { state.classes = await LMS.getClasses(); } catch (e) { state.classes = []; }
 
     var saved = null;
@@ -302,9 +397,11 @@
           state.studentData = await LMS.getStudentOverview(cls.id, saved.studentId);
           if (state.studentData.unlockedUnit != null) cls.unlockedUnit = state.studentData.unlockedUnit;
           state.screen = 'student';
+          resumeSavedExam(); /* 새로고침 전에 풀던 시험(답안·타이머)을 그대로 이어서 */
           render();
+          window.scrollTo(0, 0);
           return;
-        } catch (e) { /* 로그인 화면으로 */ }
+        } catch (e) { noteNetworkError(e); /* 로그인 화면으로 */ }
       }
     }
     if (LMS.isTeacherAuthed()) {
@@ -371,7 +468,7 @@
       ? '<div class="mid-verify" id="login-mid-wrap">' +
           '<p class="mid-lead" id="login-mid-msg">' + LOGIN_AMBIGUOUS_MSG + '</p>' +
           '<label class="field-label" for="login-mid">휴대폰 가운데 4자리</label>' +
-          '<input id="login-mid" class="input phone4-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4" placeholder="숫자 4자리" value="' + esc(state.loginMid) + '">' +
+          '<input id="login-mid" class="input phone4-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4" placeholder="숫자 4자리" aria-describedby="login-error" value="' + esc(state.loginMid) + '">' +
           '<p class="hint">예: 010-<b>1234</b>-5678 이면 가운데 <b>1234</b> 를 입력해 주세요.</p>' +
         '</div>'
       : '';
@@ -379,13 +476,14 @@
       '<h2 class="card-title">학생 입장</h2>' +
       '<p class="login-lead">이름과 <b>휴대폰 뒷 4자리</b>를 입력하면 내 반이 바로 열려요.</p>' +
       '<div class="field"><label class="field-label" for="login-name">이름</label>' +
-        '<input id="login-name" class="input" type="text" autocomplete="name" placeholder="예: 김민준" value="' + esc(state.loginName) + '"></div>' +
+        '<input id="login-name" class="input" type="text" autocomplete="name" placeholder="예: 김민준" aria-describedby="login-error" value="' + esc(state.loginName) + '"></div>' +
       '<div class="field"><label class="field-label" for="login-phone4">휴대폰 뒷 4자리</label>' +
-        '<input id="login-phone4" class="input phone4-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4" placeholder="숫자 4자리" value="' + esc(state.loginPhone4) + '"></div>' +
+        '<input id="login-phone4" class="input phone4-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4" placeholder="숫자 4자리" aria-describedby="login-error" value="' + esc(state.loginPhone4) + '"></div>' +
       '<p class="hint">학생 본인 번호 또는 학부모님 번호 뒷 4자리를 입력하세요.</p>' +
+      '<p class="hint">이름과 휴대폰 번호는 본인 확인 용도로만 사용해요.</p>' +
       demoHint +
       midBlock +
-      '<p class="form-error" id="login-error"></p>' +
+      '<p class="form-error" id="login-error" role="alert" aria-live="assertive"></p>' +
       '<button class="btn primary wide" id="login-btn" data-action="student-login">' + (state.loginNeedMid ? LOGIN_BTN_MID : '입장하기') + '</button>';
     app.innerHTML =
       '<div class="login-wrap">' +
@@ -394,7 +492,7 @@
           '<p class="brand-kicker">노현주 선생님 자료실</p>' +
           '<h1>과제 &amp; 시험</h1>' +
           '<p class="brand-sub">숙제 사진 제출부터 온라인 시험 자동 채점까지, 한 곳에서</p>' +
-          modePill() +
+          modePillHtml() +
         '</header>' +
         '<main class="login-card card">' + cardBody + '</main>' +
         '<div class="teacher-entry"><span>선생님이신가요?</span><button class="btn ghost small" data-action="goto-teacher-login">선생님 관리자 화면 →</button></div>' +
@@ -403,23 +501,30 @@
   }
 
   function renderTeacherLogin() {
+    var isSupa = LMS.mode === 'supabase';
+    var emailBlock = isSupa
+      ? '<label class="field-label" for="teacher-email">이메일</label>' +
+        '<input id="teacher-email" class="input" type="email" inputmode="email" autocomplete="username" placeholder="선생님 계정 이메일" aria-describedby="t-error" value="' + esc(state.tEmail || '') + '">' +
+        '<div class="field-gap"></div>'
+      : '';
     app.innerHTML =
       '<div class="login-wrap">' +
         '<header class="brand-hero compact">' +
           '<div class="logo">' + logoMark() + '</div>' +
           '<p class="brand-kicker">노현주 선생님 자료실</p>' +
           '<h1>과제 &amp; 시험</h1>' +
-          modePill() +
+          modePillHtml() +
         '</header>' +
         '<main class="login-card card">' +
           '<div class="lock-badge">' + ICON.lock + '</div>' +
           '<h2 class="card-title center">선생님 관리자 화면</h2>' +
-          '<p class="hint center">' + (LMS.mode === 'demo' ? '데모 비밀번호는 <b>teacher</b> 예요.' : 'Supabase Auth에 등록한 선생님 계정 비밀번호를 입력하세요.') + '</p>' +
+          '<p class="hint center">' + (isSupa ? '선생님 계정으로만 들어갈 수 있어요.' : '데모 비밀번호는 <b>teacher</b> 예요.') + '</p>' +
+          '<div class="field-gap"></div>' +
+          emailBlock +
           '<label class="field-label" for="teacher-pw">비밀번호</label>' +
-          '<input id="teacher-pw" class="input" type="password" autocomplete="current-password" placeholder="비밀번호를 입력하세요">' +
-          '<p class="form-error" id="t-error">' + esc(state.tError || '') + '</p>' +
+          '<input id="teacher-pw" class="input" type="password" autocomplete="current-password" placeholder="비밀번호를 입력하세요" aria-describedby="t-error">' +
+          '<p class="form-error" id="t-error" role="alert" aria-live="assertive">' + esc(state.tError || '') + '</p>' +
           '<button class="btn primary wide" data-action="teacher-login">들어가기</button>' +
-          '<p class="note-box">운영할 때는 Supabase Auth(이메일·비밀번호)와 RLS로 바꿔, 선생님 계정으로만 관리자 화면이 열리게 합니다. 지금은 시제품용 간이 잠금이에요.</p>' +
           '<button class="back-link center" data-action="goto-login">← 학생 화면으로</button>' +
         '</main>' +
       '</div>';
@@ -433,9 +538,9 @@
     var p4 = String(p4El ? p4El.value : state.loginPhone4 || '').replace(/[^0-9]/g, '');
     var needMid = !!state.loginNeedMid;
     var mid = needMid ? String(midEl ? midEl.value : state.loginMid || '').replace(/[^0-9]/g, '') : '';
-    if (!name) { setText('#login-error', '이름을 입력해 주세요.'); if (nameEl) nameEl.focus(); return; }
-    if (p4.length !== 4) { setText('#login-error', '휴대폰 뒷 4자리 숫자를 입력해 주세요.'); if (p4El) p4El.focus(); return; }
-    if (needMid && mid.length !== 4) { setText('#login-error', '휴대폰 가운데 4자리 숫자를 입력해 주세요.'); if (midEl) midEl.focus(); return; }
+    if (!name) { setText('#login-error', '이름을 입력해 주세요.'); if (nameEl) { nameEl.setAttribute('aria-invalid', 'true'); nameEl.focus(); } return; }
+    if (p4.length !== 4) { setText('#login-error', '휴대폰 뒷 4자리 숫자를 입력해 주세요.'); if (p4El) { p4El.setAttribute('aria-invalid', 'true'); p4El.focus(); } return; }
+    if (needMid && mid.length !== 4) { setText('#login-error', '휴대폰 가운데 4자리 숫자를 입력해 주세요.'); if (midEl) { midEl.setAttribute('aria-invalid', 'true'); midEl.focus(); } return; }
     state.loginName = name; state.loginPhone4 = p4; state.loginMid = mid;
     var btn = document.getElementById('login-btn');
     if (btn) { btn.disabled = true; btn.textContent = '확인 중…'; }
@@ -446,17 +551,20 @@
       state.studentData = await LMS.getStudentOverview(st.classId, st.id);
       if (state.cls && state.studentData.unlockedUnit != null) state.cls.unlockedUnit = state.studentData.unlockedUnit;
       state.studentTab = 'today';
-      state.hwId = null; state.examId = null; state.examStage = null; state.filter = 'all'; state.onlyWrong = false;
+      state.hwId = null; state.examId = null; state.examStage = null; state.examSession = null; state.filter = 'all'; state.onlyWrong = false;
       state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = 1;
       state.hwDraft = { photos: [], memo: '' };
       state.hwBusy = false;
       state.loginName = ''; state.loginPhone4 = ''; state.loginMid = ''; state.loginNeedMid = false;
+      netState.checked = true; netState.ok = true;
       try { localStorage.setItem(SESSION_KEY, JSON.stringify({ studentId: st.id, classId: st.classId, name: st.name })); } catch (e) {}
       state.screen = 'student';
+      resumeSavedExam(); /* 새로고침·탭 전환 전에 풀던 시험이 있으면 그 자리에서 이어 풉니다 */
       renderStudent();
       window.scrollTo(0, 0);
     } catch (err) {
       if (btn) { btn.disabled = false; btn.textContent = state.loginNeedMid ? LOGIN_BTN_MID : '입장하기'; }
+      noteNetworkError(err);
       if (err && err.code === 'AMBIGUOUS' && !state.loginNeedMid) {
         /* v4.1: 같은 이름·뒤4자리 학생이 2명 이상 → 그 자리에서 가운데 4자리 2차 확인 칸 표시 */
         state.loginNeedMid = true;
@@ -467,6 +575,7 @@
         return;
       }
       setText('#login-error', err.message || '입장에 실패했어요.');
+      try { if (nameEl) nameEl.setAttribute('aria-invalid', 'true'); if (p4El) p4El.setAttribute('aria-invalid', 'true'); } catch (e) {}
       if (state.loginNeedMid) {
         var mel2 = document.getElementById('login-mid');
         if (mel2) mel2.focus();
@@ -476,16 +585,23 @@
 
   async function doTeacherLogin() {
     var pwEl = document.getElementById('teacher-pw');
+    var emailEl = document.getElementById('teacher-email');
     var pw = pwEl ? pwEl.value : '';
+    var email = emailEl ? String(emailEl.value || '').trim() : '';
     var errEl = document.getElementById('t-error');
     if (errEl) errEl.textContent = '';
+    if (LMS.mode === 'supabase' && !email) { if (errEl) errEl.textContent = '이메일을 입력해 주세요.'; if (emailEl) emailEl.focus(); return; }
     if (!pw) { if (errEl) errEl.textContent = '비밀번호를 입력해 주세요.'; if (pwEl) pwEl.focus(); return; }
+    state.tEmail = email;
     try {
-      await LMS.teacherLogin(pw);
+      if (LMS.mode === 'supabase') await LMS.teacherLogin(email, pw);
+      else await LMS.teacherLogin(pw);
       state.tError = '';
+      netState.checked = true; netState.ok = true;
       await enterTeacher();
       window.scrollTo(0, 0);
     } catch (err) {
+      noteNetworkError(err);
       if (errEl) errEl.textContent = err.message || '로그인에 실패했어요.';
       else { state.tError = err.message || ''; renderTeacherLogin(); }
     }
@@ -509,6 +625,8 @@
     else body = renderResults();
 
     var taking = state.examStage === 'taking' && !!state.examSession;
+    /* 학습실 인라인 뷰어는 화면 전체를 쓰는 전용 모드 — 하단 탭·푸터를 숨겨 가림·이중 스크롤을 없답니다 */
+    var studyViewer = !taking && !state.hwId && !state.examId && !state.lessonId && state.studentTab === 'study' && !!state.studyView;
     var tabs = [
       ['today', '오늘', ICON.home],
       ['lessons', '강의·자료', ICON.video],
@@ -529,14 +647,16 @@
           '</div>' +
         '</div>' +
       '</header>' +
-      '<main class="student-main ' + (taking ? 'is-exam' : '') + '">' + body + '</main>' +
-      (taking ? '' :
+      '<main class="student-main ' + (taking ? 'is-exam' : '') + (studyViewer ? ' is-study-viewer' : '') + '">' + body + '</main>' +
+      (taking || studyViewer ? '' :
         '<nav class="bottom-nav" aria-label="학생 메뉴">' +
           tabs.map(function (t) {
             return '<button class="nav-item ' + (navTab === t[0] ? 'on' : '') + '" data-action="student-tab" data-tab="' + t[0] + '">' + t[2] + '<span>' + t[1] + '</span></button>';
           }).join('') +
         '</nav>') +
-      '<footer class="site-foot student-foot">노현주 선생님 · 물리·화학</footer>';
+      (studyViewer ? '' : '<footer class="site-foot student-foot">노현주 선생님 · 물리·화학</footer>');
+    if (studyViewer) hookStudyViewer();
+    else if (!state.hwId && !state.examId && !state.lessonId && state.studentTab === 'study' && !state.studyView) probeStudyCards();
   }
 
   /* ---------- 오늘 할 일 ---------- */
@@ -575,13 +695,15 @@
         '<h2>' + esc(st.name) + ' 학생,<br>오늘 할 일을 확인해요</h2>' +
         '<p class="hero-date">' + fmtToday() + '</p>' +
         '<div class="hero-stats">' +
-          '<div><b>' + hwDone + '<small>/' + hwTotal + '</small></b><span>숙제 완료</span></div>' +
-          '<div><b>' + exDone + '<small>/' + exTotal + '</small></b><span>시험 응시</span></div>' +
+          '<div><b>' + (hwTotal ? hwDone + '<small>/' + hwTotal + '</small>' : '0<small>개</small>') + '</b><span>숙제 완료</span></div>' +
+          '<div><b>' + (exTotal ? exDone + '<small>/' + exTotal + '</small>' : '0<small>개</small>') + '</b><span>시험 응시</span></div>' +
           '<div><b>' + gradedCount + '</b><span>채점 완료</span></div>' +
         '</div>' +
       '</section>' +
       '<section class="sec-head"><h3 class="sec-title">오늘 할 일</h3><span class="sec-count">' + items.length + '개</span></section>' +
-      '<div class="todo-list">' + items.map(renderTodoItem).join('') + '</div>' +
+      (items.length
+        ? '<div class="todo-list">' + items.map(renderTodoItem).join('') + '</div>'
+        : emptyBox('아직 이번 주 숙제·시험이 없어요.<br>선생님이 숙제나 시험을 올리면 여기에 보여요.')) +
       (latestLesson
         ? '<section class="sec-head"><h3 class="sec-title">최근 강의</h3><button class="link-btn" data-action="student-tab" data-tab="lessons">전체 보기 →</button></section>' + renderLessonCard(latestLesson)
         : '');
@@ -668,7 +790,7 @@
         '<div class="photo-grid">' + sub.files.map(function (f, i) {
           return '<figure class="photo-tile"><button class="photo-btn" data-action="open-lightbox" data-src="' + esc(f.src) + '"><img src="' + esc(f.src) + '" alt="제출한 사진 ' + (i + 1) + '"></button><figcaption>' + (i + 1) + '쪽</figcaption></figure>';
         }).join('') + '</div>' +
-        '<p class="hint center">선생님 채점이 끝나면 <b>O / /</b> 표시와 점수, 코멘트가 여기에 보여요.</p>';
+        '<p class="hint center">제출 후에는 수정하거나 다시 낼 수 없어요. 선생님 채점이 끝나면 맞음 <b>O</b> · 틀림 <b>/</b> 표시와 점수, 코멘트가 여기에 보여요.</p>';
     }
 
     var photos = state.hwDraft.photos;
@@ -682,10 +804,9 @@
           '<b>' + (photos.length ? '사진 더 고르기' : '공책 사진 고르기') + '</b>' +
           '<small>카메라 촬영 또는 앨범에서 여러 장 선택 · 최대 30장</small>' +
         '</label>' +
-        '<p class="hint center upload-limit">사진은 한 번에 <b>최대 30장</b>까지 올릴 수 있어요.</p>' +
         (photos.length
           ? '<div class="photo-grid preview">' + photos.map(function (p, i) {
-              return '<figure class="photo-tile"><img src="' + esc(p) + '" alt="선택한 사진 ' + (i + 1) + '"><button class="rm" data-action="rm-photo" data-idx="' + i + '" aria-label="사진 삭제">' + ICON.x + '</button><figcaption>' + (i + 1) + '쪽</figcaption></figure>';
+              return '<figure class="photo-tile"><button type="button" class="photo-btn" data-action="open-lightbox" data-src="' + esc(p) + '" aria-label="선택한 사진 ' + (i + 1) + ' 크게 보기"><img src="' + esc(p) + '" alt="선택한 사진 ' + (i + 1) + '"></button><button class="rm" data-action="rm-photo" data-idx="' + i + '" aria-label="사진 ' + (i + 1) + ' 빼기">' + ICON.x + '</button><figcaption>사진 ' + (i + 1) + '</figcaption></figure>';
             }).join('') + '</div>'
           : '') +
         '<label class="field-label" for="hw-memo">선생님께 메모 <small>(선택)</small></label>' +
@@ -733,17 +854,18 @@
       '<div class="page-head"><h2 class="page-title">온라인 시험</h2><p class="page-sub">' + esc(cls.name) + ' · 시험 ' + d.exams.length + '개</p></div>' +
       (d.exams.length ? '<div class="card-list">' + d.exams.map(function (e) {
         var att = e.attempt, due = dueLabel(e.dueAt);
+        var resuming = !att && !!savedExamFor(e.id);
         return '<button class="exam-card card" data-action="open-exam" data-id="' + e.id + '">' +
           '<div class="hw-card-top">' +
             '<span class="tag-row tight"><span class="tag kind-ex">온라인 시험</span>' + (e.paperUrl ? '<span class="tag paper">📎 시험지</span>' : '') + '</span>' +
-            (att ? '<span class="badge done">응시 완료</span>' : '<span class="badge todo">미응시</span>') +
+            (att ? '<span class="badge done">응시 완료</span>' : (resuming ? '<span class="badge submitted">응시 중</span>' : '<span class="badge todo">미응시</span>')) +
           '</div>' +
           '<h3>' + esc(e.title) + '</h3>' +
           '<p class="hw-card-due">' + e.questions.length + '문항 · ' + e.durationMin + '분 · 마감 ' + fmtDate(e.dueAt) + ' <span class="due-chip ' + due.cls + '">' + due.text + '</span></p>' +
           '<div class="hw-card-foot">' +
             (att
               ? '<span class="score-inline"><b>' + att.accuracy + '</b>점 <small>정답 ' + att.correctCount + '/' + att.totalCount + ' · 자동 채점</small></span><span class="go">결과 보기 →</span>'
-              : '<span class="muted clamp1">' + esc(e.description || '') + '</span><span class="go">' + (due.cls === 'over' ? '마감' : '시험 보기') + ' →</span>') +
+              : '<span class="muted clamp1">' + esc(e.description || '') + '</span><span class="go">' + (resuming ? '이어서 풀기' : (due.cls === 'over' ? '마감' : '시험 보기')) + ' →</span>') +
           '</div>' +
         '</button>';
       }).join('') + '</div>' : emptyBox('아직 등록된 시험이 없어요.'));
@@ -807,7 +929,7 @@
         '<div class="info-grid">' +
           '<div><span>문항</span><b>' + qs.length + '문항</b><small>객관식 ' + mc + ' · 단답형 ' + short + '</small></div>' +
           '<div><span>제한 시간</span><b>' + e.durationMin + '분</b><small>시간이 되면 자동 제출</small></div>' +
-          '<div><span>채점</span><b>자동 채점</b><small>제출 즉시 O / /</small></div>' +
+          '<div><span>채점</span><b>자동 채점</b><small>제출 즉시 · O 맞음 / 틀림</small></div>' +
           '<div><span>마감</span><b>' + fmtDate(e.dueAt) + '</b><small><span class="due-chip ' + due.cls + '">' + due.text + '</span></small></div>' +
         '</div>' +
         '<ul class="rules">' +
@@ -852,6 +974,95 @@
     }, 500);
   }
 
+  /* ---------- 진행 중인 시험 저장 · 복구 (새로고침·탭 전환 뒤에도 답안·타이머 유지) ---------- */
+  function answerIsBlank(v) {
+    if (v === null || v === undefined) return true;
+    var s = String(v).trim();
+    return s === '' || s === '-';
+  }
+  function saveExamSession() {
+    var s = state.examSession;
+    if (!s || !state.student) return;
+    try {
+      localStorage.setItem(EXAM_SESSION_KEY, JSON.stringify({
+        v: 1, studentId: state.student.id, examId: s.examId, examTitle: s.examTitle,
+        answers: s.answers, index: s.index, startedAt: s.startedAt, endsAt: s.endsAt
+      }));
+    } catch (e) {}
+  }
+  function clearSavedExamSession() {
+    try { localStorage.removeItem(EXAM_SESSION_KEY); } catch (e) {}
+  }
+  function readSavedExamSession() {
+    try {
+      var raw = localStorage.getItem(EXAM_SESSION_KEY);
+      if (!raw) return null;
+      var d = JSON.parse(raw);
+      if (!d || d.v !== 1 || !d.examId || !state.student || d.studentId !== state.student.id) return null;
+      return d;
+    } catch (e) { return null; }
+  }
+  function savedExamFor(examId) {
+    var d = readSavedExamSession();
+    return (d && d.examId === examId) ? d : null;
+  }
+  function buildExamSession(e, saved) {
+    var answers = new Array(e.questions.length).fill(null);
+    if (saved && Array.isArray(saved.answers)) {
+      for (var i = 0; i < e.questions.length; i++) {
+        if (saved.answers[i] !== undefined && saved.answers[i] !== null) answers[i] = saved.answers[i];
+      }
+    }
+    var now = Date.now();
+    var idx = saved ? (parseInt(saved.index, 10) || 0) : 0;
+    return {
+      examId: e.id, examTitle: e.title, questions: e.questions,
+      answers: answers,
+      index: Math.max(0, Math.min(e.questions.length - 1, idx)),
+      startedAt: (saved && saved.startedAt) ? saved.startedAt : now,
+      endsAt: (saved && saved.endsAt) ? saved.endsAt : now + e.durationMin * 60000,
+      timerId: null, finished: false, submitting: false, restored: !!saved
+    };
+  }
+  /* 저장된 시험이 있으면 (로그인 직후·새로고침 뒤) 시험 응시 화면으로 바로 이어 줍니다. */
+  function resumeSavedExam() {
+    var saved = readSavedExamSession();
+    if (!saved || !state.studentData) return false;
+    var e = state.studentData.exams.filter(function (x) { return x.id === saved.examId; })[0];
+    if (!e || e.attempt) { clearSavedExamSession(); return false; }
+    state.studentTab = 'exams';
+    state.hwId = null; state.lessonId = null; state.studyView = null;
+    state.examId = e.id;
+    state.examStage = 'taking';
+    state.examSession = buildExamSession(e, saved);
+    startTimer();
+    return true;
+  }
+  function beginExam() {
+    var e = state.studentData.exams.filter(function (x) { return x.id === state.examId; })[0];
+    if (!e) return;
+    if (dueLabel(e.dueAt).cls === 'over') { toast('마감된 시험입니다'); return; }
+    state.examSession = buildExamSession(e, null);
+    state.examStage = 'taking';
+    saveExamSession();
+    startTimer();
+    renderStudent();
+    window.scrollTo(0, 0);
+  }
+  /* 잠시 나가기 — 지금까지 답안은 저장되고, 타이머는 계속 흘러요. 시험 목록에서 '이어서 풀기'로 돌아옵니다. */
+  function leaveExam() {
+    if (!state.examSession) return;
+    saveExamSession();
+    stopTimer();
+    state.examSession = null;
+    state.examStage = null;
+    state.examId = null;
+    state.studentTab = 'exams';
+    renderStudent();
+    window.scrollTo(0, 0);
+    toast('답안을 저장했어요. 시험 목록에서 이어서 풀 수 있어요.');
+  }
+
   function renderExamTaking() {
     var s = state.examSession;
     var q = s.questions[s.index];
@@ -859,11 +1070,16 @@
     var last = s.index === s.questions.length - 1;
     var pct = Math.round((s.index + 1) / s.questions.length * 100);
     var left = examLeftSec();
+    var curTxt = cur == null ? '' : String(cur);
+    var neg = curTxt.trim().charAt(0) === '-';
     return '' +
       '<div class="exam-wrap">' +
         '<div class="exam-top card">' +
           '<div class="exam-title"><span class="book-badge book-' + state.cls.textbook + '">' + esc(BOOK[state.cls.textbook].name) + '</span><b>' + esc(s.examTitle) + '</b></div>' +
-          '<div class="timer ' + (left <= 60 ? 'warn' : '') + '" id="exam-timer">' + ICON.clock + '<span>남은 시간</span><b>' + mmss(left) + '</b></div>' +
+          '<div class="exam-top-side">' +
+            '<div class="timer ' + (left <= 60 ? 'warn' : '') + '" id="exam-timer">' + ICON.clock + '<span>남은 시간</span><b>' + mmss(left) + '</b></div>' +
+            '<button type="button" class="btn tiny ghost exam-leave-btn" data-action="leave-exam">잠시 나가기</button>' +
+          '</div>' +
         '</div>' +
         '<div class="exam-progress"><div class="ep-bar"><i style="width:' + pct + '%"></i></div><span>문항 ' + (s.index + 1) + ' / ' + s.questions.length + '</span></div>' +
         '<div class="q-card card">' +
@@ -873,20 +1089,25 @@
             ? '<div class="options">' + q.options.map(function (o, oi) {
                 return '<button type="button" class="opt ' + (cur === oi ? 'on' : '') + '" data-action="pick-mc" data-idx="' + oi + '"><span class="opt-num">' + CIRCLED[oi] + '</span><span class="opt-text">' + fmt(o) + '</span></button>';
               }).join('') + '</div>'
-            : '<input id="short-ans" class="input short-input" type="text" inputmode="decimal" autocomplete="off" placeholder="숫자만 입력하세요" value="' + esc(cur == null ? '' : cur) + '">' +
-              '<p class="hint">단위는 쓰지 말고 숫자만 입력해요. (예: 10)</p>') +
+            : '<div class="short-row">' +
+                '<input id="short-ans" class="input short-input" type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="숫자만 입력하세요" value="' + esc(curTxt) + '">' +
+                '<button type="button" class="sign-btn ' + (neg ? 'on' : '') + '" data-action="toggle-sign" aria-label="음수 부호 붙이기 (마이너스)" aria-pressed="' + (neg ? 'true' : 'false') + '">−</button>' +
+              '</div>' +
+              '<p class="hint">단위는 쓰지 말고 숫자만 입력해요. 음수는 오른쪽 <b>−</b> 버튼을 누르면 돼요. (예: 10, -2)</p>') +
         '</div>' +
         '<div class="exam-nav">' +
-          '<button class="btn ghost" data-action="prev-q" ' + (s.index === 0 ? 'disabled' : '') + '>← 이전</button>' +
           '<div class="q-dots">' + s.questions.map(function (_, i) {
-            var answered = s.answers[i] !== null && s.answers[i] !== '';
-            return '<button class="dot ' + (i === s.index ? 'cur ' : '') + (answered ? 'ans' : '') + '" data-action="goto-q" data-i="' + i + '" aria-label="' + (i + 1) + '번 문항">' + (i + 1) + '</button>';
+            var answered = !answerIsBlank(s.answers[i]);
+            return '<button class="dot ' + (i === s.index ? 'cur ' : '') + (answered ? 'ans' : '') + '" data-action="goto-q" data-i="' + i + '" aria-label="' + (i + 1) + '번 문항' + (answered ? ' (답함)' : '') + '">' + (i + 1) + '</button>';
           }).join('') + '</div>' +
-          (last
-            ? '<button class="btn primary" data-action="finish-exam">제출하기</button>'
-            : '<button class="btn primary" data-action="next-q">다음 →</button>') +
+          '<div class="exam-nav-btns">' +
+            '<button class="btn ghost" data-action="prev-q" ' + (s.index === 0 ? 'disabled' : '') + '>← 이전</button>' +
+            (last
+              ? '<button class="btn primary" data-action="finish-exam">제출하기</button>'
+              : '<button class="btn primary" data-action="next-q">다음 →</button>') +
+          '</div>' +
         '</div>' +
-        '<p class="hint center">답은 문항을 넘겨도 그대로 남아 있어요.</p>' +
+        '<p class="hint center">답안과 남은 시간은 자동으로 저장돼요. 새로고침해도 이어서 풀 수 있어요.</p>' +
       '</div>';
   }
 
@@ -1097,18 +1318,38 @@
   }
 
   /* ---------- 학습실 · 복습카드 ---------- */
+  /* 인라인 뷰어는 화면 높이에 꼭 맞춰 펼칩니다 — 상단 헤더 아래부터 화면 끝까지, 바깥 스크롤 없이. */
+  function fitStudyViewer() {
+    var main = app.querySelector('.student-main.is-study-viewer');
+    if (!main) return;
+    var hdr = app.querySelector('.app-header');
+    var hb = hdr ? hdr.getBoundingClientRect().bottom : 0;
+    var h = Math.max(280, Math.floor(window.innerHeight - hb));
+    main.style.height = h + 'px';
+  }
+  function hookStudyViewer() {
+    fitStudyViewer();
+    var fr = document.getElementById('study-view-frame');
+    var ld = document.getElementById('study-view-loading');
+    if (fr && ld) {
+      var hide = function () { ld.classList.add('hide'); };
+      fr.addEventListener('load', hide);
+      setTimeout(hide, 4000);
+    }
+  }
   function renderStudyViewer(cls, st) {
     var v = state.studyView;
-    var host = String(v.url || '').replace(/^https?:\/\//, '');
     return '' +
-      '<div class="page-head"><h2 class="page-title">학습실 · 복습카드</h2><p class="page-sub">' + esc(BOOK[cls.textbook].name) + ' · 같은 화면에서 바로 보고 있어요</p></div>' +
-      '<section class="study-viewer card book-' + cls.textbook + '">' +
+      '<section class="study-viewer card book-' + cls.textbook + '" aria-label="' + esc(v.title || '학습실') + '">' +
         '<div class="sv-bar">' +
           '<button type="button" class="btn tiny ghost" id="study-view-close" data-action="close-study-view">← 목록으로</button>' +
-          '<div class="sv-title"><b>' + esc(v.title || '학습실') + '</b><small>' + esc(host) + '</small></div>' +
+          '<div class="sv-title"><b>' + esc(v.title || '학습실') + '</b><small>' + esc(BOOK[cls.textbook].name) + ' · ' + esc(cls.name) + '</small></div>' +
           '<a class="btn tiny ghost" id="study-view-external" href="' + esc(v.url) + '" target="_blank" rel="noopener">크게 보기 ↗</a>' +
         '</div>' +
-        '<iframe class="sv-frame" id="study-view-frame" src="' + esc(v.url) + '" title="' + esc(v.title || '학습실') + '" loading="eager"></iframe>' +
+        '<div class="sv-frame-wrap">' +
+          '<div class="sv-loading" id="study-view-loading">불러오는 중…</div>' +
+          '<iframe class="sv-frame" id="study-view-frame" src="' + esc(v.url) + '" title="' + esc(v.title || '학습실') + '" loading="eager"></iframe>' +
+        '</div>' +
       '</section>';
   }
 
@@ -1129,7 +1370,6 @@
         '<div class="study-actions">' +
           '<a class="btn primary wide" id="study-open-link" href="' + esc(studyRoomUrl(cls)) + '" target="_blank" rel="noopener" data-action="open-study-view" data-kind="room" data-url="' + esc(studyRoomUrl(cls)) + '" data-title="' + esc(st.name) + '">🧪 학습실 열기</a>' +
         '</div>' +
-        '<p class="study-url">' + esc(st.host + '?class=' + studyClassCode(cls)) + '</p>' +
       '</section>' +
       '<section class="sec-head"><h3 class="sec-title">단원별 복습카드</h3><span class="sec-count" id="unit-count">' + unlocked + ' / ' + total + '단원 열림</span></section>' +
       '<div class="unit-progress card book-' + cls.textbook + '">' +
@@ -1140,10 +1380,10 @@
         var open = u <= unlocked;
         var href = cardUrlFor(cls.textbook, u);
         if (open) {
-          return '<a class="unit-card card is-open" href="' + href + '" target="_blank" rel="noopener" data-action="open-study-view" data-kind="card" data-url="' + esc(href) + '" data-title="' + u + '단원 복습카드" data-unit="' + u + '" data-open="1">' +
+          return '<a class="unit-card card is-open" href="' + esc(href) + '" target="_blank" rel="noopener" data-action="open-study-view" data-kind="card" data-url="' + esc(href) + '" data-title="' + u + '단원 복습카드" data-unit="' + u + '" data-open="1">' +
             '<span class="unit-no"><b>' + u + '</b><small>단원</small></span>' +
-            '<span class="unit-main"><strong>' + u + '단원 복습카드</strong><small>✅ 열림 · 복습카드 열기 ↗</small></span>' +
-            '<span class="unit-go" aria-hidden="true">↗</span>' +
+            '<span class="unit-main"><strong>' + u + '단원 복습카드</strong><small>✅ 열림 · 복습카드 열기 →</small></span>' +
+            '<span class="unit-go" aria-hidden="true">→</span>' +
           '</a>';
         }
         return '<div class="unit-card card is-locked" data-unit="' + u + '" data-open="0" aria-disabled="true">' +
@@ -1155,9 +1395,8 @@
         '<h3>이 학습실에 들어 있는 것</h3>' +
         '<ul class="study-feats">' + st.labs.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
         '<div class="study-note">' +
-          '<p><b>반별 진도 잠금</b> — 지금은 ' + unlocked + '단원까지 열려 있어요. 선생님이 진도 단원을 올리면 다음 복습카드가 바로 열려요.</p>' +
-          '<p><b>데모 연결</b> — 버튼을 누르면 실제 배포된 학습실 앱(hyeonju1014.github.io)으로 이동해요.</p>' +
-          '<p><b>안내</b> — 학습실에는 교재 원본 PDF 없이 실험 · 복습 자료만 들어 있어요.</p>' +
+          '<p><b>진도 잠금</b> — 지금은 ' + unlocked + '단원까지 열려 있어요. 선생님이 진도를 나가면 다음 복습카드가 바로 열려요.</p>' +
+          '<p><b>복습카드</b> — 카드를 누르면 이 화면에서 바로 열려요. 전체 화면으로 보고 싶으면 「크게 보기 ↗」를 눌러 주세요.</p>' +
         '</div>' +
       '</section>';
   }
@@ -1481,7 +1720,7 @@
       app.innerHTML =
         '<header class="app-header teacher"><div class="header-inner wide">' +
           '<div class="brand"><span class="brand-mark">' + logoMark() + '</span><span class="brand-text"><b>노현주 선생님 자료실</b><small>과제 &amp; 시험 · 선생님 관리자</small></span></div>' +
-          '<div class="who">' + modePill() + '<button class="btn ghost small" data-action="teacher-logout">나가기</button></div>' +
+          '<div class="who">' + modePillHtml() + '<button class="btn ghost small" data-action="teacher-logout">나가기</button></div>' +
         '</div></header>' +
         '<main class="teacher-main"><div class="panel card">' +
           emptyBox(LMS.mode === 'supabase'
@@ -1496,7 +1735,7 @@
       '<header class="app-header teacher">' +
         '<div class="header-inner wide">' +
           '<div class="brand"><span class="brand-mark">' + logoMark() + '</span><span class="brand-text"><b>노현주 선생님 자료실</b><small>과제 &amp; 시험 · 선생님 관리자</small></span></div>' +
-          '<div class="who">' + modePill() + '<span class="who-name">선생님</span><button class="btn ghost small" data-action="teacher-logout">나가기</button></div>' +
+          '<div class="who">' + modePillHtml() + '<span class="who-name">선생님</span><button class="btn ghost small" data-action="teacher-logout">나가기</button></div>' +
         '</div>' +
       '</header>' +
       '<main class="teacher-main">' +
@@ -1764,9 +2003,9 @@
     } else if (state.modal === 'newItem' && state.newItem) {
       html = renderNewItemModal();
     } else if (state.modal === 'confirm' && state.confirm) {
-      html = '<div class="overlay"><div class="modal-card confirm-card" role="dialog" aria-modal="true">' +
+      html = '<div class="overlay"><div class="modal-card confirm-card" role="alertdialog" aria-modal="true">' +
         '<div class="confirm-ico">' + ICON.alert + '</div>' +
-        '<h3>' + esc(state.confirm.title) + '</h3><p>' + esc(state.confirm.text) + '</p>' +
+        '<h3>' + esc(state.confirm.title) + '</h3><p>' + esc(state.confirm.text).replace(/\n/g, '<br>') + '</p>' +
         '<div class="modal-foot"><button class="btn ghost" data-action="confirm-cancel">' + esc(state.confirm.cancelText || '취소') + '</button>' +
         '<button class="btn primary" data-action="confirm-ok">' + esc(state.confirm.okText || '확인') + '</button></div>' +
       '</div></div>';
@@ -2108,9 +2347,41 @@
     state.hwId = null; state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = 1;
     state.onlyWrong = false;
     var e = state.studentData.exams.filter(function (x) { return x.id === id; })[0];
+    var saved = e && !e.attempt ? savedExamFor(id) : null;
+    if (saved && e) {
+      /* 저장된 시험이 있으면 안내 화면을 건너뛰고 그 자리에서 이어 풉니다 */
+      state.examStage = 'taking';
+      state.examSession = buildExamSession(e, saved);
+      startTimer();
+      renderStudent();
+      window.scrollTo(0, 0);
+      toast('저장된 답안으로 이어서 풀어요.');
+      return;
+    }
+    state.examSession = null;
     state.examStage = e && e.attempt ? 'result' : 'intro';
     renderStudent();
     window.scrollTo(0, 0);
+  }
+  /* 숙제 작성 중 초안(사진·메모)이 있는지 — 화면을 떠나기 전에 한 번 물어보기 위해 */
+  function hwDraftDirty() {
+    if (state.screen !== 'student' || !state.hwId || !state.studentData) return false;
+    var a = state.studentData.assignments.filter(function (x) { return x.id === state.hwId; })[0];
+    if (!a || a.submission) return false;
+    return !!(state.hwDraft && (state.hwDraft.photos.length || String(state.hwDraft.memo || '').trim()));
+  }
+  function guardedHwLeave(run) {
+    if (!hwDraftDirty()) { run(); return; }
+    var np = state.hwDraft.photos.length;
+    var hasMemo = !!String(state.hwDraft.memo || '').trim();
+    state.modal = 'confirm';
+    state.confirm = {
+      kind: 'hw-leave',
+      title: '작성 중인 숙제가 있어요',
+      text: (np ? '고른 사진 ' + np + '장' : '') + (np && hasMemo ? '과 ' : '') + (hasMemo ? '메모' : '') + '가 사라져요. 나갈까요?',
+      okText: '나가기', cancelText: '계속 작성', run: run
+    };
+    renderModal();
   }
 
   async function doSubmitHw() {
@@ -2125,8 +2396,13 @@
     try {
       await LMS.submitHomework({
         classId: state.cls.id, assignmentId: a.id, studentId: state.student.id,
-        memo: state.hwDraft.memo, photos: state.hwDraft.photos.slice(), dueAt: a.dueAt
+        memo: state.hwDraft.memo, photos: state.hwDraft.photos.slice(), dueAt: a.dueAt,
+        onProgress: function (done, total) {
+          var b = app.querySelector('[data-action="submit-hw"]');
+          if (b) b.textContent = '사진 ' + done + '/' + total + '장 올리는 중…';
+        }
       });
+      netState.ok = true;
       state.studentData = await LMS.getStudentOverview(state.cls.id, state.student.id);
       state.hwDraft = { photos: [], memo: '' };
       state.hwBusy = false;
@@ -2135,9 +2411,11 @@
       toast('숙제를 제출했어요!');
     } catch (err) {
       state.hwBusy = false;
+      noteNetworkError(err);
       if (btn) { btn.disabled = false; btn.textContent = '사진 ' + state.hwDraft.photos.length + '장 제출하기'; }
-      if (document.getElementById('hw-error')) setText('#hw-error', err.message || '제출에 실패했어요.');
-      else toast(err.message || '제출에 실패했어요');
+      var msg = (err && err.message) || '제출에 실패했어요. 다시 시도해 주세요.';
+      if (document.getElementById('hw-error')) setText('#hw-error', msg);
+      else toast(msg);
     }
   }
 
@@ -2173,6 +2451,7 @@
         examId: s.examId, studentId: state.student.id, answers: answers,
         startedAt: new Date(s.startedAt).toISOString(), autoSubmitted: !!auto
       });
+      clearSavedExamSession();
       state.examSession = null;
       state.examStage = 'result';
       state.onlyWrong = false;
@@ -2181,8 +2460,19 @@
       window.scrollTo(0, 0);
       toast(auto ? '시간이 다 되어 자동으로 제출했어요' : '제출 완료! 자동 채점이 끝났어요');
     } catch (err) {
+      if (err && /이미 제출한 시험/.test(String(err.message || ''))) {
+        /* 다른 연결로 이미 제출된 경우 — 실제 제출 결과를 불러와 결과 화면으로 */
+        clearSavedExamSession();
+        try {
+          state.studentData = await LMS.getStudentOverview(state.cls.id, state.student.id);
+          var done = state.studentData.exams.filter(function (x) { return x.id === s.examId; })[0];
+          state.examSession = null;
+          if (done && done.attempt) { state.examStage = 'result'; renderStudent(); window.scrollTo(0, 0); return; }
+        } catch (e2) {}
+      }
+      noteNetworkError(err);
       s.submitting = false;
-      toast(err.message || '제출에 실패했어요. 다시 시도해 주세요.');
+      toast((err && err.message) || '제출에 실패했어요. 다시 시도해 주세요.');
       if (!auto && state.examStage === 'taking' && state.examSession) { startTimer(); renderStudent(); }
     }
   }
@@ -2356,8 +2646,28 @@
       case 'open-study-view': {
         var vurl = t.dataset.url || t.getAttribute('href') || '';
         if (!vurl) break;
+        var vkind = t.dataset.kind || 'room';
+        if (vkind === 'card') {
+          if (cardProbeCache[vurl] === 'missing') { toast('이 단원 복습카드는 아직 준비 중이에요. 곧 열릴 예정이에요.'); break; }
+          if (!cardProbeCache[vurl]) {
+            /* 아직 확인 전이면 열기 전에 한 번 확인해, 없는 카드(404)를 열지 않게 */
+            probeCard(vurl).then(function (st) {
+              if (st === 'missing') {
+                var cards = app.querySelectorAll('.unit-card.is-open[data-url]');
+                Array.prototype.forEach.call(cards, function (el) { if (el.getAttribute('data-url') === vurl) markCardMissing(el); });
+                toast('이 단원 복습카드는 아직 준비 중이에요. 곧 열릴 예정이에요.');
+              } else {
+                state.studyScrollY = window.scrollY;
+                state.studyView = { kind: vkind, url: vurl, title: t.dataset.title || '학습실' };
+                renderStudent();
+                window.scrollTo(0, 0);
+              }
+            });
+            break;
+          }
+        }
         state.studyScrollY = window.scrollY;
-        state.studyView = { kind: t.dataset.kind || 'room', url: vurl, title: t.dataset.title || '학습실' };
+        state.studyView = { kind: vkind, url: vurl, title: t.dataset.title || '학습실' };
         renderStudent();
         window.scrollTo(0, 0);
         break;
@@ -2407,29 +2717,50 @@
         break;
 
       case 'student-logout':
-        try { localStorage.removeItem(SESSION_KEY); } catch (err) {}
-        stopTimer();
-        state.examSession = null; state.examStage = null; state.examId = null; state.hwId = null;
-        state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = 1;
-        state.student = null; state.cls = null; state.studentData = null;
-        state.studyView = null;
-        state.studentTab = 'today'; state.filter = 'all'; state.onlyWrong = false;
-        state.hwDraft = { photos: [], memo: '' };
-        state.loginName = ''; state.loginPhone4 = ''; state.loginMid = ''; state.loginNeedMid = false;
-        renderLogin();
-        window.scrollTo(0, 0);
+        guardedHwLeave(function () {
+          try { localStorage.removeItem(SESSION_KEY); } catch (err) {}
+          clearSavedExamSession();
+          stopTimer();
+          state.examSession = null; state.examStage = null; state.examId = null; state.hwId = null;
+          state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = 1;
+          state.student = null; state.cls = null; state.studentData = null;
+          state.studyView = null;
+          state.studentTab = 'today'; state.filter = 'all'; state.onlyWrong = false;
+          state.hwDraft = { photos: [], memo: '' };
+          state.loginName = ''; state.loginPhone4 = ''; state.loginMid = ''; state.loginNeedMid = false;
+          renderLogin();
+          window.scrollTo(0, 0);
+        });
         break;
 
-      case 'student-tab':
+      case 'student-tab': {
         if (state.examStage === 'taking' && state.examSession) break;
-        state.studentTab = t.dataset.tab;
-        state.studyView = null;
-        state.hwId = null; state.examId = null; state.examStage = null;
-        state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = 1;
-        renderStudent();
-        window.scrollTo(0, 0);
-        if (state.studentTab === 'study') refreshStudyUnits();
+        (function (tab) {
+          if (hwDraftDirty()) {
+            guardedHwLeave(function () {
+              state.hwId = null; state.hwDraft = { photos: [], memo: '' };
+              state.studentTab = tab;
+              state.studyView = null;
+              state.examId = null; state.examStage = null;
+              state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = 1;
+              renderStudent();
+              window.scrollTo(0, 0);
+              if (tab === 'study') refreshStudyUnits();
+            });
+            return;
+          }
+          state.studentTab = tab;
+          state.hwId = null; state.examId = null; state.examStage = null;
+          state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = 1;
+          state.hwDraft = { photos: [], memo: '' };
+          state.studyView = null;
+          if (tab !== 'study') state.studyView = null;
+          renderStudent();
+          window.scrollTo(0, 0);
+          if (tab === 'study') refreshStudyUnits();
+        })(t.dataset.tab);
         break;
+      }
 
       case 'open-todo':
         if (t.dataset.kind === 'homework') openHw(t.dataset.id);
@@ -2480,10 +2811,12 @@
 
       case 'open-hw': openHw(t.dataset.id); break;
       case 'back-hw':
-        state.hwId = null;
-        state.hwDraft = { photos: [], memo: '' };
-        renderStudent();
-        window.scrollTo(0, 0);
+        guardedHwLeave(function () {
+          state.hwId = null;
+          state.hwDraft = { photos: [], memo: '' };
+          renderStudent();
+          window.scrollTo(0, 0);
+        });
         break;
 
       case 'hw-filter':
@@ -2496,7 +2829,20 @@
         rerender(renderStudent);
         break;
 
-      case 'submit-hw': doSubmitHw(); break;
+      case 'submit-hw': {
+        if (state.hwBusy || !state.hwDraft.photos.length) break;
+        var np = state.hwDraft.photos.length;
+        var hasMemo = !!String(state.hwDraft.memo || '').trim();
+        state.modal = 'confirm';
+        state.confirm = {
+          kind: 'hw-submit',
+          title: '숙제를 제출할까요?',
+          text: '사진 ' + np + '장' + (hasMemo ? ' · 메모 있음' : '') + '을 제출해요.\n제출 후에는 수정하거나 다시 낼 수 없어요.',
+          okText: '사진 ' + np + '장 제출하기', cancelText: '취소'
+        };
+        renderModal();
+        break;
+      }
 
       case 'open-exam': openExam(t.dataset.id); break;
       case 'back-exams':
@@ -2511,16 +2857,45 @@
         var e = state.studentData.exams.filter(function (x) { return x.id === state.examId; })[0];
         if (!e) break;
         if (dueLabel(e.dueAt).cls === 'over') { toast('마감된 시험입니다'); break; }
-        state.examSession = {
-          examId: e.id, examTitle: e.title, questions: e.questions,
-          answers: new Array(e.questions.length).fill(null), index: 0,
-          startedAt: Date.now(), endsAt: Date.now() + e.durationMin * 60000,
-          timerId: null, finished: false, submitting: false
+        /* 실수로 눌러 타이머가 바로 흐르지 않도록 시작 전에 한 번 확인해요. */
+        state.modal = 'confirm';
+        state.confirm = {
+          kind: 'exam-start',
+          title: '시험을 시작할까요?',
+          text: '제한 시간 ' + e.durationMin + '분 · 시간이 되면 자동 제출돼요.\n시작하면 타이머가 바로 흐르고, 한 번 제출하면 다시 응시할 수 없어요.',
+          okText: '시작하기', cancelText: '취소'
         };
-        state.examStage = 'taking';
-        startTimer();
-        renderStudent();
-        window.scrollTo(0, 0);
+        renderModal();
+        break;
+      }
+
+      case 'leave-exam': {
+        if (!state.examSession) break;
+        state.modal = 'confirm';
+        state.confirm = {
+          kind: 'exam-leave',
+          title: '시험을 잠시 멈출까요?',
+          text: '지금까지 푼 답안과 남은 시간은 저장돼요.\n타이머는 계속 흘러가고, 시험 목록에서 「이어서 풀기」로 돌아올 수 있어요.',
+          okText: '나가기', cancelText: '계속 풀기'
+        };
+        renderModal();
+        break;
+      }
+
+      case 'toggle-sign': {
+        var s6 = state.examSession;
+        if (!s6) break;
+        var inp = document.getElementById('short-ans');
+        if (!inp) break;
+        var sv = String(inp.value || '').trim();
+        var nv = sv.charAt(0) === '-' ? sv.slice(1) : ('-' + sv);
+        inp.value = nv;
+        s6.answers[s6.index] = nv;
+        var d0 = app.querySelector('.dot[data-i="' + s6.index + '"]');
+        if (d0) d0.classList.toggle('ans', !answerIsBlank(nv));
+        t.classList.toggle('on', nv.charAt(0) === '-');
+        t.setAttribute('aria-pressed', nv.charAt(0) === '-' ? 'true' : 'false');
+        saveExamSession();
         break;
       }
 
@@ -2528,6 +2903,7 @@
         var s1 = state.examSession;
         if (!s1) break;
         s1.answers[s1.index] = parseInt(t.dataset.idx, 10);
+        saveExamSession();
         renderStudent();
         window.scrollTo(0, 0);
         break;
@@ -2537,6 +2913,7 @@
         var s2 = state.examSession;
         if (!s2 || s2.index <= 0) break;
         s2.index -= 1;
+        saveExamSession();
         renderStudent();
         window.scrollTo(0, 0);
         break;
@@ -2545,6 +2922,7 @@
         var s3 = state.examSession;
         if (!s3 || s3.index >= s3.questions.length - 1) break;
         s3.index += 1;
+        saveExamSession();
         renderStudent();
         window.scrollTo(0, 0);
         break;
@@ -2553,6 +2931,7 @@
         var s4 = state.examSession;
         if (!s4) break;
         s4.index = Math.max(0, Math.min(s4.questions.length - 1, parseInt(t.dataset.i, 10)));
+        saveExamSession();
         renderStudent();
         window.scrollTo(0, 0);
         break;
@@ -2561,30 +2940,37 @@
       case 'finish-exam': {
         var s5 = state.examSession;
         if (!s5) break;
-        var blank = s5.answers.filter(function (v) { return v === null || v === ''; }).length;
-        if (blank > 0) {
-          state.modal = 'confirm';
-          state.confirm = {
-            kind: 'exam-submit',
-            title: '아직 답하지 않은 문항이 있어요',
-            text: '답하지 않은 문항이 ' + blank + '개 있어요. 그래도 지금 제출할까요?',
-            okText: '제출하기', cancelText: '계속 풀기'
-          };
-          renderModal();
-        } else {
-          submitExam(false);
-        }
+        var blank = s5.answers.filter(answerIsBlank).length;
+        /* 답을 다 채웠어도 항상 마지막 확인 — 한 번 제출하면 다시 응시할 수 없으니까요. */
+        state.modal = 'confirm';
+        state.confirm = blank > 0
+          ? {
+              kind: 'exam-submit',
+              title: '아직 답하지 않은 문항이 있어요',
+              text: '답하지 않은 문항이 ' + blank + '개 있어요. 제출하면 다시 응시할 수 없어요. 지금 제출할까요?',
+              okText: '제출하기', cancelText: '계속 풀기'
+            }
+          : {
+              kind: 'exam-submit',
+              title: '시험을 제출할까요?',
+              text: '모든 문항에 답했어요. 제출하면 다시 응시할 수 없고, 제출하자마자 자동 채점돼요.',
+              okText: '제출하기', cancelText: '계속 풀기'
+            };
+        renderModal();
         break;
       }
 
-      case 'confirm-ok':
-        if (state.confirm && state.confirm.kind === 'exam-submit') {
-          state.modal = null; state.confirm = null; renderModal();
-          submitExam(false);
-        } else {
-          state.modal = null; state.confirm = null; renderModal();
-        }
+      case 'confirm-ok': {
+        var cf = state.confirm;
+        state.modal = null; state.confirm = null; renderModal();
+        if (!cf) break;
+        if (cf.kind === 'exam-start') beginExam();
+        else if (cf.kind === 'exam-submit') submitExam(false);
+        else if (cf.kind === 'exam-leave') leaveExam();
+        else if (cf.kind === 'hw-submit') doSubmitHw();
+        else if (cf.kind === 'hw-leave' && typeof cf.run === 'function') cf.run();
         break;
+      }
 
       case 'confirm-cancel':
         state.modal = null; state.confirm = null; renderModal();
@@ -2860,7 +3246,15 @@
     if (e.key === 'Enter') {
       var id = e.target && e.target.id;
       if (state.screen === 'login' && (id === 'login-name' || id === 'login-phone4' || id === 'login-mid')) { e.preventDefault(); doStudentLogin(); return; }
+      if (state.screen === 'teacher-login' && id === 'teacher-email') { e.preventDefault(); var pwEl0 = document.getElementById('teacher-pw'); if (pwEl0) pwEl0.focus(); return; }
       if (state.screen === 'teacher-login' && id === 'teacher-pw') { e.preventDefault(); doTeacherLogin(); return; }
+      if (state.screen === 'student' && id === 'short-ans' && state.examSession) {
+        /* 단답형 칸에서 Enter → 다음 문항(마지막 문항이면 제출 확인) */
+        e.preventDefault();
+        var nx = app.querySelector(state.examSession.index >= state.examSession.questions.length - 1 ? '[data-action="finish-exam"]' : '[data-action="next-q"]');
+        if (nx) nx.click();
+        return;
+      }
       if (e.target && e.target.getAttribute && e.target.getAttribute('role') === 'button' && e.target.dataset.action === 'open-hw') {
         e.preventDefault(); openHw(e.target.dataset.id);
       }
@@ -2873,12 +3267,37 @@
     }
   });
 
+  /* 탭을 닫거나 새로고침할 때 — 진행 중인 시험이나 쓰다 만 숙제 초안이 있으면 경고 */
+  window.addEventListener('beforeunload', function (e) {
+    var examActive = state.screen === 'student' && state.examStage === 'taking' && !!state.examSession;
+    if (examActive || hwDraftDirty()) {
+      e.preventDefault();
+      e.returnValue = '';
+      return '';
+    }
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden' && state.examStage === 'taking' && state.examSession) saveExamSession();
+  });
+  window.addEventListener('resize', function () {
+    if (state.studyView) fitStudyViewer();
+  });
+  window.addEventListener('orientationchange', function () {
+    setTimeout(function () { if (state.studyView) fitStudyViewer(); }, 120);
+  });
+
   /* ---------- 입력 ---------- */
+  function clearLoginError(el) {
+    var le = document.getElementById('login-error');
+    if (le && le.textContent) le.textContent = '';
+    if (el && el.removeAttribute) el.removeAttribute('aria-invalid');
+  }
   document.addEventListener('input', function (e) {
     var t = e.target;
     if (!t) return;
     if (t.id === 'login-name') {
       state.loginName = t.value;
+      clearLoginError(t);
       if (state.loginNeedMid) resetMidStep(); /* v4.1: 이름을 고치면 가운데 4자리 확인 칸은 닫음 */
     }
     if (t.id === 'login-phone4') {
@@ -2886,6 +3305,7 @@
       var p4 = t.value.replace(/[^0-9]/g, '').slice(0, 4);
       if (t.value !== p4) t.value = p4;
       state.loginPhone4 = p4;
+      clearLoginError(t);
       if (state.loginNeedMid) resetMidStep(); /* v4.1: 뒷4자리를 고치면 가운데 4자리 확인 칸은 닫음 */
     }
     if (t.id === 'login-mid') {
@@ -2893,13 +3313,25 @@
       var md = t.value.replace(/[^0-9]/g, '').slice(0, 4);
       if (t.value !== md) t.value = md;
       state.loginMid = md;
+      clearLoginError(t);
     }
-    if (t.id === 'hw-memo') state.hwDraft.memo = t.value;
+    if (t.id === 'teacher-email') { state.tEmail = t.value; var te = document.getElementById('t-error'); if (te && te.textContent) te.textContent = ''; }
+    if (t.id === 'teacher-pw') { var te2 = document.getElementById('t-error'); if (te2 && te2.textContent) te2.textContent = ''; }
+    if (t.id === 'hw-memo') { state.hwDraft.memo = t.value; var he = document.getElementById('hw-error'); if (he && he.textContent) he.textContent = ''; }
 
     if (t.id === 'short-ans' && state.examSession) {
-      state.examSession.answers[state.examSession.index] = t.value;
+      /* 숫자·소수점·맨 앞 마이너스만 남깁니다 (음수 답안도 입력 가능) */
+      var raw = String(t.value || '').replace(/[^0-9.\-]/g, '');
+      var neg = raw.charAt(0) === '-';
+      var cleaned = raw.replace(/-/g, '').replace(/(\..*)\./g, '$1');
+      cleaned = (neg ? '-' : '') + cleaned;
+      if (t.value !== cleaned) t.value = cleaned;
+      state.examSession.answers[state.examSession.index] = cleaned;
       var dot = app.querySelector('.dot[data-i="' + state.examSession.index + '"]');
-      if (dot) dot.classList.toggle('ans', t.value.trim() !== '');
+      if (dot) dot.classList.toggle('ans', !answerIsBlank(cleaned));
+      var sbtn = app.querySelector('.sign-btn');
+      if (sbtn) { sbtn.classList.toggle('on', neg); sbtn.setAttribute('aria-pressed', neg ? 'true' : 'false'); }
+      saveExamSession();
     }
 
     if (state.grade) {

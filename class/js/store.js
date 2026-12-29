@@ -29,6 +29,16 @@
   var NEED_TEACHER_MSG = '선생님께 문의해 주세요.';
   var MID4_MSG = '휴대폰 가운데 4자리 숫자를 입력해 주세요.';
 
+  /* 네트워크 오류(TypeError: Failed to fetch 등)를 학생·학부모가 읽는 한국어 문장으로 바꿉니다. */
+  function friendlyNetError(e) {
+    if (e && (e.name === 'TypeError' || /Failed to fetch|NetworkError|Load failed|fetch failed|ERR_NETWORK/i.test(String(e.message || '')))) {
+      var err = new Error('인터넷 연결을 확인한 뒤 다시 시도해 주세요.');
+      err.code = 'NETWORK';
+      return err;
+    }
+    return e;
+  }
+
   /* v4: 로그인 판별 — 이름 + 휴대폰(학생 본인 또는 학부모) 뒷 4자리 */
   function digitOnly(v) {
     return String(v == null ? '' : v).replace(/[^0-9]/g, '');
@@ -489,7 +499,9 @@
       return Promise.resolve(Object.assign({}, exam));
     },
 
-    teacherLogin: function (password) {
+    /* 데모: LMS.teacherLogin(pw) 또는 LMS.teacherLogin(email, pw) 둘 다 받습니다. */
+    teacherLogin: function (emailOrPassword, maybePassword) {
+      var password = maybePassword !== undefined ? maybePassword : emailOrPassword;
       if (String(password || '') !== DEMO_PASSWORD) return Promise.reject(new Error('비밀번호가 맞지 않습니다.'));
       try { sessionStorage.setItem(TEACHER_FLAG, '1'); } catch (e) {}
       return Promise.resolve({ email: 'teacher (데모)' });
@@ -590,6 +602,7 @@
         body = JSON.stringify(body);
       }
       return fetch(SUPABASE_URL + path, { method: opts.method || 'GET', headers: headers, body: body })
+        .catch(function (e) { throw friendlyNetError(e); })
         .then(function (res) {
           return res.text().then(function (text) {
             if (!res.ok) {
@@ -631,13 +644,18 @@
           'x-upsert': 'false'
         },
         body: blob
+      }).catch(function (e) {
+        var net = friendlyNetError(e);
+        if (net.code === 'NETWORK') {
+          var ne = new Error('사진을 올리지 못했어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.');
+          ne.code = 'NETWORK';
+          throw ne;
+        }
+        throw net;
       }).then(function (res) {
         if (!res.ok) {
-          return res.text().then(function (t) {
-            var m = '';
-            try { m = JSON.parse(t).message || ''; } catch (e) {}
-            throw new Error('사진 업로드에 실패했어요: ' + (m || res.status));
-          });
+          if (res.status === 413) throw new Error('사진 용량이 너무 커요. 사진 수를 줄여 다시 시도해 주세요.');
+          throw new Error('사진을 올리지 못했어요. 잠시 후 다시 시도해 주세요.');
         }
         return true;
       });
@@ -753,10 +771,35 @@
       });
     },
 
+    /* 사진 업로드 → 제출 기록 → 파일 목록 순서로 저장합니다.
+       · 사진을 먼저 Storage에 올리므로, 사진 업로드가 실패하면 제출 기록이 남지 않아 그대로 다시 시도할 수 있어요.
+       · 예전에 사진 업로드가 중간에 끊겨 비어 있던(파일 0장) 제출 기록이 있으면, 그 기록에 이어서 사진을 붙입니다.
+         (그래서 "이미 제출한 숙제입니다."로 막혀 영영 낼 수 없는 상태가 생기지 않습니다.) */
     submitHomework: function (p) {
-      return sb.rest('submissions?assignment_id=eq.' + p.assignmentId + '&student_id=eq.' + p.studentId + '&select=id')
+      var photos = p.photos || [];
+      var existingId = null;
+      var uploadedPaths = [];
+      return sb.rest('submissions?assignment_id=eq.' + p.assignmentId + '&student_id=eq.' + p.studentId + '&select=id,submission_files(id)')
         .then(function (existing) {
-          if (existing && existing.length) throw new Error('이미 제출한 숙제입니다.');
+          if (existing && existing.length) {
+            var row = existing[0];
+            if (row.submission_files && row.submission_files.length) throw new Error('이미 제출한 숙제입니다.');
+            existingId = row.id; /* 사진이 없는 제출 기록 — 이어서 올립니다 */
+          }
+          var chain = Promise.resolve();
+          photos.forEach(function (dataUrl, i) {
+            chain = chain.then(function () {
+              var path = p.classId + '/' + p.assignmentId + '/' + p.studentId + '/' + newId() + '.jpg';
+              return sb.uploadDataUrl(path, dataUrl).then(function () {
+                uploadedPaths.push(path);
+                if (typeof p.onProgress === 'function') { try { p.onProgress(i + 1, photos.length); } catch (err) {} }
+              });
+            });
+          });
+          return chain;
+        })
+        .then(function () {
+          if (existingId) return { id: existingId };
           var now = new Date();
           return sb.rest('submissions', {
             method: 'POST', headers: { Prefer: 'return=representation' },
@@ -766,34 +809,25 @@
               submitted_at: now.toISOString(),
               on_time: p.dueAt ? now.getTime() <= new Date(p.dueAt).getTime() : true
             }
-          });
-        })
-        .then(function (subRows) {
-          var subRow = subRows[0];
-          var files = [];
-          var chain = Promise.resolve();
-          p.photos.forEach(function (dataUrl, i) {
-            chain = chain.then(function () {
-              var path = p.classId + '/' + p.assignmentId + '/' + p.studentId + '/' + newId() + '.jpg';
-              return sb.uploadDataUrl(path, dataUrl).then(function () {
-                files.push({
-                  submission_id: subRow.id, storage_path: path,
-                  file_name: '사진' + (i + 1) + '.jpg', mime: 'image/jpeg', sort_order: i
-                });
-              });
-            });
-          });
-          return chain.then(function () {
-            if (!files.length) return subRow;
-            return sb.rest('submission_files', { method: 'POST', body: files }).then(function () { return subRow; });
-          });
+          }).then(function (rows) { return rows[0]; });
         })
         .then(function (subRow) {
-          return mapSubmission(subRow, (subRow.files || []));
+          var files = uploadedPaths.map(function (path, i) {
+            return {
+              submission_id: subRow.id, storage_path: path,
+              file_name: '사진' + (i + 1) + '.jpg', mime: 'image/jpeg', sort_order: i
+            };
+          });
+          if (!files.length) return mapSubmission(subRow, []);
+          return sb.rest('submission_files', { method: 'POST', body: files }).then(function () {
+            return mapSubmission(subRow, files.map(function (f, i) {
+              return { id: subRow.id + '-f' + (i + 1), name: f.file_name, src: '', storagePath: f.storage_path, mime: f.mime };
+            }));
+          });
         })
         .catch(function (e) {
-          if (e.status === 403 || /row-level security/i.test(e.message || '')) throw new Error(WITHDRAWN_MSG);
-          throw e;
+          if (e && (e.status === 403 || /row-level security/i.test(e.message || ''))) throw new Error(WITHDRAWN_MSG);
+          throw friendlyNetError(e);
         });
     },
 
@@ -925,20 +959,27 @@
       });
     },
 
-    teacherLogin: function (password) {
-      if (!CFG.TEACHER_EMAIL) return Promise.reject(new Error('supabase/config.js 의 TEACHER_EMAIL 을 먼저 채워 주세요.'));
+    /* 선생님 로그인: 공개 config.js 에 이메일을 적어 두지 않고, 로그인 화면에서 입력한 이메일로 Supabase Auth 에 들어갑니다.
+       (예전 설정 파일에 TEACHER_EMAIL 이 남아 있으면 이메일 칸이 비었을 때만 대신 씁니다.) */
+    teacherLogin: function (email, password) {
+      var mail = String(email || '').trim() || String(CFG.TEACHER_EMAIL || '').trim();
+      if (!mail) return Promise.reject(new Error('이메일을 입력해 주세요.'));
       return fetch(SUPABASE_URL + '/auth/v1/token?grant_type=password', {
         method: 'POST',
         headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: CFG.TEACHER_EMAIL, password: password })
+        body: JSON.stringify({ email: mail, password: password })
+      }).catch(function (e) {
+        throw friendlyNetError(e);
       }).then(function (res) {
         return res.json().catch(function () { return {}; }).then(function (j) {
           if (!res.ok || !j.access_token) {
-            throw new Error(j.error_description || j.msg || '이메일 또는 비밀번호가 맞지 않습니다.');
+            if (res.status === 400 || res.status === 401) throw new Error('이메일 또는 비밀번호가 맞지 않습니다.');
+            if (res.status === 429) throw new Error('로그인 시도가 너무 많아요. 잠시 후 다시 시도해 주세요.');
+            throw new Error('선생님 로그인에 실패했어요. 잠시 후 다시 시도해 주세요.');
           }
           sb.session = { access_token: j.access_token, refresh_token: j.refresh_token, user: j.user };
           try { sessionStorage.setItem(SB_SESSION_KEY, JSON.stringify(sb.session)); } catch (e) {}
-          return { email: (j.user && j.user.email) || CFG.TEACHER_EMAIL };
+          return { email: (j.user && j.user.email) || mail };
         });
       });
     },
@@ -964,8 +1005,17 @@
     };
   }
 
+  /* 서버 연결 상태 확인 — 연결 배지가 실제 상태를 따르도록 씁니다. */
+  function pingServer() {
+    if (!IS_SUPABASE) return Promise.resolve(true);
+    return fetch(SUPABASE_URL + '/rest/v1/classes?select=id&limit=1', {
+      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + sb.token() }
+    }).then(function (res) { return res.status < 500; }).catch(function () { return false; });
+  }
+
   window.LMS = {
     mode: IS_SUPABASE ? 'supabase' : 'demo',
+    ping: pingServer,
     DEMO_PASSWORD: DEMO_PASSWORD,
     gradeAnswers: gradeAnswers,
     totalScore: totalScore,
