@@ -957,6 +957,7 @@ a.unit-card:hover { border-color: var(--book-line); transform: translateY(-1px);
 .login-demo { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; margin-top: 10px; border-radius: 13px; background: var(--mint-soft); border: 1.5px dashed var(--mint-line); font-size: 12px; line-height: 1.5; color: var(--ink2); word-break: keep-all; }
 .login-demo > b { font-size: 11.5px; font-weight: 800; color: var(--mint-deep); letter-spacing: .01em; }
 .login-demo span b { font-weight: 800; color: var(--mint-deep); }
+.login-demo ~ .btn.wide { margin-top: 12px; }
 
 .academy-tabs {display: inline-flex; gap: 6px; padding: 4px; margin: 0 0 10px; border-radius: 999px; background: #FFFFFF; border: 1.5px solid var(--line); box-shadow: var(--shadow-sm); max-width: 100%; }
 .academy-tab { border: 0; background: transparent; padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--ink2); white-space: nowrap; cursor: pointer; }
