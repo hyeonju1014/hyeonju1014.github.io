@@ -16,7 +16,7 @@
   var IS_SUPABASE = !!(SUPABASE_URL && SUPABASE_KEY);
 
   var DEMO_KEY = 'hyeonju-lms-demo-v2';
-  var DEMO_VERSION = 6;
+  var DEMO_VERSION = 7;
   /* 교재별 전체 단원 수 (v2 진도 단원 스위치 · 복습카드 목록) */
   var UNIT_TOTAL = { guide: 8, didim: 14, elite: 15, prime: 12 };
   var DEMO_PASSWORD = 'teacher';
@@ -98,6 +98,12 @@
       var db = this.db;
       if (!db) return;
       var v = db.version || 0;
+      if (v < 7) {
+        /* v3: 학원 A 6반 · 학원 B 1반 + 입장 코드 로그인 — 데모 시드는 새로 만듭니다 */
+        this.db = this.buildSeed();
+        this.persist();
+        return;
+      }
       if (v < 4) {
         (db.classes || []).forEach(function (c) {
           if (c.unlockedUnit == null) c.unlockedUnit = 1;
@@ -175,8 +181,42 @@
 
     getClasses: function () {
       return Promise.resolve(this.load().classes.map(function (c) {
-        return { id: c.id, name: c.name, textbook: c.textbook, schedule: c.schedule, unlockedUnit: Number(c.unlockedUnit) || 1 };
+        return { id: c.id, name: c.name, textbook: c.textbook, schedule: c.schedule, unlockedUnit: Number(c.unlockedUnit) || 1, academy: c.academy || 'A', studyCode: c.studyCode || '' };
       }));
+    },
+
+    /* 입장 코드로 반 찾기 (학생 로그인 1단계 · 해당 코드의 반만 반환) */
+    findClassesByCode: function (code) {
+      var cd = String(code || '').trim();
+      return Promise.resolve(this.load().classes.filter(function (c) { return String(c.code) === cd; }).map(function (c) {
+        return { id: c.id, name: c.name, textbook: c.textbook, schedule: c.schedule, unlockedUnit: Number(c.unlockedUnit) || 1, academy: c.academy || 'A', studyCode: c.studyCode || '' };
+      }));
+    },
+
+    /* 입장 코드 + 이름으로 학생 로그인: 같은 코드의 반이 여러 개면 명단에서 이름으로 내 반을 찾습니다. */
+    studentLoginByCode: function (code, name) {
+      var db = this.load();
+      var cd = String(code || '').trim();
+      var nm = String(name || '').trim();
+      if (!nm) return Promise.reject(new Error('이름을 입력해 주세요.'));
+      var matches = db.classes.filter(function (c) { return String(c.code) === cd; });
+      if (!matches.length) return Promise.reject(new Error('입장 코드를 확인해 주세요.'));
+      var withStudent = matches.filter(function (c) { return db.students.some(function (s) { return s.classId === c.id && s.name === nm; }); });
+      var target = null;
+      if (withStudent.length >= 1) target = withStudent[0];
+      else if (matches.length === 1) target = matches[0];
+      else return Promise.reject(new Error('입장 코드와 이름을 확인해 주세요.'));
+      var st = db.students.filter(function (s) { return s.classId === target.id && s.name === nm; })[0];
+      if (st && st.active === false) return Promise.reject(new Error(WITHDRAWN_MSG));
+      if (!st) {
+        st = { id: 'stu-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), classId: target.id, name: nm, parentPhone: '', studentPhone: '', active: true, withdrawnAt: null, createdAt: new Date().toISOString() };
+        db.students.push(st);
+        this.persist();
+      }
+      return Promise.resolve({
+        id: st.id, classId: target.id, name: st.name,
+        cls: { id: target.id, name: target.name, textbook: target.textbook, schedule: target.schedule, unlockedUnit: Number(target.unlockedUnit) || 1, academy: target.academy || 'A', studyCode: target.studyCode || '' }
+      });
     },
 
     studentLogin: function (classId, name, code) {
@@ -281,7 +321,7 @@
       var sIds = students.map(function (s) { return s.id; });
       var examIds = db.exams.filter(function (e) { return e.classId === classId; }).map(function (e) { return e.id; });
       return Promise.resolve({
-        'class': { id: cls.id, name: cls.name, textbook: cls.textbook, schedule: cls.schedule, unlockedUnit: Number(cls.unlockedUnit) || 1 },
+        'class': { id: cls.id, name: cls.name, textbook: cls.textbook, schedule: cls.schedule, unlockedUnit: Number(cls.unlockedUnit) || 1, academy: cls.academy || 'A', studyCode: cls.studyCode || '' },
         students: students.map(function (s) { return Object.assign({}, s); }),
         assignments: db.assignments.filter(function (a) { return a.classId === classId; }).sort(self.byDue).map(function (a) { return Object.assign({}, a); }),
         exams: db.exams.filter(function (e) { return e.classId === classId; }).sort(self.byDue).map(function (e) { return Object.assign({}, e); }),
@@ -418,7 +458,9 @@
   }
 
   /* DB(snake_case) → 앱(camelCase) 변환 */
-  function mapClass(r) { return { id: r.id, name: r.name, textbook: r.textbook, schedule: r.schedule || '', unlockedUnit: Number(r.unlocked_unit) || 1 }; }
+  function mapClass(r) {
+    return { id: r.id, name: r.name, textbook: r.textbook, schedule: r.schedule || '', unlockedUnit: Number(r.unlocked_unit) || 1, academy: r.academy || 'A', studyCode: r.study_code || '' };
+  }
   function mapAssignment(r) { return { id: r.id, classId: r.class_id, title: r.title, description: r.description || '', dueAt: r.due_at, required: !!r.required, createdAt: r.created_at }; }
   function mapExam(r) { return { id: r.id, classId: r.class_id, title: r.title, description: r.description || '', durationMin: r.duration_min, dueAt: r.due_at, createdAt: r.created_at, paperUrl: r.paper_url || '', paperName: r.paper_name || '', paperKind: r.paper_kind || '' }; }
   function mapQuestion(r) { return { id: r.id, examId: r.exam_id, order: r.sort_order, kind: r.kind, prompt: r.prompt, options: r.options || [], answer: r.answer, explanation: r.explanation || '' }; }
@@ -543,8 +585,30 @@
 
   var supa = {
     getClasses: function () {
-      return sb.rest('classes?select=id,name,textbook,schedule,unlocked_unit&order=created_at.asc')
+      return sb.rest('classes?select=id,name,textbook,schedule,unlocked_unit,academy,study_code&order=created_at.asc')
         .then(function (rows) { return (rows || []).map(mapClass); });
+    },
+
+    findClassesByCode: function (code) {
+      var cd = encodeURIComponent(String(code || '').trim());
+      return sb.rest('classes?access_code=eq.' + cd + '&select=id,name,textbook,schedule,unlocked_unit,academy,study_code')
+        .then(function (rows) { return (rows || []).map(mapClass); });
+    },
+
+    studentLoginByCode: function (code, name) {
+      return sb.rpc('student_login_code', { p_code: String(code || '').trim(), p_name: String(name || '').trim() })
+        .then(function (r) {
+          var row = Array.isArray(r) ? r[0] : r;
+          if (!row || !row.id) throw new Error('입장에 실패했어요. 입장 코드와 이름을 확인해 주세요.');
+          return { id: row.id, classId: row.classId, name: row.name, cls: row.cls || null };
+        })
+        .catch(function (e) {
+          if (/INVALID_CODE/.test(e.message)) throw new Error('입장 코드를 확인해 주세요.');
+          if (/INVALID_NAME/.test(e.message)) throw new Error('이름을 확인해 주세요.');
+          if (/WITHDRAWN/.test(e.message)) throw new Error(WITHDRAWN_MSG);
+          if (/NOT_FOUND|AMBIGUOUS/.test(e.message)) throw new Error('입장 코드와 이름을 확인해 주세요.');
+          throw e;
+        });
     },
 
     studentLogin: function (classId, name, code) {
@@ -661,7 +725,7 @@
 
     getTeacherClass: function (classId) {
       return Promise.all([
-        sb.rest('classes?id=eq.' + classId + '&select=id,name,textbook,schedule,unlocked_unit&limit=1'),
+        sb.rest('classes?id=eq.' + classId + '&select=id,name,textbook,schedule,unlocked_unit,academy,study_code&limit=1'),
         sb.rest('students?class_id=eq.' + classId + '&select=*&order=created_at.asc'),
         sb.rest('assignments?class_id=eq.' + classId + '&select=*&order=due_at.asc'),
         sb.rest('exams?class_id=eq.' + classId + '&select=*&order=due_at.asc')
@@ -812,6 +876,8 @@
     ready: pick(function () { sb.init(); return Promise.resolve(); }, function () { demo.load(); return Promise.resolve(); }),
     getClasses: pick(supa.getClasses, demo.getClasses),
     studentLogin: pick(supa.studentLogin, demo.studentLogin),
+    findClassesByCode: pick(supa.findClassesByCode, demo.findClassesByCode),
+    studentLoginByCode: pick(supa.studentLoginByCode, demo.studentLoginByCode),
     getStudentOverview: pick(supa.getStudentOverview, demo.getStudentOverview),
     submitHomework: pick(supa.submitHomework, demo.submitHomework),
     saveExamAttempt: pick(supa.saveExamAttempt, demo.saveExamAttempt),

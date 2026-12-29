@@ -67,12 +67,17 @@ window.LMS_DEMO = (function () {
       return new Date(t.getTime() - hours * 3600 * 1000).toISOString();
     };
 
-    /* ---------- 반 ---------- */
+    /* ---------- 반 (학원 A 6개 반 · 학원 B 1개 반 / code = 학생 입장 코드) ---------- */
     const classes = [
-      { id: 'cls-guide', name: '물리길라잡이 1단원반', textbook: 'guide', schedule: '월·수 19:00', code: '0101', unlockedUnit: 1 },
-      { id: 'cls-didim', name: '디딤물리 1단원반', textbook: 'didim', schedule: '화·목 19:00', code: '0101', unlockedUnit: 1 },
-      { id: 'cls-elite', name: '엘리트물리학 1단원반', textbook: 'elite', schedule: '금 19:00', code: '0101', unlockedUnit: 1 },
-      { id: 'cls-prime', name: '프라임물화 1단원반', textbook: 'prime', schedule: '토 10:00', code: '0101', unlockedUnit: 1 }
+      /* 학원 A — 6개 반 */
+      { id: 'cls-guide', name: '물리길라잡이 금9 특강', textbook: 'guide', schedule: '금 9시', code: '0101', academy: 'A', studyCode: '270101_g', unlockedUnit: 1 },
+      { id: 'cls-elite-0102', name: '엘리트물리 토930', textbook: 'elite', schedule: '토 9:30', code: '0102', academy: 'A', studyCode: '270102_e', unlockedUnit: 1 },
+      { id: 'cls-guide-0102', name: '물리길라잡이 토130', textbook: 'guide', schedule: '토 13:00', code: '0102', academy: 'A', studyCode: '270102_g', unlockedUnit: 1 },
+      { id: 'cls-elite', name: '엘리트물리 토6', textbook: 'elite', schedule: '토 18:00', code: '0109', academy: 'A', studyCode: '270109_e', unlockedUnit: 1 },
+      { id: 'cls-didim', name: '디딤물리 일9', textbook: 'didim', schedule: '일 9시', code: '0103', academy: 'A', studyCode: '270103_d', unlockedUnit: 1 },
+      { id: 'cls-elite-1108', name: '엘리트물리 일130', textbook: 'elite', schedule: '일 13:30', code: '1108', academy: 'A', studyCode: '261108', unlockedUnit: 3 },
+      /* 학원 B — 1개 반 */
+      { id: 'cls-prime', name: '프라임물화 일7', textbook: 'prime', schedule: '일 19:00', code: '0103', academy: 'B', studyCode: '270103_p', unlockedUnit: 1 }
     ];
 
     /* ---------- 학생 ---------- */
@@ -90,8 +95,14 @@ window.LMS_DEMO = (function () {
     addStudents('cls-guide', ['김민준', '이서연', '박도윤', '최지우', '정하은', '강시우', '조윤서', '한예린'], 'g',
       ['010-0000-0001', '010-0000-0002', '010-0000-0003', '', '', '', '', ''],
       ['010-0000-1001', '010-0000-1002', '', '010-0000-1004', '', '', '', '']);
-    addStudents('cls-didim', ['오은찬', '서지호', '임채원', '문가온', '배하윤'], 'd', ['010-0000-0101', '', '', '', ''], ['010-0000-1101', '', '', '', '']);
+    addStudents('cls-elite-0102', ['황예준', '손다은', '권민서', '노은호'], 'e2',
+      ['010-0000-0401', '', '', ''], ['010-0000-1401', '', '', '']);
+    addStudents('cls-guide-0102', ['서하준', '정유나', '임도현', '조아린', '김태윤'], 'g2',
+      ['010-0000-0501', '010-0000-0502', '', '', ''], ['010-0000-1501', '', '010-0000-1503', '', '']);
     addStudents('cls-elite', ['신도현', '유나윤', '남지후', '백서아'], 'e', ['010-0000-0201', '', '', ''], ['010-0000-1201', '', '', '']);
+    addStudents('cls-didim', ['오은찬', '서지호', '임채원', '문가온', '배하윤'], 'd', ['010-0000-0101', '', '', '', ''], ['010-0000-1101', '', '', '', '']);
+    addStudents('cls-elite-1108', ['이준서', '박서윤', '최지호', '강하은'], 'e3',
+      ['010-0000-0601', '', '', ''], ['010-0000-1601', '', '', '']);
     addStudents('cls-prime', ['구민재', '양세진', '탁하린', '하은결'], 'p', ['010-0000-0301', '', '', ''], ['010-0000-1301', '', '', '']);
 
     /* ---------- 숙제 ---------- */
@@ -358,7 +369,7 @@ window.LMS_DEMO = (function () {
     ];
 
     return {
-      version: 6,
+      version: 7,
       seededAt: new Date(t.getTime()).toISOString(),
       classes: classes,
       students: students,

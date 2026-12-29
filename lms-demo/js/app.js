@@ -74,9 +74,13 @@
   };
 
   /* 반별 학습실 링크: ?class=<실제 반 코드> 를 붙여야 잠금 화면 없이 바로 열려요 */
+  function studyClassCode(cls) {
+    var st = STUDY[cls.textbook] || STUDY.guide;
+    return (cls && cls.studyCode) || st.classCode;
+  }
   function studyRoomUrl(cls) {
     var st = STUDY[cls.textbook] || STUDY.guide;
-    return st.url + '?class=' + encodeURIComponent(st.classCode);
+    return st.url + '?class=' + encodeURIComponent(studyClassCode(cls));
   }
 
   /* ============================================================
@@ -271,7 +275,12 @@
     newItem: null,
     confirm: null,
     rosterBusy: false,
-    smsTarget: 'parent'
+    smsTarget: 'parent',
+    loginStep: 'code',      /* 'code' → 'name' (입장 코드 확인 후) */
+    loginCandidates: [],
+    teacherAcademy: 'A',
+    studyView: null,        /* 인라인 학습실 뷰어: { kind, url, title } */
+    studyScrollY: 0
   };
 
   /* ============================================================
@@ -303,6 +312,10 @@
     renderLogin();
   }
 
+  function teacherClassesInAcademy(ac) {
+    return state.teacherClasses.filter(function (c) { return (c.academy || 'A') === ac; });
+  }
+
   async function enterTeacher() {
     state.teacherClasses = await LMS.getClasses();
     if (!state.teacherClasses.length) {
@@ -311,8 +324,10 @@
       render();
       return;
     }
-    var has = state.teacherClasses.some(function (c) { return c.id === state.teacherClassId; });
-    if (!has) state.teacherClassId = state.teacherClasses[0].id;
+    if (!teacherClassesInAcademy(state.teacherAcademy).length) state.teacherAcademy = teacherClassesInAcademy('A').length ? 'A' : 'B';
+    var list = teacherClassesInAcademy(state.teacherAcademy);
+    var has = list.some(function (c) { return c.id === state.teacherClassId; });
+    if (!has) state.teacherClassId = (list[0] || state.teacherClasses[0]).id;
     state.teacherData = await LMS.getTeacherClass(state.teacherClassId);
     state.screen = 'teacher';
     render();
@@ -329,6 +344,31 @@
      로그인 화면
      ============================================================ */
   function renderLogin() {
+    var step = state.loginStep === 'name' && state.loginCode ? 'name' : 'code';
+    var single = step === 'name' && state.loginCandidates.length === 1 ? state.loginCandidates[0] : null;
+    var cardBody;
+    if (step === 'code') {
+      cardBody =
+        '<h2 class="card-title">학생 입장</h2>' +
+        '<p class="login-lead">선생님이 알려준 반 <b>입장 코드</b>를 입력하면 내 반이 바로 열려요.</p>' +
+        '<div class="field"><label class="field-label" for="login-code">입장 코드</label>' +
+          '<input id="login-code" class="input code-input" type="text" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="입장 코드" value="' + esc(state.loginCode) + '"></div>' +
+        '<p class="hint">' + (LMS.mode === 'demo' ? '데모 입장 코드 예시: <b>0101</b> · <b>0102</b>' : '선생님이 알려 준 입장 코드를 입력해 주세요.') + '</p>' +
+        '<p class="form-error" id="login-error"></p>' +
+        '<button class="btn primary wide" id="login-btn" data-action="student-code-next">입장하기</button>';
+    } else {
+      cardBody =
+        '<h2 class="card-title">학생 입장</h2>' +
+        (single
+          ? '<div class="login-class-single book-' + single.textbook + '"><span class="book-dot"></span><div><small>내 반</small><strong>' + esc(single.name) + '</strong><small>' + esc(BOOK[single.textbook] ? BOOK[single.textbook].name : '') + (single.schedule ? ' · ' + esc(single.schedule) : '') + '</small></div></div>'
+          : '<p class="login-lead">입장 코드 확인! 이름을 입력하면 내 반을 찾아 드릴게요.</p>') +
+        '<div class="field"><label class="field-label" for="login-name">이름</label>' +
+          '<input id="login-name" class="input" type="text" autocomplete="name" placeholder="예: 김민준" value="' + esc(state.loginName) + '"></div>' +
+        '<p class="hint">' + (LMS.mode === 'demo' ? '데모는 이름을 넣으면 바로 들어갈 수 있어요.' : '선생님이 등록한 이름을 입력해 주세요.') + '</p>' +
+        '<p class="form-error" id="login-error"></p>' +
+        '<button class="btn primary wide" id="login-btn" data-action="student-login">입장하기</button>' +
+        '<button type="button" class="back-link center" data-action="back-to-code">← 다른 입장 코드 입력</button>';
+    }
     app.innerHTML =
       '<div class="login-wrap">' +
         '<header class="brand-hero">' +
@@ -338,26 +378,7 @@
           '<p class="brand-sub">숙제 사진 제출부터 온라인 시험 자동 채점까지, 한 곳에서</p>' +
           modePill() +
         '</header>' +
-        '<main class="login-card card">' +
-          '<h2 class="card-title">학생으로 시작하기</h2>' +
-          '<p class="field-label">반 선택</p>' +
-          '<div class="class-pick">' +
-            state.classes.map(function (c) {
-              return '<button type="button" class="class-option book-' + c.textbook + ' ' + (state.cls && state.cls.id === c.id ? 'active' : '') + '" data-action="pick-class" data-id="' + c.id + '">' +
-                '<span class="book-dot"></span>' +
-                '<span class="class-opt-main"><strong>' + esc(c.name) + '</strong><small>' + esc(BOOK[c.textbook] ? BOOK[c.textbook].name : '') + (c.schedule ? ' · ' + esc(c.schedule) : '') + '</small></span>' +
-                '<span class="radio-dot"></span>' +
-              '</button>';
-            }).join('') +
-          '</div>' +
-          '<div class="field"><label class="field-label" for="login-name">이름</label>' +
-            '<input id="login-name" class="input" type="text" autocomplete="name" placeholder="예: 김민준" value="' + esc(state.loginName) + '"></div>' +
-          '<div class="field"><label class="field-label" for="login-code">출석 코드</label>' +
-            '<input id="login-code" class="input" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 0101" value="' + esc(state.loginCode) + '">' +
-            '<p class="hint">' + (LMS.mode === 'demo' ? '데모 출석 코드는 <b>0101</b> 이에요. 이름은 아무 이름이나 넣어도 돼요.' : '선생님이 알려 준 출석 코드를 입력하세요.') + '</p></div>' +
-          '<p class="form-error" id="login-error"></p>' +
-          '<button class="btn primary wide" id="login-btn" data-action="student-login">입장하기</button>' +
-        '</main>' +
+        '<main class="login-card card">' + cardBody + '</main>' +
         '<div class="teacher-entry"><span>선생님이신가요?</span><button class="btn ghost small" data-action="goto-teacher-login">선생님 관리자 화면 →</button></div>' +
         '<footer class="site-foot">노현주 선생님 · 물리·화학' + (LMS.mode === 'demo' ? ' · <button class="link-btn" data-action="reset-demo">데모 데이터 초기화</button>' : '') + '</footer>' +
       '</div>';
@@ -386,26 +407,57 @@
       '</div>';
   }
 
-  async function doStudentLogin() {
-    if (!state.cls) { setText('#login-error', '먼저 반을 선택해 주세요.'); return; }
-    var nameEl = document.getElementById('login-name');
+  async function doStudentCodeNext() {
     var codeEl = document.getElementById('login-code');
-    var name = (nameEl ? nameEl.value : state.loginName || '').trim();
     var code = (codeEl ? codeEl.value : state.loginCode || '').trim();
-    if (!name) { setText('#login-error', '이름을 입력해 주세요.'); if (nameEl) nameEl.focus(); return; }
-    if (!code) { setText('#login-error', '출석 코드를 입력해 주세요.'); if (codeEl) codeEl.focus(); return; }
+    if (!code) { setText('#login-error', '입장 코드를 입력해 주세요.'); if (codeEl) codeEl.focus(); return; }
     var btn = document.getElementById('login-btn');
     if (btn) { btn.disabled = true; btn.textContent = '확인 중…'; }
     try {
-      var st = await LMS.studentLogin(state.cls.id, name, code);
+      var matches = await LMS.findClassesByCode(code);
+      if (!matches || !matches.length) {
+        if (btn) { btn.disabled = false; btn.textContent = '입장하기'; }
+        setText('#login-error', '입장 코드를 확인해 주세요.');
+        if (codeEl) codeEl.focus();
+        return;
+      }
+      state.loginCode = code;
+      state.loginCandidates = matches;
+      state.cls = matches.length === 1 ? matches[0] : null;
+      state.loginStep = 'name';
+      state.loginName = '';
+      renderLogin();
+      var nm = document.getElementById('login-name');
+      if (nm) nm.focus();
+    } catch (err) {
+      if (btn) { btn.disabled = false; btn.textContent = '입장하기'; }
+      setText('#login-error', err.message || '입장 코드를 확인하지 못했어요.');
+    }
+  }
+
+  async function doStudentLogin() {
+    var nameEl = document.getElementById('login-name');
+    var name = (nameEl ? nameEl.value : state.loginName || '').trim();
+    if (!name) { setText('#login-error', '이름을 입력해 주세요.'); if (nameEl) nameEl.focus(); return; }
+    if (!state.loginCode) {
+      state.loginStep = 'code'; state.loginCandidates = []; state.cls = null;
+      renderLogin();
+      return;
+    }
+    var btn = document.getElementById('login-btn');
+    if (btn) { btn.disabled = true; btn.textContent = '확인 중…'; }
+    try {
+      var st = await LMS.studentLoginByCode(state.loginCode, name);
+      state.cls = st.cls || state.classes.filter(function (c) { return c.id === st.classId; })[0] || null;
       state.student = { id: st.id, classId: st.classId, name: st.name };
-      state.studentData = await LMS.getStudentOverview(state.cls.id, st.id);
-      if (state.studentData.unlockedUnit != null) state.cls.unlockedUnit = state.studentData.unlockedUnit;
+      state.studentData = await LMS.getStudentOverview(st.classId, st.id);
+      if (state.cls && state.studentData.unlockedUnit != null) state.cls.unlockedUnit = state.studentData.unlockedUnit;
       state.studentTab = 'today';
       state.hwId = null; state.examId = null; state.examStage = null; state.filter = 'all'; state.onlyWrong = false;
       state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = 1;
       state.hwDraft = { photos: [], memo: '' };
       state.hwBusy = false;
+      state.loginStep = 'code'; state.loginCandidates = []; state.loginCode = ''; state.loginName = '';
       try { localStorage.setItem(SESSION_KEY, JSON.stringify({ studentId: st.id, classId: st.classId, name: st.name })); } catch (e) {}
       state.screen = 'student';
       renderStudent();
@@ -1039,9 +1091,25 @@
   }
 
   /* ---------- 학습실 · 복습카드 ---------- */
+  function renderStudyViewer(cls, st) {
+    var v = state.studyView;
+    var host = String(v.url || '').replace(/^https?:\/\//, '');
+    return '' +
+      '<div class="page-head"><h2 class="page-title">학습실 · 복습카드</h2><p class="page-sub">' + esc(BOOK[cls.textbook].name) + ' · 같은 화면에서 바로 보고 있어요</p></div>' +
+      '<section class="study-viewer card book-' + cls.textbook + '">' +
+        '<div class="sv-bar">' +
+          '<button type="button" class="btn tiny ghost" id="study-view-close" data-action="close-study-view">← 목록으로</button>' +
+          '<div class="sv-title"><b>' + esc(v.title || '학습실') + '</b><small>' + esc(host) + '</small></div>' +
+          '<a class="btn tiny ghost" id="study-view-external" href="' + esc(v.url) + '" target="_blank" rel="noopener">크게 보기 ↗</a>' +
+        '</div>' +
+        '<iframe class="sv-frame" id="study-view-frame" src="' + esc(v.url) + '" title="' + esc(v.title || '학습실') + '" loading="eager"></iframe>' +
+      '</section>';
+  }
+
   function renderStudy() {
     var cls = state.cls;
     var st = STUDY[cls.textbook] || STUDY.guide;
+    if (state.studyView) return renderStudyViewer(cls, st);
     var total = totalUnits(cls);
     var unlocked = unlockedUnit();
     var units = [];
@@ -1053,9 +1121,9 @@
         '<h3>' + esc(st.name) + '</h3>' +
         '<p class="muted">' + esc(st.desc) + '</p>' +
         '<div class="study-actions">' +
-          '<a class="btn primary wide" id="study-open-link" href="' + esc(studyRoomUrl(cls)) + '" target="_blank" rel="noopener">🧪 학습실 열기 ↗</a>' +
+          '<a class="btn primary wide" id="study-open-link" href="' + esc(studyRoomUrl(cls)) + '" target="_blank" rel="noopener" data-action="open-study-view" data-kind="room" data-url="' + esc(studyRoomUrl(cls)) + '" data-title="' + esc(st.name) + '">🧪 학습실 열기</a>' +
         '</div>' +
-        '<p class="study-url">' + esc(st.host + '?class=' + st.classCode) + '</p>' +
+        '<p class="study-url">' + esc(st.host + '?class=' + studyClassCode(cls)) + '</p>' +
       '</section>' +
       '<section class="sec-head"><h3 class="sec-title">단원별 복습카드</h3><span class="sec-count" id="unit-count">' + unlocked + ' / ' + total + '단원 열림</span></section>' +
       '<div class="unit-progress card book-' + cls.textbook + '">' +
@@ -1066,7 +1134,7 @@
         var open = u <= unlocked;
         var href = cardUrlFor(cls.textbook, u);
         if (open) {
-          return '<a class="unit-card card is-open" href="' + href + '" target="_blank" rel="noopener" data-unit="' + u + '" data-open="1">' +
+          return '<a class="unit-card card is-open" href="' + href + '" target="_blank" rel="noopener" data-action="open-study-view" data-kind="card" data-url="' + esc(href) + '" data-title="' + u + '단원 복습카드" data-unit="' + u + '" data-open="1">' +
             '<span class="unit-no"><b>' + u + '</b><small>단원</small></span>' +
             '<span class="unit-main"><strong>' + u + '단원 복습카드</strong><small>✅ 열림 · 복습카드 열기 ↗</small></span>' +
             '<span class="unit-go" aria-hidden="true">↗</span>' +
@@ -1307,8 +1375,13 @@
       '</header>' +
       '<main class="teacher-main">' +
         renderUnitControl(d) +
+        '<div class="academy-tabs" role="tablist" aria-label="학원 선택">' + ['A', 'B'].map(function (ac) {
+          var list = teacherClassesInAcademy(ac);
+          var on = state.teacherAcademy === ac;
+          return '<button type="button" class="academy-tab academy-' + ac + ' ' + (on ? 'on' : '') + '" data-action="teacher-academy" data-academy="' + ac + '" aria-pressed="' + (on ? 'true' : 'false') + '"><b>학원 ' + ac + '</b> <span>· ' + list.length + '개 반</span></button>';
+        }).join('') + '</div>' +
         '<div class="teacher-top">' +
-          '<div class="class-tabs" role="tablist">' + state.teacherClasses.map(function (c) {
+          '<div class="class-tabs" role="tablist">' + teacherClassesInAcademy(state.teacherAcademy).map(function (c) {
             return '<button class="class-tab book-' + c.textbook + ' ' + (c.id === state.teacherClassId ? 'on' : '') + '" data-action="teacher-class" data-id="' + c.id + '"><i></i><span>' + esc(c.name) + '</span></button>';
           }).join('') + '</div>' +
           '<div class="teacher-actions">' +
@@ -2123,11 +2196,31 @@
     var t = e.target && e.target.closest ? e.target.closest('[data-action]') : null;
     if (!t) return;
     var a = t.dataset.action;
+    if (a === 'open-study-view') e.preventDefault();
 
     switch (a) {
-      case 'pick-class':
-        state.cls = state.classes.filter(function (c) { return c.id === t.dataset.id; })[0] || null;
+      case 'open-study-view': {
+        var vurl = t.dataset.url || t.getAttribute('href') || '';
+        if (!vurl) break;
+        state.studyScrollY = window.scrollY;
+        state.studyView = { kind: t.dataset.kind || 'room', url: vurl, title: t.dataset.title || '학습실' };
+        renderStudent();
+        window.scrollTo(0, 0);
+        break;
+      }
+
+      case 'close-study-view':
+        state.studyView = null;
+        renderStudent();
+        window.scrollTo(0, state.studyScrollY || 0);
+        break;
+
+      case 'student-code-next': doStudentCodeNext(); break;
+
+      case 'back-to-code':
+        state.loginStep = 'code'; state.loginCandidates = []; state.cls = null; state.loginCode = ''; state.loginName = '';
         renderLogin();
+        window.scrollTo(0, 0);
         break;
 
       case 'student-login': doStudentLogin(); break;
@@ -2141,6 +2234,7 @@
 
       case 'goto-login':
         state.screen = 'login';
+        state.loginStep = 'code'; state.loginCandidates = []; state.cls = null; state.loginCode = ''; state.loginName = '';
         renderLogin();
         window.scrollTo(0, 0);
         break;
@@ -2159,6 +2253,7 @@
         state.teacherData = null;
         state.teacherClassId = null;
         state.grade = null; state.modal = null; state.newItem = null; state.confirm = null; state.lightbox = null;
+        state.loginStep = 'code'; state.loginCandidates = []; state.cls = null; state.loginCode = ''; state.loginName = '';
         renderModal();
         renderLogin();
         window.scrollTo(0, 0);
@@ -2170,9 +2265,11 @@
         state.examSession = null; state.examStage = null; state.examId = null; state.hwId = null;
         state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = 1;
         state.student = null; state.cls = null; state.studentData = null;
+        state.studyView = null;
         state.studentTab = 'today'; state.filter = 'all'; state.onlyWrong = false;
         state.hwDraft = { photos: [], memo: '' };
         state.loginCode = '';
+        state.loginStep = 'code'; state.loginCandidates = []; state.loginName = '';
         renderLogin();
         window.scrollTo(0, 0);
         break;
@@ -2180,6 +2277,7 @@
       case 'student-tab':
         if (state.examStage === 'taking' && state.examSession) break;
         state.studentTab = t.dataset.tab;
+        state.studyView = null;
         state.hwId = null; state.examId = null; state.examStage = null;
         state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = 1;
         renderStudent();
@@ -2367,6 +2465,21 @@
         break;
       }
 
+      case 'teacher-academy': {
+        var ac = t.dataset.academy === 'B' ? 'B' : 'A';
+        if (ac === state.teacherAcademy) break;
+        state.teacherAcademy = ac;
+        var acList = teacherClassesInAcademy(ac);
+        if (!acList.length) { renderTeacher(); break; }
+        state.teacherClassId = acList[0].id;
+        LMS.getTeacherClass(state.teacherClassId).then(function (data) {
+          state.teacherData = data;
+          renderTeacher();
+          window.scrollTo(0, 0);
+        }).catch(function (err) { toast(err.message || '반 정보를 불러오지 못했어요'); });
+        break;
+      }
+
       case 'teacher-class':
         if (t.dataset.id === state.teacherClassId) break;
         state.teacherClassId = t.dataset.id;
@@ -2519,7 +2632,8 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Enter') {
       var id = e.target && e.target.id;
-      if (state.screen === 'login' && (id === 'login-name' || id === 'login-code')) { e.preventDefault(); doStudentLogin(); return; }
+      if (state.screen === 'login' && id === 'login-code') { e.preventDefault(); doStudentCodeNext(); return; }
+      if (state.screen === 'login' && id === 'login-name') { e.preventDefault(); doStudentLogin(); return; }
       if (state.screen === 'teacher-login' && id === 'teacher-pw') { e.preventDefault(); doTeacherLogin(); return; }
       if (e.target && e.target.getAttribute && e.target.getAttribute('role') === 'button' && e.target.dataset.action === 'open-hw') {
         e.preventDefault(); openHw(e.target.dataset.id);
