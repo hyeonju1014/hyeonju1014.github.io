@@ -369,7 +369,7 @@ window.LMS_DEMO = (function () {
     ];
 
     return {
-      version: 7,
+      version: 8,
       seededAt: new Date(t.getTime()).toISOString(),
       classes: classes,
       students: students,

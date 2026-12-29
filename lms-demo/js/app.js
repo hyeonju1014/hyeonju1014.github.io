@@ -264,7 +264,7 @@
     hwBusy: false,
     filter: 'all',
     loginName: '',
-    loginCode: '',
+    loginPhone4: '',
     tError: '',
     teacherClasses: [],
     teacherClassId: null,
@@ -276,8 +276,6 @@
     confirm: null,
     rosterBusy: false,
     smsTarget: 'parent',
-    loginStep: 'code',      /* 'code' → 'name' (입장 코드 확인 후) */
-    loginCandidates: [],
     teacherAcademy: 'A',
     studyView: null,        /* 인라인 학습실 뷰어: { kind, url, title } */
     studyScrollY: 0
@@ -344,31 +342,24 @@
      로그인 화면
      ============================================================ */
   function renderLogin() {
-    var step = state.loginStep === 'name' && state.loginCode ? 'name' : 'code';
-    var single = step === 'name' && state.loginCandidates.length === 1 ? state.loginCandidates[0] : null;
-    var cardBody;
-    if (step === 'code') {
-      cardBody =
-        '<h2 class="card-title">학생 입장</h2>' +
-        '<p class="login-lead">선생님이 알려준 반 <b>입장 코드</b>를 입력하면 내 반이 바로 열려요.</p>' +
-        '<div class="field"><label class="field-label" for="login-code">입장 코드</label>' +
-          '<input id="login-code" class="input code-input" type="text" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="입장 코드" value="' + esc(state.loginCode) + '"></div>' +
-        '<p class="hint">' + (LMS.mode === 'demo' ? '데모 입장 코드 예시: <b>0101</b> · <b>0102</b>' : '선생님이 알려 준 입장 코드를 입력해 주세요.') + '</p>' +
-        '<p class="form-error" id="login-error"></p>' +
-        '<button class="btn primary wide" id="login-btn" data-action="student-code-next">입장하기</button>';
-    } else {
-      cardBody =
-        '<h2 class="card-title">학생 입장</h2>' +
-        (single
-          ? '<div class="login-class-single book-' + single.textbook + '"><span class="book-dot"></span><div><small>내 반</small><strong>' + esc(single.name) + '</strong><small>' + esc(BOOK[single.textbook] ? BOOK[single.textbook].name : '') + (single.schedule ? ' · ' + esc(single.schedule) : '') + '</small></div></div>'
-          : '<p class="login-lead">입장 코드 확인! 이름을 입력하면 내 반을 찾아 드릴게요.</p>') +
-        '<div class="field"><label class="field-label" for="login-name">이름</label>' +
-          '<input id="login-name" class="input" type="text" autocomplete="name" placeholder="예: 김민준" value="' + esc(state.loginName) + '"></div>' +
-        '<p class="hint">' + (LMS.mode === 'demo' ? '데모는 이름을 넣으면 바로 들어갈 수 있어요.' : '선생님이 등록한 이름을 입력해 주세요.') + '</p>' +
-        '<p class="form-error" id="login-error"></p>' +
-        '<button class="btn primary wide" id="login-btn" data-action="student-login">입장하기</button>' +
-        '<button type="button" class="back-link center" data-action="back-to-code">← 다른 입장 코드 입력</button>';
-    }
+    var demoHint = LMS.mode === 'demo'
+      ? '<div class="login-demo" id="login-demo">' +
+          '<b>체험용 예시</b>' +
+          '<span>김민준 · <b>0001</b> (학부모님 번호)</span>' +
+          '<span>이서연 · <b>1002</b> (학생 본인 번호)</span>' +
+        '</div>'
+      : '';
+    var cardBody =
+      '<h2 class="card-title">학생 입장</h2>' +
+      '<p class="login-lead">이름과 <b>휴대폰 뒷 4자리</b>를 입력하면 내 반이 바로 열려요.</p>' +
+      '<div class="field"><label class="field-label" for="login-name">이름</label>' +
+        '<input id="login-name" class="input" type="text" autocomplete="name" placeholder="예: 김민준" value="' + esc(state.loginName) + '"></div>' +
+      '<div class="field"><label class="field-label" for="login-phone4">휴대폰 뒷 4자리</label>' +
+        '<input id="login-phone4" class="input phone4-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4" placeholder="숫자 4자리" value="' + esc(state.loginPhone4) + '"></div>' +
+      '<p class="hint">학생 본인 번호 또는 학부모님 번호 뒷 4자리를 입력하세요.</p>' +
+      demoHint +
+      '<p class="form-error" id="login-error"></p>' +
+      '<button class="btn primary wide" id="login-btn" data-action="student-login">입장하기</button>';
     app.innerHTML =
       '<div class="login-wrap">' +
         '<header class="brand-hero">' +
@@ -407,47 +398,17 @@
       '</div>';
   }
 
-  async function doStudentCodeNext() {
-    var codeEl = document.getElementById('login-code');
-    var code = (codeEl ? codeEl.value : state.loginCode || '').trim();
-    if (!code) { setText('#login-error', '입장 코드를 입력해 주세요.'); if (codeEl) codeEl.focus(); return; }
-    var btn = document.getElementById('login-btn');
-    if (btn) { btn.disabled = true; btn.textContent = '확인 중…'; }
-    try {
-      var matches = await LMS.findClassesByCode(code);
-      if (!matches || !matches.length) {
-        if (btn) { btn.disabled = false; btn.textContent = '입장하기'; }
-        setText('#login-error', '입장 코드를 확인해 주세요.');
-        if (codeEl) codeEl.focus();
-        return;
-      }
-      state.loginCode = code;
-      state.loginCandidates = matches;
-      state.cls = matches.length === 1 ? matches[0] : null;
-      state.loginStep = 'name';
-      state.loginName = '';
-      renderLogin();
-      var nm = document.getElementById('login-name');
-      if (nm) nm.focus();
-    } catch (err) {
-      if (btn) { btn.disabled = false; btn.textContent = '입장하기'; }
-      setText('#login-error', err.message || '입장 코드를 확인하지 못했어요.');
-    }
-  }
-
   async function doStudentLogin() {
     var nameEl = document.getElementById('login-name');
+    var p4El = document.getElementById('login-phone4');
     var name = (nameEl ? nameEl.value : state.loginName || '').trim();
+    var p4 = String(p4El ? p4El.value : state.loginPhone4 || '').replace(/[^0-9]/g, '');
     if (!name) { setText('#login-error', '이름을 입력해 주세요.'); if (nameEl) nameEl.focus(); return; }
-    if (!state.loginCode) {
-      state.loginStep = 'code'; state.loginCandidates = []; state.cls = null;
-      renderLogin();
-      return;
-    }
+    if (p4.length !== 4) { setText('#login-error', '휴대폰 뒷 4자리 숫자를 입력해 주세요.'); if (p4El) p4El.focus(); return; }
     var btn = document.getElementById('login-btn');
     if (btn) { btn.disabled = true; btn.textContent = '확인 중…'; }
     try {
-      var st = await LMS.studentLoginByCode(state.loginCode, name);
+      var st = await LMS.studentLoginByPhone4(name, p4);
       state.cls = st.cls || state.classes.filter(function (c) { return c.id === st.classId; })[0] || null;
       state.student = { id: st.id, classId: st.classId, name: st.name };
       state.studentData = await LMS.getStudentOverview(st.classId, st.id);
@@ -457,7 +418,7 @@
       state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = 1;
       state.hwDraft = { photos: [], memo: '' };
       state.hwBusy = false;
-      state.loginStep = 'code'; state.loginCandidates = []; state.loginCode = ''; state.loginName = '';
+      state.loginName = ''; state.loginPhone4 = '';
       try { localStorage.setItem(SESSION_KEY, JSON.stringify({ studentId: st.id, classId: st.classId, name: st.name })); } catch (e) {}
       state.screen = 'student';
       renderStudent();
@@ -2215,14 +2176,6 @@
         window.scrollTo(0, state.studyScrollY || 0);
         break;
 
-      case 'student-code-next': doStudentCodeNext(); break;
-
-      case 'back-to-code':
-        state.loginStep = 'code'; state.loginCandidates = []; state.cls = null; state.loginCode = ''; state.loginName = '';
-        renderLogin();
-        window.scrollTo(0, 0);
-        break;
-
       case 'student-login': doStudentLogin(); break;
 
       case 'goto-teacher-login':
@@ -2234,7 +2187,7 @@
 
       case 'goto-login':
         state.screen = 'login';
-        state.loginStep = 'code'; state.loginCandidates = []; state.cls = null; state.loginCode = ''; state.loginName = '';
+        state.cls = null; state.loginName = ''; state.loginPhone4 = '';
         renderLogin();
         window.scrollTo(0, 0);
         break;
@@ -2253,7 +2206,7 @@
         state.teacherData = null;
         state.teacherClassId = null;
         state.grade = null; state.modal = null; state.newItem = null; state.confirm = null; state.lightbox = null;
-        state.loginStep = 'code'; state.loginCandidates = []; state.cls = null; state.loginCode = ''; state.loginName = '';
+        state.cls = null; state.loginName = ''; state.loginPhone4 = '';
         renderModal();
         renderLogin();
         window.scrollTo(0, 0);
@@ -2268,8 +2221,7 @@
         state.studyView = null;
         state.studentTab = 'today'; state.filter = 'all'; state.onlyWrong = false;
         state.hwDraft = { photos: [], memo: '' };
-        state.loginCode = '';
-        state.loginStep = 'code'; state.loginCandidates = []; state.loginName = '';
+        state.loginName = ''; state.loginPhone4 = '';
         renderLogin();
         window.scrollTo(0, 0);
         break;
@@ -2632,8 +2584,7 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Enter') {
       var id = e.target && e.target.id;
-      if (state.screen === 'login' && id === 'login-code') { e.preventDefault(); doStudentCodeNext(); return; }
-      if (state.screen === 'login' && id === 'login-name') { e.preventDefault(); doStudentLogin(); return; }
+      if (state.screen === 'login' && (id === 'login-name' || id === 'login-phone4')) { e.preventDefault(); doStudentLogin(); return; }
       if (state.screen === 'teacher-login' && id === 'teacher-pw') { e.preventDefault(); doTeacherLogin(); return; }
       if (e.target && e.target.getAttribute && e.target.getAttribute('role') === 'button' && e.target.dataset.action === 'open-hw') {
         e.preventDefault(); openHw(e.target.dataset.id);
@@ -2652,7 +2603,12 @@
     var t = e.target;
     if (!t) return;
     if (t.id === 'login-name') state.loginName = t.value;
-    if (t.id === 'login-code') state.loginCode = t.value;
+    if (t.id === 'login-phone4') {
+      /* 숫자만, 최대 4자리 */
+      var p4 = t.value.replace(/[^0-9]/g, '').slice(0, 4);
+      if (t.value !== p4) t.value = p4;
+      state.loginPhone4 = p4;
+    }
     if (t.id === 'hw-memo') state.hwDraft.memo = t.value;
 
     if (t.id === 'short-ans' && state.examSession) {

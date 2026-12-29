@@ -16,13 +16,26 @@
   var IS_SUPABASE = !!(SUPABASE_URL && SUPABASE_KEY);
 
   var DEMO_KEY = 'hyeonju-lms-demo-v2';
-  var DEMO_VERSION = 7;
+  var DEMO_VERSION = 8;
   /* 교재별 전체 단원 수 (v2 진도 단원 스위치 · 복습카드 목록) */
   var UNIT_TOTAL = { guide: 8, didim: 14, elite: 15, prime: 12 };
   var DEMO_PASSWORD = 'teacher';
   var TEACHER_FLAG = 'hyeonju-lms-teacher';
   var SB_SESSION_KEY = 'hyeonju-lms-sb-session';
-  var WITHDRAWN_MSG = '퇴원 처리된 학생은 이용할 수 없어요. 선생님께 문의해 주세요.';
+  var WITHDRAWN_MSG = '수강이 종료되어 입장할 수 없어요. 선생님께 문의해 주세요.';
+  var LOGIN_MISMATCH_MSG = '이름과 휴대폰 뒷 4자리를 확인해 주세요.';
+
+  /* v4: 로그인 판별 — 이름 + 휴대폰(학생 본인 또는 학부모) 뒷 4자리 */
+  function digitOnly(v) {
+    return String(v == null ? '' : v).replace(/[^0-9]/g, '');
+  }
+  function nameKey(v) {
+    return String(v == null ? '' : v).replace(/\s+/g, '').toLowerCase();
+  }
+  function phoneEnds4(phone, last4) {
+    var d = digitOnly(phone);
+    return d.length >= 4 && d.slice(-4) === last4;
+  }
 
   /* ============================================================
      1. 자동 채점 (객관식 · 단답형) — 데모/서버 공통
@@ -136,6 +149,15 @@
         });
         v = 6;
       }
+      if (v < 8) {
+        /* v4: 로그인을 '이름 + 휴대폰 뒷 4자리'로 바꿈 — 반·학생·제출·점수는 그대로 두고
+           학생/학부모 번호 필드만 비어 있으면 빈 문자열로 채워 둡니다. */
+        (db.students || []).forEach(function (s) {
+          if (s.parentPhone == null) s.parentPhone = s.phone || '';
+          if (s.studentPhone == null) s.studentPhone = '';
+        });
+        v = 8;
+      }
       if (v !== db.version) {
         db.version = v;
         this.persist();
@@ -213,6 +235,29 @@
         db.students.push(st);
         this.persist();
       }
+      return Promise.resolve({
+        id: st.id, classId: target.id, name: st.name,
+        cls: { id: target.id, name: target.name, textbook: target.textbook, schedule: target.schedule, unlockedUnit: Number(target.unlockedUnit) || 1, academy: target.academy || 'A', studyCode: target.studyCode || '' }
+      });
+    },
+
+    /* v4: 이름 + 휴대폰 뒷 4자리 로그인 — 이름이 같고, 학생 번호 또는 학부모 번호의 끝 4자리가
+       일치하는 그 학생의 반 딱 1개만 돌려줍니다. 번호는 밖으로 내보내지 않습니다. */
+    studentLoginByPhone4: function (name, last4) {
+      var db = this.load();
+      var key = nameKey(name);
+      var p4 = digitOnly(last4);
+      if (!key) return Promise.reject(new Error('이름을 입력해 주세요.'));
+      if (p4.length !== 4) return Promise.reject(new Error('휴대폰 뒷 4자리 숫자를 입력해 주세요.'));
+      var hits = db.students.filter(function (s) {
+        return nameKey(s.name) === key && (phoneEnds4(s.studentPhone, p4) || phoneEnds4(s.parentPhone, p4));
+      });
+      if (!hits.length) return Promise.reject(new Error(LOGIN_MISMATCH_MSG));
+      if (hits.length > 1) return Promise.reject(new Error('같은 이름 학생이 여러 명이에요. 선생님께 문의해 주세요.'));
+      var st = hits[0];
+      if (st.active === false) return Promise.reject(new Error(WITHDRAWN_MSG));
+      var target = db.classes.filter(function (c) { return c.id === st.classId; })[0];
+      if (!target) return Promise.reject(new Error('반을 찾을 수 없어요.'));
       return Promise.resolve({
         id: st.id, classId: target.id, name: st.name,
         cls: { id: target.id, name: target.name, textbook: target.textbook, schedule: target.schedule, unlockedUnit: Number(target.unlockedUnit) || 1, academy: target.academy || 'A', studyCode: target.studyCode || '' }
@@ -611,6 +656,23 @@
         });
     },
 
+    /* v4: 이름 + 휴대폰 뒷 4자리 로그인 — student_login_phone4 RPC(서버에서 번호는 반환하지 않음) */
+    studentLoginByPhone4: function (name, last4) {
+      return sb.rpc('student_login_phone4', { p_name: String(name || '').trim(), p_last4: digitOnly(last4) })
+        .then(function (r) {
+          var row = Array.isArray(r) ? r[0] : r;
+          if (!row || !row.id) throw new Error(LOGIN_MISMATCH_MSG);
+          return { id: row.id, classId: row.classId, name: row.name, cls: row.cls || null };
+        })
+        .catch(function (e) {
+          if (/INVALID_NAME/.test(e.message)) throw new Error('이름을 입력해 주세요.');
+          if (/INVALID_PHONE4/.test(e.message)) throw new Error('휴대폰 뒷 4자리 숫자를 입력해 주세요.');
+          if (/WITHDRAWN/.test(e.message)) throw new Error(WITHDRAWN_MSG);
+          if (/NOT_FOUND|AMBIGUOUS/.test(e.message)) throw new Error(LOGIN_MISMATCH_MSG);
+          throw e;
+        });
+    },
+
     studentLogin: function (classId, name, code) {
       return sb.rpc('student_login', { p_class_id: classId, p_name: name, p_code: code })
         .then(function (r) {
@@ -878,6 +940,7 @@
     studentLogin: pick(supa.studentLogin, demo.studentLogin),
     findClassesByCode: pick(supa.findClassesByCode, demo.findClassesByCode),
     studentLoginByCode: pick(supa.studentLoginByCode, demo.studentLoginByCode),
+    studentLoginByPhone4: pick(supa.studentLoginByPhone4, demo.studentLoginByPhone4),
     getStudentOverview: pick(supa.getStudentOverview, demo.getStudentOverview),
     submitHomework: pick(supa.submitHomework, demo.submitHomework),
     saveExamAttempt: pick(supa.saveExamAttempt, demo.saveExamAttempt),
