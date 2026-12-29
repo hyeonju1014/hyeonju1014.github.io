@@ -52,9 +52,9 @@ nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bo
 .grid{display:grid;grid-template-columns:1fr;gap:14px}
 @media(min-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .slot{perspective:1100px;min-height:210px}
-.fc{position:relative;width:100%;min-height:210px;transform-style:preserve-3d;transition:transform .42s cubic-bezier(.22,1,.36,1);cursor:pointer}
+.fc{position:relative;width:100%;min-height:210px;display:grid;transform-style:preserve-3d;transition:transform .42s cubic-bezier(.22,1,.36,1);cursor:pointer}
 .fc.flipped{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--panel);border:1.5px solid var(--line);border-bottom:5px solid var(--rail);border-radius:var(--r);padding:16px 18px 14px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:var(--shadow)}
+.face{grid-area:1/1;min-width:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--panel);border:1.5px solid var(--line);border-bottom:5px solid var(--rail);border-radius:var(--r);padding:16px 18px 14px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:var(--shadow)}
 .back{transform:rotateY(180deg);background:var(--panel2);border-color:var(--accent-line);border-bottom-color:var(--rail)}
 .top{display:flex;justify-content:space-between;font-size:12px}.tag{color:var(--accent2);font-weight:700}.hint{color:var(--dim)}
 .ftitle{font-family:"Jua",sans-serif;font-size:21px;margin:10px 0 4px}.fprompt{font-size:14.5px;color:var(--soft);margin:0}
@@ -402,7 +402,7 @@ html[data-gate="locked"] .gate-lock{display:flex;flex-direction:column;align-ite
 .qbtn-cards{border:1.5px solid var(--accent-fill);background:var(--accent-fill);color:#FFFFFF}
 .qbtn:active{transform:scale(.98)}
 .qbtn:focus-visible{outline:2.5px solid var(--accent2);outline-offset:2px}
-@media(max-width:359px){.qbtn{font-size:13px;padding:0 6px}.slot,.fc{min-height:264px}}
+@media(max-width:359px){.qbtn{font-size:13px;padding:0 6px}}
 .qb{display:inline-flex;align-items:center;min-height:22px;padding:0 7px;border-radius:999px;font-family:"Pretendard",sans-serif;font-size:11.5px;font-weight:800;line-height:1;white-space:nowrap}
 .qb.must{background:var(--accent-fill);color:#FFFFFF}
 .qb.extra{background:var(--panel);color:var(--accent2);border:1.5px dashed var(--line2)}
@@ -429,6 +429,9 @@ html.qmodal-open,html.qmodal-open body{overflow:hidden}
 .qm-small{display:block;font-size:12px;color:var(--soft);font-weight:600;margin-top:1px}
 .qm-foot{margin:12px 0 0;text-align:center;font-size:12px;color:var(--dim)}
 /* ==== quickbar:css:end ==== */
+/* R2: 한국어 단어 중간 줄바꿈 방지 확장 (카드·퀴즈·함정·요약·계산) */
+.tip,.fprompt,.qq,.mf,.note,.cq,.csList,.csList li,.ftitle,.tag,.hint,.top,.csi,.trapR,.trapTitle,.fb,.chint,.cfb,.csteps,.mcqt,.mcnow{word-break:keep-all;overflow-wrap:break-word}
+#b_s2{white-space:nowrap;font-size:clamp(11.5px,3.7vw,16.5px)}
 </style>
 </head>
 <body>
@@ -448,7 +451,7 @@ html.qmodal-open,html.qmodal-open body{overflow:hidden}
     <div>
       <div class="tbrand"><span class="tmark" aria-hidden="true">✦</span>노현주 선생님 자료실</div>
       <h1>프라임물화 학습실</h1>
-      <p class="sub">노현주 선생님 · 1~12단원 공식 72 · 퀴즈 72 · 단원별 실험실</p>
+      <p class="sub">노현주 선생님 · 1~12단원 공식&nbsp;72 · 퀴즈&nbsp;72 · 단원별 실험실</p>
     </div>
     <div class="pill"><div class="n" id="mNum">0/0</div><div class="l">외운 공식</div></div>
   </header>
@@ -587,7 +590,7 @@ html.qmodal-open,html.qmodal-open body{overflow:hidden}
         <div class="l3m" data-l3m="car">
         <div class="labtitle">자동차 주행 · 실시간 운동 그래프 실험실</div>
         <div class="sub">자동차가 달리는 동안 s–t · v–t · a–t 그래프가 실시간으로 그려져요. v–t 아래 넓이 = 이동거리, s–t 기울기 = 속도!</div>
-        <div class="cbox"><canvas id="cv_car" width="480" height="586"></canvas></div>
+        <div class="cbox"><canvas id="cv_car" width="480" height="604"></canvas></div>
         <div class="animrow" role="group" aria-label="자동차 재생 조절">
           <button type="button" class="pbtn" id="g1_play">▶ 재생</button>
           <button type="button" class="gbtn" id="g1_pause">⏸ 일시정지</button>
@@ -705,7 +708,7 @@ html.qmodal-open,html.qmodal-open body{overflow:hidden}
         <div class="cbox"><canvas id="mv" width="760" height="400"></canvas></div>
         <div class="stats">
           <div class="st"><div class="sl">몰 수 n</div><div class="sv" id="m_s1">0 mol</div></div>
-          <div class="st"><div class="sl">분자 수 (= n × 6.02×10²³)</div><div class="sv" id="m_s2">0 개</div></div>
+          <div class="st"><div class="sl">분자 수 (= n × 6.02×10²³)</div><div class="sv" id="m_s2">0개</div></div>
           <div class="st"><div class="sl">기체 부피 (0°C·1기압)</div><div class="sv" id="m_s3">0 L</div></div>
           <div class="st"><div class="sl">질량 ÷ 몰질량</div><div class="sv" id="m_s4">0</div></div>
         </div>
@@ -1027,8 +1030,8 @@ html.qmodal-open,html.qmodal-open body{overflow:hidden}
           <li><b>원자번호</b> = 양성자 수 = 중성 원자의 전자 수</li>
           <li><b>질량수</b> = 양성자 수 + 중성자 수 → 중성자 수 = 질량수 − 원자번호</li>
           <li><b>동위원소</b> 양성자 수 같음 · 중성자 수 다름 → 질량수만 다름</li>
-          <li><b>전자 배치</b> K껍질 2개 · L껍질 8개 · M껍질 18개 (안쪽부터 차례로)</li>
-          <li><b>주기율표</b> 같은 족 = 원자가전자 수 같음(He은 18족·2개 예외) · 같은 주기 = 전자 껍질 수 같음</li>
+          <li><b>전자 배치</b> K껍질 2개 · L껍질 8개 · M껍질 최대 18개 (원자번호 18까지는 M껍질에 8개, 안쪽부터 차례로)</li>
+          <li><b>주기율표</b> 같은 족 = 원자가전자 수 같음(He는 18족·2개 예외) · 같은 주기 = 전자 껍질 수 같음</li>
         </ul>
         <table class="cstable">
           <thead><tr><th>입자</th><th>전하</th><th>질량수에 포함?</th></tr></thead>
@@ -1043,8 +1046,8 @@ html.qmodal-open,html.qmodal-open body{overflow:hidden}
           <label class="csi"><input type="checkbox" data-k="p_cs_1"><span>원자번호 = 양성자 수 = 중성 원자의 전자 수</span></label>
           <label class="csi"><input type="checkbox" data-k="p_cs_2"><span>질량수 = 양성자 수 + 중성자 수 → 중성자 수 = 질량수 − 원자번호</span></label>
           <label class="csi"><input type="checkbox" data-k="p_cs_3"><span>동위원소는 양성자 수(원자번호)는 같고 중성자 수만 달라 질량수가 다르다</span></label>
-          <label class="csi"><input type="checkbox" data-k="p_cs_4"><span>전자 배치: K 2 → L 8 → M 18 순서, 원자번호 18까지는 M껍질에 8개까지</span></label>
-          <label class="csi"><input type="checkbox" data-k="p_cs_5"><span>같은 족 = 원자가전자 수 같음(화학적 성질 비슷, He은 2개 예외) / 같은 주기 = 전자 껍질 수 같음</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_4"><span>전자 배치: K 2 → L 8 → M 18(최대) 순서, 원자번호 18까지는 M껍질에 8개까지</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_5"><span>같은 족 = 원자가전자 수 같음(화학적 성질 비슷, He는 2개 예외) / 같은 주기 = 전자 껍질 수 같음</span></label>
         </div>
       </div>
       <div class="panel cs" id="cs2" data-unit="2단원">
@@ -1464,7 +1467,7 @@ function __gateTrimLate(){
   try{if(typeof CHEAT!=='undefined'&&Array.isArray(CHEAT))for(let i=CHEAT.length-1;i>=0;i--)if(Number(CHEAT[i].u)>N)CHEAT.splice(i,1);}catch(e){}
   try{
     const sub=document.querySelector('header .sub');
-    if(sub){const tr=(typeof TRAPS!=='undefined')?TRAPS.length:0;sub.textContent='노현주 선생님 · '+(__GATE.max>1?'1~'+__GATE.max:'1')+'단원 공개 · 공식 '+CARDS.length+' · 함정 '+tr+' · 퀴즈 '+QUIZ.length+' · 단원별 실험실';}
+    if(sub){const tr=(typeof TRAPS!=='undefined')?TRAPS.length:0;sub.textContent='노현주 선생님 · '+(__GATE.max>1?'1~'+__GATE.max:'1')+'단원 공개 · 공식\u00A0'+CARDS.length+' · 함정\u00A0'+tr+' · 퀴즈\u00A0'+QUIZ.length+' · 단원별 실험실';}
   }catch(e){}
 }
 function __gateLabInit(d){
@@ -1813,15 +1816,15 @@ function g1DrawStage(c,W,mdl,cur){
   g1car(c,tr.map(cur.s),cur,mdl,tr);
 }
 function g1geom(){
-  const mini={plotL:44,plotW:424,plotH:92,labelDy:14,titleFs:12.5,hintFs:11.5,tickFs:11.5,big:false};
+  const mini={plotL:44,plotW:424,plotH:88,labelDy:15,titleFs:14,hintFs:12.5,tickFs:12.5,big:false};
   if(G1.mode==='all'){
     const panels=[0,1,2].map(function(i){
-      const top=G1STAGE+i*142;
-      return Object.assign({},mini,{top:top,plotT:top+18,titleY:top+13});
+      const top=G1STAGE+i*148;
+      return Object.assign({},mini,{top:top,plotT:top+30,titleY:top+14});
     });
-    return {W:G1W,H:G1STAGE+3*142,panels:panels};
+    return {W:G1W,H:G1STAGE+3*148,panels:panels};
   }
-  return {W:G1W,H:G1STAGE+300,panels:[{top:G1STAGE,plotL:48,plotT:G1STAGE+28,plotW:418,plotH:230,labelDy:22,titleY:G1STAGE+19,titleFs:15.5,hintFs:13,tickFs:13.5,big:true}]};
+  return {W:G1W,H:G1STAGE+300,panels:[{top:G1STAGE,plotL:48,plotT:G1STAGE+38,plotW:418,plotH:220,labelDy:22,titleY:G1STAGE+19,titleFs:17,hintFs:14,tickFs:14.5,big:true}]};
 }
 function g1DrawPanel(c,P,kind,mdl,cur,T){
   const R=g1rangeFor(kind,mdl),mini=!P.big;
@@ -2065,7 +2068,7 @@ g1El.scrub.oninput=function(){
 };
 function g1Evt(e){
   const r=g1Cv.getBoundingClientRect();
-  return {x:(e.clientX-r.left)/r.width*G1W,y:(e.clientY-r.top)/r.height*(G1.mode==='all'?586:460)};
+  return {x:(e.clientX-r.left)/r.width*G1W,y:(e.clientY-r.top)/r.height*(G1.mode==='all'?604:460)};
 }
 function g1SeekX(lx){
   const mdl=g1model();
@@ -4142,17 +4145,17 @@ const CARDS=[
   {id:'p1_1',tag:'1단원 · 물질의 구성 입자',t:'원자번호와 질량수',p:'중성 원자에서 양성자 수와 같은 두 가지는?',f:'원자번호 = 양성자 수 = 전자 수',tip:'중성 원자에서는 원자번호·전자 수도 양성자 수와 같아요. 질량수 = 양성자 수 + 중성자 수!'},
   {id:'p1_2',tag:'1단원 · 물질의 구성 입자',t:'동위원소',p:'동위원소는 무엇이 같고 무엇이 다를까?',f:'양성자 수 같음 · 중성자 수 다름',tip:'전자 수가 같아서 화학적 성질은 거의 같고 질량수만 달라요.'},
   {id:'p1_3',tag:'1단원 · 물질의 구성 입자',t:'원소의 주기율',p:'같은 족 원소들은 무엇이 같을까?',f:'같은 족 = 원자가전자 수 같음 (He 예외)',tip:'주기율표에서 세로줄(족)이 같으면 원자가전자 수가 같아 화학적 성질이 비슷해요. 단, 헬륨(He)은 18족이지만 K껍질 2개가 가득 차 원자가전자 2개예요!'},
-  {id:'p1_4',tag:'1단원 · 물질의 구성 입자',t:'전자 배치 (껍질)',p:'전자 껍질은 안쪽부터 몇 개씩 채워질까?',f:'K껍질 2개 · L껍질 8개 · M껍질 18개',tip:'안쪽 껍질부터 차례로! 원자번호 18까지는 M껍질에 8개까지만 들어가고, 가장 바깥 껍질 전자가 원자가전자예요.'},
+  {id:'p1_4',tag:'1단원 · 물질의 구성 입자',t:'전자 배치 (껍질)',p:'전자 껍질은 안쪽부터 몇 개씩 채워질까?',f:'K껍질 2개 · L껍질 8개 · M껍질 최대 18개<br>(원자번호 18까지는 M껍질에 8개)',tip:'안쪽 껍질부터 차례로! 원자번호 18까지는 M껍질에 8개까지만 들어가고(최대 18개까지 가능), 가장 바깥 껍질 전자가 원자가전자예요.'},
   /* ===== 1단원 보충 2장 (이온의 전자 배치 · 원자의 구성 입자) ===== */
   {id:'p1_5',tag:'1단원 · 물질의 구성 입자',t:'이온의 전자 수와 전자 배치',p:'Na⁺와 Cl⁻의 전자 수는 각각 몇 개일까?',f:'Na⁺ 10개 = Ne &nbsp;·&nbsp; Cl⁻ 18개 = Ar',tip:'양이온은 전자를 잃고 음이온은 얻어요. Na⁺는 Ne, Cl⁻는 Ar과 전자 배치가 같아요!'},
-  {id:'p1_6',tag:'1단원 · 물질의 구성 입자',t:'원자의 구성 입자',p:'양성자 · 중성자 · 전자의 전하와 질량은?',f:'양성자 +1 · 중성자 0 · 전자 −1',tip:'전자는 질량이 거의 없어 무시해요. 질량수 = 양성자 수 + 중성자 수로 나타내요.'},
+  {id:'p1_6',tag:'1단원 · 물질의 구성 입자',t:'원자의 구성 입자',p:'양성자 · 중성자 · 전자의 전하와 질량은?',f:'전하: 양성자 +1 · 중성자 0 · 전자 −1<br>질량: 양성자 ≈ 중성자 ≫ 전자(거의 0)',tip:'양성자와 중성자의 질량은 거의 같고, 전자는 그에 비해 아주 작아 거의 0으로 보아요. 질량수 = 양성자 수 + 중성자 수!'},
   {id:'p2_1',tag:'2단원 · 화학 결합',t:'이온 결합 vs 공유 결합',p:'금속 + 비금속이 만나면 어떤 결합?',f:'금속+비금속 = 이온 · 비금속+비금속 = 공유',tip:'이온 결합은 전자를 주고받고, 공유 결합은 전자쌍을 공유해요.'},
   {id:'p2_2',tag:'2단원 · 화학 결합',t:'전기 전도성',p:'이온 결합 물질이 전기가 통하는 상태는?',f:'고체 X &nbsp;·&nbsp; 액체 / 수용액 O',tip:'고체에선 이온이 고정돼 안 통하지만, 녹으면 자유롭게 이동해요!'},
   {id:'p2_3',tag:'2단원 · 화학 결합',t:'금속 결합',p:'구리(Cu) 같은 금속은 어떻게 결합할까?',f:'금속 양이온 + 자유 전자',tip:'자유 전자가 자유롭게 이동하므로 고체에서도 전기가 잘 통하고 전성이 있어요.'},
   {id:'p2_4',tag:'2단원 · 화학 결합',t:'전해질과 수용액의 전도성',p:'설탕물은 왜 전기가 통하지 않을까?',f:'전해질 = 물에 녹아 이온으로 나뉨',tip:'설탕은 분자 상태로 녹아 이온이 없어요. NaCl 수용액은 이온이 자유롭게 이동해 전기가 통해요.'},
   /* ===== 2단원 보충 2장 (이온식과 화학식 · 옥텟 규칙) ===== */
   {id:'p2_5',tag:'2단원 · 화학 결합',t:'이온식과 화학식 만들기',p:'Mg²⁺와 Cl⁻가 결합한 화합물의 화학식은?',f:'양전하 총합 + 음전하 총합 = 0 → MgCl₂',tip:'전하 크기 = 잃거나 얻은 전자 수! Mg²⁺ 1개(+2)에는 Cl⁻ 2개가 필요해 MgCl₂예요.'},
-  {id:'p2_6',tag:'2단원 · 화학 결합',t:'옥텟 규칙과 안정한 이온',p:'원자가전자가 1개 또는 7개인 원자는 어떤 이온이 될까?',f:'1~3개 → 양이온 &nbsp;·&nbsp; 5~7개 → 음이온',tip:'비활성 기체처럼 최외각 전자 8개(He은 2개)를 채우려는 것이 옥텟 규칙! Na는 1개를 잃어 Na⁺가 돼요.'},
+  {id:'p2_6',tag:'2단원 · 화학 결합',t:'옥텟 규칙과 안정한 이온',p:'원자가전자가 1개 또는 7개인 원자는 어떤 이온이 될까?',f:'1~3개 → 양이온 &nbsp;·&nbsp; 5~7개 → 음이온',tip:'비활성 기체처럼 최외각 전자 8개(He는 2개)를 채우려는 것이 옥텟 규칙! Na는 1개를 잃어 Na⁺가 돼요.'},
   {id:'p3_1',tag:'3단원 · 여러 가지 운동',t:'자유 낙하 운동',p:'진공에서 깃털과 쇠구슬을 동시에 놓으면?',f:'v = gt &nbsp;·&nbsp; y = <span class="frac"><span class="num">1</span><span class="den">2</span></span>gt²',tip:'질량과 상관없이 똑같은 가속도 g = 10 m/s²로 떨어져 동시에 닿아요.'},
   {id:'p3_2',tag:'3단원 · 여러 가지 운동',t:'연직 위로 던진 물체',p:'최고점에 도달하는 시각과 높이는?',f:'t = <span class="frac"><span class="num">v₀</span><span class="den">g</span></span> &nbsp;·&nbsp; H = <span class="frac"><span class="num">v₀²</span><span class="den">2g</span></span>',tip:'올라갈 때와 내려올 때 시간과 속력이 대칭이에요. (g = 10 m/s²)'},
   {id:'p3_3',tag:'3단원 · 여러 가지 운동',t:'등가속도 직선 운동',p:'시간 t를 모를 때 쓰는 식은?',f:'v = v₀ + at &nbsp;·&nbsp; 2aΔx = v² − v₀²',tip:'자유 낙하·연직 상방 운동도 모두 가속도가 일정한 등가속도 직선 운동이에요.'},
@@ -4403,8 +4406,8 @@ function drawBohr(){
     const la=shellLabAngle(el.shells[i],i);
     const lx=cx+R[i]*Math.cos(la),ly=cy+R[i]*Math.sin(la);
     const txt=['K','L','M'][i]+' ('+el.shells[i]+')';
-    c.font='bold 15px Pretendard,sans-serif';
-    const tw=c.measureText(txt).width,pw=tw+12,ph=22;
+    c.font='bold 16.5px Pretendard,sans-serif';
+    const tw=c.measureText(txt).width,pw=tw+14,ph=25;
     c.fillStyle='#FBF8FF';rr(c,lx-pw/2,ly-ph/2,pw,ph,8);c.fill();
     c.strokeStyle=SHC[i];c.lineWidth=1.8;c.stroke();
     c.fillStyle=SHC[i];c.textAlign='center';c.textBaseline='middle';
@@ -5314,10 +5317,10 @@ const mRw=document.getElementById('m_rw');
 let mSub='h2o',molAnim=null;
 const molPh=Array.from({length:72},(_,i)=>[i*1.7,i*0.9]);
 function sciHtml(x){
-  if(!(x>0))return '0 개';
+  if(!(x>0))return '0개';
   let e=Math.floor(Math.log10(x)),m=x/Math.pow(10,e),s=m.toFixed(2);
   if(+s>=10){s='1.00';e+=1;}
-  return s+'×10<sup>'+e+'</sup> 개';
+  return s+'×10<sup>'+e+'</sup>개';
 }
 function molStats(){
   const sub=MOL[mSub],mass=+mRw.value,M=sub.M,n=mass/M;
@@ -6072,6 +6075,7 @@ const CALC_TPL=[
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pickOne=a=>a[Math.floor(Math.random()*a.length)];
 const nf=x=>String(Math.round(x*100)/100);
+const ansUnit=(v,u)=>u==='개'?nf(v)+'개':nf(v)+(u?' '+u:'');
 let curCalcUnit='전체', lastTplId='', cQ=null, cSolved=false, cStreak=0;
 function calcUnitBar(){
   renderUnitBar('kfbar',curCalcUnit,u=>{curCalcUnit=u;newCalc();},unitOptions(CALC_TPL.map(t=>t.unit)));
@@ -6120,7 +6124,7 @@ function checkCalc(){
     inp.disabled=true;
     const chk=document.getElementById('cCheck');
     chk.disabled=true;chk.textContent='정답!';
-    calcFb(true,'<strong>정답!</strong> '+nf(cQ.ans)+' '+(cQ.unit||'')+'<div class="csteps">'+cQ.steps.map(s=>'<div>'+s+'</div>').join('')+'</div>');
+    calcFb(true,'<strong>정답!</strong> '+ansUnit(cQ.ans,cQ.unit||'')+'<div class="csteps">'+cQ.steps.map(s=>'<div>'+s+'</div>').join('')+'</div>');
   }else{
     cStreak=0;
     document.getElementById('cStreak').textContent='0';
@@ -6302,7 +6306,7 @@ function wRender(){
         if(Math.abs(val - item.ans) <= tol){
           inp.disabled = true;
           body.querySelector('.wchk').disabled = true;
-          wSolved(item, fbEl, '<strong>정답!</strong> ' + nf(item.ans) + ' ' + (item.unitLabel || '') + '<div class="csteps">' + (item.steps || []).map(s => '<div>' + s + '</div>').join('') + '</div>');
+          wSolved(item, fbEl, '<strong>정답!</strong> ' + ansUnit(item.ans, item.unitLabel || '') + '<div class="csteps">' + (item.steps || []).map(s => '<div>' + s + '</div>').join('') + '</div>');
         }else{
           wWrongAgain(item, card, fbEl);
           body.querySelector('.whintbox').classList.add('show');

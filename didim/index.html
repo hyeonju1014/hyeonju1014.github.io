@@ -6,7 +6,7 @@
 <script id="gate-early">/* 반별 링크 잠금: ?class= 없는 웹 방문은 첫 화면부터 안내 카드만(깜빡임 방지) */(function(){try{var h=location.hostname||"";var local=(h===""||h==="localhost"||h==="127.0.0.1"||h==="[::1]");var inApp=!/^https?:$/.test(location.protocol)||/pickle/i.test(navigator.userAgent||"");if(!inApp&&!local&&!/[?&]class=/.test(location.search)){document.documentElement.setAttribute("data-gate","locked");}}catch(e){}})();</script>
 <title>디딤물리 학습실</title>
 <!-- deployed-head:start -->
-<meta name="description" content="노현주 선생님 1~2단원 · 공식 카드 10 · 퀴즈 10 · 함정 비교 · 짝맞추기 · 계산 연습 · 1분 요약 · 오답 노트 · 등가속도 v-t 그래프·힘의 합성과 분해 실험실">
+<meta name="description" content="노현주 선생님 1~14단원 · 공식 카드 70 · 퀴즈 72 · 함정 비교 36 · 짝맞추기 · 계산 연습 24 · 1분 요약 · 오답 노트 · 자동차 그래프·여러 가지 힘·마찰력·일과 에너지·회로·자기장 3D·파동·거울·렌즈 실험실">
 <meta name="theme-color" content="#F0F7FD">
 <link rel="canonical" href="https://hyeonju1014.github.io/didim/">
 <!-- Open Graph / KakaoTalk · Facebook -->
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="노현주 선생님 물리·화학 학습실">
 <meta property="og:title" content="노현주 선생님 디딤물리 학습실">
-<meta property="og:description" content="노현주 선생님 1~2단원 · 공식 카드 10 · 퀴즈 10 · 함정 비교 · 짝맞추기 · 계산 연습 · 1분 요약 · 오답 노트 · 등가속도 v-t 그래프·힘의 합성과 분해 실험실">
+<meta property="og:description" content="노현주 선생님 1~14단원 · 공식 카드 70 · 퀴즈 72 · 함정 비교 36 · 짝맞추기 · 계산 연습 24 · 1분 요약 · 오답 노트 · 자동차 그래프·여러 가지 힘·마찰력·일과 에너지·회로·자기장 3D·파동·거울·렌즈 실험실">
 <meta property="og:url" content="https://hyeonju1014.github.io/didim/">
 <meta property="og:image" content="https://hyeonju1014.github.io/og/didim.png">
 <meta property="og:image:type" content="image/png">
@@ -24,7 +24,7 @@
 <!-- Twitter / X · 메신저 미리보기 -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="노현주 선생님 디딤물리 학습실">
-<meta name="twitter:description" content="노현주 선생님 1~2단원 · 공식 카드 10 · 퀴즈 10 · 함정 비교 · 짝맞추기 · 계산 연습 · 1분 요약 · 오답 노트 · 등가속도 v-t 그래프·힘의 합성과 분해 실험실">
+<meta name="twitter:description" content="노현주 선생님 1~14단원 · 공식 카드 70 · 퀴즈 72 · 함정 비교 36 · 짝맞추기 · 계산 연습 24 · 1분 요약 · 오답 노트 · 자동차 그래프·여러 가지 힘·마찰력·일과 에너지·회로·자기장 3D·파동·거울·렌즈 실험실">
 <meta name="twitter:image" content="https://hyeonju1014.github.io/og/didim.png">
 <!-- 아이콘 -->
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -53,9 +53,9 @@ nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bo
 .grid{display:grid;grid-template-columns:1fr;gap:14px}
 @media(min-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .slot{perspective:1100px;min-height:210px}
-.fc{position:relative;width:100%;min-height:210px;transform-style:preserve-3d;transition:transform .42s cubic-bezier(.22,1,.36,1);cursor:pointer}
+.fc{position:relative;width:100%;min-height:210px;display:grid;transform-style:preserve-3d;transition:transform .42s cubic-bezier(.22,1,.36,1);cursor:pointer}
 .fc.flipped{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--panel);border:1.5px solid var(--line);border-bottom:5px solid var(--rail);border-radius:var(--r);padding:16px 18px 14px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:var(--shadow)}
+.face{grid-area:1/1;min-width:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--panel);border:1.5px solid var(--line);border-bottom:5px solid var(--rail);border-radius:var(--r);padding:16px 18px 14px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:var(--shadow)}
 .back{transform:rotateY(180deg);background:var(--panel2);border-color:var(--accent-line);border-bottom-color:var(--rail)}
 .top{display:flex;justify-content:space-between;font-size:12px}.tag{color:var(--accent2);font-weight:700}.hint{color:var(--dim)}
 .ftitle{font-family:"Jua",sans-serif;font-size:21px;margin:10px 0 4px}.fprompt{font-size:14.5px;color:var(--soft);margin:0}
@@ -409,6 +409,8 @@ html.qmodal-open,html.qmodal-open body{overflow:hidden}
 .qm-small{display:block;font-size:12px;color:var(--soft);font-weight:600;margin-top:1px}
 .qm-foot{margin:12px 0 0;text-align:center;font-size:12px;color:var(--dim)}
 /* ==== quickbar:css:end ==== */
+/* R2: 한국어 단어 중간 줄바꿈 방지 확장 (카드·퀴즈·함정·요약·계산) */
+.tip,.fprompt,.qq,.mf,.note,.cq,.csList,.csList li,.ftitle,.tag,.hint,.top,.csi,.trapR,.trapTitle,.fb,.chint,.cfb,.csteps,.mcqt,.mcnow{word-break:keep-all;overflow-wrap:break-word}
 </style>
 </head>
 <body>
@@ -428,7 +430,7 @@ html.qmodal-open,html.qmodal-open body{overflow:hidden}
     <div>
       <div class="tbrand"><span class="tmark" aria-hidden="true">✦</span>노현주 선생님 자료실</div>
       <h1>디딤물리 학습실</h1>
-      <p class="sub">노현주 선생님 · 1~14단원 전범위 · 공식 70 · 퀴즈 72 · 함정 36 · 계산 24 · 실험실</p>
+      <p class="sub">노현주 선생님 · 1~14단원 전범위 · 공식&nbsp;70 · 퀴즈&nbsp;72 · 함정&nbsp;36 · 계산&nbsp;24 · 실험실</p>
     </div>
     <div class="pill"><div class="n" id="mNum">0/0</div><div class="l">외운 공식</div></div>
   </header>
@@ -473,7 +475,7 @@ html.qmodal-open,html.qmodal-open body{overflow:hidden}
       <div class="panel">
         <div class="labtitle">자동차 주행 · 실시간 운동 그래프 실험실</div>
         <div class="sub">자동차가 달리는 동안 s–t · v–t · a–t 그래프가 실시간으로 그려져요. v–t 아래 넓이 = 변위(부호 포함), s–t 기울기 = 속도! (이 실험실 자동차는 항상 앞으로 달려 변위 = 이동거리)</div>
-        <div class="cbox"><canvas id="cv" width="480" height="586"></canvas></div>
+        <div class="cbox"><canvas id="cv" width="480" height="604"></canvas></div>
         <div class="animrow" role="group" aria-label="자동차 재생 조절">
           <button type="button" class="pbtn" id="g1_play">▶ 재생</button>
           <button type="button" class="gbtn" id="g1_pause">⏸ 일시정지</button>
@@ -494,7 +496,7 @@ html.qmodal-open,html.qmodal-open body{overflow:hidden}
         <div class="note" id="g1_note" aria-live="polite" style="margin:0 0 12px"></div>
         <div class="stats">
           <div class="st"><div class="sl">현재 시각 t</div><div class="sv" id="g1_st">0.0 s</div></div>
-          <div class="st"><div class="sl">이동거리 s</div><div class="sv" id="g1_ss">0.0 m</div></div>
+          <div class="st"><div class="sl">변위 s</div><div class="sv" id="g1_ss">0.0 m</div></div>
           <div class="st"><div class="sl">속도 v</div><div class="sv" id="g1_sv">0.0 m/s</div></div>
           <div class="st"><div class="sl">가속도 a</div><div class="sv" id="g1_sa">0.0 m/s²</div></div>
         </div>
@@ -537,7 +539,7 @@ html.qmodal-open,html.qmodal-open body{overflow:hidden}
             <div class="st"><div class="sl">가속도 a</div><div class="sv" id="atw_a">2.0 m/s²</div></div>
             <div class="st"><div class="sl">시간 t</div><div class="sv" id="atw_t">0.00 s</div></div>
             <div class="st"><div class="sl">속도 v</div><div class="sv" id="atw_v">0.00 m/s</div></div>
-            <div class="st"><div class="sl">이동거리 s</div><div class="sv" id="atw_s">0.00 m</div></div>
+            <div class="st"><div class="sl">변위 s</div><div class="sv" id="atw_s">0.00 m</div></div>
             <div class="st"><div class="sl">장력 T</div><div class="sv" id="atw_T">24.0 N</div></div>
             <div class="st"><div class="sl">움직임</div><div class="sv" id="atw_dir">B ↓ · A ↑</div></div>
           </div>
@@ -1258,9 +1260,9 @@ html.qmodal-open,html.qmodal-open body{overflow:hidden}
       <div class="panel cs" id="cs1" data-unit="1단원">
         <div class="csHead"><div class="csTitle">1단원 · 운동</div><span class="csCnt">0/5</span></div>
         <ul class="csList">
-          <li><b>속력</b> = 이동 거리 ÷ 시간 · <b>속도</b> = 변위 ÷ 시간 (방향 있는 벡터)</li>
-          <li><b>가속도</b> <span class="csF">a = (v − v₀) ÷ t</span> [m/s²]</li>
-          <li><b>등가속도 평균 속도</b> <span class="csF"><span class="vbar">v</span> = (v₀ + v) ÷ 2</span><br><b>변위</b> <span class="csF" style="white-space:nowrap">Δx = <span class="vbar">v</span> × t</span></li>
+          <li><b>속력</b> = <span class="frac"><span class="num">이동 거리</span><span class="den">시간</span></span> · <b>속도</b> = <span class="frac"><span class="num">변위</span><span class="den">시간</span></span> (방향 있는 벡터)</li>
+          <li><b>가속도</b> <span class="csF">a = <span class="frac"><span class="num">v − v₀</span><span class="den">t</span></span></span> [m/s²]</li>
+          <li><b>등가속도 평균 속도</b> <span class="csF"><span class="vbar">v</span> = <span class="frac"><span class="num">v₀ + v</span><span class="den">2</span></span></span><br><b>변위</b> <span class="csF" style="white-space:nowrap">Δx = <span class="vbar">v</span> × t</span></li>
           <li><b>등가속도 직선 운동</b> <span class="csF">v = v₀ + at</span> · <span class="csF">Δx = v₀t + <span class="frac"><span class="num">1</span><span class="den">2</span></span>at²</span></li>
           <li><b>자유 낙하</b> v₀ = 0, a = g = 10 m/s²인 등가속도 직선 운동</li>
         </ul>
@@ -1274,10 +1276,10 @@ html.qmodal-open,html.qmodal-open body{overflow:hidden}
         </table>
         <div class="csSub">시험 전 체크리스트</div>
         <div class="csCheck">
-          <label class="csi"><input type="checkbox" data-k="d_cs_1"><span>평균 속력은 '이동 거리 ÷ 시간', 평균 속도는 '변위 ÷ 시간'</span></label>
+          <label class="csi"><input type="checkbox" data-k="d_cs_1"><span>평균 속력은 <span class="frac"><span class="num">이동 거리</span><span class="den">시간</span></span>, 평균 속도는 <span class="frac"><span class="num">변위</span><span class="den">시간</span></span></span></label>
           <label class="csi"><input type="checkbox" data-k="d_cs_2"><span>왕복해 제자리로 오면 변위 0 → 평균 속도 0 (평균 속력은 0이 아님)</span></label>
           <label class="csi"><input type="checkbox" data-k="d_cs_3"><span>x-t 기울기 = 속도, v-t 기울기 = 가속도, v-t 넓이 = 변위</span></label>
-          <label class="csi"><input type="checkbox" data-k="d_cs_4"><span>등가속도: <span class="vbar">v</span> = (v₀ + v) ÷ 2, Δx = <span class="vbar">v</span> × t, Δx = v₀t + <span class="frac"><span class="num">1</span><span class="den">2</span></span>at²</span></label>
+          <label class="csi"><input type="checkbox" data-k="d_cs_4"><span>등가속도: <span class="vbar">v</span> = <span class="frac"><span class="num">v₀ + v</span><span class="den">2</span></span>, Δx = <span class="vbar">v</span> × t, Δx = v₀t + <span class="frac"><span class="num">1</span><span class="den">2</span></span>at²</span></label>
           <label class="csi"><input type="checkbox" data-k="d_cs_5"><span>자유 낙하는 v₀ = 0, 가속도 g = 10 m/s²인 등가속도 직선 운동</span></label>
         </div>
       </div>
@@ -1748,7 +1750,7 @@ function __gateTrimLate(){
   try{if(typeof CHEAT!=='undefined'&&Array.isArray(CHEAT))for(let i=CHEAT.length-1;i>=0;i--)if(Number(CHEAT[i].u)>N)CHEAT.splice(i,1);}catch(e){}
   try{
     const sub=document.querySelector('header .sub');
-    if(sub){const tr=(typeof TRAPS!=='undefined')?TRAPS.length:0;sub.textContent='노현주 선생님 · '+(__GATE.max>1?'1~'+__GATE.max:'1')+'단원 공개 · 공식 '+CARDS.length+' · 함정 '+tr+' · 퀴즈 '+QUIZ.length+' · 단원별 실험실';}
+    if(sub){const tr=(typeof TRAPS!=='undefined')?TRAPS.length:0;sub.textContent='노현주 선생님 · '+(__GATE.max>1?'1~'+__GATE.max:'1')+'단원 공개 · 공식\u00A0'+CARDS.length+' · 함정\u00A0'+tr+' · 퀴즈\u00A0'+QUIZ.length+' · 단원별 실험실';}
   }catch(e){}
 }
 function __gateLabInit(d){
@@ -1882,7 +1884,7 @@ const QUIZ=[
   {tag:'1단원',type:'ox',q:'a-t 그래프의 넓이는 물체의 이동 거리를 나타낸다.',a:'X',e:'a-t 그래프의 넓이는 속도 변화량 Δv예요.'},
   {tag:'1단원',type:'mc',q:'v₀ = 0에서 출발해 a = 2 m/s²로 3초 동안 이동한 거리는?',o:['3 m','6 m','9 m','18 m'],a:2,e:'Δx = v₀t + <span class="frac"><span class="num">1</span><span class="den">2</span></span>at² = 0 + <span class="frac"><span class="num">1</span><span class="den">2</span></span> × 2 × 3² = 9 m예요.'},
   {tag:'1단원',type:'ox',q:'x-t 그래프에서 직선의 기울기는 속도를 뜻한다.',a:'O',e:'x-t 그래프의 기울기가 속도이고, 곡선이면 접선의 기울기를 봐요.'},
-  {tag:'1단원',type:'mc',q:'45 m 높이에서 물체를 가만히 놓아 자유 낙하시켰을 때 지면에 닿을 때까지 걸린 시간은? (g = 10 m/s²)',o:['1 s','2 s','3 s','4.5 s'],a:2,e:'t = √(2h ÷ g) = √(2 × 45 ÷ 10) = √9 = 3 s예요.'},
+  {tag:'1단원',type:'mc',q:'45 m 높이에서 물체를 가만히 놓아 자유 낙하시켰을 때 지면에 닿을 때까지 걸린 시간은? (g = 10 m/s²)',o:['1 s','2 s','3 s','4.5 s'],a:2,e:'t = √(<span class="frac"><span class="num">2h</span><span class="den">g</span></span>) = √(<span class="frac"><span class="num">2 × 45</span><span class="den">10</span></span>) = √9 = 3 s예요.'},
   {tag:'2단원',type:'mc',q:'직교 좌표에서 힘 F가 x축과 θ를 이룰 때 x성분 크기는?',o:['Fcosθ','Fsinθ','Ftanθ','F/cosθ'],a:0,e:'각에 이웃한 변이 cosθ이므로 Fₓ = Fcosθ, Fᵧ = Fsinθ예요.'},
   {tag:'2단원',type:'ox',q:'작용과 반작용은 크기가 같고 방향이 반대이므로 서로 상쇄된다.',a:'X',e:'작용과 반작용은 서로 다른 물체에 작용해요.'},
   {tag:'2단원',type:'ox',q:'알짜힘이 0이면 물체는 반드시 정지해 있어야 한다.',a:'X',e:'정지해 있거나 등속도 직선 운동을 유지해요!'},
@@ -2270,15 +2272,15 @@ function g1DrawStage(c,W,mdl,cur){
   g1car(c,tr.map(cur.s),cur,mdl,tr);
 }
 function g1geom(){
-  const mini={plotL:44,plotW:424,plotH:92,labelDy:14,titleFs:12.5,hintFs:11.5,tickFs:11.5,big:false};
+  const mini={plotL:44,plotW:424,plotH:88,labelDy:15,titleFs:14,hintFs:12.5,tickFs:12.5,big:false};
   if(G1.mode==='all'){
     const panels=[0,1,2].map(function(i){
-      const top=G1STAGE+i*142;
-      return Object.assign({},mini,{top:top,plotT:top+18,titleY:top+13});
+      const top=G1STAGE+i*148;
+      return Object.assign({},mini,{top:top,plotT:top+30,titleY:top+14});
     });
-    return {W:G1W,H:G1STAGE+3*142,panels:panels};
+    return {W:G1W,H:G1STAGE+3*148,panels:panels};
   }
-  return {W:G1W,H:G1STAGE+300,panels:[{top:G1STAGE,plotL:48,plotT:G1STAGE+28,plotW:418,plotH:230,labelDy:22,titleY:G1STAGE+19,titleFs:15.5,hintFs:13,tickFs:13.5,big:true}]};
+  return {W:G1W,H:G1STAGE+300,panels:[{top:G1STAGE,plotL:48,plotT:G1STAGE+38,plotW:418,plotH:220,labelDy:22,titleY:G1STAGE+19,titleFs:17,hintFs:14,tickFs:14.5,big:true}]};
 }
 function g1DrawPanel(c,P,kind,mdl,cur,T){
   const R=g1rangeFor(kind,mdl),mini=!P.big;
@@ -2522,7 +2524,7 @@ g1El.scrub.oninput=function(){
 };
 function g1Evt(e){
   const r=cv.getBoundingClientRect();
-  return {x:(e.clientX-r.left)/r.width*G1W,y:(e.clientY-r.top)/r.height*(G1.mode==='all'?586:460)};
+  return {x:(e.clientX-r.left)/r.width*G1W,y:(e.clientY-r.top)/r.height*(G1.mode==='all'?604:460)};
 }
 function g1SeekX(lx){
   const mdl=g1model();
@@ -6207,21 +6209,21 @@ applyQuizFilter();
 
 const TRAPS=[
   {tag:'1단원 · 운동', title:'평균 속력 vs 평균 속도',
-    a:{h:'평균 속력', f:'이동 거리 ÷ 시간', p:'방향 없는 스칼라 · 실제로 움직인 경로 전체의 길이'},
-    b:{h:'평균 속도', f:'변위 ÷ 시간', p:'방향 있는 벡터 · 출발점에서 도착점까지'},
+    a:{h:'평균 속력', f:'<span class="frac"><span class="num">이동 거리</span><span class="den">시간</span></span>', p:'방향 없는 스칼라 · 실제로 움직인 경로 전체의 길이'},
+    b:{h:'평균 속도', f:'<span class="frac"><span class="num">변위</span><span class="den">시간</span></span>', p:'방향 있는 벡터 · 출발점에서 도착점까지'},
     trap:'왕복해서 제자리로 돌아오면 <b>변위 = 0</b> → 평균 속도 = 0. 하지만 이동 거리는 그대로 남아 <b>평균 속력은 0보다 크다</b>. "제자리로 오면 둘 다 0"이라고 답하면 함정!'},
   {tag:'1단원 · 운동', title:'속력 vs 가속도',
     a:{h:'속력', f:'v [m/s]', p:'얼마나 빠르게 움직이는가'},
-    b:{h:'가속도', f:'a = (v − v₀) ÷ t [m/s²]', p:'속도가 얼마나 빨리 변하는가'},
+    b:{h:'가속도', f:'a = <span class="frac"><span class="num">v − v₀</span><span class="den">t</span></span> [m/s²]', p:'속도가 얼마나 빨리 변하는가'},
     trap:'위로 던진 공의 최고점에서 <b>순간 속도 v = 0이어도 가속도 a = 10 m/s²(아래 방향)</b>. 속력이 그대로여도 방향이 바뀌면 가속도 ≠ 0이에요.'},
   {tag:'1단원 · 운동', title:'x-t 그래프 vs v-t 그래프',
     a:{h:'x-t 그래프', f:'기울기 = 속도', p:'세로값은 위치! 기울기가 일정하면 등속도 운동'},
     b:{h:'v-t 그래프', f:'기울기 = 가속도 · 넓이 = 변위', p:'t축 아래 넓이는 음의 변위 · 이동 거리는 넓이의 절댓값 합'},
     trap:'x-t 그래프의 <b>넓이는 아무 의미가 없다</b>. v-t 그래프의 넓이는 이동 거리가 아니라 <b>부호를 포함한 변위</b>예요. 그래프가 t축을 넘어가면 둘이 달라져요!'},
   {tag:'1단원 · 운동', title:'평균 속도 공식 vs 모든 운동',
-    a:{h:'등가속도일 때만', f:'<span class="vbar">v</span> = (v₀ + v) ÷ 2', p:'가속도가 일정한 직선 운동에서만 성립'},
+    a:{h:'등가속도일 때만', f:'<span class="vbar">v</span> = <span class="frac"><span class="num">v₀ + v</span><span class="den">2</span></span>', p:'가속도가 일정한 직선 운동에서만 성립'},
     b:{h:'항상 성립', f:'Δx = <span class="vbar">v</span> × t', p:'평균 속도의 정의: 변위 = 평균 속도 × 시간'},
-    trap:'"(v₀ + v) ÷ 2"를 <b>가속도가 변하는 운동</b>에 쓰면 함정! 이 식은 등가속도 운동에서만 맞아요. Δx = <span class="vbar">v</span> × t는 항상 성립!'},
+    trap:'"<span class="frac"><span class="num">v₀ + v</span><span class="den">2</span></span>"를 <b>가속도가 변하는 운동</b>에 쓰면 함정! 이 식은 등가속도 운동에서만 맞아요. Δx = <span class="vbar">v</span> × t는 항상 성립!'},
   {tag:'2단원 · 뉴턴의 운동법칙', title:'작용·반작용 vs 힘의 평형',
     a:{h:'작용·반작용', f:'F<sub>AB</sub> = −F<sub>BA</sub>', p:'서로 다른 두 물체에 작용 → 상쇄되지 않음'},
     b:{h:'힘의 평형', f:'ΣF = 0', p:'한 물체에 작용하는 두 힘 → 운동 상태 변화 없음'},
@@ -6517,15 +6519,15 @@ const CALC_TPL=[
     make(){
       const v0=rnd(0,10)*2, v=v0+rnd(1,5)*2, ans=(v0+v)/2;
       return {q:`등가속도로 움직이는 물체가 <b>v₀ = ${v0} m/s</b>에서 <b>v = ${v} m/s</b>가 되었다. 이 동안의 <b>평균 속도 <span class="vbar">v</span></b>는?`, unit:'m/s', ans, tol:0.01,
-        hint:'<span class="vbar">v</span> = (v₀ + v) ÷ 2',
-        steps:['<span class="vbar">v</span> = (v₀ + v) ÷ 2',`= (${v0} + ${v}) ÷ 2`,`= ${nf(ans)} m/s`]};
+        hint:'<span class="vbar">v</span> = <span class="frac"><span class="num">v₀ + v</span><span class="den">2</span></span>',
+        steps:['<span class="vbar">v</span> = <span class="frac"><span class="num">v₀ + v</span><span class="den">2</span></span>',`= <span class="frac"><span class="num">${v0} + ${v}</span><span class="den">2</span></span>`,`= ${nf(ans)} m/s`]};
     }},
   {id:'d_c2',unit:'1단원',topic:'평균 가속도',
     make(){
       const v0=rnd(0,12), a=rnd(1,6), t=rnd(2,6), v=v0+a*t;
       return {q:`<b>v₀ = ${v0} m/s</b>로 움직이던 물체가 <b>${t}초</b> 후 <b>v = ${v} m/s</b>가 되었다. 이 동안의 <b>평균 가속도 a</b>는?`, unit:'m/s²', ans:a, tol:0.01,
-        hint:'a = (v − v₀) ÷ t',
-        steps:['a = (v − v₀) ÷ t',`= (${v} − ${v0}) ÷ ${t}`,`= ${nf(a)} m/s²`]};
+        hint:'a = <span class="frac"><span class="num">v − v₀</span><span class="den">t</span></span>',
+        steps:['a = <span class="frac"><span class="num">v − v₀</span><span class="den">t</span></span>',`= <span class="frac"><span class="num">${v} − ${v0}</span><span class="den">${t}</span></span>`,`= ${nf(a)} m/s²`]};
     }},
   {id:'d_c3',unit:'1단원',topic:'등가속도 변위',
     make(){
