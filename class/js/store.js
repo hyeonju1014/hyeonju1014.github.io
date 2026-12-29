@@ -16,7 +16,7 @@
   var IS_SUPABASE = !!(SUPABASE_URL && SUPABASE_KEY);
 
   var DEMO_KEY = 'hyeonju-lms-demo-v2';
-  var DEMO_VERSION = 9;
+  var DEMO_VERSION = 10; /* v2.7: submission_files.annotations 추가 */
   /* 교재별 전체 단원 수 (v2 진도 단원 스위치 · 복습카드 목록) */
   var UNIT_TOTAL = { guide: 8, didim: 14, elite: 15, prime: 12 };
   var DEMO_PASSWORD = 'teacher';
@@ -187,6 +187,15 @@
         if (!Array.isArray(db.lessonProgress)) db.lessonProgress = [];
         v = 9;
       }
+      if (v < 10) {
+        /* v2.7: 제출 사진별 채점 오버레이(annotations) 배열 — 기존 제출 기록은 그대로 */
+        (db.submissions || []).forEach(function (s) {
+          (s.files || []).forEach(function (f) {
+            if (!Array.isArray(f.annotations)) f.annotations = [];
+          });
+        });
+        v = 10;
+      }
       if (v !== db.version) {
         db.version = v;
         this.persist();
@@ -223,7 +232,10 @@
     decorateSub: function (sub) {
       return Object.assign({}, sub, {
         files: (sub.files || []).map(function (f) {
-          return Object.assign({}, f, { src: f.dataUrl || f.src || '' });
+          return Object.assign({}, f, {
+            src: f.dataUrl || f.src || '',
+            annotations: Array.isArray(f.annotations) ? f.annotations.map(function (a) { return JSON.parse(JSON.stringify(a)); }) : []
+          });
         })
       });
     },
@@ -295,6 +307,21 @@
       }
       var st = hits[0];
       if (st.active === false) return Promise.reject(new Error(WITHDRAWN_MSG));
+      var target = db.classes.filter(function (c) { return c.id === st.classId; })[0];
+      if (!target) return Promise.reject(new Error('반을 찾을 수 없어요.'));
+      return Promise.resolve({
+        id: st.id, classId: target.id, name: st.name,
+        cls: { id: target.id, name: target.name, textbook: target.textbook, schedule: target.schedule, unlockedUnit: Number(target.unlockedUnit) || 1, academy: target.academy || 'A', studyCode: target.studyCode || '' }
+      });
+    },
+
+    /* v2.7: 저장된 로그인 세션의 반을 최신 정보로 다시 확인 — 반이 바뀐 학생은 새 반으로.
+       퇴원·삭제된 학생은 WITHDRAWN/NOT_FOUND 로 거절해 로그인 화면으로 보냅니다. */
+    refreshStudentSession: function (studentId) {
+      var db = this.load();
+      var st = db.students.filter(function (s) { return s.id === studentId; })[0];
+      if (!st) return Promise.reject(loginError('NOT_FOUND', '로그인 정보를 찾을 수 없어요.'));
+      if (st.active === false) return Promise.reject(loginError('WITHDRAWN', WITHDRAWN_MSG));
       var target = db.classes.filter(function (c) { return c.id === st.classId; })[0];
       if (!target) return Promise.reject(new Error('반을 찾을 수 없어요.'));
       return Promise.resolve({
@@ -423,7 +450,7 @@
         marks: [], scoreSubmit: null, scoreCompletion: null, scoreAccuracy: null,
         comment: '', gradedAt: null,
         files: p.photos.map(function (dataUrl, i) {
-          return { id: id + '-f' + (i + 1), name: '사진' + (i + 1) + '.jpg', mime: 'image/jpeg', dataUrl: dataUrl };
+          return { id: id + '-f' + (i + 1), name: '사진' + (i + 1) + '.jpg', mime: 'image/jpeg', dataUrl: dataUrl, annotations: [] };
         })
       };
       db.submissions.push(sub);
@@ -519,6 +546,14 @@
       var db = this.load();
       var sub = db.submissions.filter(function (s) { return s.id === id; })[0];
       if (!sub) return Promise.reject(new Error('제출을 찾을 수 없어요.'));
+      /* v2.7: 사진별 채점 오버레이 — [{ id, annotations }] 를 해당 사진에 저장 (없으면 기존 값 유지) */
+      if (Array.isArray(g.files)) {
+        g.files.forEach(function (af, i) {
+          if (!af) return;
+          var f = (af.id && sub.files.filter(function (x) { return x.id === af.id; })[0]) || sub.files[i];
+          if (f) f.annotations = Array.isArray(af.annotations) ? JSON.parse(JSON.stringify(af.annotations)) : [];
+        });
+      }
       sub.marks = g.marks.slice();
       sub.scoreSubmit = g.scoreSubmit;
       sub.scoreCompletion = g.scoreCompletion;
@@ -610,7 +645,7 @@
   function mapAssignment(r) { return { id: r.id, classId: r.class_id, title: r.title, description: r.description || '', dueAt: r.due_at, required: !!r.required, createdAt: r.created_at }; }
   function mapExam(r) { return { id: r.id, classId: r.class_id, title: r.title, description: r.description || '', durationMin: r.duration_min, dueAt: r.due_at, createdAt: r.created_at, paperUrl: r.paper_url || '', paperName: r.paper_name || '', paperKind: r.paper_kind || '' }; }
   function mapQuestion(r) { return { id: r.id, examId: r.exam_id, order: r.sort_order, kind: r.kind, prompt: r.prompt, options: r.options || [], answer: r.answer, explanation: r.explanation || '' }; }
-  function mapFile(r, src) { return { id: r.id, name: r.file_name || '사진', src: src || '', storagePath: r.storage_path, mime: r.mime, size: r.size_bytes }; }
+  function mapFile(r, src) { return { id: r.id, name: r.file_name || '사진', src: src || '', storagePath: r.storage_path, mime: r.mime, size: r.size_bytes, annotations: Array.isArray(r.annotations) ? r.annotations : [] }; }
   function mapSubmission(r, files) {
     return {
       id: r.id, assignmentId: r.assignment_id, studentId: r.student_id, memo: r.memo || '',
@@ -858,6 +893,21 @@
         });
     },
 
+    /* v2.7: 저장된 로그인 세션의 반 재확인 — student_refresh_session RPC (전화번호 미반환) */
+    refreshStudentSession: function (studentId) {
+      return sb.rpc('student_refresh_session', { p_student_id: studentId })
+        .then(function (r) {
+          var row = Array.isArray(r) ? r[0] : r;
+          if (!row || !row.id) throw new Error('로그인 정보를 찾을 수 없어요.');
+          return { id: row.id, classId: row.classId, name: row.name, cls: row.cls || null };
+        })
+        .catch(function (e) {
+          if (/WITHDRAWN/.test(e.message || '')) throw loginError('WITHDRAWN', WITHDRAWN_MSG);
+          if (/NOT_FOUND/.test(e.message || '')) throw loginError('NOT_FOUND', '로그인 정보를 찾을 수 없어요.');
+          throw friendlyNetError(e);
+        });
+    },
+
     studentLogin: function (classId, name, code) {
       return sb.rpc('student_login', { p_class_id: classId, p_name: name, p_code: code })
         .then(function (r) {
@@ -1095,7 +1145,20 @@
           score_accuracy: g.scoreAccuracy, comment: g.comment || '', status: 'graded',
           graded_at: new Date().toISOString()
         }
-      }).then(function (rows) { return mapSubmission(rows[0], []); });
+      }).then(function (rows) {
+        /* v2.7: 사진별 채점 오버레이(annotations) — 선생님(authenticated)만 UPDATE (submission_files_teacher_all) */
+        var chain = Promise.resolve();
+        (Array.isArray(g.files) ? g.files : []).forEach(function (af) {
+          if (!af || !af.id) return;
+          chain = chain.then(function () {
+            return sb.rest('submission_files?id=eq.' + encodeURIComponent(af.id), {
+              method: 'PATCH',
+              body: { annotations: Array.isArray(af.annotations) ? af.annotations : [] }
+            });
+          });
+        });
+        return chain.then(function () { return mapSubmission(rows[0], []); });
+      });
     },
 
     createAssignment: function (p) {
@@ -1191,6 +1254,7 @@
     findClassesByCode: pick(supa.findClassesByCode, demo.findClassesByCode),
     studentLoginByCode: pick(supa.studentLoginByCode, demo.studentLoginByCode),
     studentLoginByPhone4: pick(supa.studentLoginByPhone4, demo.studentLoginByPhone4),
+    refreshStudentSession: pick(supa.refreshStudentSession, demo.refreshStudentSession),
     getStudentOverview: pick(supa.getStudentOverview, demo.getStudentOverview),
     setLessonProgress: pick(supa.setLessonProgress, demo.setLessonProgress),
     submitHomework: pick(supa.submitHomework, demo.submitHomework),

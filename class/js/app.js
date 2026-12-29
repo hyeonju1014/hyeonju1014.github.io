@@ -509,6 +509,335 @@
   }
 
   /* ============================================================
+     v2.7 — 사진 위 O·/·펜 채점 (벡터 오버레이)
+     · 저장 모양(파일별 annotations 배열):
+       {type:'stamp', mark:'o'|'slash', x, y, size, color}   — 좌표·크기 모두 사진 너비 기준 0..1
+       {type:'pen', color, width, points:[[x,y],...]}         — 좌표 0..1
+     · 원본 사진은 건드리지 않고, 화면 위에 SVG 로만 그립니다.
+     ============================================================ */
+  var ANNOT_RED = '#E03E3E';
+  var ANNOT_MINT = '#1E7F66';
+  var ANNOT_STAMP_SIZE = 0.17;   /* 도장 지름 — 사진 너비의 17% */
+  var ANNOT_PEN_W = 0.011;       /* 펜 굵기 — 사진 너비의 1.1% */
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+  var annRegistry = {};
+  var annSeq = 0;
+
+  function cloneAnnots(list) {
+    return (Array.isArray(list) ? list : []).map(function (it) { return JSON.parse(JSON.stringify(it)); });
+  }
+  function anNum(v, d) { var n = Number(v); return isFinite(n) ? n : d; }
+  function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+
+  /* 저장된 오버레이 정리 — 알 수 없는 항목은 버리고 좌표·크기는 [0..1] 로 자릅니다. */
+  function sanitizeAnnotations(list) {
+    var out = [];
+    (Array.isArray(list) ? list : []).forEach(function (it) {
+      if (!it || typeof it !== 'object') return;
+      if (it.type === 'stamp') {
+        var mark = (it.mark === 'slash' || it.mark === '/') ? 'slash' : ((it.mark === 'o' || it.mark === 'O') ? 'o' : '');
+        if (!mark) return;
+        out.push({
+          type: 'stamp', mark: mark,
+          x: clamp01(anNum(it.x, 0.5)), y: clamp01(anNum(it.y, 0.5)),
+          size: Math.max(0.04, Math.min(0.5, anNum(it.size, ANNOT_STAMP_SIZE))),
+          color: it.color === ANNOT_MINT ? ANNOT_MINT : ANNOT_RED
+        });
+      } else if (it.type === 'pen') {
+        var pts = [];
+        (Array.isArray(it.points) ? it.points : []).forEach(function (p) {
+          if (Array.isArray(p) && p.length >= 2) pts.push([clamp01(anNum(p[0], 0)), clamp01(anNum(p[1], 0))]);
+        });
+        if (!pts.length) return;
+        out.push({
+          type: 'pen', color: it.color === ANNOT_MINT ? ANNOT_MINT : ANNOT_RED,
+          width: Math.max(0.002, Math.min(0.05, anNum(it.width, ANNOT_PEN_W))),
+          points: pts.slice(0, 1200)
+        });
+      }
+    });
+    return out.slice(0, 400);
+  }
+
+  /* 렌더된 HTML 에서 오버레이를 찾아갈 수 있게 임시 키를 발급합니다. */
+  function registerAnnots(list) {
+    var clean = sanitizeAnnotations(list);
+    if (!clean.length) return '';
+    var key = 'a' + (++annSeq);
+    annRegistry[key] = clean;
+    return key;
+  }
+
+  function svgEl(tag, attrs) {
+    var el = document.createElementNS(SVG_NS, tag);
+    for (var k in attrs) { if (attrs[k] != null) el.setAttribute(k, attrs[k]); }
+    return el;
+  }
+
+  /* 정규화 좌표(0..1) → SVG viewBox(세로는 사진 비율에 맞춘 단위) 로 그립니다.
+     viewBox 단위가 가로·세로 같은 크기라 원은 원, / 는 45° 로 보입니다. */
+  function paintAnnotSvg(svg, img, items) {
+    if (!svg) return;
+    var nw = img && img.naturalWidth ? img.naturalWidth : 0;
+    var nh = img && img.naturalHeight ? img.naturalHeight : 0;
+    var vbW = 1000;
+    var vbH = (nw > 0 && nh > 0) ? (vbW * nh / nw) : 1000;
+    svg.setAttribute('viewBox', '0 0 ' + vbW + ' ' + vbH.toFixed(2));
+    svg.setAttribute('preserveAspectRatio', 'none');
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    (items || []).forEach(function (it) {
+      if (!it) return;
+      if (it.type === 'stamp') {
+        var cx = clamp01(anNum(it.x, 0.5)) * vbW;
+        var cy = clamp01(anNum(it.y, 0.5)) * vbH;
+        var S = Math.max(0.04, Math.min(0.5, anNum(it.size, ANNOT_STAMP_SIZE))) * vbW;
+        var color = it.color === ANNOT_MINT ? ANNOT_MINT : ANNOT_RED;
+        var sw = S * 0.11;
+        if (it.mark === 'slash') {
+          var dd = S * 0.5;
+          svg.appendChild(svgEl('line', { x1: cx - dd, y1: cy + dd, x2: cx + dd, y2: cy - dd, stroke: color, 'stroke-width': sw, 'stroke-linecap': 'round' }));
+        } else {
+          svg.appendChild(svgEl('circle', { cx: cx, cy: cy, r: S / 2, fill: 'none', stroke: color, 'stroke-width': sw }));
+        }
+      } else if (it.type === 'pen' && it.points && it.points.length) {
+        var pts = it.points;
+        var pcolor = it.color === ANNOT_MINT ? ANNOT_MINT : ANNOT_RED;
+        var pw = Math.max(0.002, Math.min(0.05, anNum(it.width, ANNOT_PEN_W))) * vbW;
+        if (pts.length === 1) {
+          svg.appendChild(svgEl('circle', { cx: pts[0][0] * vbW, cy: pts[0][1] * vbH, r: pw / 2, fill: pcolor }));
+        } else {
+          var str = pts.map(function (p) { return (p[0] * vbW).toFixed(1) + ',' + (p[1] * vbH).toFixed(1); }).join(' ');
+          svg.appendChild(svgEl('polyline', { points: str, fill: 'none', stroke: pcolor, 'stroke-width': pw, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+        }
+      }
+    });
+  }
+
+  /* 화면에 그려진 모든 채점 오버레이(.annot-svg[data-ann-key])에 벡터를 채웁니다. */
+  function paintAllOverlays(root) {
+    var scope = root || document;
+    var nodes = scope.querySelectorAll('.annot-svg[data-ann-key]');
+    Array.prototype.forEach.call(nodes, function (svg) {
+      var key = svg.getAttribute('data-ann-key');
+      if (!key || key === '__live' || !annRegistry[key]) return;
+      var img = svg.parentNode ? svg.parentNode.querySelector('img') : null;
+      paintAnnotSvg(svg, img, annRegistry[key]);
+      if (img && !img.dataset.annBound) {
+        img.dataset.annBound = '1';
+        img.addEventListener('load', function () {
+          var k = svg.getAttribute('data-ann-key');
+          if (k && annRegistry[k]) paintAnnotSvg(svg, img, annRegistry[k]);
+        });
+      }
+    });
+  }
+
+  /* 사진 + 채점 오버레이 HTML — 오버레이가 없으면 원래 <img> 그대로 */
+  function annotPhotoHtml(src, alt, anns) {
+    var key = registerAnnots(anns);
+    if (!key) return '<img src="' + esc(src) + '" alt="' + esc(alt) + '">';
+    return '<span class="annot-wrap"><img src="' + esc(src) + '" alt="' + esc(alt) + '"><svg class="annot-svg" data-ann-key="' + key + '" aria-hidden="true"></svg></span>';
+  }
+
+  /* ---------- v2.7: 사진에 직접 채점 캔버스 (O · / 도장 + 펜) ---------- */
+  function annotHint(tool) {
+    if (tool === 'pen') return '펜 — 사진 위에 손가락·마우스로 그대로 그려요.';
+    if (tool === 'slash') return '/ 도장 — 틀린 문제나 부분을 탭하면 그 자리에 찍혀요.';
+    return 'O 도장 — 맞은 문제 위를 탭하면 그 자리에 찍혀요.';
+  }
+
+  function renderAnnotModal() {
+    var an = state.annot, g = state.grade;
+    if (!an || !g) return '';
+    var d = state.teacherData;
+    var sub = d ? d.submissions.filter(function (s) { return s.id === an.subId; })[0] : null;
+    var st = sub ? (d.students.filter(function (s) { return s.id === sub.studentId; })[0] || { name: '학생' }) : { name: '학생' };
+    var tools = [['o', 'O', 'O 도장'], ['slash', '/', '/ 도장'], ['pen', '✎', '펜']];
+    var hasItems = an.items.length > 0;
+    return '<div class="overlay annot-overlay"><div class="annot-modal" role="dialog" aria-modal="true" aria-label="사진에 직접 채점">' +
+      '<header class="annot-head">' +
+        '<div><p class="kicker">사진에 직접 채점</p><h2>' + esc(st.name) + ' <small>' + an.pageNo + '쪽 사진</small></h2></div>' +
+        '<button type="button" class="icon-btn" data-action="close-annot" aria-label="닫기">' + ICON.x + '</button>' +
+      '</header>' +
+      '<div class="annot-tools" role="toolbar" aria-label="채점 도구">' +
+        '<div class="annot-tool-group">' + tools.map(function (t) {
+          var on = an.tool === t[0];
+          return '<button type="button" class="tool-btn ' + (on ? 'on' : '') + '" data-action="annot-tool" data-tool="' + t[0] + '" aria-pressed="' + (on ? 'true' : 'false') + '"><i class="tool-ico">' + t[1] + '</i><span>' + t[2] + '</span></button>';
+        }).join('') + '</div>' +
+        '<div class="annot-color-group" role="group" aria-label="색상">' +
+          '<button type="button" class="color-dot red ' + (an.color === ANNOT_RED ? 'on' : '') + '" data-action="annot-color" data-color="' + ANNOT_RED + '" aria-label="빨간색" aria-pressed="' + (an.color === ANNOT_RED ? 'true' : 'false') + '"></button>' +
+          '<button type="button" class="color-dot mint ' + (an.color === ANNOT_MINT ? 'on' : '') + '" data-action="annot-color" data-color="' + ANNOT_MINT + '" aria-label="초록색" aria-pressed="' + (an.color === ANNOT_MINT ? 'true' : 'false') + '"></button>' +
+        '</div>' +
+        '<div class="annot-edit-group">' +
+          '<button type="button" class="btn tiny ghost" data-action="annot-undo" ' + (hasItems ? '' : 'disabled') + '>↩ 실행취소</button>' +
+          '<button type="button" class="btn tiny ghost" data-action="annot-clear" ' + (hasItems ? '' : 'disabled') + '>지우기</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="annot-stage"><div class="annot-canvas" id="annot-canvas">' +
+        '<img id="annot-img" class="annot-img" src="' + esc(an.src) + '" alt="제출 사진 ' + an.pageNo + '쪽" draggable="false">' +
+        '<svg id="annot-svg" class="annot-svg annot-live" aria-hidden="true"></svg>' +
+      '</div></div>' +
+      '<p class="annot-hint" id="annot-hint">' + annotHint(an.tool) + '</p>' +
+      '<footer class="annot-foot">' +
+        '<span class="annot-count" id="annot-count">' + an.items.length + '개 표시</span>' +
+        '<button type="button" class="btn ghost" data-action="close-annot">취소</button>' +
+        '<button type="button" class="btn primary" data-action="annot-done">완료(적용)</button>' +
+      '</footer>' +
+    '</div></div>';
+  }
+
+  function repaintAnnotLive() {
+    if (!state.annot) return;
+    var img = document.getElementById('annot-img');
+    var svg = document.getElementById('annot-svg');
+    if (img && svg) paintAnnotSvg(svg, img, state.annot.items);
+  }
+
+  function syncAnnotToolbar() {
+    var an = state.annot;
+    if (!an) return;
+    Array.prototype.forEach.call(document.querySelectorAll('.annot-tools .tool-btn'), function (b) {
+      var on = b.getAttribute('data-tool') === an.tool;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.annot-tools .color-dot'), function (b) {
+      var on = b.getAttribute('data-color') === an.color;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var hint = document.getElementById('annot-hint');
+    if (hint) hint.textContent = annotHint(an.tool);
+    var has = an.items.length > 0;
+    var undo = document.querySelector('.annot-tools [data-action="annot-undo"]');
+    var clr = document.querySelector('.annot-tools [data-action="annot-clear"]');
+    if (undo) undo.disabled = !has;
+    if (clr) clr.disabled = !has;
+    var cnt = document.getElementById('annot-count');
+    if (cnt) cnt.textContent = an.items.length + '개 표시';
+  }
+
+  var annotDraw = null;
+  function bindAnnotCanvas() {
+    var wrap = document.getElementById('annot-canvas');
+    var img = document.getElementById('annot-img');
+    var svg = document.getElementById('annot-svg');
+    if (!wrap || !img || !svg || !state.annot) return;
+    var repaint = function () {
+      if (!state.annot) return;
+      var list = state.annot.items.slice();
+      if (annotDraw) list.push(annotDraw);
+      paintAnnotSvg(svg, img, list);
+    };
+    if (img.complete && img.naturalWidth) repaint();
+    else img.addEventListener('load', repaint);
+    var posOf = function (e) {
+      var r = img.getBoundingClientRect();
+      return [clamp01((e.clientX - r.left) / Math.max(1, r.width)), clamp01((e.clientY - r.top) / Math.max(1, r.height))];
+    };
+    wrap.addEventListener('pointerdown', function (e) {
+      if (!state.annot) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      e.preventDefault();
+      var p = posOf(e);
+      if (state.annot.tool === 'pen') {
+        annotDraw = { type: 'pen', color: state.annot.color, width: ANNOT_PEN_W, points: [p] };
+        try { wrap.setPointerCapture(e.pointerId); } catch (err) {}
+        repaint();
+        return;
+      }
+      var tool = state.annot.tool === 'slash' ? 'slash' : 'o';
+      state.annot.items.push({ type: 'stamp', mark: tool, x: p[0], y: p[1], size: ANNOT_STAMP_SIZE, color: state.annot.color });
+      repaint();
+      syncAnnotToolbar();
+    });
+    wrap.addEventListener('pointermove', function (e) {
+      if (!annotDraw || !state.annot) return;
+      e.preventDefault();
+      var p = posOf(e);
+      var last = annotDraw.points[annotDraw.points.length - 1];
+      var dx = p[0] - last[0], dy = p[1] - last[1];
+      if (dx * dx + dy * dy < 0.000006) return;
+      annotDraw.points.push(p);
+      repaint();
+    });
+    var endDraw = function () {
+      if (!annotDraw || !state.annot) return;
+      if (annotDraw.points.length === 1) annotDraw.points.push([clamp01(annotDraw.points[0][0] + 0.001), annotDraw.points[0][1]]);
+      state.annot.items.push(annotDraw);
+      annotDraw = null;
+      repaint();
+      syncAnnotToolbar();
+    };
+    wrap.addEventListener('pointerup', endDraw);
+    wrap.addEventListener('pointercancel', endDraw);
+  }
+
+  /* ---------- v2.7: 핸드폰 뒤로가기(history) — 상세·뷰어·모달을 차례로 닫기 ---------- */
+  var navDepth = 0;
+  var navIgnorePop = false;
+  function navPush() {
+    try { history.pushState({ lms: navDepth + 1 }, ''); } catch (e) {}
+    navDepth++;
+  }
+  function navBack(n) {
+    n = Math.min(n == null ? 1 : n, navDepth);
+    if (n <= 0) return;
+    navDepth -= n;
+    navIgnorePop = true;
+    try { history.go(-n); } catch (e) { navIgnorePop = false; }
+  }
+  function closeTopLayerFromBack() {
+    if (state.annot) { closeAnnotCanvas(true); return; }
+    if (state.lightbox) { state.lightbox = null; renderModal(); return; }
+    if (state.modal === 'confirm' || state.modal === 'newItem') { state.modal = null; state.confirm = null; state.newItem = null; renderModal(); return; }
+    if (state.grade) { state.grade = null; renderModal(); return; }
+    if (state.screen === 'student') {
+      if (state.examStage === 'taking' && state.examSession) { navPush(); return; } /* 시험 중에는 뒤로가기로 빠져나가지 않음 */
+      if (state.studyView) { state.studyView = null; renderStudent(); window.scrollTo(0, state.studyScrollY || 0); return; }
+      if (state.hwId) {
+        if (hwDraftDirty()) {
+          var np = state.hwDraft.photos.length;
+          var memo = !!String(state.hwDraft.memo || '').trim();
+          var what = (np && memo) ? ('고른 사진 ' + np + '장과 메모가 사라져요. 나갈까요?')
+            : (np ? ('고른 사진 ' + np + '장이 사라져요. 나갈까요?') : '쓰던 메모가 사라져요. 나갈까요?');
+          navPush(); /* 다음 뒤로가기에도 다시 물어보도록 */
+          state.modal = 'confirm';
+          state.confirm = {
+            kind: 'hw-leave', repush: true, title: '작성 중인 숙제가 있어요', text: what,
+            okText: '나가기', cancelText: '계속 작성',
+            run: function () {
+              state.hwId = null; state.hwDraft = { photos: [], memo: '' };
+              renderStudent(); window.scrollTo(0, 0);
+            }
+          };
+          renderModal();
+          return;
+        }
+        state.hwId = null; state.hwDraft = { photos: [], memo: '' };
+        renderStudent(); window.scrollTo(0, 0); return;
+      }
+      if (state.examId) { stopTimer(); state.examSession = null; state.examId = null; state.examStage = null; state.onlyWrong = false; renderStudent(); window.scrollTo(0, 0); return; }
+      if (state.lessonId) { stopLessonEngine(true); state.lessonId = null; state.lessonPlaying = false; state.lessonStartAt = 0; state.resumeChoice = null; renderStudent(); window.scrollTo(0, 0); return; }
+    }
+  }
+  window.addEventListener('popstate', function () {
+    if (navIgnorePop) { navIgnorePop = false; return; }
+    navDepth = Math.max(0, navDepth - 1);
+    closeTopLayerFromBack();
+  });
+
+  /* ---------- v2.7: 강의 배속 기억 (localStorage) ---------- */
+  var SPEED_KEY = 'hyeonju-lms-lesson-speed';
+  function savedLessonSpeed() {
+    try {
+      var r = parseFloat(localStorage.getItem(SPEED_KEY));
+      return SPEEDS.indexOf(r) >= 0 ? r : 1;
+    } catch (e) { return 1; }
+  }
+  function saveLessonSpeed(r) {
+    try { localStorage.setItem(SPEED_KEY, String(r)); } catch (e) {}
+  }
+
+  /* ============================================================
      상태
      ============================================================ */
   var state = {
@@ -522,7 +851,7 @@
     examId: null,
     lessonId: null,
     lessonPlaying: false,
-    lessonSpeed: 1,
+    lessonSpeed: savedLessonSpeed(),
     lessonStartAt: 0,        /* v2.6: 이어 보기/처음부터 시작 위치(초) */
     resumeChoice: null,      /* v2.6: null(안내 표시) | 'resume' | 'start' */
     completionUndo: {},      /* v2.6: 방금 완료한 [✓ 시청 완료] 되돌리기 스냅샷 (lessonId 별) */
@@ -542,6 +871,7 @@
     teacherClassId: null,
     teacherData: null,
     grade: null,
+    annot: null,          /* v2.7: 사진 위 직접 채점 캔버스 { subId, fileIdx, fileId, src, pageNo, items, tool, color } */
     lightbox: null,
     modal: null,
     newItem: null,
@@ -559,25 +889,50 @@
      ============================================================ */
   async function boot() {
     try { await LMS.ready(); } catch (e) { console.error(e); }
+    try { history.replaceState({ lms: 0 }, ''); } catch (e) {}
     checkConnection(); /* 연결 배지를 실제 상태로 */
     try { state.classes = await LMS.getClasses(); } catch (e) { state.classes = []; }
 
     var saved = null;
     try { saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) {}
     if (saved && saved.studentId && saved.classId) {
-      var cls = state.classes.filter(function (c) { return c.id === saved.classId; })[0];
-      if (cls) {
-        state.student = { id: saved.studentId, classId: saved.classId, name: saved.name };
-        state.cls = cls;
+      /* v2.7: 저장된 세션의 반(class_id)을 서버에서 다시 확인 — 반이 바뀐 학생은 새 반으로 자동 이동 */
+      var fresh = null;
+      if (LMS.refreshStudentSession) {
         try {
-          state.studentData = await LMS.getStudentOverview(cls.id, saved.studentId);
-          if (state.studentData.unlockedUnit != null) cls.unlockedUnit = state.studentData.unlockedUnit;
-          state.screen = 'student';
-          resumeSavedExam(); /* 새로고침 전에 풀던 시험(답안·타이머)을 그대로 이어서 */
-          render();
-          window.scrollTo(0, 0);
-          return;
-        } catch (e) { noteNetworkError(e); /* 로그인 화면으로 */ }
+          fresh = await LMS.refreshStudentSession(saved.studentId);
+        } catch (e) {
+          if (e && (e.code === 'WITHDRAWN' || e.code === 'NOT_FOUND')) {
+            /* 퇴원·삭제된 학생 — 저장된 세션을 지우고 로그인 화면으로 */
+            try { localStorage.removeItem(SESSION_KEY); } catch (err) {}
+            clearSavedExamSession();
+            saved = null;
+          } else {
+            noteNetworkError(e);
+          }
+        }
+      }
+      if (saved) {
+        var useClassId = fresh ? fresh.classId : saved.classId;
+        var cls = (fresh && fresh.cls) || state.classes.filter(function (c) { return c.id === useClassId; })[0];
+        if (cls) {
+          state.student = { id: saved.studentId, classId: useClassId, name: (fresh && fresh.name) || saved.name };
+          state.cls = cls;
+          if (useClassId !== saved.classId || (fresh && fresh.name && fresh.name !== saved.name)) {
+            try {
+              localStorage.setItem(SESSION_KEY, JSON.stringify({ studentId: state.student.id, classId: useClassId, name: state.student.name }));
+            } catch (err) {}
+          }
+          try {
+            state.studentData = await LMS.getStudentOverview(cls.id, saved.studentId);
+            if (state.studentData.unlockedUnit != null) cls.unlockedUnit = state.studentData.unlockedUnit;
+            state.screen = 'student';
+            resumeSavedExam(); /* 새로고침 전에 풀던 시험(답안·타이머)을 그대로 이어서 */
+            render();
+            window.scrollTo(0, 0);
+            return;
+          } catch (e) { noteNetworkError(e); /* 로그인 화면으로 */ }
+        }
       }
     }
     if (LMS.isTeacherAuthed()) {
@@ -728,7 +1083,7 @@
       if (state.cls && state.studentData.unlockedUnit != null) state.cls.unlockedUnit = state.studentData.unlockedUnit;
       state.studentTab = 'today';
       state.hwId = null; state.examId = null; state.examStage = null; state.examSession = null; state.filter = 'all'; state.onlyWrong = false;
-      state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = 1; state.lessonStartAt = 0; state.resumeChoice = null;
+      state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = savedLessonSpeed(); state.lessonStartAt = 0; state.resumeChoice = null;
       state.hwDraft = { photos: [], memo: '' };
       state.hwBusy = false;
       state.loginName = ''; state.loginPhone4 = ''; state.loginMid = ''; state.loginNeedMid = false;
@@ -833,6 +1188,7 @@
       (studyViewer ? '' : '<footer class="site-foot student-foot">노현주 선생님 · 물리·화학</footer>');
     if (studyViewer) hookStudyViewer();
     else if (!state.hwId && !state.examId && !state.lessonId && state.studentTab === 'study' && !state.studyView) probeStudyCards();
+    paintAllOverlays(app); /* v2.7: 사진 위 채점 오버레이 */
   }
 
   /* ---------- 오늘 할 일 ---------- */
@@ -868,7 +1224,7 @@
     return '' +
       '<section class="hero-card book-' + cls.textbook + '">' +
         '<div class="hero-row"><span class="book-badge book-' + cls.textbook + '">' + esc(BOOK[cls.textbook].name) + '</span><span class="hero-class">' + esc(cls.name) + (cls.schedule ? ' · ' + esc(cls.schedule) : '') + '</span></div>' +
-        '<h2>' + esc(st.name) + ' 학생,<br>오늘 할 일을 확인해요</h2>' +
+        '<h2>' + esc(st.name) + ' 학생,<br> 오늘 할 일을 확인해요</h2>' +
         '<p class="hero-date">' + fmtToday() + '</p>' +
         '<div class="hero-stats">' +
           '<div><b>' + (hwTotal ? hwDone + '<small>/' + hwTotal + '</small>' : '0<small>개</small>') + '</b><span>숙제 완료</span></div>' +
@@ -1018,7 +1374,11 @@
       '<h3 class="sec-title">제출한 사진 <small>사진을 누르면 크게 볼 수 있어요</small></h3>' +
       '<div class="photo-grid">' + sub.files.map(function (f, i) {
         var m = (sub.marks || [])[i];
-        return '<figure class="photo-tile"><button class="photo-btn" data-action="open-lightbox" data-src="' + esc(f.src) + '"><img src="' + esc(f.src) + '" alt="제출한 사진 ' + (i + 1) + '"></button><figcaption>' + (m ? markSpan(m, 'sm') + ' ' : '') + (i + 1) + '쪽</figcaption></figure>';
+        var akey = registerAnnots(f.annotations); /* v2.7: 선생님이 사진 위에 직접 찍은 O·/·펜 표시 */
+        var imgHtml = akey
+          ? '<span class="annot-wrap"><img src="' + esc(f.src) + '" alt="제출한 사진 ' + (i + 1) + '"><svg class="annot-svg" data-ann-key="' + akey + '" aria-hidden="true"></svg></span>'
+          : '<img src="' + esc(f.src) + '" alt="제출한 사진 ' + (i + 1) + '">';
+        return '<figure class="photo-tile"><button class="photo-btn" data-action="open-lightbox" data-src="' + esc(f.src) + '"' + (akey ? ' data-ann="' + akey + '"' : '') + ' aria-label="제출한 사진 ' + (i + 1) + ' 크게 보기' + (akey ? ' (채점 표시 포함)' : '') + '">' + imgHtml + '</button><figcaption>' + (m ? markSpan(m, 'sm') + ' ' : '') + (i + 1) + '쪽' + (akey ? ' <span class="annot-chip" title="사진에 직접 채점한 표시">✎</span>' : '') + '</figcaption></figure>';
       }).join('') + '</div>' +
       '<p class="hint center">제출 ' + fmtDate(sub.submittedAt) + (sub.gradedAt ? ' · 채점 ' + fmtDate(sub.gradedAt) : '') + '</p>';
   }
@@ -1144,7 +1504,7 @@
       applyExamTimerText();
       if (examLeftSec() <= 0 && !s.finished) {
         s.finished = true;
-        if (state.modal === 'confirm') { state.modal = null; state.confirm = null; renderModal(); }
+        if (state.modal === 'confirm') { var repT = state.confirm && state.confirm.repush; state.modal = null; state.confirm = null; renderModal(); if (!repT) navBack(1); }
         submitExam(true);
       }
     }, 500);
@@ -1440,8 +1800,8 @@
               '<span class="res-ico">' + (isLink ? '🔗' : '📄') + '</span>' +
               '<div class="res-main"><b>' + esc(r.title) + '</b><small>' + (has ? esc(shortUrl(r.url)) : '데모 자료 · 선생님이 링크를 등록하면 받을 수 있어요') + '</small></div>' +
               (has
-                ? '<a class="btn tiny primary" href="' + esc(r.url) + '" target="_blank" rel="noopener">' + (isLink ? '열기 ↗' : '받기 ↓') + '</a>'
-                : '<button class="btn tiny" data-action="demo-resource">받기 ↓</button>') +
+                ? '<a class="btn tiny primary" href="' + esc(r.url) + '" target="_blank" rel="noopener">' + (isLink ? '열기 ↗' : 'PDF 보기 ↗') + '</a>'
+                : '<button class="btn tiny" data-action="demo-resource">PDF 보기 ↗</button>') +
             '</div>';
           }).join('') + '</div>'
         : emptyBox('이 강의에 연결된 자료가 아직 없어요.')) +
@@ -2465,7 +2825,7 @@
             return '<button class="class-tab book-' + c.textbook + ' ' + (c.id === state.teacherClassId ? 'on' : '') + '" data-action="teacher-class" data-id="' + c.id + '"><i></i><span>' + esc(c.name) + '</span></button>';
           }).join('') + '</div>' +
           '<div class="teacher-actions">' +
-            '<button class="btn primary" data-action="open-new">＋ 과제·시험·강의 등록</button>' +
+            '<button class="btn primary" data-action="open-new">＋ 숙제·시험·강의 등록</button>' +
             '<button class="btn ghost" data-action="export-csv">⬇ CSV 내보내기</button>' +
           '</div>' +
         '</div>' +
@@ -2520,7 +2880,7 @@
 
   function renderHwPanels(d) {
     if (!d.assignments.length) {
-      return '<section class="panel card"><div class="panel-head"><div class="panel-title"><h3>숙제 제출 현황</h3></div></div>' + emptyBox('등록된 숙제가 없어요. [+ 과제·시험·강의 등록]으로 첫 숙제를 만들어 보세요.') + '</section>';
+      return '<section class="panel card"><div class="panel-head"><div class="panel-title"><h3>숙제 제출 현황</h3></div></div>' + emptyBox('등록된 숙제가 없어요. [+ 숙제·시험·강의 등록]으로 첫 숙제를 만들어 보세요.') + '</section>';
     }
     var studs = activeStudents(d), idSet = activeIdSet(d);
     return d.assignments.map(function (a) {
@@ -2560,7 +2920,7 @@
 
   function renderExamPanels(d) {
     if (!d.exams.length) {
-      return '<section class="panel card"><div class="panel-head"><div class="panel-title"><h3>시험 응시 현황</h3></div></div>' + emptyBox('등록된 온라인 시험이 없어요. [+ 과제·시험·강의 등록]에서 시험을 만들어 보세요.') + '</section>';
+      return '<section class="panel card"><div class="panel-head"><div class="panel-title"><h3>시험 응시 현황</h3></div></div>' + emptyBox('등록된 온라인 시험이 없어요. [+ 숙제·시험·강의 등록]에서 시험을 만들어 보세요.') + '</section>';
     }
     var studs = activeStudents(d), idSet = activeIdSet(d);
     return d.exams.map(function (e) {
@@ -2696,7 +3056,7 @@
           '<div class="lecture-main">' +
             '<div class="tag-row">' + (l.unit ? '<span class="tag unit">' + esc(l.unit) + '</span>' : '') + (ok ? '<span class="badge submitted">공개됨</span>' : '<span class="badge todo">공개 예정</span>') + '</div>' +
             '<b>' + esc(l.title) + '</b>' +
-            '<small class="muted">공개 ' + fmtDate(l.publishAt) + ' · ' + (vid ? 'YouTube 연결됨' : 'YouTube URL 없음(데모)') + ' · 자료 ' + (l.resources || []).length + '개</small>' +
+            '<small class="muted">공개 ' + fmtDate(l.publishAt) + ' · ' + (vid ? 'YouTube 연결됨' : (LMS.mode === 'demo' ? 'YouTube URL 없음(데모)' : 'YouTube 링크 없음')) + ' · 자료 ' + (l.resources || []).length + '개</small>' +
             teacherLessonProgressBlock(l, d) +
           '</div>' +
         '</div>';
@@ -2790,10 +3150,29 @@
   }
 
   /* ---------- 모달 ---------- */
+  /* 확인 모달을 열고 뒤로가기 기록을 하나 쌓습니다 */
+  function showConfirm(c) {
+    state.modal = 'confirm';
+    state.confirm = c;
+    navPush();
+    renderModal();
+  }
+
   function renderModal() {
     var html = '';
-    if (state.lightbox) {
-      html = '<div class="overlay lightbox-overlay"><button class="lb-close" data-action="close-lightbox" aria-label="닫기">' + ICON.x + '</button><img class="lb-img" src="' + esc(state.lightbox) + '" alt="사진 크게 보기"></div>';
+    if (state.annot) {
+      html = renderAnnotModal();
+    } else if (state.lightbox) {
+      var lb = state.lightbox;
+      if (typeof lb === 'string') lb = { src: lb, view: 'annot', annKey: '' };
+      var lbKey = lb.annKey || '';
+      var lbHas = !!(lbKey && annRegistry[lbKey]);
+      var lbShow = lbHas && lb.view !== 'orig';
+      html = '<div class="overlay lightbox-overlay"><button class="lb-close" data-action="close-lightbox" aria-label="닫기">' + ICON.x + '</button>' +
+        '<span class="lb-annot-wrap"><img class="lb-img" src="' + esc(lb.src || '') + '" alt="사진 크게 보기">' +
+        (lbShow ? '<svg class="annot-svg" data-ann-key="' + esc(lbKey) + '" aria-hidden="true"></svg>' : '') + '</span>' +
+        (lbHas ? '<button type="button" class="lb-toggle" data-action="toggle-lb-view" aria-pressed="' + (lb.view === 'orig' ? 'true' : 'false') + '">' + (lb.view === 'orig' ? '채점 표시 보기 (O · /)' : '원본 사진 보기') + '</button>' : '') +
+        '</div>';
     } else if (state.grade) {
       html = renderGradeModal();
     } else if (state.modal === 'newItem' && state.newItem) {
@@ -2807,6 +3186,8 @@
       '</div></div>';
     }
     modalRoot.innerHTML = html;
+    if (state.annot) bindAnnotCanvas();
+    paintAllOverlays(modalRoot);
   }
 
   function openGrade(subId) {
@@ -2818,7 +3199,9 @@
     var marks = sub.files.map(function (_, i) { return (sub.marks && sub.marks[i]) || ''; });
     state.grade = {
       submissionId: subId,
+      fileIds: sub.files.map(function (f) { return f.id; }),
       marks: marks,
+      annotations: sub.files.map(function (f) { return sanitizeAnnotations(f.annotations); }), /* v2.7: 사진별 오버레이 초안 */
       scoreSubmit: sub.status === 'graded' && sub.scoreSubmit != null ? sub.scoreSubmit : (sub.onTime ? 75 : 60),
       scoreComp: sub.status === 'graded' && sub.scoreCompletion != null ? sub.scoreCompletion : 0,
       scoreAcc: sub.status === 'graded' && sub.scoreAccuracy != null ? sub.scoreAccuracy : (att ? Math.round(att.accuracy / 10) : 0),
@@ -2827,7 +3210,56 @@
       attemptExamId: att ? att.examId : null,
       error: ''
     };
+    navPush();
     renderModal();
+  }
+
+  /* ---------- v2.7: 사진에 직접 채점 캔버스 열기/닫기/적용 ---------- */
+  function openAnnotCanvas(idx) {
+    var g = state.grade;
+    if (!g) return;
+    var d = state.teacherData;
+    var sub = d ? d.submissions.filter(function (s) { return s.id === g.submissionId; })[0] : null;
+    if (!sub || !sub.files[idx]) return;
+    var f = sub.files[idx];
+    annotDraw = null;
+    state.annot = {
+      subId: g.submissionId, fileIdx: idx, fileId: f.id, src: f.src, pageNo: idx + 1,
+      items: cloneAnnots(g.annotations[idx] || []), tool: 'o', color: ANNOT_RED
+    };
+    navPush();
+    renderModal();
+  }
+  function closeAnnotCanvas(skipNav) {
+    annotDraw = null;
+    state.annot = null;
+    renderModal();
+    if (!skipNav) navBack(1);
+  }
+  function applyAnnotCanvas() {
+    var g = state.grade, an = state.annot;
+    if (!g || !an) return;
+    g.annotations[an.fileIdx] = sanitizeAnnotations(an.items);
+    g.error = '';
+    annotDraw = null;
+    state.annot = null;
+    renderModal();
+    navBack(1);
+    toast('사진에 표시한 채점을 적용했어요. 「채점 저장」을 누르면 저장돼요.');
+  }
+  function addAnnotUndo() {
+    var an = state.annot;
+    if (!an || !an.items.length) return;
+    an.items.pop();
+    repaintAnnotLive();
+    syncAnnotToolbar();
+  }
+  function addAnnotClear() {
+    var an = state.annot;
+    if (!an || !an.items.length) return;
+    an.items = [];
+    repaintAnnotLive();
+    syncAnnotToolbar();
   }
 
   function renderGradeModal() {
@@ -2853,17 +3285,20 @@
           '<span class="muted">' + fmtDate(sub.submittedAt) + ' · 사진 ' + sub.files.length + '장</span>' +
         '</div>' +
         (sub.memo ? '<div class="memo-bubble"><span>학생 메모</span><p>' + esc(sub.memo) + '</p></div>' : '') +
-        '<div class="grade-toolbar"><span class="field-label">제출 사진 <small>사진을 누르면 크게 볼 수 있어요</small></span>' +
+        '<div class="grade-toolbar"><span class="field-label">제출 사진 <small>사진을 누르면 크게 보며 O · / · 펜으로 직접 채점해요</small></span>' +
           '<button class="btn tiny" data-action="mark-all-o">모두 O</button></div>' +
         '<div class="grade-photos">' + sub.files.map(function (f, i) {
           var m = g.marks[i];
-          return '<figure class="gp-card ' + (m === 'o' ? 'is-o' : m === '/' ? 'is-s' : '') + '">' +
-            '<button class="gp-img" data-action="open-lightbox" data-src="' + esc(f.src) + '"><img src="' + esc(f.src) + '" alt="제출 사진 ' + (i + 1) + '"></button>' +
-            '<figcaption><span class="gp-no">' + (i + 1) + '쪽</span>' +
+          var anns = (g.annotations && g.annotations[i]) || [];
+          var hasAnn = anns.length > 0;
+          return '<figure class="gp-card ' + (m === 'o' ? 'is-o' : m === '/' ? 'is-s' : '') + '" data-idx="' + i + '">' +
+            '<button type="button" class="gp-img" data-action="open-annot" data-idx="' + i + '" aria-label="' + (i + 1) + '쪽 사진에 직접 채점">' + annotPhotoHtml(f.src, '제출 사진 ' + (i + 1), anns) + '</button>' +
+            '<figcaption><span class="gp-no">' + (i + 1) + '쪽' + (hasAnn ? ' <span class="annot-chip" title="사진에 직접 채점한 표시">✎ 표시 ' + anns.length + '개</span>' : '') + '</span>' +
               '<span class="mark-pick">' +
-                '<button class="mp o ' + (m === 'o' ? 'on' : '') + '" data-action="mark" data-idx="' + i + '" data-mark="o" aria-label="O">O</button>' +
-                '<button class="mp s ' + (m === '/' ? 'on' : '') + '" data-action="mark" data-idx="' + i + '" data-mark="/" aria-label="슬래시">/</button>' +
+                '<button type="button" class="mp o ' + (m === 'o' ? 'on' : '') + '" data-action="mark" data-idx="' + i + '" data-mark="o" aria-label="O">O</button>' +
+                '<button type="button" class="mp s ' + (m === '/' ? 'on' : '') + '" data-action="mark" data-idx="' + i + '" data-mark="/" aria-label="슬래시">/</button>' +
               '</span>' +
+              '<button type="button" class="btn tiny primary gp-annot-btn" data-action="open-annot" data-idx="' + i + '">✎ 사진에 직접 채점</button>' +
             '</figcaption>' +
           '</figure>';
         }).join('') + '</div>' +
@@ -3131,10 +3566,11 @@
     stopLessonEngine(true);
     state.studentTab = 'homework';
     state.hwId = id;
-    state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = 1; state.lessonStartAt = 0; state.resumeChoice = null;
+    state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = savedLessonSpeed(); state.lessonStartAt = 0; state.resumeChoice = null;
     state.examId = null; state.examStage = null;
     state.hwDraft = { photos: [], memo: '' };
     state.hwBusy = false;
+    navPush();
     renderStudent();
     window.scrollTo(0, 0);
   }
@@ -3142,7 +3578,7 @@
     stopLessonEngine(true);
     state.studentTab = 'exams';
     state.examId = id;
-    state.hwId = null; state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = 1; state.lessonStartAt = 0; state.resumeChoice = null;
+    state.hwId = null; state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = savedLessonSpeed(); state.lessonStartAt = 0; state.resumeChoice = null;
     state.onlyWrong = false;
     var e = state.studentData.exams.filter(function (x) { return x.id === id; })[0];
     var saved = e && !e.attempt ? savedExamFor(id) : null;
@@ -3151,6 +3587,7 @@
       state.examStage = 'taking';
       state.examSession = buildExamSession(e, saved);
       startTimer();
+      navPush();
       renderStudent();
       window.scrollTo(0, 0);
       toast('저장된 답안으로 이어서 풀어요.');
@@ -3158,6 +3595,7 @@
     }
     state.examSession = null;
     state.examStage = e && e.attempt ? 'result' : 'intro';
+    navPush();
     renderStudent();
     window.scrollTo(0, 0);
   }
@@ -3172,14 +3610,33 @@
     if (!hwDraftDirty()) { run(); return; }
     var np = state.hwDraft.photos.length;
     var hasMemo = !!String(state.hwDraft.memo || '').trim();
-    state.modal = 'confirm';
-    state.confirm = {
+    var text = (np && hasMemo) ? ('고른 사진 ' + np + '장과 메모가 사라져요. 나갈까요?')
+      : (np ? ('고른 사진 ' + np + '장이 사라져요. 나갈까요?') : '쓰던 메모가 사라져요. 나갈까요?');
+    showConfirm({
       kind: 'hw-leave',
       title: '작성 중인 숙제가 있어요',
-      text: (np ? '고른 사진 ' + np + '장' : '') + (np && hasMemo ? '과 ' : '') + (hasMemo ? '메모' : '') + '가 사라져요. 나갈까요?',
+      text: text,
       okText: '나가기', cancelText: '계속 작성', run: run
-    };
+    });
+  }
+
+  /* v2.7: 학생 로그아웃 — 탭(답안·타이머)과 숙제 초안을 모두 비우고 로그인 화면으로 */
+  function doStudentLogout() {
+    navBack(navDepth);
+    stopLessonEngine(true);
+    try { localStorage.removeItem(SESSION_KEY); } catch (err) {}
+    clearSavedExamSession();
+    stopTimer();
+    state.examSession = null; state.examStage = null; state.examId = null; state.hwId = null;
+    state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = savedLessonSpeed(); state.lessonStartAt = 0; state.resumeChoice = null;
+    state.student = null; state.cls = null; state.studentData = null;
+    state.studyView = null; state.annot = null; state.lightbox = null; state.modal = null; state.confirm = null; state.grade = null;
+    state.studentTab = 'today'; state.filter = 'all'; state.onlyWrong = false;
+    state.hwDraft = { photos: [], memo: '' };
+    state.loginName = ''; state.loginPhone4 = ''; state.loginMid = ''; state.loginNeedMid = false;
     renderModal();
+    renderLogin();
+    window.scrollTo(0, 0);
   }
 
   async function doSubmitHw() {
@@ -3285,6 +3742,7 @@
     };
     if (state.newItem.kind === 'exam') state.newItem.questions.push(blankQuestion());
     if (state.newItem.kind === 'lesson') state.newItem.resources.push(blankResource());
+    navPush();
     renderModal();
   }
 
@@ -3300,6 +3758,9 @@
     };
     var payload = {
       marks: g.marks.slice(),
+      files: (g.fileIds || []).map(function (fid, i) {
+        return { id: fid, annotations: sanitizeAnnotations(g.annotations[i] || []) };
+      }),
       scoreSubmit: num(g.scoreSubmit, 100),
       scoreCompletion: num(g.scoreComp, 15),
       scoreAccuracy: num(g.scoreAcc, 10),
@@ -3308,7 +3769,9 @@
     try {
       await LMS.gradeSubmission(g.submissionId, payload);
       state.grade = null;
+      state.annot = null;
       renderModal();
+      navBack(1);
       var y = window.scrollY;
       state.teacherData = await LMS.getTeacherClass(state.teacherClassId);
       renderTeacher();
@@ -3391,6 +3854,7 @@
       state.modal = null;
       state.newItem = null;
       renderModal();
+      navBack(1);
       if (targetClass !== state.teacherClassId) state.selectedStudentIds.clear(); /* v2.4: 다른 반으로 넘어가면 선택 초기화 */
       state.teacherClassId = targetClass;
       state.teacherClasses = await LMS.getClasses();
@@ -3429,14 +3893,23 @@
   /* ---------- 클릭 ---------- */
   document.addEventListener('click', function (e) {
     if (e.target && e.target.classList && e.target.classList.contains('overlay')) {
-      if (state.lightbox) { state.lightbox = null; renderModal(); return; }
-      if (state.grade) { state.grade = null; renderModal(); return; }
-      if (state.modal === 'newItem') { state.modal = null; state.newItem = null; renderModal(); return; }
-      if (state.modal === 'confirm') { state.modal = null; state.confirm = null; renderModal(); return; }
+      if (state.annot) return; /* 채점 캔버스는 버튼으로만 닫아요 (실수로 안 닫히게) */
+      if (state.lightbox) { state.lightbox = null; renderModal(); navBack(1); return; }
+      if (state.grade) { state.grade = null; renderModal(); navBack(1); return; }
+      if (state.modal === 'newItem') { state.modal = null; state.newItem = null; renderModal(); navBack(1); return; }
+      if (state.modal === 'confirm') { var cfp = state.confirm && state.confirm.repush; state.modal = null; state.confirm = null; renderModal(); if (!cfp) navBack(1); return; }
       return;
     }
     var t = e.target && e.target.closest ? e.target.closest('[data-action]') : null;
-    if (!t) return;
+    if (!t) {
+      /* v2.7: 준비 중(배포 전) · 잠금 복습카드를 누르면 친절한 토스트 */
+      var uc = e.target && e.target.closest ? e.target.closest('.unit-card.is-missing, .unit-card.is-locked') : null;
+      if (uc) {
+        if (uc.classList.contains('is-missing')) toast('이 단원 복습카드는 곧 열려요! 조금만 기다려 주세요.');
+        else toast((uc.dataset.unit ? uc.dataset.unit + '단원' : '이 단원') + '은 아직 진도 전이에요. 선생님이 진도를 나가면 열려요.');
+      }
+      return;
+    }
     var a = t.dataset.action;
     if (a === 'open-study-view') e.preventDefault();
 
@@ -3446,17 +3919,18 @@
         if (!vurl) break;
         var vkind = t.dataset.kind || 'room';
         if (vkind === 'card') {
-          if (cardProbeCache[vurl] === 'missing') { toast('이 단원 복습카드는 아직 준비 중이에요. 곧 열릴 예정이에요.'); break; }
+            if (cardProbeCache[vurl] === 'missing') { toast('이 단원 복습카드는 곧 열려요! 조금만 기다려 주세요.'); break; }
           if (!cardProbeCache[vurl]) {
             /* 아직 확인 전이면 열기 전에 한 번 확인해, 없는 카드(404)를 열지 않게 */
             probeCard(vurl).then(function (st) {
               if (st === 'missing') {
                 var cards = app.querySelectorAll('.unit-card.is-open[data-url]');
                 Array.prototype.forEach.call(cards, function (el) { if (el.getAttribute('data-url') === vurl) markCardMissing(el); });
-                toast('이 단원 복습카드는 아직 준비 중이에요. 곧 열릴 예정이에요.');
+                toast('이 단원 복습카드는 곧 열려요! 조금만 기다려 주세요.');
               } else {
                 state.studyScrollY = window.scrollY;
                 state.studyView = { kind: vkind, url: vurl, title: t.dataset.title || '학습실' };
+                navPush();
                 renderStudent();
                 window.scrollTo(0, 0);
               }
@@ -3466,6 +3940,7 @@
         }
         state.studyScrollY = window.scrollY;
         state.studyView = { kind: vkind, url: vurl, title: t.dataset.title || '학습실' };
+        navPush();
         renderStudent();
         window.scrollTo(0, 0);
         break;
@@ -3475,6 +3950,7 @@
         state.studyView = null;
         renderStudent();
         window.scrollTo(0, state.studyScrollY || 0);
+        navBack(1);
         break;
 
       case 'student-login': doStudentLogin(); break;
@@ -3503,6 +3979,7 @@
 
       case 'teacher-logout':
         LMS.teacherLogout();
+        navBack(navDepth);
         state.screen = 'login';
         state.teacherData = null;
         state.teacherClassId = null;
@@ -3514,23 +3991,23 @@
         window.scrollTo(0, 0);
         break;
 
-      case 'student-logout':
-        guardedHwLeave(function () {
-          stopLessonEngine(true);
-          try { localStorage.removeItem(SESSION_KEY); } catch (err) {}
-          clearSavedExamSession();
-          stopTimer();
-          state.examSession = null; state.examStage = null; state.examId = null; state.hwId = null;
-          state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = 1; state.lessonStartAt = 0; state.resumeChoice = null;
-          state.student = null; state.cls = null; state.studentData = null;
-          state.studyView = null;
-          state.studentTab = 'today'; state.filter = 'all'; state.onlyWrong = false;
-          state.hwDraft = { photos: [], memo: '' };
-          state.loginName = ''; state.loginPhone4 = ''; state.loginMid = ''; state.loginNeedMid = false;
-          renderLogin();
-          window.scrollTo(0, 0);
-        });
+      case 'student-logout': {
+        /* v2.7 (2차 검수 S1): 진행 중인 시험(저장된 답안·남은 시간)이 있으면 로그아웃 전에 꼭 확인 */
+        var inExam = state.examStage === 'taking' && !!state.examSession;
+        var savedEx = !inExam && !!readSavedExamSession();
+        var draftDirty = hwDraftDirty();
+        if (inExam || savedEx) {
+          showConfirm({
+            kind: 'logout-exam',
+            title: '진행 중인 시험이 있어요',
+            text: '로그아웃하면 저장된 답안과 남은 시간이 사라져요.' + (draftDirty ? '\n작성 중인 숙제도 저장되지 않아요.' : ''),
+            okText: '로그아웃', cancelText: '계속 시험 보기'
+          });
+          break;
+        }
+        guardedHwLeave(doStudentLogout);
         break;
+      }
 
       case 'student-tab': {
         if (state.examStage === 'taking' && state.examSession) break;
@@ -3542,7 +4019,7 @@
               state.studentTab = tab;
               state.studyView = null;
               state.examId = null; state.examStage = null;
-              state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = 1; state.lessonStartAt = 0; state.resumeChoice = null;
+              state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = savedLessonSpeed(); state.lessonStartAt = 0; state.resumeChoice = null;
               renderStudent();
               window.scrollTo(0, 0);
               if (tab === 'study') refreshStudyUnits();
@@ -3550,12 +4027,12 @@
             return;
           }
           stopLessonEngine(true);
+          if (navDepth > 0) navBack(navDepth); /* 상세·뷰어를 닫고 탭으로 이동하면 쌓인 기록도 비움 */
           state.studentTab = tab;
           state.hwId = null; state.examId = null; state.examStage = null;
-          state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = 1; state.lessonStartAt = 0; state.resumeChoice = null;
+          state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = savedLessonSpeed(); state.lessonStartAt = 0; state.resumeChoice = null;
           state.hwDraft = { photos: [], memo: '' };
           state.studyView = null;
-          if (tab !== 'study') state.studyView = null;
           renderStudent();
           window.scrollTo(0, 0);
           if (tab === 'study') refreshStudyUnits();
@@ -3575,18 +4052,20 @@
         stopLessonEngine(true);
         state.studentTab = 'lessons';
         state.lessonId = les.id;
-        state.lessonPlaying = false; state.lessonSpeed = 1; state.lessonStartAt = 0; state.resumeChoice = null;
+        state.lessonPlaying = false; state.lessonSpeed = savedLessonSpeed(); state.lessonStartAt = 0; state.resumeChoice = null;
         state.hwId = null; state.examId = null; state.examStage = null;
+        navPush();
         renderStudent();
         window.scrollTo(0, 0);
         break;
       }
       case 'back-lessons':
         stopLessonEngine(true);
-        state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = 1; state.lessonStartAt = 0; state.resumeChoice = null;
+        state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = savedLessonSpeed(); state.lessonStartAt = 0; state.resumeChoice = null;
         state.studentTab = 'lessons';
         renderStudent();
         window.scrollTo(0, 0);
+        navBack(1);
         break;
       case 'play-lesson': {
         var les2 = (state.studentData.lessons || []).filter(function (x) { return x.id === state.lessonId; })[0];
@@ -3635,6 +4114,7 @@
         var rate = parseFloat(t.dataset.rate);
         if (!rate) break;
         state.lessonSpeed = rate;
+        saveLessonSpeed(rate); /* v2.7: 다음에 열어도 고른 배속 유지 */
         applySpeedDom(rate);
         postPlayerSpeed(rate);
         if (lessonRt) {
@@ -3655,6 +4135,7 @@
           state.hwDraft = { photos: [], memo: '' };
           renderStudent();
           window.scrollTo(0, 0);
+          navBack(1);
         });
         break;
 
@@ -3672,14 +4153,14 @@
         if (state.hwBusy || !state.hwDraft.photos.length) break;
         var np = state.hwDraft.photos.length;
         var hasMemo = !!String(state.hwDraft.memo || '').trim();
-        state.modal = 'confirm';
-        state.confirm = {
+        /* v2.7 문구: "사진 1장 · 메모 있음을 제출해요" → "사진 1장과 메모를 제출해요" */
+        var subText = hasMemo ? ('사진 ' + np + '장과 메모를 제출해요.') : ('사진 ' + np + '장을 제출해요.');
+        showConfirm({
           kind: 'hw-submit',
           title: '숙제를 제출할까요?',
-          text: '사진 ' + np + '장' + (hasMemo ? ' · 메모 있음' : '') + '을 제출해요.\n제출 후에는 수정하거나 다시 낼 수 없어요.',
+          text: subText + '\n제출 후에는 수정하거나 다시 낼 수 없어요.',
           okText: '사진 ' + np + '장 제출하기', cancelText: '취소'
-        };
-        renderModal();
+        });
         break;
       }
 
@@ -3690,6 +4171,7 @@
         state.examId = null; state.examStage = null; state.onlyWrong = false;
         renderStudent();
         window.scrollTo(0, 0);
+        navBack(1);
         break;
 
       case 'start-exam': {
@@ -3697,27 +4179,23 @@
         if (!e) break;
         if (dueLabel(e.dueAt).cls === 'over') { toast('마감된 시험입니다'); break; }
         /* 실수로 눌러 타이머가 바로 흐르지 않도록 시작 전에 한 번 확인해요. */
-        state.modal = 'confirm';
-        state.confirm = {
+        showConfirm({
           kind: 'exam-start',
           title: '시험을 시작할까요?',
           text: '제한 시간 ' + e.durationMin + '분 · 시간이 되면 자동 제출돼요.\n시작하면 타이머가 바로 흐르고, 한 번 제출하면 다시 응시할 수 없어요.',
           okText: '시작하기', cancelText: '취소'
-        };
-        renderModal();
+        });
         break;
       }
 
       case 'leave-exam': {
         if (!state.examSession) break;
-        state.modal = 'confirm';
-        state.confirm = {
+        showConfirm({
           kind: 'exam-leave',
           title: '시험을 잠시 멈출까요?',
           text: '지금까지 푼 답안과 남은 시간은 저장돼요.\n타이머는 계속 흘러가고, 시험 목록에서 「이어서 풀기」로 돌아올 수 있어요.',
           okText: '나가기', cancelText: '계속 풀기'
-        };
-        renderModal();
+        });
         break;
       }
 
@@ -3727,11 +4205,17 @@
         var inp = document.getElementById('short-ans');
         if (!inp) break;
         var sv = String(inp.value || '').trim();
-        var nv = sv.charAt(0) === '-' ? sv.slice(1) : ('-' + sv);
+        /* v2.7: 2- 처럼 뒤에 - 가 들어가도 맨 앞 자동 정리 */
+        var svNeg = sv.indexOf('-') !== -1;
+        var nv = svNeg ? sv.replace(/-/g, '') : ('-' + sv.replace(/-/g, ''));
         inp.value = nv;
         s6.answers[s6.index] = nv;
+        var answeredNow = !answerIsBlank(nv);
         var d0 = app.querySelector('.dot[data-i="' + s6.index + '"]');
-        if (d0) d0.classList.toggle('ans', !answerIsBlank(nv));
+        if (d0) {
+          d0.classList.toggle('ans', answeredNow);
+          d0.setAttribute('aria-label', (s6.index + 1) + '번 문항' + (answeredNow ? ' (답함)' : ''));
+        }
         t.classList.toggle('on', nv.charAt(0) === '-');
         t.setAttribute('aria-pressed', nv.charAt(0) === '-' ? 'true' : 'false');
         saveExamSession();
@@ -3781,8 +4265,7 @@
         if (!s5) break;
         var blank = s5.answers.filter(answerIsBlank).length;
         /* 답을 다 채웠어도 항상 마지막 확인 — 한 번 제출하면 다시 응시할 수 없으니까요. */
-        state.modal = 'confirm';
-        state.confirm = blank > 0
+        showConfirm(blank > 0
           ? {
               kind: 'exam-submit',
               title: '아직 답하지 않은 문항이 있어요',
@@ -3794,8 +4277,7 @@
               title: '시험을 제출할까요?',
               text: '모든 문항에 답했어요. 제출하면 다시 응시할 수 없고, 제출하자마자 자동 채점돼요.',
               okText: '제출하기', cancelText: '계속 풀기'
-            };
-        renderModal();
+            });
         break;
       }
 
@@ -3803,31 +4285,65 @@
         var cf = state.confirm;
         state.modal = null; state.confirm = null; renderModal();
         if (!cf) break;
-        if (cf.kind === 'exam-start') beginExam();
-        else if (cf.kind === 'exam-submit') submitExam(false);
-        else if (cf.kind === 'exam-leave') leaveExam();
-        else if (cf.kind === 'hw-submit') doSubmitHw();
-        else if (cf.kind === 'hw-leave' && typeof cf.run === 'function') cf.run();
+        if (cf.kind === 'exam-start') { navBack(1); beginExam(); }
+        else if (cf.kind === 'exam-submit') { navBack(1); submitExam(false); }
+        else if (cf.kind === 'exam-leave') { navBack(2); leaveExam(); }
+        else if (cf.kind === 'hw-submit') { navBack(1); doSubmitHw(); }
+        else if (cf.kind === 'hw-leave') { navBack(2); if (typeof cf.run === 'function') cf.run(); }
+        else if (cf.kind === 'logout-exam') { doStudentLogout(); /* navBack(navDepth) 포함 */ }
         break;
       }
 
-      case 'confirm-cancel':
+      case 'confirm-cancel': {
+        var cfc = state.confirm;
         state.modal = null; state.confirm = null; renderModal();
+        if (!(cfc && cfc.repush)) navBack(1); /* 뒤로가기로 뜬 경고를 취소하면 누른 기록 유지 */
         break;
+      }
 
       case 'res-filter':
         state.onlyWrong = t.dataset.only === '1';
         rerender(renderStudent);
         break;
 
-      case 'open-lightbox':
-        state.lightbox = t.dataset.src || '';
+      case 'open-lightbox': {
+        state.lightbox = { src: t.dataset.src || '', annKey: t.dataset.ann || '', view: 'annot' };
+        navPush();
         renderModal();
         break;
+      }
+      case 'toggle-lb-view': {
+        if (!state.lightbox || typeof state.lightbox === 'string') break;
+        state.lightbox.view = state.lightbox.view === 'orig' ? 'annot' : 'orig';
+        renderModal();
+        break;
+      }
       case 'close-lightbox':
         state.lightbox = null;
         renderModal();
+        navBack(1);
         break;
+
+      /* ---------- v2.7: 사진 위 직접 채점 캔버스 ---------- */
+      case 'open-annot': openAnnotCanvas(parseInt(t.dataset.idx, 10)); break;
+      case 'close-annot': closeAnnotCanvas(false); break;
+      case 'annot-tool': {
+        if (!state.annot) break;
+        var tool = t.dataset.tool;
+        if (tool !== 'o' && tool !== 'slash' && tool !== 'pen') break;
+        state.annot.tool = tool;
+        syncAnnotToolbar();
+        break;
+      }
+      case 'annot-color': {
+        if (!state.annot) break;
+        state.annot.color = t.dataset.color === ANNOT_MINT ? ANNOT_MINT : ANNOT_RED;
+        syncAnnotToolbar();
+        break;
+      }
+      case 'annot-undo': addAnnotUndo(); break;
+      case 'annot-clear': addAnnotClear(); break;
+      case 'annot-done': applyAnnotCanvas(); break;
 
       case 'unit-step': {
         if (!state.teacherData) break;
@@ -3867,6 +4383,7 @@
       case 'open-new-lesson': openNewItem('lesson'); break;
       case 'close-modal':
         state.modal = null; state.newItem = null; renderModal();
+        navBack(1);
         break;
 
       case 'ni-kind': {
@@ -4052,7 +4569,8 @@
 
       case 'open-grade': openGrade(t.dataset.id); break;
       case 'close-grade':
-        state.grade = null; renderModal();
+        state.grade = null; state.annot = null; renderModal();
+        navBack(1);
         break;
 
       case 'mark': {
@@ -4099,10 +4617,12 @@
       }
     }
     if (e.key === 'Escape') {
-      if (state.lightbox) { state.lightbox = null; renderModal(); }
-      else if (state.grade) { state.grade = null; renderModal(); }
-      else if (state.modal === 'newItem') { state.modal = null; state.newItem = null; renderModal(); }
-      else if (state.modal === 'confirm') { state.modal = null; state.confirm = null; renderModal(); }
+      if (state.annot || state.lightbox || state.grade || state.modal === 'newItem' || state.modal === 'confirm') {
+        var repushC = state.modal === 'confirm' && state.confirm && state.confirm.repush;
+        if (state.annot) { closeAnnotCanvas(false); return; }
+        closeTopLayerFromBack();
+        if (!repushC) navBack(1);
+      }
     }
   });
 
@@ -4168,15 +4688,19 @@
     if (t.id === 'hw-memo') { state.hwDraft.memo = t.value; var he = document.getElementById('hw-error'); if (he && he.textContent) he.textContent = ''; }
 
     if (t.id === 'short-ans' && state.examSession) {
-      /* 숫자·소수점·맨 앞 마이너스만 남깁니다 (음수 답안도 입력 가능) */
+      /* 숫자·소수점·마이너스만 남기고, - 는 항상 맨 앞으로 (2- → -2) */
       var raw = String(t.value || '').replace(/[^0-9.\-]/g, '');
-      var neg = raw.charAt(0) === '-';
+      var neg = raw.indexOf('-') !== -1;
       var cleaned = raw.replace(/-/g, '').replace(/(\..*)\./g, '$1');
       cleaned = (neg ? '-' : '') + cleaned;
       if (t.value !== cleaned) t.value = cleaned;
       state.examSession.answers[state.examSession.index] = cleaned;
+      var answeredIv = !answerIsBlank(cleaned);
       var dot = app.querySelector('.dot[data-i="' + state.examSession.index + '"]');
-      if (dot) dot.classList.toggle('ans', !answerIsBlank(cleaned));
+      if (dot) {
+        dot.classList.toggle('ans', answeredIv);
+        dot.setAttribute('aria-label', (state.examSession.index + 1) + '번 문항' + (answeredIv ? ' (답함)' : '')); /* v2.7: 답이 채워지자마자 aria-label 도 갱신 */
+      }
       var sbtn = app.querySelector('.sign-btn');
       if (sbtn) { sbtn.classList.toggle('on', neg); sbtn.setAttribute('aria-pressed', neg ? 'true' : 'false'); }
       saveExamSession();
