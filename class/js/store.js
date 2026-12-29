@@ -16,7 +16,7 @@
   var IS_SUPABASE = !!(SUPABASE_URL && SUPABASE_KEY);
 
   var DEMO_KEY = 'hyeonju-lms-demo-v2';
-  var DEMO_VERSION = 8;
+  var DEMO_VERSION = 9;
   /* 교재별 전체 단원 수 (v2 진도 단원 스위치 · 복습카드 목록) */
   var UNIT_TOTAL = { guide: 8, didim: 14, elite: 15, prime: 12 };
   var DEMO_PASSWORD = 'teacher';
@@ -182,6 +182,11 @@
         });
         v = 8;
       }
+      if (v < 9) {
+        /* v2.6: 강의 시청 진도(lessonProgress) 배열 추가 — 기존 데모 데이터는 그대로 */
+        if (!Array.isArray(db.lessonProgress)) db.lessonProgress = [];
+        v = 9;
+      }
       if (v !== db.version) {
         db.version = v;
         this.persist();
@@ -338,7 +343,66 @@
         .sort(function (a, b) { return new Date(a.publishAt) - new Date(b.publishAt); })
         .map(function (l) { return Object.assign({}, l, { resources: (l.resources || []).map(function (r) { return Object.assign({}, r); }) }); });
       var clsRow = db.classes.filter(function (c) { return c.id === classId; })[0];
-      return Promise.resolve({ assignments: assignments, exams: exams, lessons: lessons, unlockedUnit: clsRow ? (Number(clsRow.unlockedUnit) || 1) : 1 });
+      var progress = (db.lessonProgress || []).filter(function (p) { return p.studentId === studentId; }).map(mapProgress);
+      return Promise.resolve({ assignments: assignments, exams: exams, lessons: lessons, unlockedUnit: clsRow ? (Number(clsRow.unlockedUnit) || 1) : 1, lessonProgress: progress });
+    },
+
+    /* v2.6: 강의 시청 진도 저장 (데모) — Supabase set_lesson_progress RPC 와 같은 규칙 */
+    setLessonProgress: function (p) {
+      var db = this.load();
+      if (!this.isActiveStudent(p.studentId)) return Promise.reject(new Error(WITHDRAWN_MSG));
+      var st = db.students.filter(function (s) { return s.id === p.studentId; })[0];
+      var les = (db.lessons || []).filter(function (l) { return l.id === p.lessonId; })[0];
+      if (!st || !les || les.classId !== st.classId || new Date(les.publishAt).getTime() > Date.now()) {
+        return Promise.reject(new Error('강의를 찾을 수 없어요.'));
+      }
+      if (p.status != null && p.status !== 'watching' && p.status !== 'completed') {
+        return Promise.reject(new Error('시청 상태를 저장하지 못했어요.'));
+      }
+      if (!Array.isArray(db.lessonProgress)) db.lessonProgress = [];
+      var nowIso = new Date().toISOString();
+      var cur = db.lessonProgress.filter(function (x) { return x.studentId === p.studentId && x.lessonId === p.lessonId; })[0];
+      var exists = !!cur;
+      if (!cur) {
+        cur = {
+          studentId: p.studentId, lessonId: p.lessonId, status: 'watching', completedCount: 0,
+          lastPositionSec: 0, durationSec: null, watchedRanges: [], uniqueWatchedSec: 0, isFullWatch: false,
+          lastPlaybackRate: 1, maxPlaybackRate: 1, rateWeightedSec: 0, wallWatchedSec: 0,
+          startedAt: nowIso, completedAt: null, updatedAt: nowIso
+        };
+      }
+      var status = p.status || cur.status;
+      if (cur.status === 'completed' && status === 'watching' && !p.downgrade) status = 'completed';
+      var count = Math.max(cur.completedCount + (Number(p.completeDelta) || 0), 0);
+      var pos = cur.lastPositionSec;
+      if (p.positionSec != null && Number(p.positionSec) > 0) pos = Math.floor(Number(p.positionSec));
+      if (p.resetPosition) pos = 0;
+      var dur = (p.durationSec != null && Number(p.durationSec) > 0) ? Math.floor(Number(p.durationSec)) : cur.durationSec;
+      var ranges = mergeRanges(p.watchedRanges != null ? p.watchedRanges : cur.watchedRanges);
+      var unique = rangesLength(ranges);
+      if (dur && unique > dur) unique = dur;
+      var full = !!(dur && dur > 0 && Math.round(unique / dur * 100) >= 90);
+      var rate = Math.min(RATE_MAX, Math.max(RATE_MIN, round2(p.lastPlaybackRate != null ? p.lastPlaybackRate : (cur.lastPlaybackRate || 1))));
+      var maxRate = Math.min(RATE_MAX, Math.max(RATE_MIN, Math.max(cur.maxPlaybackRate || 1, rate)));
+      var wall = Math.max(p.wallWatchedSec != null ? Number(p.wallWatchedSec) : (cur.wallWatchedSec || 0), 0);
+      var rw = Math.max(p.rateWeightedSec != null ? Number(p.rateWeightedSec) : (cur.rateWeightedSec || 0), 0);
+      rw = Math.min(rw, wall * 4 + 0.01);
+      cur.status = status;
+      cur.completedCount = count;
+      cur.lastPositionSec = pos;
+      cur.durationSec = dur || null;
+      cur.watchedRanges = ranges;
+      cur.uniqueWatchedSec = unique;
+      cur.isFullWatch = full;
+      cur.lastPlaybackRate = rate;
+      cur.maxPlaybackRate = round2(maxRate);
+      cur.rateWeightedSec = round2(rw);
+      cur.wallWatchedSec = round2(wall);
+      cur.completedAt = status === 'completed' ? (cur.completedAt || nowIso) : null;
+      cur.updatedAt = nowIso;
+      if (!exists) db.lessonProgress.push(cur);
+      this.persist();
+      return Promise.resolve(mapProgress(cur));
     },
 
     submitHomework: function (p) {
@@ -409,7 +473,8 @@
         attempts: db.attempts.filter(function (a) { return sIds.indexOf(a.studentId) !== -1; }).map(function (a) { return Object.assign({}, a); }),
         lessons: (db.lessons || []).filter(function (l) { return l.classId === classId; })
           .sort(function (a, b) { return new Date(a.publishAt) - new Date(b.publishAt); })
-          .map(function (l) { return Object.assign({}, l, { resources: (l.resources || []).map(function (r) { return Object.assign({}, r); }) }); })
+          .map(function (l) { return Object.assign({}, l, { resources: (l.resources || []).map(function (r) { return Object.assign({}, r); }) }); }),
+        lessonProgress: (db.lessonProgress || []).filter(function (p) { return sIds.indexOf(p.studentId) !== -1; }).map(mapProgress)
       });
     },
 
@@ -576,6 +641,74 @@
       id: r.id, classId: r.class_id, unit: r.unit || '', title: r.title,
       youtubeUrl: r.youtube_url || '', publishAt: r.publish_at || r.created_at,
       description: r.description || '', resources: r.resources || []
+    };
+  }
+  /* v2.6: 강의 시청 진도 — DB(snake_case) · 데모(camelCase) 모두 같은 모양으로 변환 */
+  function num(v, d) { var n = Number(v); return isFinite(n) ? n : d; }
+  function round2(v) { return Math.round(Number(v) * 100) / 100; }
+  var RATE_MIN = 0.25, RATE_MAX = 4;
+  function mergeRanges(list) {
+    var arr = [];
+    (Array.isArray(list) ? list : []).forEach(function (r) {
+      if (!Array.isArray(r) || r.length < 2) return;
+      var a = Math.floor(num(r[0], 0)), b = Math.floor(num(r[1], 0));
+      if (b > a) arr.push([Math.max(0, a), Math.max(0, b)]);
+    });
+    arr.sort(function (x, y) { return x[0] - y[0] || x[1] - y[1]; });
+    var out = [];
+    arr.forEach(function (r) {
+      if (out.length && r[0] <= out[out.length - 1][1]) {
+        if (r[1] > out[out.length - 1][1]) out[out.length - 1][1] = r[1];
+      } else {
+        out.push([r[0], r[1]]);
+      }
+    });
+    /* 아주 긴 강의에서도 저장본이 무한정 커지지 않게 500구간으로 제한 (가까운 두 구간을 합침) */
+    while (out.length > 500) {
+      var best = 0, bestGap = Infinity;
+      for (var i = 0; i < out.length - 1; i++) {
+        var g = out[i + 1][0] - out[i][1];
+        if (g < bestGap) { bestGap = g; best = i; }
+      }
+      out[best] = [out[best][0], out[best + 1][1]];
+      out.splice(best + 1, 1);
+    }
+    return out;
+  }
+  function rangesLength(list) {
+    var s = 0;
+    (Array.isArray(list) ? list : []).forEach(function (r) {
+      if (Array.isArray(r) && r.length >= 2) s += Math.max(num(r[1], 0) - num(r[0], 0), 0);
+    });
+    return Math.round(s);
+  }
+  function mapProgress(r) {
+    var ranges = Array.isArray(r.watched_ranges) ? r.watched_ranges : (Array.isArray(r.watchedRanges) ? r.watchedRanges : []);
+    var dur = r.duration_sec != null ? r.duration_sec : r.durationSec;
+    var durN = dur != null && num(dur, 0) > 0 ? Math.round(num(dur, 0)) : null;
+    var count = num(r.completed_count != null ? r.completed_count : r.completedCount, 0);
+    var unique = num(r.unique_watched_sec != null ? r.unique_watched_sec : r.uniqueWatchedSec, -1);
+    if (unique < 0) unique = rangesLength(ranges);
+    if (durN && unique > durN) unique = durN;
+    var fullRaw = r.is_full_watch != null ? r.is_full_watch : r.isFullWatch;
+    var full = fullRaw != null ? !!fullRaw : (!!durN && Math.round(unique / durN * 100) >= 90);
+    return {
+      lessonId: r.lesson_id || r.lessonId || '',
+      studentId: r.student_id || r.studentId || '',
+      status: r.status === 'completed' ? 'completed' : 'watching',
+      completedCount: Math.max(0, Math.round(count)),
+      lastPositionSec: Math.max(0, Math.round(num(r.last_position_sec != null ? r.last_position_sec : r.lastPositionSec, 0))),
+      durationSec: durN,
+      watchedRanges: mergeRanges(ranges),
+      uniqueWatchedSec: Math.max(0, Math.round(unique)),
+      isFullWatch: full,
+      lastPlaybackRate: num(r.last_playback_rate != null ? r.last_playback_rate : r.lastPlaybackRate, 1),
+      maxPlaybackRate: num(r.max_playback_rate != null ? r.max_playback_rate : r.maxPlaybackRate, 1),
+      rateWeightedSec: num(r.rate_weighted_sec != null ? r.rate_weighted_sec : r.rateWeightedSec, 0),
+      wallWatchedSec: num(r.wall_watched_sec != null ? r.wall_watched_sec : r.wallWatchedSec, 0),
+      startedAt: r.started_at || r.startedAt || null,
+      completedAt: r.completed_at || r.completedAt || null,
+      updatedAt: r.updated_at || r.updatedAt || null
     };
   }
 
@@ -747,9 +880,11 @@
         sb.rest('submissions?student_id=eq.' + studentId + '&select=*,submission_files(*)'),
         sb.rest('exam_attempts?student_id=eq.' + studentId + '&select=*'),
         sb.rest('lessons?class_id=eq.' + classId + '&select=*&order=publish_at.asc'),
-        sb.rest('classes?id=eq.' + classId + '&select=unlocked_unit&limit=1')
+        sb.rest('classes?id=eq.' + classId + '&select=unlocked_unit&limit=1'),
+        sb.rpc('get_lesson_progress', { p_student_id: studentId }).catch(function () { return []; })
       ]).then(function (res) {
         var aRows = res[0] || [], eRows = res[1] || [], sRows = res[2] || [], attRows = res[3] || [], lRows = res[4] || [], cRows = res[5] || [];
+        var pRows = res[6] || [];
         var examIds = eRows.map(function (e) { return e.id; });
         var qP = examIds.length
           ? sb.rest('exam_questions?exam_id=in.(' + examIds.join(',') + ')&select=*&order=sort_order.asc')
@@ -765,10 +900,37 @@
               e.attempt = (attRows || []).filter(function (a) { return a.exam_id === e.id; }).map(mapAttempt)[0] || null;
               return e;
             });
-            return { assignments: assignments, exams: exams, lessons: lRows.map(mapLesson), unlockedUnit: cRows[0] ? (Number(cRows[0].unlocked_unit) || 1) : 1 };
+            return { assignments: assignments, exams: exams, lessons: lRows.map(mapLesson), unlockedUnit: cRows[0] ? (Number(cRows[0].unlocked_unit) || 1) : 1, lessonProgress: (Array.isArray(pRows) ? pRows : []).map(mapProgress) };
           });
         });
       });
+    },
+
+    /* v2.6: 강의 시청 진도 저장 — set_lesson_progress RPC (security definer · 재원 학생 검증) */
+    setLessonProgress: function (p) {
+      var body = { p_student_id: p.studentId, p_lesson_id: p.lessonId };
+      if (p.status != null) body.p_status = p.status;
+      if (p.positionSec != null) body.p_position_sec = Math.floor(Number(p.positionSec) || 0);
+      if (p.durationSec != null) body.p_duration_sec = Math.floor(Number(p.durationSec) || 0);
+      if (p.resetPosition) body.p_reset_position = true;
+      if (p.downgrade) body.p_downgrade = true;
+      if (p.completeDelta) body.p_complete_delta = Number(p.completeDelta) || 0;
+      if (p.watchedRanges != null) body.p_watched_ranges = mergeRanges(p.watchedRanges);
+      if (p.lastPlaybackRate != null) body.p_last_playback_rate = round2(p.lastPlaybackRate);
+      if (p.rateWeightedSec != null) body.p_rate_weighted_sec = round2(p.rateWeightedSec);
+      if (p.wallWatchedSec != null) body.p_wall_watched_sec = round2(p.wallWatchedSec);
+      return sb.rpc('set_lesson_progress', body)
+        .then(function (r) {
+          var row = Array.isArray(r) ? r[0] : r;
+          if (!row) throw new Error('시청 진도를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.');
+          return mapProgress(row);
+        })
+        .catch(function (e) {
+          if (e && /WITHDRAWN/.test(e.message || '')) throw new Error(WITHDRAWN_MSG);
+          if (e && /LESSON_NOT_FOUND/.test(e.message || '')) throw new Error('강의를 찾을 수 없어요.');
+          if (e && /INVALID_STATUS/.test(e.message || '')) throw new Error('시청 상태를 저장하지 못했어요.');
+          throw friendlyNetError(e);
+        });
     },
 
     /* 사진 업로드 → 제출 기록 → 파일 목록 순서로 저장합니다.
@@ -874,7 +1036,10 @@
           ? sb.rest('exam_attempts?student_id=in.(' + sIds.join(',') + ')&select=*')
           : Promise.resolve([]);
         var lesP = sb.rest('lessons?class_id=eq.' + classId + '&select=*&order=publish_at.asc');
-        return Promise.all([qP, sP, attP, lesP]).then(function (more) {
+        var progP = sIds.length
+          ? sb.rest('lesson_progress?student_id=in.(' + sIds.join(',') + ')&select=*')
+          : Promise.resolve([]);
+        return Promise.all([qP, sP, attP, lesP, progP]).then(function (more) {
           return Promise.all((more[1] || []).map(hydrateSubmission)).then(function (subs) {
             return {
               'class': cRows[0] ? mapClass(cRows[0]) : { id: classId, name: '', textbook: 'guide', schedule: '' },
@@ -884,7 +1049,8 @@
               questions: (more[0] || []).map(mapQuestion),
               submissions: subs,
               attempts: (more[2] || []).map(mapAttempt),
-              lessons: (more[3] || []).map(mapLesson)
+              lessons: (more[3] || []).map(mapLesson),
+              lessonProgress: (more[4] || []).map(mapProgress)
             };
           });
         });
@@ -1026,6 +1192,7 @@
     studentLoginByCode: pick(supa.studentLoginByCode, demo.studentLoginByCode),
     studentLoginByPhone4: pick(supa.studentLoginByPhone4, demo.studentLoginByPhone4),
     getStudentOverview: pick(supa.getStudentOverview, demo.getStudentOverview),
+    setLessonProgress: pick(supa.setLessonProgress, demo.setLessonProgress),
     submitHomework: pick(supa.submitHomework, demo.submitHomework),
     saveExamAttempt: pick(supa.saveExamAttempt, demo.saveExamAttempt),
     getTeacherClass: pick(supa.getTeacherClass, demo.getTeacherClass),

@@ -369,7 +369,7 @@ window.LMS_DEMO = (function () {
     ];
 
     return {
-      version: 8,
+      version: 9,
       seededAt: new Date(t.getTime()).toISOString(),
       classes: classes,
       students: students,
@@ -378,7 +378,8 @@ window.LMS_DEMO = (function () {
       exams: exams,
       questions: questions,
       attempts: attempts,
-      lessons: lessons
+      lessons: lessons,
+      lessonProgress: []   /* v2.6: 강의 시청 진도 (학생이 재생·완료하면 여기에 쌓임) */
     };
   }
 

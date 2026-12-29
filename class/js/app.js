@@ -22,6 +22,16 @@
     prime: { name: '프라임물화', units: 12 }
   };
   var SPEEDS = [0.75, 1, 1.25, 1.5, 2];
+  /* v2.6: 강의 시청 진도 — 재생 1초마다 영상 타임라인 구간 샘플 · 10초마다 저장 · 15초부터 이어보기 안내 */
+  var PROGRESS_SAVE_MS = 10000;
+  var WATCH_SAMPLE_MS = 1000;
+  var RESUME_MIN_SEC = 15;
+  var RANGE_MAX_GAP = 15;
+  var MIN_SAVE_POS_SEC = 3;         /* 재생이 3초 이상 진행되기 전에는 저장된 위치를 0/1초로 덮지 않음 */
+  var FULL_WATCH_PCT = 90;
+  var DEMO_DURATION_SEC = 600;      /* 데모 플레이어 영상 길이(10:00) */
+  var UNDO_COMPLETE_MS = 30000;     /* 방금 누른 [✓ 시청 완료] 를 바로 다시 누르면 되돌리기(감소) 허용 */
+  var RANGE_CAP = 500;
   var CARDS_BASE = 'https://hyeonju1014.github.io/cards/';
   /* v2: 내 폰 문자 테스트 — 번호는 화면의 인라인 입력란에서 받습니다(기본 010-0000-0000) · 실제 전송은 문자 앱에서 한 번 더 확인 */
   var SELF_TEST_DEFAULT_PHONE = '010-0000-0000';
@@ -171,6 +181,169 @@
   }
   function isPublished(l) {
     return new Date(l.publishAt).getTime() <= Date.now();
+  }
+
+  /* ============================================================
+     v2.6 — 강의 시청 진도 (배지 · 이어보기 · 실제 재생 구간/배속)
+     ============================================================ */
+  function mergeRangesApp(list) {
+    var arr = [];
+    (Array.isArray(list) ? list : []).forEach(function (r) {
+      if (!Array.isArray(r) || r.length < 2) return;
+      var a = Math.floor(Number(r[0]) || 0), b = Math.floor(Number(r[1]) || 0);
+      if (b > a) arr.push([Math.max(0, a), Math.max(0, b)]);
+    });
+    arr.sort(function (x, y) { return x[0] - y[0] || x[1] - y[1]; });
+    var out = [];
+    arr.forEach(function (r) {
+      var last = out[out.length - 1];
+      if (last && r[0] <= last[1]) { if (r[1] > last[1]) last[1] = r[1]; }
+      else out.push([r[0], r[1]]);
+    });
+    while (out.length > RANGE_CAP) {
+      var best = 0, bestGap = Infinity;
+      for (var i = 0; i < out.length - 1; i++) {
+        var g = out[i + 1][0] - out[i][1];
+        if (g < bestGap) { bestGap = g; best = i; }
+      }
+      out[best] = [out[best][0], out[best + 1][1]];
+      out.splice(best + 1, 1);
+    }
+    return out;
+  }
+  function rangesLenApp(list) {
+    var s = 0;
+    (Array.isArray(list) ? list : []).forEach(function (r) {
+      if (Array.isArray(r) && r.length >= 2) s += Math.max((Number(r[1]) || 0) - (Number(r[0]) || 0), 0);
+    });
+    return Math.round(s);
+  }
+  function cloneRanges(list) {
+    return (Array.isArray(list) ? list : []).map(function (r) { return [r[0], r[1]]; });
+  }
+  function getProgress(lessonId) {
+    var arr = (state.studentData && state.studentData.lessonProgress) || [];
+    for (var i = 0; i < arr.length; i++) if (arr[i] && arr[i].lessonId === lessonId) return arr[i];
+    return null;
+  }
+  function setLocalProgress(p) {
+    if (!state.studentData || !p || !p.lessonId) return;
+    if (!Array.isArray(state.studentData.lessonProgress)) state.studentData.lessonProgress = [];
+    var arr = state.studentData.lessonProgress;
+    for (var i = 0; i < arr.length; i++) {
+      if (arr[i] && arr[i].lessonId === p.lessonId) { arr[i] = Object.assign({}, arr[i], p); return; }
+    }
+    arr.push(p);
+  }
+  function removeLocalProgress(lessonId) {
+    if (!state.studentData || !Array.isArray(state.studentData.lessonProgress)) return;
+    state.studentData.lessonProgress = state.studentData.lessonProgress.filter(function (p) { return p.lessonId !== lessonId; });
+  }
+  /* 재시청 중? 완료 이력이 있고 다시 앞부분부터 보고 있는 상태 (진행률 95% 미만, 15초 이상) */
+  function isRewatching(p) {
+    return !!(p && (Number(p.completedCount) || 0) >= 1 && (Number(p.durationSec) || 0) > 0
+      && (Number(p.lastPositionSec) || 0) >= RESUME_MIN_SEC
+      && (Number(p.lastPositionSec) / Number(p.durationSec)) < 0.95);
+  }
+  /* 이어보기 안내를 띄울지: 아직 완료 전(시청 중) 이거나 재시청 중일 때, 15초 이상 봤으면 */
+  function shouldOfferResume(p) {
+    if (!p) return false;
+    var pos = Number(p.lastPositionSec) || 0;
+    if (pos < RESUME_MIN_SEC) return false;
+    var count = Number(p.completedCount) || 0;
+    return count === 0 || isRewatching(p);
+  }
+  /* 시청 표기법 (formatWatchCount)
+     · 완료 0회 · 위치 0      → (진행 없음) / status watching 이면 '시청 중'
+     · 완료 0회 · 위치 > 0    → duration 있으면 '0.5회 · 12:34', 없으면 '시청 중 · 12:34'
+     · 완료 ≥1 · 재시청 중    → '1회+0.5회 · 12:34'
+     · 완료 ≥1 · 재시청 아님  → '1회 완료' */
+  function formatWatchCount(p) {
+    if (!p) return null;
+    var count = Number(p.completedCount) || 0;
+    var pos = Math.max(0, Math.round(Number(p.lastPositionSec) || 0));
+    var dur = Number(p.durationSec) || 0;
+    if (count === 0 && pos === 0) {
+      if (p.status === 'watching') return { text: '시청 중', cls: 'lp-watch', kind: 'watching' };
+      return null;
+    }
+    if (count === 0) {
+      var frac = dur > 0 ? Math.round(pos / dur * 10) / 10 : 0;
+      if (dur > 0 && frac >= 0.1) {
+        if (frac > 0.9) frac = 0.9;
+        return { text: frac.toFixed(1) + '회 · ' + mmss(pos), cls: 'lp-watch', kind: 'partial' };
+      }
+      return { text: '시청 중 · ' + mmss(pos), cls: 'lp-watch', kind: 'watching' };
+    }
+    if (isRewatching(p)) {
+      var rf = Math.round(pos / dur * 10) / 10;
+      if (rf < 0.1) rf = 0.1;
+      if (rf > 0.9) rf = 0.9;
+      return { text: count + '회+' + rf.toFixed(1) + '회 · ' + mmss(pos), cls: 'lp-rewatch', kind: 'rewatch' };
+    }
+    return { text: count + '회 완료', cls: 'lp-done', kind: 'done' };
+  }
+  function progressBadgeHtml(p) {
+    var f = formatWatchCount(p);
+    if (!f) return '';
+    var pre = f.kind === 'done' ? '✓ ' : '● ';
+    return '<span class="lp-badge ' + f.cls + '" data-lp-badge="' + f.kind + '">' + pre + esc(f.text) + '</span>';
+  }
+  /* 선생님 화면 — 실제 재생 커버리지에 따른 풀타임/건너뜀/수동 완료 안내 */
+  function teacherWatchInfo(p) {
+    if (!p) return null;
+    var count = Number(p.completedCount) || 0;
+    var completedLike = count >= 1 || p.status === 'completed';
+    if (!completedLike) return null;
+    var dur = Number(p.durationSec) || 0;
+    if (!(dur > 0)) return { text: '수동 완료 (재생 기록 없음)', cls: 'tp-manual' };
+    var pct = Math.min(100, Math.round((Number(p.uniqueWatchedSec) || 0) / dur * 100));
+    if (p.isFullWatch || pct >= FULL_WATCH_PCT) return { text: '풀타임 ✓ (실재생 ' + pct + '%)', cls: 'tp-full' };
+    return { text: '⚠️ 건너뜀 (실재생 ' + pct + '%)', cls: 'tp-skip' };
+  }
+  function fmtRateVal(v) {
+    var n = Math.round(Number(v) * 100) / 100;
+    if (!isFinite(n) || n <= 0) n = 1;
+    var s = String(n);
+    return (s.indexOf('.') === -1 ? s : s.replace(/0$/, '')) + 'x';
+  }
+  function teacherRateText(p) {
+    if (!p) return '';
+    var wall = Number(p.wallWatchedSec) || 0;
+    if (!(wall > 0)) return '';
+    var rw = Number(p.rateWeightedSec) || 0;
+    var last = Number(p.lastPlaybackRate) || 1;
+    var max = Number(p.maxPlaybackRate) || 1;
+    var avg = rw / wall;
+    if (!isFinite(avg) || avg <= 0) avg = last;
+    if (Math.abs(avg - max) < 0.06) return fmtRateVal(avg) + (avg > 1.02 ? ' 배속' : ' 정속');
+    return '평균 ' + fmtRateVal(avg) + ' (최고 ' + fmtRateVal(max) + ')';
+  }
+  function progressErrorText(err) {
+    if (err && err.code === 'NETWORK') return '시청 진도를 저장하지 못했어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.';
+    return '시청 진도를 저장하지 못했어요. ' + ((err && err.message) || '잠시 후 다시 시도해 주세요.');
+  }
+
+  /* ---------- 진도 저장 큐 (순서 보장) ---------- */
+  var progressQueue = Promise.resolve();
+  function enqueueProgress(payload) {
+    var p = progressQueue.then(function () { return LMS.setLessonProgress(payload); });
+    progressQueue = p.catch(function () {});
+    return p;
+  }
+  /* 상세 화면의 배지·버튼만 부분 업서트 (재생 중 화면 전체를 다시 그리지 않음) */
+  function refreshProgressDom(lessonId) {
+    if (state.screen !== 'student' || state.lessonId !== lessonId) return;
+    var p = getProgress(lessonId);
+    var slot = document.getElementById('detail-lp-badge');
+    if (slot) slot.innerHTML = progressBadgeHtml(p);
+    var ctl = document.getElementById('watch-ctl');
+    var les = (state.studentData && state.studentData.lessons || []).filter(function (x) { return x.id === lessonId; })[0];
+    if (ctl && les) {
+      var tmp = document.createElement('div');
+      tmp.innerHTML = renderWatchControl(les, isPublished(les), p);
+      if (tmp.firstChild) ctl.parentNode.replaceChild(tmp.firstChild, ctl);
+    }
   }
   function totalUnits(cls) {
     return (cls && BOOK[cls.textbook] && BOOK[cls.textbook].units) || 15;
@@ -350,6 +523,9 @@
     lessonId: null,
     lessonPlaying: false,
     lessonSpeed: 1,
+    lessonStartAt: 0,        /* v2.6: 이어 보기/처음부터 시작 위치(초) */
+    resumeChoice: null,      /* v2.6: null(안내 표시) | 'resume' | 'start' */
+    completionUndo: {},      /* v2.6: 방금 완료한 [✓ 시청 완료] 되돌리기 스냅샷 (lessonId 별) */
     examStage: null,
     examSession: null,
     onlyWrong: false,
@@ -552,7 +728,7 @@
       if (state.cls && state.studentData.unlockedUnit != null) state.cls.unlockedUnit = state.studentData.unlockedUnit;
       state.studentTab = 'today';
       state.hwId = null; state.examId = null; state.examStage = null; state.examSession = null; state.filter = 'all'; state.onlyWrong = false;
-      state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = 1;
+      state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = 1; state.lessonStartAt = 0; state.resumeChoice = null;
       state.hwDraft = { photos: [], memo: '' };
       state.hwBusy = false;
       state.loginName = ''; state.loginPhone4 = ''; state.loginMid = ''; state.loginNeedMid = false;
@@ -1194,10 +1370,11 @@
     var ok = isPublished(l);
     var dateTxt = fmtDate(l.publishAt);
     var resCount = (l.resources || []).length;
+    var p = ok ? getProgress(l.id) : null;
     return '<button class="lesson-card card ' + (ok ? '' : 'locked') + '" data-action="open-lesson" data-id="' + l.id + '">' +
       '<span class="lesson-thumb ' + (ok ? '' : 'locked') + '">' + (ok ? ICON.play : ICON.lock) + '</span>' +
       '<span class="lesson-main">' +
-        '<span class="todo-tags">' + (l.unit ? '<span class="tag unit">' + esc(l.unit) + '</span>' : '') + (ok ? '<span class="tag kind-lecture">강의</span>' : '<span class="tag neutral">공개 예정</span>') + '</span>' +
+        '<span class="todo-tags">' + (l.unit ? '<span class="tag unit">' + esc(l.unit) + '</span>' : '') + (ok ? '<span class="tag kind-lecture">강의</span>' : '<span class="tag neutral">공개 예정</span>') + (p ? progressBadgeHtml(p) : '') + '</span>' +
         '<strong>' + esc(l.title) + '</strong>' +
         '<span class="lesson-meta">' + (ok ? '공개 ' + dateTxt : dateTxt + ' 공개 예정') + (resCount ? ' · 자료 ' + resCount + '개' : '') + '</span>' +
       '</span>' +
@@ -1212,28 +1389,47 @@
     var ok = isPublished(l);
     var vid = youtubeId(l.youtubeUrl);
     var spd = Number(state.lessonSpeed) || 1;
+    var p = getProgress(l.id);
     var originQ = /^https?:/.test(location.protocol) ? '&origin=' + encodeURIComponent(location.origin) : '';
+    var startQ = (state.lessonPlaying && Number(state.lessonStartAt) > 0) ? '&start=' + Math.floor(Number(state.lessonStartAt)) : '';
     var player;
     if (!ok) {
       player = '<div class="player-box locked"><span class="player-ico">' + ICON.lock + '</span><b>아직 공개 전인 강의예요</b><p>' + fmtDate(l.publishAt) + '에 열려요</p></div>';
     } else if (vid && state.lessonPlaying) {
-      player = '<div class="player-box playing"><iframe class="lesson-frame" src="https://www.youtube.com/embed/' + esc(vid) + '?rel=0&modestbranding=1&enablejsapi=1&playsinline=1' + originQ + '" title="' + esc(l.title) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe></div>';
+      player = '<div class="player-box playing"><iframe id="lesson-player-frame" class="lesson-frame" src="https://www.youtube.com/embed/' + esc(vid) + '?rel=0&modestbranding=1&enablejsapi=1&playsinline=1' + startQ + originQ + '" title="' + esc(l.title) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe></div>';
     } else if (vid) {
       player = '<button class="player-box playable" data-action="play-lesson"><span class="play-btn">' + ICON.play + '</span><b>' + esc(l.title) + '</b><small>일부 공개 YouTube 강의 · 눌러서 재생</small></button>';
+    } else if (state.lessonPlaying) {
+      var rt = lessonRt && lessonRt.lessonId === l.id ? lessonRt : null;
+      var curPos = rt ? rt.position : 0;
+      var curDur = rt && rt.duration > 0 ? rt.duration : DEMO_DURATION_SEC;
+      var pct = Math.max(0, Math.min(100, curPos / curDur * 100));
+      var playingNow = rt ? !!rt.demoPlaying : true;
+      player = '<div class="player-box demo-playing" id="demo-player-box"><div class="demo-stage">' +
+        '<span class="play-btn">' + ICON.play + '</span><b>' + esc(l.title) + '</b>' +
+        '<small>일부 공개 YouTube 임베드 플레이어 · 데모</small>' +
+        '<span class="demo-speed" id="demo-speed">재생 배속 <b>' + speedLabel(spd) + '</b> · 데모</span>' +
+        '<div class="demo-progress" aria-hidden="true"><i id="demo-progress-bar" style="width:' + pct.toFixed(1) + '%"></i></div>' +
+        '<span class="demo-time" id="demo-player-time">' + mmss(Math.floor(curPos)) + ' / ' + mmss(Math.round(curDur)) + '</span>' +
+        '<button type="button" class="btn tiny demo-toggle-btn" id="demo-toggle-btn" data-action="demo-toggle-play">' + (playingNow ? '⏸ 일시정지' : '▶ 이어 보기') + '</button>' +
+      '</div></div>';
     } else {
       player = '<button class="player-box playable demo" data-action="play-lesson"><span class="play-btn">' + ICON.play + '</span><b>' + esc(l.title) + '</b><small>일부 공개 YouTube 임베드 플레이어 · 데모</small><span class="demo-speed" id="demo-speed">재생 배속 <b>' + speedLabel(spd) + '</b> · 데모</span></button>';
     }
 
     var resources = l.resources || [];
+    var resumeHtml = (ok && shouldOfferResume(p) && !state.resumeChoice) ? renderResumeBanner(p) : '';
     return '' +
       '<div class="detail-head">' +
         '<button class="back-link" data-action="back-lessons">← 강의 목록</button>' +
-        '<div class="tag-row">' + (l.unit ? '<span class="tag unit">' + esc(l.unit) + '</span>' : '') + '<span class="tag kind-lecture">강의 · 자료</span>' + (ok ? '<span class="badge submitted">공개됨</span>' : '<span class="badge todo">공개 예정</span>') + '</div>' +
+        '<div class="tag-row">' + (l.unit ? '<span class="tag unit">' + esc(l.unit) + '</span>' : '') + '<span class="tag kind-lecture">강의 · 자료</span>' + (ok ? '<span class="badge submitted">공개됨</span>' : '<span class="badge todo">공개 예정</span>') + '<span id="detail-lp-badge" class="lp-badge-slot">' + (ok ? progressBadgeHtml(p) : '') + '</span></div>' +
         '<h2 class="detail-title">' + esc(l.title) + '</h2>' +
         '<p class="detail-meta">공개 ' + fmtDate(l.publishAt) + '</p>' +
       '</div>' +
+      resumeHtml +
       player +
       renderSpeedBar(ok, vid) +
+      (ok ? renderWatchControl(l, ok, p) : '') +
       (l.description ? '<div class="card desc-card"><p class="field-label">강의 안내</p><p class="desc-text">' + fmt(l.description) + '</p></div>' : '') +
       '<h3 class="sec-title">단원 자료 받기 <span class="sec-count">' + resources.length + '</span></h3>' +
       (resources.length
@@ -1250,6 +1446,37 @@
           }).join('') + '</div>'
         : emptyBox('이 강의에 연결된 자료가 아직 없어요.')) +
       '<p class="hint center">자료는 선생님이 등록한 단원 학습지 · 복습 PDF 링크예요.</p>';
+  }
+
+  /* v2.6: 이어보기 안내 (last_position_sec >= 15 · 완료 전/재시청 중) */
+  function renderResumeBanner(p) {
+    return '<section class="resume-banner card" id="resume-banner" aria-label="이어 보기">' +
+      '<div class="resume-text"><span class="resume-ico">⏯️</span><p><b>지난번 ' + mmss(Math.round(Number(p.lastPositionSec) || 0)) + '까지 봤어요</b> · 이어 보시겠습니까?</p></div>' +
+      '<div class="resume-actions">' +
+        '<button type="button" class="btn tiny primary" data-action="resume-yes">이어 보기</button>' +
+        '<button type="button" class="btn tiny ghost" data-action="resume-no">처음부터</button>' +
+      '</div>' +
+    '</section>';
+  }
+
+  /* v2.6: 플레이어/배속 바 바로 아래 [✓ 시청 완료] 토글 */
+  function renderWatchControl(l, ok, p) {
+    if (!ok) return '';
+    var f = formatWatchCount(p);
+    var completed = !!(p && p.status === 'completed');
+    var hint = completed
+      ? '시청 완료로 표시돼 있어요. 다시 누르면 시청 중으로 돌아가요.'
+      : (f ? '다 보셨으면 눌러서 완료로 표시해요.' : '영상을 보기 시작하면 시청 중으로 기록돼요.');
+    return '<section class="watch-ctl card book-' + state.cls.textbook + '" id="watch-ctl" aria-label="시청 상태">' +
+      '<div class="watch-ctl-row">' +
+        '<div class="watch-ctl-state">' +
+          '<span class="watch-ctl-label">내 시청 상태</span>' +
+          '<span class="watch-ctl-now" id="watch-ctl-now">' + (f ? esc(f.text) : '아직 안 봤어요') + '</span>' +
+        '</div>' +
+        '<button type="button" class="btn watch-toggle ' + (completed ? 'on' : '') + '" id="watch-toggle" data-action="toggle-watch-done" aria-pressed="' + (completed ? 'true' : 'false') + '">✓ 시청 완료</button>' +
+      '</div>' +
+      '<p class="watch-ctl-hint" id="watch-ctl-hint">' + hint + '</p>' +
+    '</section>';
   }
 
   /* ---------- v2: 강의 배속 (0.75x · 1x · 1.25x · 1.5x · 2x) ---------- */
@@ -1299,6 +1526,494 @@
     };
     ifr.addEventListener('load', send);
     send();
+  }
+
+  /* ============================================================
+     v2.6 — 강의 재생 추적 엔진
+     · YouTube IFrame Player API(enablejsapi=1 + YT.Player) 로 현재 시각·길이·배속을 읽고
+       postMessage(infoDelivery) 를 보조로 쓴다.
+     · 1초마다 영상 타임라인 구간([start,end] 초)을 샘플 → 10초 넘는 건너뛰기는 빈 구간을 채우지 않음
+     · 10초마다 위치·구간·배속을 저장, 일시정지/화면 숨김/강의 이탈 시 즉시 저장
+     · 데모 모드(YouTube URL 없음)는 가상 플레이어(10:00)로 같은 규칙을 그대로 재현
+     ============================================================ */
+  var lessonRt = null;
+  var ytApiPromise = null;
+
+  function addRangeLocal(rt, a, b) {
+    a = Math.max(0, Math.floor(a)); b = Math.max(a, Math.ceil(b));
+    if (b <= a) return;
+    rt.ranges = mergeRangesApp((rt.ranges || []).concat([[a, b]]));
+    var u = rangesLenApp(rt.ranges);
+    if (rt.duration > 0 && u > rt.duration) u = Math.round(rt.duration);
+    rt.unique = u;
+  }
+  function sampleTimeline(rt, t) {
+    if (!rt || t == null || t < 0) return;
+    var sec = Math.floor(t);
+    if (rt.lastSampleSec == null) {
+      rt.lastSampleSec = sec;
+      addRangeLocal(rt, sec, sec + 1);
+      return;
+    }
+    var prev = rt.lastSampleSec;
+    var d = sec - prev;
+    if (d < -2 || d > RANGE_MAX_GAP) {
+      addRangeLocal(rt, sec, sec + 1);            /* 큰 건너뛰기·되감기: 빈 구간 채우지 않음 */
+    } else if (d >= 0) {
+      addRangeLocal(rt, Math.min(prev, sec), Math.max(prev, sec) + 1);
+    } else {
+      addRangeLocal(rt, sec, sec + 1);
+    }
+    rt.lastSampleSec = sec;
+  }
+
+  function loadYouTubeApi() {
+    if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
+    if (ytApiPromise) return ytApiPromise;
+    ytApiPromise = new Promise(function (resolve) {
+      var done = false;
+      var finish = function () { if (done) return; done = true; resolve((window.YT && window.YT.Player) ? window.YT : null); };
+      var prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function () {
+        if (typeof prev === 'function') { try { prev(); } catch (e) {} }
+        finish();
+      };
+      try {
+        var s = document.createElement('script');
+        s.src = 'https://www.youtube.com/iframe_api';
+        s.async = true;
+        s.onerror = function () { finish(); };
+        document.head.appendChild(s);
+      } catch (e) { finish(); }
+      setTimeout(finish, 6000);
+    });
+    return ytApiPromise;
+  }
+
+  function initYtPlayer(rt, YT) {
+    if (!rt || rt.ytPlayer || rt.destroyed) return;
+    var curIfr = document.getElementById('lesson-player-frame');
+    if (!curIfr) return;
+    try {
+      rt.ytPlayer = new YT.Player(curIfr, {
+        events: {
+          onReady: function (ev) {
+            try {
+              var pl = ev.target;
+              var rate = Number(state.lessonSpeed) || 1;
+              if (pl.setPlaybackRate) pl.setPlaybackRate(rate);
+              if (rt.startAt > 0 && pl.seekTo) pl.seekTo(rt.startAt, true);
+              if (pl.playVideo) pl.playVideo();
+            } catch (e) {}
+          },
+          onStateChange: function (ev) { applyYtState(rt, Number(ev.data)); }
+        }
+      });
+    } catch (e) { rt.ytPlayer = null; }
+  }
+
+  function readYtTime(rt) {
+    try {
+      if (rt.ytPlayer && typeof rt.ytPlayer.getCurrentTime === 'function') {
+        var t = Number(rt.ytPlayer.getCurrentTime());
+        if (isFinite(t) && t >= 0) return t;
+      }
+    } catch (e) {}
+    if (rt.ytInfo && typeof rt.ytInfo.currentTime === 'number' && isFinite(rt.ytInfo.currentTime)) return rt.ytInfo.currentTime;
+    return null;
+  }
+  function readYtRate(rt) {
+    try {
+      if (rt.ytPlayer && typeof rt.ytPlayer.getPlaybackRate === 'function') {
+        var r = Number(rt.ytPlayer.getPlaybackRate());
+        if (isFinite(r) && r > 0) return r;
+      }
+    } catch (e) {}
+    if (rt.ytInfo && rt.ytInfo.rate > 0) return rt.ytInfo.rate;
+    return rt.lastRate || 1;
+  }
+  function sampleYtNow(rt) {
+    if (!rt || rt.destroyed) return;
+    var t = readYtTime(rt);
+    if (t == null) return;
+    if (rt.duration > 0 && t > rt.duration) t = rt.duration;
+    rt.position = t;
+    sampleTimeline(rt, Math.floor(t));
+    var rate = readYtRate(rt);
+    if (rate > 0) { rt.lastRate = rate; if (rate > rt.maxRate) rt.maxRate = rate; }
+  }
+
+  function applyYtState(rt, st) {
+    if (!rt || rt.destroyed || !isFinite(st)) return;
+    var prev = rt.ytState;
+    rt.ytState = st;
+    if (st === 1) {
+      if (!rt.playing) rt.lastTickAt = Date.now();
+      rt.playing = true;
+    } else if (st === 0) {
+      if (rt.playing) sampleYtNow(rt);
+      rt.playing = false;
+      onLessonEnded(rt);
+    } else if (st === 2 || st === 3 || st === 5) {
+      if (rt.playing) sampleYtNow(rt);
+      rt.playing = false;
+      if (prev === 1 && st === 2) periodicSave(true);
+    }
+  }
+  function applyYtInfo(rt, info) {
+    if (!rt || rt.destroyed || !info || typeof info !== 'object') return;
+    if (typeof info.currentTime === 'number' && isFinite(info.currentTime)) rt.ytInfo.currentTime = info.currentTime;
+    if (typeof info.duration === 'number' && info.duration > 0) {
+      if (rt.duration <= 0) rt.duration = info.duration;
+      rt.ytInfo.duration = info.duration;
+    }
+    if (typeof info.playbackRate === 'number' && info.playbackRate > 0) rt.ytInfo.rate = info.playbackRate;
+    rt.ytInfo.at = Date.now();
+    if (!rt.ytApiRequested) {
+      /* 실제 YouTube 임베드가 응답한 경우에만 외부 IFrame API 스크립트를 불러 YT.Player 로 감싼다
+         (스텁/차단된 환경에서는 외부 스크립트 요청 없음) */
+      rt.ytApiRequested = true;
+      loadYouTubeApi().then(function (YT) { if (YT && lessonRt === rt) initYtPlayer(rt, YT); });
+    }
+    if (typeof info.playerState === 'number') applyYtState(rt, info.playerState);
+  }
+  function onPlayerMessage(rt, e) {
+    if (!rt || rt.destroyed) return;
+    var curIfr = document.getElementById('lesson-player-frame');
+    if (!curIfr || e.source !== curIfr.contentWindow) return;
+    var d = e.data;
+    if (typeof d === 'string') { try { d = JSON.parse(d); } catch (err) { return; } }
+    if (!d || typeof d !== 'object') return;
+    if (d.event === 'infoDelivery' && d.info) applyYtInfo(rt, d.info);
+    else if (d.event === 'onStateChange' && d.info != null) applyYtState(rt, Number(d.info));
+  }
+  function sendPlayerListening(ifr) {
+    if (!ifr || !ifr.contentWindow) return;
+    try {
+      ifr.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: ifr.id || 'lesson-player-frame', channel: 'widget' }), '*');
+    } catch (e) {}
+  }
+
+  function attachYoutubeRuntime(lesson) {
+    var ifr = document.getElementById('lesson-player-frame');
+    if (!ifr) return;
+    var saved = getProgress(lesson.id);
+    var start = Number(state.lessonStartAt) || 0;
+    var rt = {
+      lessonId: lesson.id, mode: 'yt', iframe: ifr,
+      ranges: saved ? cloneRanges(saved.watchedRanges) : [],
+      unique: saved ? (Number(saved.uniqueWatchedSec) || 0) : 0,
+      duration: saved && Number(saved.durationSec) > 0 ? Number(saved.durationSec) : 0,
+      position: start,
+      lastSampleSec: null,
+      lastTickAt: Date.now(),
+      lastRate: Number(state.lessonSpeed) || 1,
+      maxRate: Math.max(saved ? (Number(saved.maxPlaybackRate) || 1) : 1, Number(state.lessonSpeed) || 1),
+      rateWeighted: saved ? (Number(saved.rateWeightedSec) || 0) : 0,
+      wallWatched: saved ? (Number(saved.wallWatchedSec) || 0) : 0,
+      playing: true, ytState: null, ended: false, destroyed: false, errShown: false,
+      ytInfo: { currentTime: null, duration: 0, rate: 0, at: 0 },
+      ytPlayer: null, ytApiRequested: false, startAt: start,
+      msgHandler: null, sampleTimer: null, saveTimer: null
+    };
+    lessonRt = rt;
+    rt.msgHandler = function (e) { onPlayerMessage(rt, e); };
+    window.addEventListener('message', rt.msgHandler);
+    sendPlayerListening(ifr);
+    /* iframe 이 로드된 뒤에도 한 번 더 listening 핸드셰이크 (첫 메시지가 로드 전에 버려질 수 있음) */
+    if (ifr.addEventListener) ifr.addEventListener('load', function () { sendPlayerListening(ifr); setTimeout(function () { sendPlayerListening(ifr); }, 400); });
+    rt.lastListenAt = Date.now();
+    rt.sampleTimer = setInterval(function () { lessonTick(); }, WATCH_SAMPLE_MS);
+    rt.saveTimer = setInterval(function () { periodicSave(false); }, PROGRESS_SAVE_MS);
+  }
+
+  function startDemoPlayback(lesson, startAt) {
+    var saved = getProgress(lesson.id);
+    var dur = saved && Number(saved.durationSec) > 0 ? Number(saved.durationSec) : DEMO_DURATION_SEC;
+    var start = Math.max(0, Math.min(dur, Number(startAt) || 0));
+    var rt = {
+      lessonId: lesson.id, mode: 'demo',
+      ranges: saved ? cloneRanges(saved.watchedRanges) : [],
+      unique: saved ? (Number(saved.uniqueWatchedSec) || 0) : 0,
+      duration: dur,
+      position: start,
+      lastSampleSec: null,
+      lastTickAt: Date.now(),
+      lastRate: Number(state.lessonSpeed) || 1,
+      maxRate: Math.max(saved ? (Number(saved.maxPlaybackRate) || 1) : 1, Number(state.lessonSpeed) || 1),
+      rateWeighted: saved ? (Number(saved.rateWeightedSec) || 0) : 0,
+      wallWatched: saved ? (Number(saved.wallWatchedSec) || 0) : 0,
+      demoPlaying: true, ended: false, destroyed: false, errShown: false,
+      sampleTimer: null, saveTimer: null
+    };
+    lessonRt = rt;
+    rt.sampleTimer = setInterval(function () { lessonTick(); }, WATCH_SAMPLE_MS);
+    rt.saveTimer = setInterval(function () { periodicSave(false); }, PROGRESS_SAVE_MS);
+    updateDemoProgressDom();
+  }
+
+  function updateDemoProgressDom() {
+    var r = lessonRt;
+    if (!r || r.mode !== 'demo') return;
+    var posEl = document.getElementById('demo-player-time');
+    if (posEl) posEl.textContent = mmss(Math.floor(r.position)) + ' / ' + mmss(Math.round(r.duration));
+    var bar = document.getElementById('demo-progress-bar');
+    if (bar) bar.style.width = Math.max(0, Math.min(100, r.position / (r.duration || 1) * 100)).toFixed(1) + '%';
+    var btn = document.getElementById('demo-toggle-btn');
+    if (btn) btn.textContent = r.demoPlaying ? '⏸ 일시정지' : '▶ 이어 보기';
+  }
+
+  function lessonTick() {
+    var r = lessonRt;
+    if (!r || r.destroyed) return;
+    var now = Date.now();
+    if (r.mode === 'demo') {
+      if (r.demoPlaying) {
+        var wdt = Math.min(Math.max((now - r.lastTickAt) / 1000, 0), 3);
+        r.lastTickAt = now;
+        var rate = Number(state.lessonSpeed) || 1;
+        r.lastRate = rate;
+        if (rate > r.maxRate) r.maxRate = rate;
+        r.position = Math.min(r.duration, r.position + wdt * rate);
+        r.rateWeighted += rate * wdt;
+        r.wallWatched += wdt;
+        sampleTimeline(r, Math.floor(r.position));
+        updateDemoProgressDom();
+        if (r.position >= r.duration - 0.001) onLessonEnded(r);
+      } else {
+        r.lastTickAt = now;
+      }
+      return;
+    }
+    /* YouTube 모드 — PLAYING 상태일 때만 1초마다 샘플 */
+    if (!r.ytApiRequested && now - (r.lastListenAt || 0) > 1500) {
+      /* 아직 YouTube 임베드 응답이 없으면(로드 직후 메시지 유실 등) listening 핸드셰이크를 다시 보냄 */
+      r.lastListenAt = now;
+      var lifr = document.getElementById('lesson-player-frame');
+      if (lifr) sendPlayerListening(lifr);
+    }
+    if (r.playing) {
+      var cur = readYtTime(r);
+      if (cur != null) {
+        var wallDt = Math.min(Math.max((now - r.lastTickAt) / 1000, 0), 3);
+        r.lastTickAt = now;
+        if (r.duration > 0 && cur > r.duration) cur = r.duration;
+        r.position = cur;
+        var pr = readYtRate(r);
+        if (pr > 0) { r.lastRate = pr; if (pr > r.maxRate) r.maxRate = pr; }
+        r.rateWeighted += r.lastRate * wallDt;
+        r.wallWatched += wallDt;
+        sampleTimeline(r, Math.floor(cur));
+      } else {
+        r.lastTickAt = now;
+      }
+    } else {
+      r.lastTickAt = now;
+    }
+  }
+
+  function buildProgressPayload(rt, extra) {
+    var d = {
+      studentId: state.student.id,
+      lessonId: rt.lessonId,
+      watchedRanges: cloneRanges(rt.ranges),
+      lastPlaybackRate: Math.round((Number(rt.lastRate) || 1) * 100) / 100,
+      rateWeightedSec: Math.round((Number(rt.rateWeighted) || 0) * 100) / 100,
+      wallWatchedSec: Math.round((Number(rt.wallWatched) || 0) * 100) / 100
+    };
+    if (rt.duration > 0) d.durationSec = Math.round(rt.duration);
+    if (rt.position >= MIN_SAVE_POS_SEC) d.positionSec = Math.floor(rt.position);
+    return Object.assign(d, extra || {});
+  }
+  function periodicSave(force) {
+    var r = lessonRt;
+    if (!r || r.destroyed || r.ended) return;
+    if (!force) {
+      if (!(r.position >= MIN_SAVE_POS_SEC) && !(r.ranges && r.ranges.length)) return;
+    }
+    var payload = buildProgressPayload(r, null);
+    enqueueProgress(payload).then(function (row) {
+      if (!row || row.lessonId !== r.lessonId) return;
+      setLocalProgress(row);
+      refreshProgressDom(row.lessonId);
+    }).catch(function (err) {
+      if (!r.errShown) { r.errShown = true; toast(progressErrorText(err)); }
+    });
+  }
+  function flushLessonProgress(r, silent) {
+    if (!r || r.destroyed || r.ended) return;
+    if (r.mode === 'yt') sampleYtNow(r);
+    if (!(r.position >= MIN_SAVE_POS_SEC) && !(r.ranges && r.ranges.length)) return;
+    var payload = buildProgressPayload(r, null);
+    enqueueProgress(payload).then(function (row) {
+      if (!row) return;
+      setLocalProgress(row);
+      refreshProgressDom(row.lessonId);
+    }).catch(function (err) { if (!silent) toast(progressErrorText(err)); });
+  }
+  function stopLessonEngine(save) {
+    var r = lessonRt;
+    if (!r) return;
+    if (save) flushLessonProgress(r, true);
+    r.destroyed = true;
+    if (r.sampleTimer) clearInterval(r.sampleTimer);
+    if (r.saveTimer) clearInterval(r.saveTimer);
+    if (r.msgHandler) window.removeEventListener('message', r.msgHandler);
+    try { if (r.ytPlayer && r.ytPlayer.destroy) r.ytPlayer.destroy(); } catch (e) {}
+    if (lessonRt === r) lessonRt = null;
+  }
+
+  /* YouTube ENDED 또는 데모 끝 → 시청 1회 완료(+1) · 위치 0 초기화 · 실제 재생 구간은 그대로 보존 */
+  function onLessonEnded(rt) {
+    if (!rt || rt.ended || rt.destroyed) return;
+    rt.ended = true;
+    rt.demoPlaying = false;
+    rt.playing = false;
+    if (rt.duration > 0) {
+      var tail = rt.lastSampleSec != null ? rt.lastSampleSec : Math.floor(rt.position);
+      if (rt.duration - tail <= RANGE_MAX_GAP + 1) addRangeLocal(rt, tail, rt.duration);
+      else addRangeLocal(rt, Math.max(tail, Math.floor(rt.position)), rt.duration);
+    }
+    var prev = getProgress(rt.lessonId);
+    var prevCount = prev ? (Number(prev.completedCount) || 0) : 0;
+    state.completionUndo[rt.lessonId] = {
+      at: Date.now(), prevCount: prevCount, prevPos: 0,
+      prevStatus: prevCount >= 1 ? 'completed' : 'watching',
+      prevCompletedAt: prev ? prev.completedAt : null
+    };
+    var local = Object.assign({}, prev || { lessonId: rt.lessonId, studentId: state.student.id }, {
+      status: 'completed', completedCount: prevCount + 1, lastPositionSec: 0,
+      durationSec: rt.duration > 0 ? Math.round(rt.duration) : (prev ? prev.durationSec : null),
+      watchedRanges: cloneRanges(rt.ranges), uniqueWatchedSec: rt.unique,
+      isFullWatch: !!(rt.duration > 0 && Math.round(rt.unique / rt.duration * 100) >= FULL_WATCH_PCT),
+      lastPlaybackRate: rt.lastRate, maxPlaybackRate: rt.maxRate,
+      rateWeightedSec: rt.rateWeighted, wallWatchedSec: rt.wallWatched,
+      completedAt: new Date().toISOString()
+    });
+    setLocalProgress(local);
+    refreshProgressDom(rt.lessonId);
+    enqueueProgress(buildProgressPayload(rt, { status: 'completed', downgrade: true, completeDelta: 1, resetPosition: true }))
+      .then(function (row) { if (row) { setLocalProgress(row); refreshProgressDom(row.lessonId); } })
+      .catch(function (err) { toast(progressErrorText(err)); });
+    var lessonId = rt.lessonId;
+    rt.destroyed = true;
+    if (rt.sampleTimer) clearInterval(rt.sampleTimer);
+    if (rt.saveTimer) clearInterval(rt.saveTimer);
+    if (rt.msgHandler) window.removeEventListener('message', rt.msgHandler);
+    if (lessonRt === rt) lessonRt = null;
+    if (state.screen === 'student' && state.lessonId === lessonId) {
+      state.lessonPlaying = false;
+      state.lessonStartAt = 0;
+      state.resumeChoice = null;
+      renderStudent();
+      toast('시청 완료! ' + (prevCount + 1) + '회 완료로 기록했어요');
+    }
+  }
+
+  /* 재생 시작(탭) → status 'watching' 자동 기록 (이미 완료면 내리지 않음) */
+  function recordWatchingOnPlay(lessonId) {
+    var p = getProgress(lessonId);
+    if (p && p.status === 'completed') return;   /* 시청 완료 상태는 재생 시작으로 내려가지 않음 */
+    var prev = p;
+    var optimistic = Object.assign({
+      lessonId: lessonId, studentId: state.student.id, completedCount: 0, lastPositionSec: 0,
+      durationSec: null, watchedRanges: [], uniqueWatchedSec: 0, isFullWatch: false,
+      lastPlaybackRate: 1, maxPlaybackRate: 1, rateWeightedSec: 0, wallWatchedSec: 0
+    }, p || {}, { status: 'watching' });
+    setLocalProgress(optimistic);
+    refreshProgressDom(lessonId);
+    enqueueProgress({ studentId: state.student.id, lessonId: lessonId, status: 'watching' })
+      .then(function (row) { if (row) { setLocalProgress(row); refreshProgressDom(row.lessonId); } })
+      .catch(function (err) {
+        if (prev) setLocalProgress(prev); else removeLocalProgress(lessonId);
+        refreshProgressDom(lessonId);
+        toast(progressErrorText(err));
+      });
+  }
+
+  /* [✓ 시청 완료] 토글 — 낙관적 업데이트 + 실패 시 되돌림 + 한국어 오류 */
+  async function toggleWatchDone() {
+    if (state.screen !== 'student' || !state.lessonId) return;
+    var l = (state.studentData.lessons || []).filter(function (x) { return x.id === state.lessonId; })[0];
+    if (!l || !isPublished(l)) return;
+    var prev = getProgress(l.id);
+    var completed = !!(prev && prev.status === 'completed');
+    var snapshot = prev ? JSON.parse(JSON.stringify(prev)) : null;
+    var next = Object.assign({ lessonId: l.id, studentId: state.student.id }, prev || {
+      status: 'watching', completedCount: 0, lastPositionSec: 0, durationSec: null,
+      watchedRanges: [], uniqueWatchedSec: 0, isFullWatch: false,
+      lastPlaybackRate: 1, maxPlaybackRate: 1, rateWeightedSec: 0, wallWatchedSec: 0
+    });
+    var payload = {};
+    var rt = lessonRt && lessonRt.lessonId === l.id ? lessonRt : null;
+    if (!completed) {
+      var prevCount = Number(prev && prev.completedCount) || 0;
+      var prevPos = Number(prev && prev.lastPositionSec) || 0;
+      state.completionUndo[l.id] = {
+        at: Date.now(), prevCount: prevCount, prevPos: prevPos,
+        prevStatus: (prev && prev.status) || 'watching',
+        prevCompletedAt: prev ? prev.completedAt : null
+      };
+      next.status = 'completed';
+      next.completedCount = prevCount + 1;
+      next.lastPositionSec = 0;
+      next.completedAt = new Date().toISOString();
+      payload = { status: 'completed', downgrade: true, completeDelta: 1, resetPosition: true };
+      if (rt) Object.assign(payload, {
+        watchedRanges: cloneRanges(rt.ranges), durationSec: rt.duration > 0 ? Math.round(rt.duration) : undefined,
+        lastPlaybackRate: rt.lastRate, rateWeightedSec: rt.rateWeighted, wallWatchedSec: rt.wallWatched
+      });
+    } else {
+      var undo = state.completionUndo[l.id];
+      if (undo && Date.now() - undo.at <= UNDO_COMPLETE_MS) {
+        /* 방금 완료한 버튼을 바로 다시 누름 → 깨끗한 되돌리기(완료 횟수 −1, 이전 위치 복원) */
+        next.completedCount = Math.max(0, (Number(prev.completedCount) || 0) - 1);
+        next.status = undo.prevCount >= 1 ? 'completed' : 'watching';
+        next.lastPositionSec = undo.prevPos;
+        next.completedAt = undo.prevCount >= 1 ? undo.prevCompletedAt : null;
+        delete state.completionUndo[l.id];
+        payload = {
+          status: next.status, downgrade: true, completeDelta: -1,
+          resetPosition: undo.prevPos === 0
+        };
+        if (undo.prevPos > 0) payload.positionSec = undo.prevPos;
+      } else {
+        /* 오래된 완료를 "완료 아님"으로 바꿈 — 완료 횟수(이력)는 지우지 않음 */
+        next.status = 'watching';
+        next.completedAt = null;
+        payload = { status: 'watching', downgrade: true, completeDelta: 0 };
+      }
+    }
+    setLocalProgress(next);
+    refreshProgressDom(l.id);
+    try {
+      var saved = await enqueueProgress(Object.assign({ studentId: state.student.id, lessonId: l.id }, payload));
+      if (saved) { setLocalProgress(saved); refreshProgressDom(l.id); }
+    } catch (err) {
+      if (snapshot) setLocalProgress(snapshot); else removeLocalProgress(l.id);
+      refreshProgressDom(l.id);
+      toast(progressErrorText(err));
+    }
+  }
+
+  /* 강의 재생 시작 (play-lesson · 이어 보기 · 처음부터 공용) */
+  function playLessonNow(lesson, startAt) {
+    if (!lesson || !isPublished(lesson)) return;
+    var vid = youtubeId(lesson.youtubeUrl);
+    var start = Math.max(0, Math.floor(Number(startAt) || 0));
+    stopLessonEngine(true);
+    state.lessonStartAt = start;
+    state.lessonPlaying = true;
+    recordWatchingOnPlay(lesson.id);
+    if (vid) {
+      rerender(renderStudent);
+      attachFrameSpeed();
+      attachYoutubeRuntime(lesson);
+    } else {
+      toast('데모 강의 영상이에요. 선생님이 YouTube URL을 등록하면 여기서 바로 재생돼요.');
+      rerender(renderStudent);
+      startDemoPlayback(lesson, start);
+    }
   }
 
   /* 학습실 탭을 열 때 반 진도 단원을 다시 읽어, 선생님이 방금 올린 단원 카드를 바로 엽니다. */
@@ -1881,6 +2596,86 @@
     }).join('');
   }
 
+  /* v2.6: 선생님 화면 — 강의별 시청 현황 (시청 완료 N / M명 · 시청 중 · 풀타임/건너뜀 · 배속) */
+  function teacherLessonStats(d, lessonId) {
+    var studs = activeStudents(d);
+    var rows = (d.lessonProgress || []).filter(function (p) { return p.lessonId === lessonId; });
+    var byStudent = {};
+    rows.forEach(function (p) { byStudent[p.studentId] = p; });
+    var completed = [], watching = [], none = [], full = 0, skipped = 0, manual = 0, rewatch = 0;
+    studs.forEach(function (st) {
+      var p = byStudent[st.id] || null;
+      var count = p ? (Number(p.completedCount) || 0) : 0;
+      var pos = p ? (Number(p.lastPositionSec) || 0) : 0;
+      var dur = p ? (Number(p.durationSec) || 0) : 0;
+      var isComp = count >= 1 || !!(p && p.status === 'completed');
+      if (isComp) {
+        completed.push({ st: st, p: p });
+        if (!(dur > 0)) manual++;
+        else {
+          var pct = Math.min(100, Math.round((Number(p.uniqueWatchedSec) || 0) / dur * 100));
+          if (p.isFullWatch || pct >= FULL_WATCH_PCT) full++; else skipped++;
+          if (isRewatching(p)) rewatch++;
+        }
+      } else if (p && (pos > 0 || p.status === 'watching')) {
+        watching.push({ st: st, p: p });
+      } else if (p) {
+        none.push({ st: st, p: p });
+      } else {
+        none.push({ st: st, p: null });
+      }
+    });
+    return { total: studs.length, completed: completed, watching: watching, none: none, full: full, skipped: skipped, manual: manual, rewatch: rewatch };
+  }
+  function teacherStudentProgressRow(entry, kind) {
+    var st = entry.st, p = entry.p;
+    var pills = '';
+    var f = formatWatchCount(p);
+    if (f) pills += '<span class="t-lp-pill ' + f.cls + '">' + esc(f.text) + '</span>';
+    if (kind === 'completed' && p) {
+      var info = teacherWatchInfo(p);
+      if (info) pills += '<span class="t-lp-pill ' + info.cls + '">' + esc(info.text) + '</span>';
+      var rtxt = teacherRateText(p);
+      if (rtxt) pills += '<span class="t-lp-pill tp-rate">' + esc(rtxt) + '</span>';
+    } else if (kind === 'watching' && p) {
+      var rtxt2 = teacherRateText(p);
+      if (rtxt2) pills += '<span class="t-lp-pill tp-rate">' + esc(rtxt2) + '</span>';
+    }
+    if (!f) pills += '<span class="t-lp-pill tp-none">미시청</span>';
+    return '<li class="t-lp-stu" data-student-id="' + esc(st.id) + '">' +
+      '<span class="mini-avatar">' + esc(st.name.slice(0, 1)) + '</span>' +
+      '<span class="t-lp-name">' + esc(st.name) + '</span>' +
+      '<span class="t-lp-pills">' + pills + '</span>' +
+    '</li>';
+  }
+  function teacherLessonProgressBlock(l, d) {
+    var s = teacherLessonStats(d, l.id);
+    var sum = '<div class="t-lp-sum" data-lp-lesson="' + l.id + '">' +
+      '<span class="t-lp-chip tp-done" data-lp-sum-done>시청 완료 <b>' + s.completed.length + '</b> / ' + s.total + '명</span>' +
+      '<span class="t-lp-chip tp-watch" data-lp-sum-watch>시청 중 <b>' + s.watching.length + '</b>명</span>' +
+      (s.full ? '<span class="t-lp-chip tp-full" data-lp-sum-full>풀타임 ✓ <b>' + s.full + '</b>명</span>' : '') +
+      (s.skipped ? '<span class="t-lp-chip tp-skip" data-lp-sum-skip>⚠️ 건너뜀 <b>' + s.skipped + '</b>명</span>' : '') +
+      (s.manual ? '<span class="t-lp-chip tp-manual" data-lp-sum-manual>수동 완료 <b>' + s.manual + '</b>명</span>' : '') +
+    '</div>';
+    var group = function (title, list, kind, emptyTxt) {
+      return '<div class="t-lp-group">' +
+        '<p class="t-lp-group-head"><span class="t-lp-group-name ' + (kind === 'completed' ? 'tp-done' : (kind === 'watching' ? 'tp-watch' : 'tp-none')) + '">' + title + '</span><b>' + list.length + '</b>명</p>' +
+        (list.length
+          ? '<ul class="t-lp-list">' + list.map(function (e) { return teacherStudentProgressRow(e, kind); }).join('') + '</ul>'
+          : '<p class="t-lp-empty">' + emptyTxt + '</p>') +
+      '</div>';
+    };
+    var details = '<details class="t-lp-details">' +
+      '<summary class="t-lp-more">학생별 시청 현황 보기 <span class="t-lp-more-count">' + s.completed.length + ' / ' + s.total + '명</span></summary>' +
+      '<div class="t-lp-groups">' +
+        group('시청 완료', s.completed, 'completed', '아직 완료한 학생이 없어요.') +
+        group('시청 중', s.watching, 'watching', '지금 보고 있는 학생이 없어요.') +
+        group('미시청', s.none, 'none', '모두 시작했어요!') +
+      '</div>' +
+    '</details>';
+    return sum + details;
+  }
+
   function renderLecturesPanel(d) {
     var lessons = (d.lessons || []).slice().sort(function (a, b) { return new Date(a.publishAt) - new Date(b.publishAt); });
     var head = '<div class="panel-head">' +
@@ -1896,12 +2691,13 @@
       '<div class="lecture-list">' + lessons.map(function (l) {
         var ok = isPublished(l);
         var vid = youtubeId(l.youtubeUrl);
-        return '<div class="lecture-row">' +
+        return '<div class="lecture-row" data-lesson-id="' + esc(l.id) + '">' +
           '<span class="lecture-ico ' + (ok ? '' : 'locked') + '">' + (ok ? ICON.video : ICON.lock) + '</span>' +
           '<div class="lecture-main">' +
             '<div class="tag-row">' + (l.unit ? '<span class="tag unit">' + esc(l.unit) + '</span>' : '') + (ok ? '<span class="badge submitted">공개됨</span>' : '<span class="badge todo">공개 예정</span>') + '</div>' +
             '<b>' + esc(l.title) + '</b>' +
             '<small class="muted">공개 ' + fmtDate(l.publishAt) + ' · ' + (vid ? 'YouTube 연결됨' : 'YouTube URL 없음(데모)') + ' · 자료 ' + (l.resources || []).length + '개</small>' +
+            teacherLessonProgressBlock(l, d) +
           '</div>' +
         '</div>';
       }).join('') + '</div></section>';
@@ -2332,9 +3128,10 @@
      동작(이벤트)
      ============================================================ */
   function openHw(id) {
+    stopLessonEngine(true);
     state.studentTab = 'homework';
     state.hwId = id;
-    state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = 1;
+    state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = 1; state.lessonStartAt = 0; state.resumeChoice = null;
     state.examId = null; state.examStage = null;
     state.hwDraft = { photos: [], memo: '' };
     state.hwBusy = false;
@@ -2342,9 +3139,10 @@
     window.scrollTo(0, 0);
   }
   function openExam(id) {
+    stopLessonEngine(true);
     state.studentTab = 'exams';
     state.examId = id;
-    state.hwId = null; state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = 1;
+    state.hwId = null; state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = 1; state.lessonStartAt = 0; state.resumeChoice = null;
     state.onlyWrong = false;
     var e = state.studentData.exams.filter(function (x) { return x.id === id; })[0];
     var saved = e && !e.attempt ? savedExamFor(id) : null;
@@ -2718,11 +3516,12 @@
 
       case 'student-logout':
         guardedHwLeave(function () {
+          stopLessonEngine(true);
           try { localStorage.removeItem(SESSION_KEY); } catch (err) {}
           clearSavedExamSession();
           stopTimer();
           state.examSession = null; state.examStage = null; state.examId = null; state.hwId = null;
-          state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = 1;
+          state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = 1; state.lessonStartAt = 0; state.resumeChoice = null;
           state.student = null; state.cls = null; state.studentData = null;
           state.studyView = null;
           state.studentTab = 'today'; state.filter = 'all'; state.onlyWrong = false;
@@ -2738,20 +3537,22 @@
         (function (tab) {
           if (hwDraftDirty()) {
             guardedHwLeave(function () {
+              stopLessonEngine(true);
               state.hwId = null; state.hwDraft = { photos: [], memo: '' };
               state.studentTab = tab;
               state.studyView = null;
               state.examId = null; state.examStage = null;
-              state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = 1;
+              state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = 1; state.lessonStartAt = 0; state.resumeChoice = null;
               renderStudent();
               window.scrollTo(0, 0);
               if (tab === 'study') refreshStudyUnits();
             });
             return;
           }
+          stopLessonEngine(true);
           state.studentTab = tab;
           state.hwId = null; state.examId = null; state.examStage = null;
-          state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = 1;
+          state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = 1; state.lessonStartAt = 0; state.resumeChoice = null;
           state.hwDraft = { photos: [], memo: '' };
           state.studyView = null;
           if (tab !== 'study') state.studyView = null;
@@ -2771,16 +3572,18 @@
         var les = (state.studentData.lessons || []).filter(function (x) { return x.id === t.dataset.id; })[0];
         if (!les) break;
         if (!isPublished(les)) { toast('아직 공개 전인 강의예요. ' + fmtDate(les.publishAt) + '에 열려요.'); break; }
+        stopLessonEngine(true);
         state.studentTab = 'lessons';
         state.lessonId = les.id;
-        state.lessonPlaying = false; state.lessonSpeed = 1;
+        state.lessonPlaying = false; state.lessonSpeed = 1; state.lessonStartAt = 0; state.resumeChoice = null;
         state.hwId = null; state.examId = null; state.examStage = null;
         renderStudent();
         window.scrollTo(0, 0);
         break;
       }
       case 'back-lessons':
-        state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = 1;
+        stopLessonEngine(true);
+        state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = 1; state.lessonStartAt = 0; state.resumeChoice = null;
         state.studentTab = 'lessons';
         renderStudent();
         window.scrollTo(0, 0);
@@ -2788,13 +3591,44 @@
       case 'play-lesson': {
         var les2 = (state.studentData.lessons || []).filter(function (x) { return x.id === state.lessonId; })[0];
         if (!les2) break;
-        if (!youtubeId(les2.youtubeUrl)) {
-          toast('데모 강의 영상이에요. 선생님이 YouTube URL을 등록하면 여기서 바로 재생돼요.');
-          break;
+        var p2 = getProgress(les2.id);
+        var startAt = 0;
+        if (state.resumeChoice === 'resume') startAt = p2 ? (Number(p2.lastPositionSec) || 0) : 0;
+        else if (state.resumeChoice === 'start') startAt = 0;
+        else if (shouldOfferResume(p2)) startAt = Number(p2.lastPositionSec) || 0;  /* 안내 중 플레이어를 바로 누르면 이어 보기 */
+        state.resumeChoice = 'resume';
+        playLessonNow(les2, startAt);
+        break;
+      }
+      case 'resume-yes': {
+        var lesY = (state.studentData.lessons || []).filter(function (x) { return x.id === state.lessonId; })[0];
+        if (!lesY) break;
+        var pY = getProgress(lesY.id);
+        state.resumeChoice = 'resume';
+        playLessonNow(lesY, pY ? (Number(pY.lastPositionSec) || 0) : 0);
+        break;
+      }
+      case 'resume-no': {
+        var lesN = (state.studentData.lessons || []).filter(function (x) { return x.id === state.lessonId; })[0];
+        if (!lesN) break;
+        state.resumeChoice = 'start';
+        playLessonNow(lesN, 0);
+        break;
+      }
+      case 'toggle-watch-done': toggleWatchDone(); break;
+      case 'demo-toggle-play': {
+        var rtD = lessonRt;
+        if (!rtD || rtD.mode !== 'demo') break;
+        if (rtD.demoPlaying) {
+          rtD.demoPlaying = false;
+          rtD.lastTickAt = Date.now();
+          sampleTimeline(rtD, Math.floor(rtD.position));
+          periodicSave(true);
+        } else {
+          rtD.demoPlaying = true;
+          rtD.lastTickAt = Date.now();
         }
-        state.lessonPlaying = true;
-        rerender(renderStudent);
-        attachFrameSpeed();
+        updateDemoProgressDom();
         break;
       }
       case 'set-speed': {
@@ -2803,6 +3637,11 @@
         state.lessonSpeed = rate;
         applySpeedDom(rate);
         postPlayerSpeed(rate);
+        if (lessonRt) {
+          lessonRt.lastRate = rate;
+          if (rate > lessonRt.maxRate) lessonRt.maxRate = rate;
+          if (lessonRt.ytPlayer && lessonRt.ytPlayer.setPlaybackRate) { try { lessonRt.ytPlayer.setPlaybackRate(rate); } catch (err) {} }
+        }
         break;
       }
       case 'demo-resource':
@@ -3277,7 +4116,16 @@
     }
   });
   document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'hidden' && state.examStage === 'taking' && state.examSession) saveExamSession();
+    if (document.visibilityState === 'hidden') {
+      if (state.examStage === 'taking' && state.examSession) saveExamSession();
+      if (state.screen === 'student' && lessonRt && !lessonRt.destroyed) {
+        if (lessonRt.mode === 'yt') sampleYtNow(lessonRt);
+        periodicSave(true);
+      }
+    }
+  });
+  window.addEventListener('pagehide', function () {
+    if (state.screen === 'student' && lessonRt && !lessonRt.destroyed) flushLessonProgress(lessonRt, true);
   });
   window.addEventListener('resize', function () {
     if (state.studyView) fitStudyViewer();

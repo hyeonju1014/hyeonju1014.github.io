@@ -1108,3 +1108,111 @@ body:has(#roster-dock) .site-foot { padding-bottom: 172px; }
   .mp.o:hover { border-color: #DDE6E2; color: var(--ink3); }
   .mp.s:hover { border-color: #DDE6E2; color: var(--ink3); }
 }
+
+/* ============================================================
+   v2.6 — 강의 시청 진도 (배지 · 이어보기 · ✓ 시청 완료 · 선생님 시청 현황)
+   ============================================================ */
+.lp-badge-slot { display: inline-flex; align-items: center; }
+.lp-badge {
+  display: inline-flex; align-items: center; gap: 3px; padding: 2px 9px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 800; white-space: nowrap; border: 1px solid transparent;
+  letter-spacing: -0.01em; max-width: 100%;
+}
+.lp-badge.lp-done { background: var(--mint-soft); color: var(--mint-deep); border-color: var(--mint-line); }
+.lp-badge.lp-watch { background: #E3F1FC; color: #236FA5; border-color: #B4D8F2; }
+.lp-badge.lp-rewatch { background: #EFE7FB; color: #6844A6; border-color: #D0BDEF; }
+
+/* 이어보기 안내 */
+.resume-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 11px 13px; margin: 0 0 12px; border: 1.5px solid #B4D8F2;
+  background: linear-gradient(140deg, #EAF5FE, #fff 92%);
+}
+.resume-text { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 200px; }
+.resume-ico { font-size: 18px; flex: none; }
+.resume-text p { font-size: 13px; font-weight: 700; color: #1F4F77; line-height: 1.45; word-break: keep-all; }
+.resume-text b { font-weight: 800; }
+.resume-actions { display: flex; gap: 6px; flex: none; }
+.resume-actions .btn { min-height: 36px; padding: 7px 13px; }
+
+/* ✓ 시청 완료 토글 */
+.watch-ctl { padding: 12px 13px 10px; margin: 0 0 12px; border: 1.5px solid var(--book-line); background: #fff; }
+.watch-ctl-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.watch-ctl-state { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.watch-ctl-label { font-size: 11.5px; font-weight: 700; color: var(--ink3); }
+.watch-ctl-now { font-size: 15px; font-weight: 800; color: var(--book-ink); word-break: keep-all; }
+.watch-toggle { background: #fff; border-color: var(--book-line); color: var(--book-ink); min-height: 42px; padding: 9px 15px; }
+.watch-toggle:hover { background: var(--book-bg); }
+.watch-toggle.on { background: var(--mint-deep); border-color: var(--mint-deep); color: #fff; box-shadow: 0 5px 14px rgba(31, 138, 114, .22); }
+.watch-toggle.on:hover { background: #166E5A; }
+.watch-ctl-hint { margin: 7px 0 0; font-size: 11.5px; color: var(--ink3); line-height: 1.45; }
+
+/* 데모 가상 플레이어 (재생 중) */
+.player-box.demo-playing {
+  padding: 16px; cursor: default;
+  background: linear-gradient(135deg, #2A534C 0%, #3E7D70 55%, #8FC7B6 100%);
+}
+.player-box.demo-playing::before {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(circle at 18% 18%, rgba(255, 255, 255, .22), transparent 46%);
+}
+.demo-stage { width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.demo-progress { width: 100%; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, .28); overflow: hidden; margin-top: 4px; }
+.demo-progress i { display: block; height: 100%; background: #fff; border-radius: 999px; transition: width .4s linear; }
+.demo-time { font-size: 12px; font-weight: 800; opacity: .95; font-variant-numeric: tabular-nums; }
+.demo-toggle-btn { background: rgba(255, 255, 255, .92); color: #1F3A36; margin-top: 3px; min-height: 34px; padding: 6px 13px; }
+
+/* 선생님 — 강의별 시청 현황 */
+.t-lp-sum { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+.t-lp-chip {
+  display: inline-block; padding: 3px 9px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 700; white-space: nowrap; border: 1px solid transparent;
+}
+.t-lp-chip b { font-weight: 800; }
+.tp-done { background: var(--mint-soft); color: var(--mint-deep); border-color: var(--mint-line); }
+.tp-watch { background: #E3F1FC; color: #236FA5; border-color: #B4D8F2; }
+.tp-full { background: #DDF5EB; color: #14664F; border-color: #A9E2CE; }
+.tp-skip { background: #FFF1DD; color: #8A5410; border-color: #F2D7AC; }
+.tp-manual { background: #FBF3DC; color: #7A5E12; border-color: #EAD596; }
+.tp-none { background: #F1F5F3; color: var(--ink3); border-color: #E3E9E6; }
+.tp-rewatch { background: #EFE7FB; color: #6844A6; border-color: #D0BDEF; }
+.tp-rate { background: #F3F1FA; color: #56468F; border-color: #DDD6F0; }
+.t-lp-details { margin-top: 7px; }
+.t-lp-more {
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer; list-style: none;
+  font-size: 12px; font-weight: 800; color: var(--book-ink, var(--mint-deep));
+  padding: 6px 11px; border-radius: 999px; background: var(--book-bg, var(--mint-soft));
+  border: 1px solid var(--book-line, var(--mint-line)); min-height: 32px;
+}
+.t-lp-more::-webkit-details-marker { display: none; }
+.t-lp-more::before { content: "▸"; font-size: 11px; }
+.t-lp-details[open] .t-lp-more::before { content: "▾"; }
+.t-lp-more-count { font-weight: 700; opacity: .8; }
+.t-lp-groups { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.t-lp-group { border: 1px dashed #DCE6E1; border-radius: 12px; padding: 8px 10px; background: #FBFDFC; }
+.t-lp-group-head { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; color: var(--ink2); margin: 0 0 5px; }
+.t-lp-group-name { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; border: 1px solid transparent; }
+.t-lp-group-head b { font-weight: 800; color: var(--ink); }
+.t-lp-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+.t-lp-stu { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; padding: 4px 0; border-bottom: 1px dashed #E8EFEC; }
+.t-lp-stu:last-child { border-bottom: none; }
+.t-lp-name { font-size: 12.5px; font-weight: 800; color: var(--ink); }
+.t-lp-pills { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.t-lp-pill {
+  display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+  font-size: 11px; font-weight: 700; white-space: nowrap; border: 1px solid transparent;
+}
+.t-lp-empty { font-size: 11.5px; color: var(--ink3); margin: 0; }
+
+@media (max-width: 480px) {
+  .resume-actions { width: 100%; }
+  .resume-actions .btn { flex: 1; }
+  .watch-ctl-row { align-items: stretch; }
+  .watch-toggle { width: 100%; }
+  .t-lp-pills { flex-basis: 100%; }
+  .t-lp-stu .mini-avatar { display: none; }
+}
+@media (hover: none) {
+  .watch-toggle:hover { background: #fff; }
+  .watch-toggle.on:hover { background: var(--mint-deep); }
+}
