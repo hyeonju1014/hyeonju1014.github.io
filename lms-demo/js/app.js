@@ -265,6 +265,8 @@
     filter: 'all',
     loginName: '',
     loginPhone4: '',
+    loginMid: '',          /* v4.1: 동명이인+뒷4자리 충돌 시 2차 확인 — 휴대폰 가운데 4자리 */
+    loginNeedMid: false,   /* v4.1: 가운데 4자리 입력칸 표시 여부 */
     tError: '',
     teacherClasses: [],
     teacherClassId: null,
@@ -341,12 +343,34 @@
   /* ============================================================
      로그인 화면
      ============================================================ */
+  /* v4.1: 동명이인 + 뒷4자리까지 같은 초희귀 충돌(AMBIGUOUS) — 가운데 4자리 2차 확인 문구 */
+  var LOGIN_AMBIGUOUS_MSG = '같은 이름·뒷자리 학생이 있어요. 본인(또는 학부모님) 휴대폰 가운데 4자리를 한 번 더 입력해 주세요.';
+  var LOGIN_BTN_MID = '가운데 4자리로 확인';
+
+  function resetMidStep() {
+    state.loginNeedMid = false;
+    state.loginMid = '';
+    var w = document.getElementById('login-mid-wrap');
+    if (w && w.parentNode) w.parentNode.removeChild(w);
+    var btn = document.getElementById('login-btn');
+    if (btn) btn.textContent = '입장하기';
+  }
+
   function renderLogin() {
     var demoHint = LMS.mode === 'demo'
       ? '<div class="login-demo" id="login-demo">' +
           '<b>체험용 예시</b>' +
           '<span>김민준 · <b>0001</b> (학부모님 번호)</span>' +
           '<span>이서연 · <b>1002</b> (학생 본인 번호)</span>' +
+        '</div>'
+      : '';
+    /* v4.1: 이름+뒷4자리가 같은 학생이 2명 이상일 때만 나타나는 가운데 4자리 확인 칸 */
+    var midBlock = state.loginNeedMid
+      ? '<div class="mid-verify" id="login-mid-wrap">' +
+          '<p class="mid-lead" id="login-mid-msg">' + LOGIN_AMBIGUOUS_MSG + '</p>' +
+          '<label class="field-label" for="login-mid">휴대폰 가운데 4자리</label>' +
+          '<input id="login-mid" class="input phone4-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4" placeholder="숫자 4자리" value="' + esc(state.loginMid) + '">' +
+          '<p class="hint">예: 010-<b>1234</b>-5678 이면 가운데 <b>1234</b> 를 입력해 주세요.</p>' +
         '</div>'
       : '';
     var cardBody =
@@ -358,8 +382,9 @@
         '<input id="login-phone4" class="input phone4-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4" placeholder="숫자 4자리" value="' + esc(state.loginPhone4) + '"></div>' +
       '<p class="hint">학생 본인 번호 또는 학부모님 번호 뒷 4자리를 입력하세요.</p>' +
       demoHint +
+      midBlock +
       '<p class="form-error" id="login-error"></p>' +
-      '<button class="btn primary wide" id="login-btn" data-action="student-login">입장하기</button>';
+      '<button class="btn primary wide" id="login-btn" data-action="student-login">' + (state.loginNeedMid ? LOGIN_BTN_MID : '입장하기') + '</button>';
     app.innerHTML =
       '<div class="login-wrap">' +
         '<header class="brand-hero">' +
@@ -401,14 +426,19 @@
   async function doStudentLogin() {
     var nameEl = document.getElementById('login-name');
     var p4El = document.getElementById('login-phone4');
+    var midEl = document.getElementById('login-mid');
     var name = (nameEl ? nameEl.value : state.loginName || '').trim();
     var p4 = String(p4El ? p4El.value : state.loginPhone4 || '').replace(/[^0-9]/g, '');
+    var needMid = !!state.loginNeedMid;
+    var mid = needMid ? String(midEl ? midEl.value : state.loginMid || '').replace(/[^0-9]/g, '') : '';
     if (!name) { setText('#login-error', '이름을 입력해 주세요.'); if (nameEl) nameEl.focus(); return; }
     if (p4.length !== 4) { setText('#login-error', '휴대폰 뒷 4자리 숫자를 입력해 주세요.'); if (p4El) p4El.focus(); return; }
+    if (needMid && mid.length !== 4) { setText('#login-error', '휴대폰 가운데 4자리 숫자를 입력해 주세요.'); if (midEl) midEl.focus(); return; }
+    state.loginName = name; state.loginPhone4 = p4; state.loginMid = mid;
     var btn = document.getElementById('login-btn');
     if (btn) { btn.disabled = true; btn.textContent = '확인 중…'; }
     try {
-      var st = await LMS.studentLoginByPhone4(name, p4);
+      var st = await LMS.studentLoginByPhone4(name, p4, needMid ? mid : null);
       state.cls = st.cls || state.classes.filter(function (c) { return c.id === st.classId; })[0] || null;
       state.student = { id: st.id, classId: st.classId, name: st.name };
       state.studentData = await LMS.getStudentOverview(st.classId, st.id);
@@ -418,14 +448,27 @@
       state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = 1;
       state.hwDraft = { photos: [], memo: '' };
       state.hwBusy = false;
-      state.loginName = ''; state.loginPhone4 = '';
+      state.loginName = ''; state.loginPhone4 = ''; state.loginMid = ''; state.loginNeedMid = false;
       try { localStorage.setItem(SESSION_KEY, JSON.stringify({ studentId: st.id, classId: st.classId, name: st.name })); } catch (e) {}
       state.screen = 'student';
       renderStudent();
       window.scrollTo(0, 0);
     } catch (err) {
-      if (btn) { btn.disabled = false; btn.textContent = '입장하기'; }
+      if (btn) { btn.disabled = false; btn.textContent = state.loginNeedMid ? LOGIN_BTN_MID : '입장하기'; }
+      if (err && err.code === 'AMBIGUOUS' && !state.loginNeedMid) {
+        /* v4.1: 같은 이름·뒤4자리 학생이 2명 이상 → 그 자리에서 가운데 4자리 2차 확인 칸 표시 */
+        state.loginNeedMid = true;
+        state.loginMid = '';
+        renderLogin();
+        var mel = document.getElementById('login-mid');
+        if (mel) mel.focus();
+        return;
+      }
       setText('#login-error', err.message || '입장에 실패했어요.');
+      if (state.loginNeedMid) {
+        var mel2 = document.getElementById('login-mid');
+        if (mel2) mel2.focus();
+      }
     }
   }
 
@@ -2187,7 +2230,7 @@
 
       case 'goto-login':
         state.screen = 'login';
-        state.cls = null; state.loginName = ''; state.loginPhone4 = '';
+        state.cls = null; state.loginName = ''; state.loginPhone4 = ''; state.loginMid = ''; state.loginNeedMid = false;
         renderLogin();
         window.scrollTo(0, 0);
         break;
@@ -2206,7 +2249,7 @@
         state.teacherData = null;
         state.teacherClassId = null;
         state.grade = null; state.modal = null; state.newItem = null; state.confirm = null; state.lightbox = null;
-        state.cls = null; state.loginName = ''; state.loginPhone4 = '';
+        state.cls = null; state.loginName = ''; state.loginPhone4 = ''; state.loginMid = ''; state.loginNeedMid = false;
         renderModal();
         renderLogin();
         window.scrollTo(0, 0);
@@ -2221,7 +2264,7 @@
         state.studyView = null;
         state.studentTab = 'today'; state.filter = 'all'; state.onlyWrong = false;
         state.hwDraft = { photos: [], memo: '' };
-        state.loginName = ''; state.loginPhone4 = '';
+        state.loginName = ''; state.loginPhone4 = ''; state.loginMid = ''; state.loginNeedMid = false;
         renderLogin();
         window.scrollTo(0, 0);
         break;
@@ -2584,7 +2627,7 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Enter') {
       var id = e.target && e.target.id;
-      if (state.screen === 'login' && (id === 'login-name' || id === 'login-phone4')) { e.preventDefault(); doStudentLogin(); return; }
+      if (state.screen === 'login' && (id === 'login-name' || id === 'login-phone4' || id === 'login-mid')) { e.preventDefault(); doStudentLogin(); return; }
       if (state.screen === 'teacher-login' && id === 'teacher-pw') { e.preventDefault(); doTeacherLogin(); return; }
       if (e.target && e.target.getAttribute && e.target.getAttribute('role') === 'button' && e.target.dataset.action === 'open-hw') {
         e.preventDefault(); openHw(e.target.dataset.id);
@@ -2602,12 +2645,22 @@
   document.addEventListener('input', function (e) {
     var t = e.target;
     if (!t) return;
-    if (t.id === 'login-name') state.loginName = t.value;
+    if (t.id === 'login-name') {
+      state.loginName = t.value;
+      if (state.loginNeedMid) resetMidStep(); /* v4.1: 이름을 고치면 가운데 4자리 확인 칸은 닫음 */
+    }
     if (t.id === 'login-phone4') {
       /* 숫자만, 최대 4자리 */
       var p4 = t.value.replace(/[^0-9]/g, '').slice(0, 4);
       if (t.value !== p4) t.value = p4;
       state.loginPhone4 = p4;
+      if (state.loginNeedMid) resetMidStep(); /* v4.1: 뒷4자리를 고치면 가운데 4자리 확인 칸은 닫음 */
+    }
+    if (t.id === 'login-mid') {
+      /* v4.1: 가운데 4자리 — 숫자만, 최대 4자리 */
+      var md = t.value.replace(/[^0-9]/g, '').slice(0, 4);
+      if (t.value !== md) t.value = md;
+      state.loginMid = md;
     }
     if (t.id === 'hw-memo') state.hwDraft.memo = t.value;
 

@@ -24,6 +24,10 @@
   var SB_SESSION_KEY = 'hyeonju-lms-sb-session';
   var WITHDRAWN_MSG = '수강이 종료되어 입장할 수 없어요. 선생님께 문의해 주세요.';
   var LOGIN_MISMATCH_MSG = '이름과 휴대폰 뒷 4자리를 확인해 주세요.';
+  /* v4.1: 동명이인 + 뒷4자리까지 같은 초희귀 충돌(AMBIGUOUS) 시 가운데 4자리 2차 확인 */
+  var LOGIN_AMBIGUOUS_MSG = '같은 이름·뒷자리 학생이 있어요. 본인(또는 학부모님) 휴대폰 가운데 4자리를 한 번 더 입력해 주세요.';
+  var NEED_TEACHER_MSG = '선생님께 문의해 주세요.';
+  var MID4_MSG = '휴대폰 가운데 4자리 숫자를 입력해 주세요.';
 
   /* v4: 로그인 판별 — 이름 + 휴대폰(학생 본인 또는 학부모) 뒷 4자리 */
   function digitOnly(v) {
@@ -35,6 +39,16 @@
   function phoneEnds4(phone, last4) {
     var d = digitOnly(phone);
     return d.length >= 4 && d.slice(-4) === last4;
+  }
+  /* v4.1: 가운데 4자리 — 010-XXXX-YYYY 의 XXXX (끝 4자리 바로 앞 4자리) */
+  function phoneMid4(phone, mid4) {
+    var d = digitOnly(phone);
+    return d.length >= 8 && d.slice(-8, -4) === mid4;
+  }
+  function loginError(code, msg) {
+    var e = new Error(msg);
+    e.code = code;
+    return e;
   }
 
   /* ============================================================
@@ -242,18 +256,28 @@
     },
 
     /* v4: 이름 + 휴대폰 뒷 4자리 로그인 — 이름이 같고, 학생 번호 또는 학부모 번호의 끝 4자리가
-       일치하는 그 학생의 반 딱 1개만 돌려줍니다. 번호는 밖으로 내보내지 않습니다. */
-    studentLoginByPhone4: function (name, last4) {
+       일치하는 그 학생의 반 딱 1개만 돌려줍니다. 번호는 밖으로 내보내지 않습니다.
+       v4.1: 동명이인 + 뒷4자리까지 같은 충돌(AMBIGUOUS)이면 선택 인자 mid4(가운데 4자리)로
+       학생/학부모 번호 가운데 4자리를 한 번 더 대조해 딱 1명만 남깁니다. */
+    studentLoginByPhone4: function (name, last4, mid4) {
       var db = this.load();
       var key = nameKey(name);
       var p4 = digitOnly(last4);
+      var mid = digitOnly(mid4 || '');
       if (!key) return Promise.reject(new Error('이름을 입력해 주세요.'));
       if (p4.length !== 4) return Promise.reject(new Error('휴대폰 뒷 4자리 숫자를 입력해 주세요.'));
+      if (mid && mid.length !== 4) return Promise.reject(loginError('INVALID_MID4', MID4_MSG));
       var hits = db.students.filter(function (s) {
         return nameKey(s.name) === key && (phoneEnds4(s.studentPhone, p4) || phoneEnds4(s.parentPhone, p4));
       });
       if (!hits.length) return Promise.reject(new Error(LOGIN_MISMATCH_MSG));
-      if (hits.length > 1) return Promise.reject(new Error('같은 이름 학생이 여러 명이에요. 선생님께 문의해 주세요.'));
+      if (hits.length > 1) {
+        if (!mid) return Promise.reject(loginError('AMBIGUOUS', LOGIN_AMBIGUOUS_MSG));
+        hits = hits.filter(function (s) {
+          return phoneMid4(s.studentPhone, mid) || phoneMid4(s.parentPhone, mid);
+        });
+        if (hits.length !== 1) return Promise.reject(loginError('AMBIGUOUS_MID', NEED_TEACHER_MSG));
+      }
       var st = hits[0];
       if (st.active === false) return Promise.reject(new Error(WITHDRAWN_MSG));
       var target = db.classes.filter(function (c) { return c.id === st.classId; })[0];
@@ -656,9 +680,14 @@
         });
     },
 
-    /* v4: 이름 + 휴대폰 뒷 4자리 로그인 — student_login_phone4 RPC(서버에서 번호는 반환하지 않음) */
-    studentLoginByPhone4: function (name, last4) {
-      return sb.rpc('student_login_phone4', { p_name: String(name || '').trim(), p_last4: digitOnly(last4) })
+    /* v4: 이름 + 휴대폰 뒷 4자리 로그인 — student_login_phone4 RPC(서버에서 번호는 반환하지 않음)
+       v4.1: 선택 인자 mid4(가운데 4자리) → RPC p_mid4. AMBIGUOUS(동명이인+뒷4자리 충돌)면
+       가운데 4자리 입력칸을 띄우고, mid4 로도 특정 못 하면 "선생님께 문의해 주세요." 안내 */
+    studentLoginByPhone4: function (name, last4, mid4) {
+      var params = { p_name: String(name || '').trim(), p_last4: digitOnly(last4) };
+      var mid = digitOnly(mid4 || '');
+      if (mid) params.p_mid4 = mid;
+      return sb.rpc('student_login_phone4', params)
         .then(function (r) {
           var row = Array.isArray(r) ? r[0] : r;
           if (!row || !row.id) throw new Error(LOGIN_MISMATCH_MSG);
@@ -667,8 +696,13 @@
         .catch(function (e) {
           if (/INVALID_NAME/.test(e.message)) throw new Error('이름을 입력해 주세요.');
           if (/INVALID_PHONE4/.test(e.message)) throw new Error('휴대폰 뒷 4자리 숫자를 입력해 주세요.');
+          if (/INVALID_MID4/.test(e.message)) throw new Error(MID4_MSG);
           if (/WITHDRAWN/.test(e.message)) throw new Error(WITHDRAWN_MSG);
-          if (/NOT_FOUND|AMBIGUOUS/.test(e.message)) throw new Error(LOGIN_MISMATCH_MSG);
+          if (/AMBIGUOUS/.test(e.message)) {
+            if (mid) throw new Error(NEED_TEACHER_MSG);
+            throw loginError('AMBIGUOUS', LOGIN_AMBIGUOUS_MSG);
+          }
+          if (/NOT_FOUND/.test(e.message)) throw new Error(LOGIN_MISMATCH_MSG);
           throw e;
         });
     },
