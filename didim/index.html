@@ -5936,12 +5936,14 @@ document.querySelectorAll('#g2_mbar .lchip').forEach(b=>b.onclick=()=>{
   curG2m=b.dataset.m;
   applyG2m();
   if(curG2m!=='atwood'&&typeof atwStop==='function')atwStop();
+  labMeasure();
   drawG2();
 });
 /* 3단원 모드 바 */
 document.querySelectorAll('#g3_mbar .lchip').forEach(b=>b.onclick=()=>{
   curG3m=b.dataset.m;
   applyG3m();
+  labMeasure();
   drawG3();
 });
 /* 4단원 모드 바 */

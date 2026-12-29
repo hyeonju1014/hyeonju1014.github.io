@@ -6609,6 +6609,7 @@ document.querySelectorAll('#g2_mbar .lchip').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('#g2_mbar .lchip').forEach(x=>x.classList.toggle('active',x===b));
   document.querySelectorAll('.g2m').forEach(p=>p.style.display=p.dataset.m===curG2m?'':'none');
   if(typeof atwPause==='function'&&curG2m!=='atwood')atwPause();
+  labMeasure();
   drawG2();
 });
 document.querySelectorAll('#g3_mbar .lchip').forEach(b=>b.onclick=()=>{
