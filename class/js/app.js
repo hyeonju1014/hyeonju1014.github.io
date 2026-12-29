@@ -278,6 +278,7 @@
     confirm: null,
     rosterBusy: false,
     smsTarget: 'parent',
+    selectedStudentIds: new Set(),   /* v2.4: 학생 명단 복수 선택(단체 문자) — 반을 바꾸면 clear() */
     teacherAcademy: 'A',
     studyView: null,        /* 인라인 학습실 뷰어: { kind, url, title } */
     studyScrollY: 0
@@ -317,6 +318,7 @@
   }
 
   async function enterTeacher() {
+    state.selectedStudentIds.clear(); /* v2.4: 선생님 화면 진입 시 선택 초기화 */
     state.teacherClasses = await LMS.getClasses();
     if (!state.teacherClasses.length) {
       state.teacherData = null;
@@ -1393,6 +1395,87 @@
     '</div>';
   }
 
+  /* ---------- v2.4: 학생 명단 복수 선택 → 단체 문자 발송 · 번호 복사 ---------- */
+  /* 선택된 학생 = 재원생(is_active !== false) 중 체크된 학생만 (퇴원생은 Set에 있어도 제외) */
+  function rosterSelected(d) {
+    return activeStudents(d).filter(function (st) { return state.selectedStudentIds.has(st.id); });
+  }
+  /* 선택된 학생들의 수신 대상 번호 — 중복 제거 · 빈 번호 제외 */
+  function rosterSelectedPhoneList(d, target) {
+    target = target || smsTarget();
+    var seen = {}, out = [];
+    rosterSelected(d).forEach(function (st) {
+      smsNumbers(st, target).forEach(function (n) {
+        if (n && !seen[n]) { seen[n] = true; out.push(n); }
+      });
+    });
+    return out;
+  }
+  /* 단체 문자 공용 문구 — 학생 이름 없이 수신 대상 톤에 맞춰 생성 */
+  function buildGroupSmsMessage(target) {
+    target = target || smsTarget();
+    var head = '[노현주 선생님 자료실] ';
+    if (target === 'parent') return head + '안녕하세요, 학부모님. 이번 주 숙제·온라인 시험 안내드립니다. 마감 전에 숙제 제출과 시험 응시 꼭 확인 부탁드립니다. 감사합니다.';
+    if (target === 'student') return head + '안녕! 이번 주 숙제·온라인 시험 안내야. 마감 전에 숙제는 사진으로 올리고 시험도 꼭 봐 줘! 모르는 건 언제든 물어봐~';
+    return head + '안녕하세요, 학생·학부모님께 이번 주 숙제·온라인 시험 안내드립니다. 마감 전에 숙제 제출과 시험 응시 꼭 확인해 주세요.';
+  }
+  /* 선택 학생 중 수신 대상 번호가 0건일 때 안내 문구 */
+  function rosterGroupEmptyHint(d, target) {
+    target = target || smsTarget();
+    var label = smsTargetLabel(target);
+    var sel = rosterSelected(d);
+    var hasOther = false;
+    if (target !== 'both') {
+      var other = target === 'student' ? 'parent' : 'student';
+      hasOther = sel.some(function (st) { return smsNumbers(st, other).length > 0; });
+    }
+    if (hasOther) return '선택한 학생 중 ' + label + ' 번호가 있는 학생이 없어요. 수신 대상을 [' + (target === 'student' ? '학부모' : '학생') + ']로 바꿔 보내 주세요.';
+    return '선택한 학생 중 ' + label + ' 번호가 있는 학생이 없어요.';
+  }
+  /* 학생이 퇴원 처리되거나 반이 바뀌면 선택 목록에서 빠진 학생 제거 */
+  function pruneRosterSelection(d) {
+    if (!d || !d.students) { state.selectedStudentIds.clear(); return; }
+    var valid = {};
+    activeStudents(d).forEach(function (s) { valid[s.id] = true; });
+    Array.from(state.selectedStudentIds).forEach(function (id) {
+      if (!valid[id]) state.selectedStudentIds.delete(id);
+    });
+  }
+  /* renderTeacher 직후: 부분 선택이면 전체 선택 체크박스에 indeterminate 표시 */
+  function syncRosterCheckAll() {
+    var cb = document.getElementById('roster-check-all');
+    if (cb) cb.indeterminate = cb.dataset.partial === '1';
+  }
+  /* 하단 고정 액션 바 (1명 이상 선택되면 표시) */
+  function rosterDock(d) {
+    var sel = rosterSelected(d);
+    var n = sel.length;
+    if (!n) return '';
+    var target = smsTarget();
+    var label = smsTargetLabel(target);
+    var nums = rosterSelectedPhoneList(d, target);
+    var smsBtn;
+    if (nums.length) {
+      smsBtn = '<a class="btn roster-dock-sms" id="roster-group-sms" href="' + esc(smsHref(nums, buildGroupSmsMessage(target))) + '" data-group-sms="1" data-count="' + nums.length + '" data-sms-target="' + target + '" title="' + esc('선택한 ' + n + '명의 ' + label + ' 번호 ' + nums.length + '건(중복 제거)으로 문자 앱 열기') + '">📱 선택 ' + n + '명 문자 보내기</a>';
+    } else {
+      var hint = rosterGroupEmptyHint(d, target);
+      smsBtn = '<button type="button" class="btn roster-dock-sms is-off" id="roster-group-sms" data-action="group-sms-empty" data-count="0" data-sms-target="' + target + '" aria-disabled="true" title="' + esc(hint) + '">📱 선택 ' + n + '명 문자 보내기</button>';
+    }
+    return '<div class="roster-dock" id="roster-dock" role="region" aria-label="선택 학생 단체 문자">' +
+      '<div class="roster-dock-inner">' +
+        '<div class="roster-dock-head">' +
+          '<span class="roster-dock-count" id="roster-dock-count">' + n + '명 선택</span>' +
+          '<span class="roster-dock-target">수신 대상: <b>' + label + '</b> · 번호 ' + nums.length + '건</span>' +
+          '<button type="button" class="roster-clear-btn" data-action="roster-select-clear">선택 해제</button>' +
+        '</div>' +
+        '<div class="roster-dock-actions">' + smsBtn +
+          '<button type="button" class="btn roster-dock-copy" id="roster-copy-selected" data-action="roster-copy-selected" title="' + esc('선택한 ' + n + '명의 ' + label + ' 번호를 쉼표(, )로 이어 복사') + '">📋 선택 번호 복사</button>' +
+        '</div>' +
+        '<p class="roster-dock-warn">⚠️ 전송 전 문자 앱에서 \'개별 발송\'(상대방 번호 비공개)인지 꼭 확인하세요!</p>' +
+      '</div>' +
+    '</div>';
+  }
+
   function renderTeacher() {
     if (!state.teacherData) {
       app.innerHTML =
@@ -1448,6 +1531,7 @@
         '</div>' +
       '</main>' +
       '<footer class="site-foot">노현주 선생님 · 물리·화학</footer>';
+    syncRosterCheckAll();
   }
 
   /* v2: 반 탭 상단 「현재 진도 단원: [N단원 ▾] [−] [+]」 컨트롤 */
@@ -1630,24 +1714,44 @@
 
   function renderRosterPanel(d) {
     var act = activeStudents(d).length;
+    var nSel = rosterSelected(d).length;
+    var allSel = act > 0 && nSel === act;
+    var partial = nSel > 0 && !allSel;
+    var checkAllLabel = allSel ? '선택 해제' : '전체 선택';
+    var selectRow = '<div class="roster-select-row">' +
+      '<label class="roster-check-all-label" for="roster-check-all">' +
+        '<input type="checkbox" id="roster-check-all" class="roster-check" data-action="roster-check-all" data-partial="' + (partial ? '1' : '0') + '"' + (allSel ? ' checked' : '') + ' aria-label="' + checkAllLabel + '">' +
+        '<span class="roster-check-all-text">' + checkAllLabel + '</span>' +
+      '</label>' +
+      (partial ? '<button type="button" class="roster-clear-btn" data-action="roster-select-clear">선택 해제</button>' : '') +
+      '<span class="roster-sel-count' + (nSel ? ' on' : '') + '" id="roster-sel-count">' + nSel + '명 선택</span>' +
+    '</div>';
     return '<section class="roster-panel card">' +
       '<div class="focus-head roster-head"><span class="roster-icon">' + ICON.people + '</span><div><h3>학생 명단 · 재원 관리</h3><p>재원 ' + act + '명 · 퇴원 ' + (d.students.length - act) + '명</p></div></div>' +
+      selectRow +
       '<div class="roster-list">' + d.students.map(function (s) {
         var on = s.active !== false;
+        var checked = on && state.selectedStudentIds.has(s.id);
         var stTxt = on ? '재원' : ('퇴원' + (s.withdrawnAt ? ' · ' + fmtDate(s.withdrawnAt) : ''));
         /* v2.3: 번호는 번호 덩어리 단위로만 줄바꿈되게 감싼다 (010-0000-1001 중간에서 잘리지 않게) */
         var phTxt = (stParentPhone(s) || stStudentPhone(s))
           ? ' · <span class="ph">학부모 ' + esc(stParentPhone(s) || '미입력') + '</span> / <span class="ph">학생 ' + esc(stStudentPhone(s) || '미입력') + '</span>'
           : ' · 번호 미입력';
-        return '<div class="roster-row ' + (on ? '' : 'off') + '">' +
+        /* v2.4: 행 왼쪽 체크박스 — 퇴원생(is_active = false)은 전체 선택·단체 문자 대상에서 빠짐(1:1 📱 는 가능) */
+        var checkBox = on
+          ? '<input type="checkbox" class="roster-check roster-row-check" data-action="roster-check" data-id="' + esc(s.id) + '"' + (checked ? ' checked' : '') + ' aria-label="' + esc(s.name + ' 학생 선택') + '">'
+          : '<input type="checkbox" class="roster-check roster-row-check is-off" data-action="roster-check-off" data-id="' + esc(s.id) + '" aria-disabled="true" aria-label="' + esc(s.name + ' (퇴원생) 단체 문자 선택 대상 아님') + '" title="퇴원생은 전체 선택 · 단체 문자 대상에서 빠져요 · 1:1 📱 문자는 보낼 수 있어요">';
+        return '<div class="roster-row ' + (on ? '' : 'off') + (checked ? ' is-selected' : '') + '">' +
+          checkBox +
           '<span class="mini-avatar">' + esc(s.name.slice(0, 1)) + '</span>' +
           '<div class="roster-main"><b>' + esc(s.name) + '</b><small><span class="ph">' + esc(stTxt) + '</span>' + phTxt + '</small></div>' +
           rosterSmsButton(d, s) +
           '<button class="switch ' + (on ? 'on' : '') + '" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" data-action="toggle-student" data-id="' + s.id + '" data-active="' + (on ? '1' : '0') + '" title="' + (on ? '눌러서 퇴원 처리' : '눌러서 재원 복귀') + '"><i></i><span>' + (on ? '재원' : '퇴원') + '</span></button>' +
         '</div>';
       }).join('') + '</div>' +
-      '<p class="hint">스위치를 끄면 퇴원 처리돼 그 학생은 바로 로그인 · 제출 · 시험이 막혀요. (is_active = false)<br>📱 버튼은 위에서 고른 수신 대상(<b>' + smsTargetLabel(smsTarget()) + '</b>) 번호로 문자 앱을 열어요.</p>' +
-    '</section>';
+      '<p class="hint">스위치를 끄면 퇴원 처리돼 그 학생은 바로 로그인 · 제출 · 시험이 막혀요. (is_active = false)<br>📱 버튼은 위에서 고른 수신 대상(<b>' + smsTargetLabel(smsTarget()) + '</b>) 번호로 문자 앱을 열어요.<br>☑️ 체크한 학생은 아래 고정 바에서 <b>단체 문자</b> · <b>번호 복사</b>로 한 번에 보낼 수 있어요. 퇴원생은 전체 선택에서 빠져요.</p>' +
+    '</section>' +
+    rosterDock(d);
   }
 
   /* ---------- 모달 ---------- */
@@ -2199,6 +2303,7 @@
       state.modal = null;
       state.newItem = null;
       renderModal();
+      if (targetClass !== state.teacherClassId) state.selectedStudentIds.clear(); /* v2.4: 다른 반으로 넘어가면 선택 초기화 */
       state.teacherClassId = targetClass;
       state.teacherClasses = await LMS.getClasses();
       state.teacherData = await LMS.getTeacherClass(targetClass);
@@ -2293,6 +2398,7 @@
         state.screen = 'login';
         state.teacherData = null;
         state.teacherClassId = null;
+        state.selectedStudentIds.clear();
         state.grade = null; state.modal = null; state.newItem = null; state.confirm = null; state.lightbox = null;
         state.cls = null; state.loginName = ''; state.loginPhone4 = ''; state.loginMid = ''; state.loginNeedMid = false;
         renderModal();
@@ -2509,6 +2615,7 @@
         var ac = t.dataset.academy === 'B' ? 'B' : 'A';
         if (ac === state.teacherAcademy) break;
         state.teacherAcademy = ac;
+        state.selectedStudentIds.clear(); /* v2.4: 반이 바뀌면 선택 초기화 */
         var acList = teacherClassesInAcademy(ac);
         if (!acList.length) { renderTeacher(); break; }
         state.teacherClassId = acList[0].id;
@@ -2523,6 +2630,7 @@
       case 'teacher-class':
         if (t.dataset.id === state.teacherClassId) break;
         state.teacherClassId = t.dataset.id;
+        state.selectedStudentIds.clear(); /* v2.4: 반을 바꾸면 선택 상태 초기화 */
         LMS.getTeacherClass(state.teacherClassId).then(function (data) {
           state.teacherData = data;
           renderTeacher();
@@ -2592,6 +2700,7 @@
           state.rosterBusy = false;
           var ry = window.scrollY;
           state.teacherData = data;
+          pruneRosterSelection(data); /* v2.4: 퇴원 처리된 학생은 선택에서 빠짐 */
           renderTeacher();
           window.scrollTo(0, ry);
           toast(rOn ? '퇴원 처리했어요. 이제 이 학생은 로그인·제출·시험이 막혀요.' : '재원으로 되돌렸어요.');
@@ -2655,6 +2764,61 @@
         var est = esd ? esd.students.filter(function (x) { return x.id === t.dataset.id; })[0] : null;
         if (!est) break;
         toast(rosterSmsEmptyHint(est, t.dataset.target || smsTarget()));
+        break;
+      }
+
+      /* ---------- v2.4: 학생 명단 복수 선택(단체 문자) ---------- */
+      case 'roster-check': {
+        var rcd = state.teacherData;
+        if (!rcd) break;
+        var rcid = t.dataset.id;
+        var rcst = rcd.students.filter(function (x) { return x.id === rcid; })[0];
+        if (!rcst || rcst.active === false) break;
+        if (state.selectedStudentIds.has(rcid)) state.selectedStudentIds.delete(rcid);
+        else state.selectedStudentIds.add(rcid);
+        rerender(renderTeacher);
+        break;
+      }
+      case 'roster-check-off': {
+        e.preventDefault(); /* 퇴원생 체크박스는 체크되지 않은 상태 유지 */
+        toast('퇴원생은 전체 선택 · 단체 문자 대상에서 빠져요. 1:1 📱 문자는 보낼 수 있어요.');
+        break;
+      }
+      case 'roster-check-all': {
+        var rcad = state.teacherData;
+        if (!rcad) break;
+        var rcAct = activeStudents(rcad);
+        var rcAll = rcAct.length > 0 && rcAct.every(function (s) { return state.selectedStudentIds.has(s.id); });
+        if (rcAll) state.selectedStudentIds.clear();
+        else rcAct.forEach(function (s) { state.selectedStudentIds.add(s.id); });
+        rerender(renderTeacher);
+        break;
+      }
+      case 'roster-select-clear': {
+        if (!state.selectedStudentIds.size) break;
+        state.selectedStudentIds.clear();
+        rerender(renderTeacher);
+        break;
+      }
+      case 'roster-copy-selected': {
+        var rcpd = state.teacherData;
+        if (!rcpd) break;
+        var rcpt = smsTarget();
+        var rcNums = rosterSelectedPhoneList(rcpd, rcpt);
+        var rcN = rosterSelected(rcpd).length;
+        if (!rcNums.length) {
+          toast(rosterGroupEmptyHint(rcpd, rcpt));
+          break;
+        }
+        copyText(rcNums.join(', ')).then(function (ok) {
+          toast(ok ? '선택한 ' + rcN + '명 중 ' + smsTargetLabel(rcpt) + ' 번호 ' + rcNums.length + '건 복사했어요!' : '복사에 실패했어요. 다시 눌러 주세요.');
+        });
+        break;
+      }
+      case 'group-sms-empty': {
+        var rged = state.teacherData;
+        if (!rged) break;
+        toast(rosterGroupEmptyHint(rged, smsTarget()));
         break;
       }
 
