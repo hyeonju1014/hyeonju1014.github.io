@@ -363,8 +363,6 @@ html[data-gate="locked"] .gate-lock{display:flex;flex-direction:column;align-ite
 .qbtn:active{transform:scale(.98)}
 .qbtn:focus-visible{outline:2.5px solid var(--accent2);outline-offset:2px}
 @media(max-width:359px){.qbtn{font-size:13px;padding:0 6px}}
-.qprio{display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;font-size:12.5px;font-weight:700;color:var(--soft);line-height:1.4;word-break:keep-all}
-.qtag{display:inline-flex;align-items:center;gap:5px;min-width:0}
 .qb{display:inline-flex;align-items:center;min-height:22px;padding:0 7px;border-radius:999px;font-family:"Pretendard",sans-serif;font-size:11.5px;font-weight:800;line-height:1;white-space:nowrap}
 .qb.must{background:var(--accent-fill);color:#FFFFFF}
 .qb.extra{background:var(--panel);color:var(--accent2);border:1.5px dashed var(--line2)}
@@ -420,10 +418,6 @@ html.qmodal-open,html.qmodal-open body{overflow:hidden}
     <div class="qbar-row">
       <button type="button" class="qbtn qbtn-guide" id="qGuideBtn" aria-haspopup="dialog" aria-controls="qGuideModal">📖 이용 안내</button>
       <a class="qbtn qbtn-cards" id="qCardsLink" href="https://hyeonju1014.github.io/cards/guide-2.html">🃏 복습카드 <span aria-hidden="true">→</span></a>
-    </div>
-    <div class="qprio" aria-label="학습 우선순위">
-      <span class="qtag"><span class="qb must">[필수]</span> 본편 복습카드 · 핵심 학습지</span>
-      <span class="qtag"><span class="qb extra">[보충·심화]</span> 단원별 추가문제 · 시험 대비 20문항</span>
     </div>
   </div>
 <!-- quickbar:html:end -->
@@ -1311,7 +1305,7 @@ function __gateTrimLate(){
   try{if(typeof CHEAT!=='undefined'&&Array.isArray(CHEAT))for(let i=CHEAT.length-1;i>=0;i--)if(Number(CHEAT[i].u)>N)CHEAT.splice(i,1);}catch(e){}
   try{
     const sub=document.querySelector('header .sub');
-    if(sub){const tr=(typeof TRAPS!=='undefined')?TRAPS.length:0;sub.textContent='노현주 선생님 · 1~'+__GATE.max+'단원 공개 · 공식 '+CARDS.length+' · 함정 '+tr+' · 퀴즈 '+QUIZ.length+' · 단원별 실험실';}
+    if(sub){const tr=(typeof TRAPS!=='undefined')?TRAPS.length:0;sub.textContent='노현주 선생님 · '+(__GATE.max>1?'1~'+__GATE.max:'1')+'단원 공개 · 공식 '+CARDS.length+' · 함정 '+tr+' · 퀴즈 '+QUIZ.length+' · 단원별 실험실';}
   }catch(e){}
 }
 function __gateLabInit(d){
@@ -1356,7 +1350,7 @@ function __gateApplyDom(){
       if(__gateUnitNum(p.getAttribute('data-unit'))>N)p.remove();
     });
     const sc=document.getElementById('gateScope');
-    if(sc){sc.hidden=false;sc.innerHTML='<b>1~'+N+'단원 공개</b><span>배운 단원까지만 열려 있어요</span>';}
+    if(sc){sc.hidden=false;sc.innerHTML='<b>'+(N>1?'1~'+N:'1')+'단원 공개</b><span>배운 단원까지만 열려 있어요</span>';}
     return;
   }
   html.setAttribute('data-gate','locked');
