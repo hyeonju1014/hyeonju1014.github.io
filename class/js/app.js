@@ -1338,10 +1338,48 @@
       '<button class="btn tiny ghost" data-action="copy-sms" data-msg="' + esc(msg) + '" data-sms-target="' + target + '" title="문자를 열지 않고 문구만 복사">문구 복사</button>' +
     '</span>';
   }
-  function smsTargetRow() {
+  /* v2.3: 수신 대상 라벨 · 이 반 재원생 번호 모으기 · 학생 명단 📱 버튼 */
+  function smsTargetLabel(t) {
+    return t === 'student' ? '학생' : (t === 'both' ? '학부모·학생' : '학부모');
+  }
+  /* 현재 반의 재원생(is_active !== false)만 — 수신 대상에 맞는 번호 · 중복 제거 · 빈 번호 제외 */
+  function rosterPhoneList(d, target) {
+    target = target || smsTarget();
+    var seen = {}, out = [];
+    activeStudents(d).forEach(function (st) {
+      smsNumbers(st, target).forEach(function (n) {
+        if (n && !seen[n]) { seen[n] = true; out.push(n); }
+      });
+    });
+    return out;
+  }
+  /* 번호가 없을 때 안내 문구 — 다른 번호(학부모↔학생)로 잘못 열지 않도록 토스트·title에 씀 */
+  function rosterSmsEmptyHint(st, target) {
+    if (target === 'both') return st.name + ' 학생은 번호가 아직 없어요.';
+    var tn = target === 'student' ? '학생' : '학부모';
+    var other = target === 'student' ? 'parent' : 'student';
+    if (smsNumbers(st, other).length) {
+      return st.name + ' 학생은 ' + tn + ' 번호가 없어요. 수신 대상을 [' + (other === 'parent' ? '학부모' : '학생') + ']로 바꿔 보내 주세요.';
+    }
+    return st.name + ' 학생은 ' + tn + ' 번호가 아직 없어요.';
+  }
+  function rosterSmsButton(d, st) {
+    var target = smsTarget();
+    var nums = smsNumbers(st, target);
+    if (!nums.length) {
+      var hint = rosterSmsEmptyHint(st, target);
+      return '<button type="button" class="btn tiny sms roster-sms is-off" data-action="roster-sms-empty" data-id="' + esc(st.id) + '" data-target="' + target + '" aria-disabled="true" aria-label="' + esc(st.name + ' 학생에게 문자 보내기 (' + smsTargetLabel(target) + ' 번호 없음)') + '" title="' + esc(hint) + '">📱</button>';
+    }
+    return '<a class="btn tiny sms roster-sms" href="' + esc(smsHref(nums, buildSmsMessage(d, st))) + '" data-sms-target="' + target + '" data-roster-sms="' + esc(st.id) + '" aria-label="' + esc(st.name + ' 학생에게 문자 보내기 (' + smsTargetLabel(target) + ' 번호)') + '" title="' + esc(smsPhoneTitle(st) + ' · 눌러서 문자 앱 열기') + '">📱</a>';
+  }
+  function smsTargetRow(d) {
     var target = smsTarget();
     var hint = target === 'parent' ? '정중한 존댓말 · 학부모 번호로'
       : (target === 'student' ? '다정한 선생님 톤 · 학생 번호로' : '공용 톤 · 학부모·학생 번호 함께 연결');
+    var nums = d ? rosterPhoneList(d, target) : [];
+    var copyTitle = nums.length
+      ? '이 반 재원생 ' + smsTargetLabel(target) + ' 번호 ' + nums.length + '건을 쉼표(,)로 이어 복사'
+      : '복사할 ' + smsTargetLabel(target) + ' 번호가 없어요';
     return '<div class="sms-target-row">' +
       '<span class="sms-target-label">수신 대상</span>' +
       '<div class="sms-target" role="group" aria-label="문자 수신 대상">' +
@@ -1351,6 +1389,7 @@
         }).join('') +
       '</div>' +
       '<span class="sms-target-hint">' + hint + '</span>' +
+      '<button type="button" class="btn tiny sms-copy-all' + (nums.length ? '' : ' is-empty') + '" id="sms-copy-all" data-action="copy-all-phones" data-count="' + nums.length + '" title="' + esc(copyTitle) + '">📋 이 반 번호 전체 복사</button>' +
     '</div>';
   }
 
@@ -1393,7 +1432,7 @@
             '<button class="btn ghost" data-action="export-csv">⬇ CSV 내보내기</button>' +
           '</div>' +
         '</div>' +
-        smsTargetRow() +
+        smsTargetRow(d) +
         '<div class="sms-banner-row">' +
           '<p class="sms-notice"><span class="sms-ico">📱</span><span class="sms-text">폰 문자 버튼은 <b>소수 개별(5~10명) 발송용</b>이에요 · 단체 반복 발송은 스팸 차단 주의</span></p>' +
           '<div class="sms-self-test">' +
@@ -1595,13 +1634,19 @@
       '<div class="focus-head roster-head"><span class="roster-icon">' + ICON.people + '</span><div><h3>학생 명단 · 재원 관리</h3><p>재원 ' + act + '명 · 퇴원 ' + (d.students.length - act) + '명</p></div></div>' +
       '<div class="roster-list">' + d.students.map(function (s) {
         var on = s.active !== false;
+        var stTxt = on ? '재원' : ('퇴원' + (s.withdrawnAt ? ' · ' + fmtDate(s.withdrawnAt) : ''));
+        /* v2.3: 번호는 번호 덩어리 단위로만 줄바꿈되게 감싼다 (010-0000-1001 중간에서 잘리지 않게) */
+        var phTxt = (stParentPhone(s) || stStudentPhone(s))
+          ? ' · <span class="ph">학부모 ' + esc(stParentPhone(s) || '미입력') + '</span> / <span class="ph">학생 ' + esc(stStudentPhone(s) || '미입력') + '</span>'
+          : ' · 번호 미입력';
         return '<div class="roster-row ' + (on ? '' : 'off') + '">' +
           '<span class="mini-avatar">' + esc(s.name.slice(0, 1)) + '</span>' +
-          '<div class="roster-main"><b>' + esc(s.name) + '</b><small>' + (on ? '재원' : '퇴원' + (s.withdrawnAt ? ' · ' + fmtDate(s.withdrawnAt) : '')) + (stParentPhone(s) || stStudentPhone(s) ? ' · 학부모 ' + esc(stParentPhone(s) || '미입력') + ' / 학생 ' + esc(stStudentPhone(s) || '미입력') : ' · 번호 미입력') + '</small></div>' +
+          '<div class="roster-main"><b>' + esc(s.name) + '</b><small><span class="ph">' + esc(stTxt) + '</span>' + phTxt + '</small></div>' +
+          rosterSmsButton(d, s) +
           '<button class="switch ' + (on ? 'on' : '') + '" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" data-action="toggle-student" data-id="' + s.id + '" data-active="' + (on ? '1' : '0') + '" title="' + (on ? '눌러서 퇴원 처리' : '눌러서 재원 복귀') + '"><i></i><span>' + (on ? '재원' : '퇴원') + '</span></button>' +
         '</div>';
       }).join('') + '</div>' +
-      '<p class="hint">스위치를 끄면 퇴원 처리돼 그 학생은 바로 로그인 · 제출 · 시험이 막혀요. (is_active = false)</p>' +
+      '<p class="hint">스위치를 끄면 퇴원 처리돼 그 학생은 바로 로그인 · 제출 · 시험이 막혀요. (is_active = false)<br>📱 버튼은 위에서 고른 수신 대상(<b>' + smsTargetLabel(smsTarget()) + '</b>) 번호로 문자 앱을 열어요.</p>' +
     '</section>';
   }
 
@@ -2587,6 +2632,29 @@
         copyText(cmsg).then(function (ok) {
           toast(ok ? '문자 문구를 복사했어요. 문자 앱에 붙여넣어 주세요.' : '복사에 실패했어요. 폰 문자 버튼으로 열어 주세요.');
         });
+        break;
+      }
+
+      case 'copy-all-phones': {
+        var cad = state.teacherData;
+        if (!cad) break;
+        var ctgt = smsTarget();
+        var cnums = rosterPhoneList(cad, ctgt);
+        if (!cnums.length) {
+          toast(smsTargetLabel(ctgt) + ' 번호가 있는 재원생이 없어요.');
+          break;
+        }
+        copyText(cnums.join(', ')).then(function (ok) {
+          toast(ok ? smsTargetLabel(ctgt) + ' 번호 ' + cnums.length + '건 복사했어요!' : '복사에 실패했어요. 다시 눌러 주세요.');
+        });
+        break;
+      }
+
+      case 'roster-sms-empty': {
+        var esd = state.teacherData;
+        var est = esd ? esd.students.filter(function (x) { return x.id === t.dataset.id; })[0] : null;
+        if (!est) break;
+        toast(rosterSmsEmptyHint(est, t.dataset.target || smsTarget()));
         break;
       }
 

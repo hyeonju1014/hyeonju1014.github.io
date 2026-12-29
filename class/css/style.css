@@ -786,13 +786,14 @@ svg { display: block; }
 }
 
 @media (max-width: 1080px) {
-  .teacher-grid { grid-template-columns: 1fr; }
+  /* v2.3: 1fr 대신 minmax(0, 1fr) — 명단 행의 nowrap 번호·📱 버튼이 그리드 폭을 밀어내지 않게 */
+  .teacher-grid { grid-template-columns: minmax(0, 1fr); }
   .teacher-aside { position: static; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
   .summary-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (max-width: 760px) {
-  .teacher-aside { grid-template-columns: 1fr; }
+  .teacher-aside { grid-template-columns: minmax(0, 1fr); }
   .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sum-card:last-child { grid-column: span 2; }
   .teacher-top { align-items: stretch; }
@@ -996,3 +997,19 @@ a.unit-card:hover { border-color: var(--book-line); transform: translateY(-1px);
   .sv-bar .btn { padding: 8px 10px; font-size: 12px; }
   .sv-frame { height: calc(100dvh - 245px); min-height: 66vh; }
 }
+
+/* ============================================================
+   v2.3 — 학생 명단 📱 1:1 문자 버튼 · 📋 이 반 번호 전체 복사
+   ============================================================ */
+.sms-copy-all { margin-left: auto; padding: 7px 13px; font-size: 12.5px; font-weight: 800; background: #EAF7F2; border: 1.5px solid var(--mint-line); color: var(--mint-deep); }
+.sms-copy-all:hover { background: var(--mint-soft); }
+.sms-copy-all:active { transform: scale(.98); }
+.sms-copy-all.is-empty { opacity: .5; }
+.roster-sms { flex: none; padding: 5px 8px; min-width: 30px; font-size: 12px; line-height: 1.2; }
+.roster-sms.is-off { opacity: .38; }
+@media (max-width: 760px) {
+  .sms-copy-all { margin-left: 0; flex: 1 1 100%; padding: 10px 14px; font-size: 13px; }
+}
+/* v2.3: 📱 버튼이 생기며 좁아진 명단 행에서도 번호가 잘리지 않게 줄바꿈 허용 */
+.roster-main small { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.35; }
+.roster-main small .ph { white-space: nowrap; }
