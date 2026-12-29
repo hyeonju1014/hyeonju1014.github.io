@@ -42,7 +42,7 @@ html,body{margin:0;background-color:var(--bg);background-image:linear-gradient(1
 .wrap{max-width:960px;margin:0 auto;padding:16px 16px calc(88px + env(safe-area-inset-bottom))}
 header{background:var(--panel);border:1px solid var(--line);border-bottom:6px solid var(--rail);border-radius:var(--r);padding:14px 16px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:var(--shadow);margin-bottom:14px}
 h1{font-family:"Jua",sans-serif;font-size:clamp(22px,5vw,28px);font-weight:400;margin:0}
-.sub{font-size:13px;color:var(--soft);margin:4px 0 0}
+.sub{font-size:13px;color:var(--soft);margin:4px 0 0;word-break:keep-all}
 .pill{text-align:right;background:var(--accent-soft);border:1px dashed var(--accent-line);border-radius:14px;padding:8px 12px;min-width:78px}
 .pill .n{font-family:"Jua",sans-serif;font-size:20px;color:var(--accent);line-height:1.1}.pill .l{font-size:11px;color:var(--soft)}
 nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
@@ -65,14 +65,14 @@ nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bo
 .kbtn{min-height:44px;padding:0 13px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);color:var(--chalk);font-size:13px;font-weight:700;cursor:pointer}
 .kbtn.done{background:var(--ok-fill);color:#FFFFFF;border-color:var(--ok-fill)}
 .panel{background:var(--panel);border:1.5px solid var(--line);border-bottom:6px solid var(--rail);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
-.qh{display:flex;justify-content:space-between;margin-bottom:10px}.qp{font-family:"Jua",sans-serif;font-size:17px;color:var(--accent)}.qs{font-size:13.5px;color:var(--soft);font-weight:600}
+.qh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px;padding-right:52px}.qp{font-family:"Jua",sans-serif;font-size:17px;color:var(--accent)}.qs{font-size:13.5px;color:var(--soft);font-weight:600;white-space:nowrap}
 .qq{font-size:clamp(18px,4.2vw,21px);font-weight:700;margin:4px 0 16px;line-height:1.42}
 .ox{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .oxb{min-height:80px;border-radius:16px;border:2px solid var(--line2);background:var(--paper);color:var(--chalk);font-family:"Jua",sans-serif;font-size:40px;cursor:pointer}
 .oxb.ok,.cb.ok{background:var(--ok-fill);color:#FFFFFF;border-color:var(--ok-fill)}
 .oxb.no,.cb.no{background:var(--warn-fill);color:#FFFFFF;border-color:var(--warn-fill)}
 .cl{display:grid;gap:10px}.cb{min-height:50px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line2);background:var(--paper);color:var(--chalk);font-size:15.5px;font-weight:600;text-align:left;cursor:pointer}
-.stamp{position:absolute;top:12px;right:16px;font-family:"Jua",sans-serif;font-size:52px;opacity:0;transform:scale(1.5) rotate(-12deg);transition:.22s ease;pointer-events:none}
+.stamp{position:absolute;top:6px;right:8px;font-family:"Jua",sans-serif;font-size:46px;line-height:1;opacity:0;transform:scale(1.5) rotate(-12deg);transition:.22s ease;pointer-events:none}
 .stamp.show{opacity:.92;transform:scale(1) rotate(-10deg)}.stamp.ok{color:var(--ok-fill)}.stamp.no{color:var(--warn-fill)}
 .fb{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--accent-soft);border-left:4px solid var(--accent-fill);font-size:14.5px;display:none}.fb.show{display:block}
 .qa{display:flex;justify-content:flex-end;gap:10px;margin-top:14px;flex-wrap:wrap}
@@ -292,8 +292,6 @@ nav .tab:nth-child(4n+4):not(.active){border-color:var(--pastel-coral)}
 @media(max-width:430px){
   .frow{gap:4px}
   .uchip{min-height:42px;padding:0 8px;font-size:12.5px}
-  .uchip .ufull{display:none}
-  .uchip .ushort{display:inline}
 }
 h1{word-break:keep-all}
 .vbar{display:inline-block;position:relative;line-height:1.05;font-style:inherit;padding:0 0.04em}
@@ -481,7 +479,7 @@ html.qmodal-open,html.qmodal-open body{overflow:hidden}
           <button type="button" class="lchip" data-m="tor">돌림힘 균형</button>
         </div>
         <div class="emode active" data-m="inc">
-          <div class="cbox"><canvas id="iv" width="520" height="440"></canvas></div>
+          <div class="cbox"><canvas id="iv" width="520" height="440" role="img" aria-label="빗면 위 물체에 작용하는 중력과 빗면에 나란한 성분(mg sinθ), 수직인 성분(mg cosθ) 화살표 그림"></canvas></div>
           <div class="stats">
             <div class="st"><div class="sl">무게 mg</div><div class="sv" id="i_s0">0</div></div>
             <div class="st"><div class="sl">빗면 나란 성분 mg sinθ</div><div class="sv" id="i_s1">0</div></div>
@@ -2100,50 +2098,80 @@ function drawInc(){
   document.getElementById('i_s1').textContent=par.toFixed(1)+' N';
   document.getElementById('i_s2').textContent=perp.toFixed(1)+' N';
   document.getElementById('i_s3').textContent=acc.toFixed(2)+' m/s²';
-  document.getElementById('e_note').innerHTML='<strong>빗면 힘 분해:</strong> 빗면과 나란한 성분은 mg sinθ = '+m+'×'+g+'×sin'+th+'° = <strong>'+par.toFixed(1)+' N</strong>, 빗면에 수직인 성분은 mg cosθ = <strong>'+perp.toFixed(1)+' N</strong>이에요.'+(th<90?' 마찰이 없으면 물체는 a = g sinθ = '+acc.toFixed(2)+' m/s²로 미끄러져요.':'');
+  document.getElementById('e_note').innerHTML='<strong>빗면 힘 분해:</strong> 빗면과 나란한 성분은 mg sinθ = '+m+' × '+g+' × sin'+th+'° = <strong>'+par.toFixed(1)+' N</strong>(빗면 아래 방향), 빗면에 수직인 성분은 mg cosθ = '+m+' × '+g+' × cos'+th+'° = <strong>'+perp.toFixed(1)+' N</strong>(빗면 안쪽)이에요.'+(th<90?' 마찰이 없으면 물체는 a = g sinθ = '+acc.toFixed(2)+' m/s²로 미끄러져요.':'');
   const cv=iv,c=iv.getContext('2d'),W=520,H=440;
   stageBegin(cv,c,W,H);
-  const Ay=350,Ax=64;
+  const Ay=340,Ax=56;
   const L=Math.min(360,Math.max(160,290/Math.max(Math.sin(rad),0.22)));
   const Bx=Ax+L*Math.cos(rad),By=Ay,Cx=Bx,Cy=Ay-L*Math.sin(rad);
   /* 바닥 */
   c.strokeStyle='#58533F';c.lineWidth=2.6;c.lineCap='round';
   c.beginPath();c.moveTo(28,Ay);c.lineTo(W-24,Ay);c.stroke();
-  /* 빗면 삼각형 */
+  /* 빗면 삼각형 (A: 왼쪽 아래, B: 오른쪽 아래 직각, C: 오른쪽 위) */
   c.beginPath();c.moveTo(Ax,Ay);c.lineTo(Cx,Cy);c.lineTo(Bx,By);c.closePath();
   c.fillStyle='rgba(184,134,11,.10)';c.fill();
   c.strokeStyle='#4A5168';c.lineWidth=2.6;c.stroke();
-  /* 경사각 */
+  /* 경사각: A의 호 + 지면 아래 고정 라벨(빗면·화살표와 겹치지 않음) */
   c.strokeStyle='rgba(138,97,0,.95)';c.lineWidth=2.4;
-  c.beginPath();c.arc(Ax,Ay,46,-rad,0);c.stroke();
-  c.fillStyle='#8A6100';c.font='bold 16px JetBrains Mono,Pretendard,sans-serif';c.textAlign='center';c.textBaseline='middle';
-  c.fillText('θ = '+th+'°',Ax+68*Math.cos(rad/2),Ay-68*Math.sin(rad/2));
+  c.beginPath();c.arc(Ax,Ay,44,-rad,0);c.stroke();
+  const thLab='θ = '+th+'°';
+  c.font='bold 17px JetBrains Mono,Pretendard,sans-serif';
+  const thW=c.measureText(thLab).width;
+  c.fillStyle='#8A6100';c.textAlign='left';c.textBaseline='middle';
+  c.fillText(thLab,Ax+54,Ay+24);
   c.textBaseline='alphabetic';
-  /* 물체 */
-  const ux=Math.cos(rad),uy=Math.sin(rad),nx=Math.sin(rad),ny=-Math.cos(rad);
-  const Mx=(Ax+Cx)/2,My=(Ay+Cy)/2,bw=64,bh=34;
-  const Px=Mx+nx*(bh/2),Py=My+ny*(bh/2);
-  c.save();c.translate(Px,Py);c.rotate(rad);
+  /* 빗면 기저: u = 빗면 아래(내려가는) 방향, nIn = 빗면 안쪽 법선 = mg cosθ 방향, nOut = 바깥 법선 */
+  const ux=-Math.cos(rad),uy=Math.sin(rad);
+  const nx=Math.sin(rad),ny=Math.cos(rad);
+  const ox=-nx,oy=-ny;
+  /* 물체: 빗면 중점 M에서 바깥 법선 방향으로 bh/2+1 띄우고 빗면과 나란히(−rad) 회전 */
+  const Mx=(Ax+Cx)/2,My=(Ay+Cy)/2,bw=66,bh=34;
+  const Px=Mx+ox*(bh/2+1),Py=My+oy*(bh/2+1);
+  const cs=Math.cos(rad),sn=Math.sin(rad);
+  c.save();c.translate(Px,Py);c.rotate(-rad);
   c.fillStyle='#FBF2DA';c.strokeStyle='#8A6100';c.lineWidth=2.6;
   rr(c,-bw/2,-bh/2,bw,bh,8);c.fill();c.stroke();
   c.fillStyle='#222938';c.font='bold 14px Pretendard,sans-serif';c.textAlign='center';c.textBaseline='middle';
-  c.fillText(m+' kg',0,1);
+  c.fillText(m+' kg',10,-8);
   c.textBaseline='alphabetic';c.restore();
-  /* 힘 벡터 (물체 가장자리에서 시작) */
-  const sc=Math.min(132/Wt,170/Wt);
-  const tG={x:Px,y:Py+Wt*sc};
-  const tPar={x:Px+ux*par*sc,y:Py+uy*par*sc};
-  const tN={x:Px-nx*perp*sc,y:Py-ny*perp*sc};
-  const sG={x:Px,y:Py+bh/2}, sP={x:Px+ux*bw/2,y:Py+uy*bw/2}, sN={x:Px-nx*bh/2,y:Py-ny*bh/2};
-  c.save();c.setLineDash([5,5]);c.strokeStyle='rgba(34,41,56,.38)';c.lineWidth=1.8;
+  /* 힘 벡터: 모두 물체 중심 P에서 시작, mg sinθ + mg cosθ = mg(연직 아래)로 닫힘 */
+  const mgL=118,sc=mgL/Wt,parL=par*sc,nL=perp*sc;
+  const tG={x:Px,y:Py+mgL};
+  const tPar={x:Px+ux*parL,y:Py+uy*parL};
+  const tN={x:Px+nx*nL,y:Py+ny*nL};
+  c.save();c.setLineDash([5,5]);c.strokeStyle='rgba(34,41,56,.40)';c.lineWidth=1.8;
   c.beginPath();c.moveTo(tPar.x,tPar.y);c.lineTo(tG.x,tG.y);c.moveTo(tN.x,tN.y);c.lineTo(tG.x,tG.y);c.stroke();c.restore();
-  arrow2(c,sG.x,sG.y,tG.x,tG.y,'#B8442E',4.4,15);
-  arrow2(c,sP.x,sP.y,tPar.x,tPar.y,'#9A6B00',4.4,14);
-  arrow2(c,sN.x,sN.y,tN.x,tN.y,'#1D6488',4.4,14);
-  c.font='bold 14.5px JetBrains Mono,Pretendard,sans-serif';
-  c.fillStyle='#B8442E';c.textAlign='left';c.fillText('mg',Math.min(W-44,tG.x+8),Math.min(H-34,tG.y+4));
-  c.fillStyle='#8A6100';c.textAlign='left';c.fillText('mg sinθ',Math.min(W-92,tPar.x+4),Math.min(H-36,tPar.y+18));
-  c.fillStyle='#1D6488';c.textAlign='right';c.fillText('mg cosθ',Math.max(70,tN.x-8),Math.min(H-36,tN.y+18));
+  arrow2(c,Px,Py,tG.x,tG.y,'#B8442E',4.4,15);
+  arrow2(c,Px,Py,tPar.x,tPar.y,'#9A6B00',4.4,14);
+  arrow2(c,Px,Py,tN.x,tN.y,'#1D6488',4.4,14);
+  /* 라벨: 화살표·빗면·물체·다른 라벨과 겹치지 않는 후보 자리를 골라 배치 (배경 헤일로) */
+  const segs=[[Px,Py,tG.x,tG.y],[Px,Py,tPar.x,tPar.y],[Px,Py,tN.x,tN.y],[tPar.x,tPar.y,tG.x,tG.y],[tN.x,tN.y,tG.x,tG.y],[Ax,Ay,Cx,Cy],[Bx,Cy,Bx,By],[28,Ay,W-24,Ay]];
+  const pts=[];segs.forEach(sg=>{const d=Math.hypot(sg[2]-sg[0],sg[3]-sg[1]),n=Math.max(2,Math.ceil(d/4));for(let i=0;i<=n;i++)pts.push([sg[0]+(sg[2]-sg[0])*i/n,sg[1]+(sg[3]-sg[1])*i/n]);});
+  const placed=[{x:Ax+52,y:Ay+24-12,w:thW+4,h:24}];
+  const inBlock=(x,y)=>{const dx=x-Px,dy=y-Py,rx=dx*cs-dy*sn,ry=dx*sn+dy*cs;return Math.abs(rx)<bw/2+2&&Math.abs(ry)<bh/2+2;};
+  const put=(txt,color,cands)=>{
+    c.font='bold 15px JetBrains Mono,Pretendard,sans-serif';
+    const w=c.measureText(txt).width;
+    let best=null;
+    cands.forEach((cd,idx)=>{
+      let x=cd[0],y=cd[1],al=cd[2],pad=3;if(cd[3]==='c')x=Math.min(x,Bx-6-w);
+      const box={x:al==='right'?x-w-pad:(al==='center'?x-w/2-pad:x-pad),y:y-13,w:w+pad*2,h:18};
+      let hit=0;
+      if(box.x<4||box.x+box.w>W-4||box.y<6||box.y+box.h>H-4)hit+=500;
+      for(let i=0;i<pts.length;i++){const p=pts[i];if(p[0]>=box.x&&p[0]<=box.x+box.w&&p[1]>=box.y&&p[1]<=box.y+box.h)hit+=1;}
+      for(let i=0;i<placed.length;i++){const p=placed[i];const ix=Math.min(box.x+box.w,p.x+p.w)-Math.max(box.x,p.x),iy=Math.min(box.y+box.h,p.y+p.h)-Math.max(box.y,p.y);if(ix>0&&iy>0)hit+=80+ix*iy*0.05;}
+      for(let gx=Math.ceil(box.x/6)*6;gx<=box.x+box.w;gx+=6)for(let gy=box.y;gy<=box.y+box.h;gy+=6)if(inBlock(gx,gy))hit+=40;
+      const score=hit+idx*0.01;
+      if(!best||score<best.score)best={score:score,x:x,y:y,al:al,box:box};
+    });
+    placed.push(best.box);
+    c.fillStyle='rgba(255,253,247,.88)';rr(c,best.box.x,best.box.y-1,best.box.w,best.box.h,5);c.fill();
+    c.font='bold 15px JetBrains Mono,Pretendard,sans-serif';c.fillStyle=color;c.textAlign=best.al;c.fillText(txt,best.x,best.y);
+  };
+  put('mg','#B8442E',[[Px-10,Py+mgL*0.3+5,'right'],[Px+10,Py+mgL*0.3+5,'left'],[Px-10,Py+mgL*0.55+5,'right'],[Px+10,Py+mgL*0.55+5,'left'],[Px-10,Py+mgL*0.78+5,'right'],[Px+10,Py+mgL*0.78+5,'left']]);
+  const px2=ny,py2=-nx;
+  put('mg cosθ','#1D6488',[[Px+nx*nL*0.62+px2*11,Py+ny*nL*0.62+py2*11+5,'left','c'],[Px+nx*nL*0.62+px2*11,Py+ny*nL*0.62+py2*11+5,'left'],[Px+nx*nL*0.4+px2*11,Py+ny*nL*0.4+py2*11+5,'left','c'],[Px+nx*nL*0.85+px2*11,Py+ny*nL*0.85+py2*11+5,'left','c'],[Px+nx*nL*0.62-px2*11,Py+ny*nL*0.62-py2*11+5,'right'],[Px+nx*nL*0.4+px2*11,Py+ny*nL*0.4+py2*11+5,'left'],[Px+nx*nL*0.4-px2*11,Py+ny*nL*0.4-py2*11+5,'right'],[Px+nx*nL*0.85+px2*11,Py+ny*nL*0.85+py2*11+5,'left'],[Px+nx*nL*0.85-px2*11,Py+ny*nL*0.85-py2*11+5,'right']]);
+  put('mg sinθ','#8A6100',[[tPar.x-8,tPar.y+13,'right'],[Px-bw/2-14,Py+6,'right'],[tPar.x-8,tPar.y-9,'right'],[tPar.x+8,tPar.y+13,'left'],[tPar.x+8,tPar.y-9,'left'],[Px+ux*parL*0.5+ox*18,Py+uy*parL*0.5+oy*18+5,'center'],[Px+ux*parL*0.5+nx*20,Py+uy*parL*0.5+ny*20+5,'center']]);
   /* 범례 (오른쪽 위) */
   const leg=[['#B8442E','mg = '+Wt.toFixed(1)+' N'],['#8A6100','mg sinθ = '+par.toFixed(1)+' N'],['#1D6488','mg cosθ = '+perp.toFixed(1)+' N']];
   leg.forEach((l,i)=>{
@@ -2152,10 +2180,6 @@ function drawInc(){
     c.fillStyle='#222938';c.font='bold 14.5px JetBrains Mono,Pretendard,sans-serif';c.textAlign='left';
     c.fillText(l[1],366,y);
   });
-  /* 하단 공식 */
-  c.fillStyle='#3D4354';c.font='14.5px JetBrains Mono,Pretendard,sans-serif';c.textAlign='left';
-  c.fillText('mg sinθ = m·g·sinθ = '+m+' × '+g+' × sin'+th+'° = '+par.toFixed(1)+' N',20,398);
-  c.fillText('mg cosθ = m·g·cosθ = '+m+' × '+g+' × cos'+th+'° = '+perp.toFixed(1)+' N',20,422);
 }
 const tv=document.getElementById('tv'),tc2=tv.getContext('2d');
 const t_rf=document.getElementById('t_rf'),t_r1=document.getElementById('t_r1'),t_r2=document.getElementById('t_r2');
@@ -6327,7 +6351,7 @@ applyQuizFilter();
 const TRAPS=[
   {"tag": "1단원 · 힘과 물체의 평형", "title": "힘 F vs 돌림힘 τ", "a": {"h": "힘 F", "f": "F [N]", "p": "물체의 운동 상태를 바꾸는 원인 · 크기와 방향"}, "b": {"h": "돌림힘 τ", "f": "τ = rF sinθ [N·m]", "p": "회전축에서 힘의 작용선까지 수직 거리(r sinθ) × 힘"}, "trap": "돌림힘은 힘의 크기만으로 정해지지 않아요! <b>회전축에서 멀수록, 힘이 막대와 수직(θ = 90°)일수록 커지고</b>, 작용선이 회전축을 지나면(θ = 0°) 힘이 아무리 커도 <b>τ = 0</b>이에요."},
   {"tag": "1단원 · 힘과 물체의 평형", "title": "힘의 평형 vs 돌림힘 평형", "a": {"h": "힘의 평형", "f": "ΣF = 0", "p": "이동하지 않음 (정지 또는 등속도 직선 운동)"}, "b": {"h": "돌림힘 평형", "f": "Στ = 0", "p": "회전하지 않음 · 시계 방향 합 = 반시계 방향 합"}, "trap": "알짜힘이 0이어도 <b>짝힘</b>(크기 같고 방향 반대, 작용선이 다른 두 힘)이면 회전해요! 완전한 평형은 <b>ΣF = 0과 Στ = 0을 둘 다</b> 만족해야 해요."},
-  {"tag": "1단원 · 힘과 물체의 평형", "title": "빗면 무게 성분 — sinθ vs cosθ", "a": {"h": "빗면에 나란한 성분", "f": "mg sinθ", "p": "물체를 빗면 아래로 미끄러지게 하는 성분"}, "b": {"h": "빗면에 수직인 성분", "f": "mg cosθ", "p": "빗면을 누르는 성분 · 수직 항력과 평형"}, "trap": "빗면 30°에서 무게의 <b>절반(mg sin30° = ½mg)</b>이 빗면 아래로 작용해요. sinθ와 cosθ를 바꿔 쓰면 계산이 완전히 달라지니 <b>θ의 기준</b>부터 확인하세요!"},
+  {"tag": "1단원 · 힘과 물체의 평형", "title": "빗면 무게 성분 — sinθ vs cosθ", "a": {"h": "빗면에 나란한 성분", "f": "mg sinθ", "p": "물체를 빗면 아래로 미끄러지게 하는 성분"}, "b": {"h": "빗면에 수직인 성분", "f": "mg cosθ", "p": "빗면을 누르는 성분 · 수직 항력과 평형"}, "trap": "빗면 30°에서 무게의 <b>절반(mg sin30° = <span class='frac'><span class='num'>1</span><span class='den'>2</span></span>mg)</b>이 빗면 아래로 작용해요. sinθ와 cosθ를 바꿔 쓰면 계산이 완전히 달라지니 <b>θ의 기준</b>부터 확인하세요!"},
   {"tag": "2단원 · 물체의 운동과 뉴턴 운동 법칙", "title": "최고점의 속도 vs 가속도", "a": {"h": "최고점의 속도", "f": "v = v₀cosθ (수평 방향만 남음)", "p": "수평 성분은 일정하고, 연직 성분만 0이 됨"}, "b": {"h": "최고점의 가속도", "f": "a = g = 10 m/s² (아래 방향)", "p": "중력이 계속 작용하므로 항상 아래로 g"}, "trap": "최고점에서 공이 잠깐 멈추는 건 <b>연직 성분</b>뿐! 수평 속력 v₀cosθ는 그대로 남고 가속도는 계속 아래로 g예요. \"최고점은 속도도 0, 가속도도 0\"은 함정!"},
   {"tag": "2단원 · 물체의 운동과 뉴턴 운동 법칙", "title": "수평 던지기 — 낙하 시간 vs 수평 속력", "a": {"h": "낙하 시간", "f": "t = √(2H/g)", "p": "높이 H와 g만으로 정해짐 · 수평 속력과 무관"}, "b": {"h": "수평 도달 거리", "f": "R = v₀t", "p": "수평 방향은 등속도 직선 운동 · 수평 속력에 비례"}, "trap": "수평으로 던진 공이 더 늦게 떨어지지 않아요! <b>높이가 같으면 자유 낙하한 공과 동시에 바닥에 닿아요.</b> 수평 속력을 2배로 해도 낙하 시간은 그대로, 수평 도달 거리만 2배!"},
   {"tag": "2단원 · 물체의 운동과 뉴턴 운동 법칙", "title": "도르래 장력 T vs 한쪽 무게 m₁g", "a": {"h": "가속도 a", "f": "a = (m₂ − m₁)g ÷ (m₁ + m₂)", "p": "두 물체를 전체로 보고 알짜힘 ÷ 전체 질량"}, "b": {"h": "줄 장력 T", "f": "T = 2m₁m₂g ÷ (m₁ + m₂)", "p": "한 물체만 떼어 ΣF = ma로 구함"}, "trap": "줄 장력 T는 한쪽 무게 m₁g와 <b>같지 않아요</b>! 두 물체가 가속하며 움직이기 때문이에요. <b>전체로 a를 먼저 구하고, 한 물체만 떼어</b> T를 구하세요. (g = 10 m/s²)"},

@@ -42,7 +42,7 @@ html,body{margin:0;background-color:var(--bg);background-image:linear-gradient(1
 .wrap{max-width:960px;margin:0 auto;padding:16px 16px calc(88px + env(safe-area-inset-bottom))}
 header{background:var(--panel);border:1px solid var(--line);border-bottom:6px solid var(--rail);border-radius:var(--r);padding:14px 16px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:var(--shadow);margin-bottom:14px}
 h1{font-family:"Jua",sans-serif;font-size:clamp(22px,5vw,28px);font-weight:400;margin:0}
-.sub{font-size:13px;color:var(--soft);margin:4px 0 0}
+.sub{font-size:13px;color:var(--soft);margin:4px 0 0;word-break:keep-all}
 .pill{text-align:right;background:var(--accent-soft);border:1px dashed var(--accent-line);border-radius:14px;padding:8px 12px;min-width:78px}
 .pill .n{font-family:"Jua",sans-serif;font-size:20px;color:var(--accent);line-height:1.1}
 .pill .l{font-size:11px;color:var(--soft)}
@@ -80,7 +80,7 @@ nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bo
 .kbtn{min-height:44px;padding:0 13px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);color:var(--chalk);font-size:13px;font-weight:700;cursor:pointer}
 .kbtn.done{background:var(--ok-fill);color:#FFFFFF;border-color:var(--ok-fill)}
 .panel{background:var(--panel);border:1.5px solid var(--line2);border-bottom:6px solid var(--rail);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
-.qh{display:flex;justify-content:space-between;margin-bottom:10px}.qp{font-family:"Jua",sans-serif;font-size:17px;color:var(--accent)}.qs{font-size:13.5px;color:var(--soft);font-weight:600}
+.qh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px;padding-right:52px}.qp{font-family:"Jua",sans-serif;font-size:17px;color:var(--accent)}.qs{font-size:13.5px;color:var(--soft);font-weight:600;white-space:nowrap}
 .qq{font-size:clamp(18px,4.2vw,21px);font-weight:700;margin:4px 0 16px;line-height:1.42}
 .ox{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .oxb{min-height:80px;border-radius:16px;border:2px solid var(--line2);background:var(--paper);color:var(--chalk);font-family:"Jua",sans-serif;font-size:40px;cursor:pointer}
@@ -88,7 +88,7 @@ nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bo
 .oxb.no,.cb.no{background:var(--warn-fill);color:#FFFFFF;border-color:var(--warn-fill)}
 .cl{display:grid;gap:10px}
 .cb{min-height:50px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line2);background:var(--paper);color:var(--chalk);font-size:15.5px;font-weight:600;text-align:left;cursor:pointer}
-.stamp{position:absolute;top:12px;right:16px;font-family:"Jua",sans-serif;font-size:52px;opacity:0;transform:scale(1.5) rotate(-12deg);transition:.22s ease;pointer-events:none}
+.stamp{position:absolute;top:6px;right:8px;font-family:"Jua",sans-serif;font-size:46px;line-height:1;opacity:0;transform:scale(1.5) rotate(-12deg);transition:.22s ease;pointer-events:none}
 .stamp.show{opacity:.92;transform:scale(1) rotate(-10deg)}.stamp.ok{color:var(--accent)}.stamp.no{color:var(--warn-fill)}
 .fb{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--accent-soft);border-left:4px solid var(--accent-fill);font-size:14.5px;display:none}.fb.show{display:block}
 .qa{display:flex;justify-content:flex-end;gap:10px;margin-top:14px;flex-wrap:wrap}
@@ -452,7 +452,7 @@ html.qmodal-open,html.qmodal-open body{overflow:hidden}
     <div class="labp active" data-lab="1">
       <div class="panel">
         <div class="labtitle">자동차 주행 · 실시간 운동 그래프 실험실</div>
-        <div class="sub">자동차가 달리는 동안 s–t · v–t · a–t 그래프가 실시간으로 그려져요. v–t 아래 넓이 = 이동거리, s–t 기울기 = 속도!</div>
+        <div class="sub">자동차가 달리는 동안 s–t · v–t · a–t 그래프가 실시간으로 그려져요. v–t 아래 넓이 = 변위(부호 포함), s–t 기울기 = 속도! (이 실험실 자동차는 항상 앞으로 달려 변위 = 이동거리)</div>
         <div class="cbox"><canvas id="cv" width="480" height="586"></canvas></div>
         <div class="animrow" role="group" aria-label="자동차 재생 조절">
           <button type="button" class="pbtn" id="g1_play">▶ 재생</button>
@@ -1411,7 +1411,7 @@ const QUIZ=[
   {tag:'1단원',type:'ox',q:'가속도의 방향은 항상 물체의 운동 방향과 같다.',a:'X',e:'속력이 줄어들 때는 운동 방향과 가속도 방향이 반대예요.'},
   {tag:'1단원',type:'mc',q:'v-t 그래프에서 시간축과 그래프 사이의 넓이가 뜻하는 것은?',o:['가속도','변위','질량','알짜힘'],a:1,e:'기울기는 가속도, 부호를 포함한 넓이는 변위 Δx예요.'},
   {tag:'1단원',type:'ox',q:'x-t 그래프에서 직선의 기울기는 속도를 나타낸다.',a:'O',e:'x-t 그래프의 기울기가 속도! 기울기가 일정하면 등속도 직선 운동이에요.'},
-  {tag:'1단원',type:'mc',q:'v₀ = 10 m/s로 움직이다 2초 후 20 m/s가 되었다. 평균 가속도는?',o:['2.5 m/s²','5 m/s²','10 m/s²','15 m/s²'],a:1,e:'a = (v − v₀) / t = (20 − 10) / 2 = 5 m/s²예요.'},
+  {tag:'1단원',type:'mc',q:'v₀ = 10 m/s로 움직이다 2초 후 20 m/s가 되었다. 평균 가속도는?',o:['2.5 m/s²','5 m/s²','10 m/s²','15 m/s²'],a:1,e:'a = <span class="frac"><span class="num">v − v₀</span><span class="den">t</span></span> = <span class="frac"><span class="num">20 − 10</span><span class="den">2</span></span> = 5 m/s²예요.'},
   {tag:'2단원',type:'ox',q:'작용과 반작용은 같은 물체에 작용해 서로 상쇄된다.',a:'X',e:'서로 다른 물체에 작용하므로 절대 상쇄되지 않아요!'},
   {tag:'2단원',type:'mc',q:'움직 도르래 1개로 40 N 물체를 2 m 들어 올릴 때 필요한 최소 힘은?',o:['10 N','20 N','40 N','80 N'],a:1,e:'힘은 절반인 20 N, 대신 당기는 줄 길이는 4 m예요.'},
   {tag:'2단원',type:'mc',q:'질량 2 kg 물체에 오른쪽 10 N, 왼쪽 4 N이 작용할 때 가속도는?',o:['2 m/s²','3 m/s²','5 m/s²','7 m/s²'],a:1,e:'알짜힘 ΣF = 10 − 4 = 6 N이므로 a = 6 / 2 = 3 m/s²(오른쪽)이에요.'},
@@ -1774,7 +1774,7 @@ function g1DrawPanel(c,P,kind,mdl,cur,T){
   const title=kind==='st'?'s–t · 위치 s (m)':(kind==='vt'?'v–t · 속도 v (m/s)':'a–t · 가속도 a (m/s²)');
   let hint,htxt;
   if(kind==='st'){hint='기울기 = 속도 v';htxt='기울기 = v = '+cur.v.toFixed(1)+' m/s';}
-  else if(kind==='vt'){hint='넓이 = s · 기울기 = a';htxt='기울기 = a = '+g1fmt0(cur.a)+' m/s²';}
+  else if(kind==='vt'){hint='넓이 = 변위 s · 기울기 = a';htxt='기울기 = a = '+g1fmt0(cur.a)+' m/s²';}
   else {hint='넓이 = Δv';htxt='넓이 = Δv = '+g1fmt(cur.v-mdl.segs[0].v0,1)+' m/s';}
   /* 제목 */
   c.textBaseline='alphabetic';c.textAlign='left';
@@ -1843,9 +1843,9 @@ function g1DrawPanel(c,P,kind,mdl,cur,T){
     }
     c.stroke();
   }
-  /* v–t 넓이 = 이동거리 안내 */
+  /* v–t 넓이 = 변위 안내 */
   if(kind==='vt'&&cur.t>0){
-    const atxt=(P.big?'v–t 아래 넓이 = ':'넓이 = ')+'s = '+cur.s.toFixed(1)+' m';
+    const atxt=(P.big?'v–t 아래 넓이 = 변위 s = ':'넓이 = 변위 s = ')+cur.s.toFixed(1)+' m';
     c.font='bold '+(mini?11:14)+'px JetBrains Mono, Pretendard, sans-serif';
     const atw=c.measureText(atxt).width,atx=P.plotL+6,aty=P.plotT+(mini?3:5);
     c.fillStyle='rgba(246,252,249,.88)';rr(c,atx-4,aty,atw+8,mini?15:20,5);c.fill();
@@ -1916,7 +1916,7 @@ function g1Dom(mdl,cur){
     html+='<b>'+ph+'</b> · ';
   }
   if(!mdl.three&&G1.v0<=0&&G1.a<0)html+='<span style="color:var(--warn)">v₀=0이고 a&lt;0이면 자동차가 출발하지 못하고 정지해 있어요.</span> ';
-  html+='<b>v–t 아래 넓이 = 이동거리 s = '+cur.s.toFixed(1)+' m</b> · <b>s–t 기울기 = 속도 v = '+cur.v.toFixed(1)+' m/s</b> · <b>v–t 기울기 = 가속도 a = '+g1fmt0(cur.a)+' m/s²</b>';
+  html+='<b>v–t 아래 넓이 = 변위 s = '+cur.s.toFixed(1)+' m</b> (이 실험실은 항상 앞으로 달려 이동거리와 같아요) · <b>s–t 기울기 = 속도 v = '+cur.v.toFixed(1)+' m/s</b> · <b>v–t 기울기 = 가속도 a = '+g1fmt0(cur.a)+' m/s²</b>';
   if(mdl.stopT!=null&&mdl.stopT<=mdl.T)html+=' · <span style="color:var(--warn)">t = '+mdl.stopT.toFixed(1)+' s에 v=0이 되어 멈추고, 그 뒤로는 뒤로 가지 않아요</span>';
   html+=' · <span style="color:var(--dim)">그래프를 좌우로 드래그해도 시간을 옮길 수 있어요</span>';
   document.getElementById('g1_note').innerHTML=html;

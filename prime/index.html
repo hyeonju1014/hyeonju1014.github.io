@@ -42,7 +42,7 @@ html,body{margin:0;background-color:var(--bg);background-image:linear-gradient(1
 .wrap{max-width:960px;margin:0 auto;padding:16px 16px calc(88px + env(safe-area-inset-bottom))}
 header{background:var(--panel);border:1px solid var(--line);border-bottom:6px solid var(--rail);border-radius:var(--r);padding:14px 16px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:var(--shadow);margin-bottom:14px}
 h1{font-family:"Jua",sans-serif;font-size:clamp(22px,5vw,28px);font-weight:400;margin:0}
-.sub{font-size:13px;color:var(--soft);margin:4px 0 0}
+.sub{font-size:13px;color:var(--soft);margin:4px 0 0;word-break:keep-all}
 .pill{text-align:right;background:var(--accent-soft);border:1px dashed var(--accent-line);border-radius:14px;padding:8px 12px;min-width:78px}
 .pill .n{font-family:"Jua",sans-serif;font-size:20px;color:var(--accent);line-height:1.1}.pill .l{font-size:11px;color:var(--soft)}
 nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
@@ -68,14 +68,14 @@ nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bo
 .kbtn{min-height:44px;padding:0 13px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);color:var(--chalk);font-size:13px;font-weight:700;cursor:pointer}
 .kbtn.done{background:var(--ok-fill);color:#FFFFFF;border-color:var(--ok-fill)}
 .panel{background:var(--panel);border:1.5px solid var(--line);border-bottom:6px solid var(--rail);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
-.qh{display:flex;justify-content:space-between;margin-bottom:10px}.qp{font-family:"Jua",sans-serif;font-size:17px;color:var(--accent)}.qs{font-size:13.5px;color:var(--soft);font-weight:600}
+.qh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px;padding-right:52px}.qp{font-family:"Jua",sans-serif;font-size:17px;color:var(--accent)}.qs{font-size:13.5px;color:var(--soft);font-weight:600;white-space:nowrap}
 .qq{font-size:clamp(18px,4.2vw,21px);font-weight:700;margin:4px 0 16px;line-height:1.42}
 .ox{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .oxb{min-height:80px;border-radius:16px;border:2px solid var(--line2);background:var(--paper);color:var(--chalk);font-family:"Jua",sans-serif;font-size:40px;cursor:pointer}
 .oxb.ok,.cb.ok{background:var(--ok-fill);color:#FFFFFF;border-color:var(--ok-fill)}
 .oxb.no,.cb.no{background:var(--warn-fill);color:#FFFFFF;border-color:var(--warn-fill)}
 .cl{display:grid;gap:10px}.cb{min-height:50px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line2);background:var(--paper);color:var(--chalk);font-size:15.5px;font-weight:600;text-align:left;cursor:pointer}
-.stamp{position:absolute;top:12px;right:16px;font-family:"Jua",sans-serif;font-size:52px;opacity:0;transform:scale(1.5) rotate(-12deg);transition:.22s ease;pointer-events:none}
+.stamp{position:absolute;top:6px;right:8px;font-family:"Jua",sans-serif;font-size:46px;line-height:1;opacity:0;transform:scale(1.5) rotate(-12deg);transition:.22s ease;pointer-events:none}
 .stamp.show{opacity:.92;transform:scale(1) rotate(-10deg)}.stamp.ok{color:var(--ok-fill)}.stamp.no{color:var(--warn-fill)}
 .fb{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--accent-soft);border-left:4px solid var(--accent-fill);font-size:14.5px;display:none}.fb.show{display:block}
 .qa{display:flex;justify-content:flex-end;gap:10px;margin-top:14px;flex-wrap:wrap}
@@ -402,7 +402,7 @@ html[data-gate="locked"] .gate-lock{display:flex;flex-direction:column;align-ite
 .qbtn-cards{border:1.5px solid var(--accent-fill);background:var(--accent-fill);color:#FFFFFF}
 .qbtn:active{transform:scale(.98)}
 .qbtn:focus-visible{outline:2.5px solid var(--accent2);outline-offset:2px}
-@media(max-width:359px){.qbtn{font-size:13px;padding:0 6px}}
+@media(max-width:359px){.qbtn{font-size:13px;padding:0 6px}.slot,.fc{min-height:264px}}
 .qb{display:inline-flex;align-items:center;min-height:22px;padding:0 7px;border-radius:999px;font-family:"Pretendard",sans-serif;font-size:11.5px;font-weight:800;line-height:1;white-space:nowrap}
 .qb.must{background:var(--accent-fill);color:#FFFFFF}
 .qb.extra{background:var(--panel);color:var(--accent2);border:1.5px dashed var(--line2)}
@@ -493,7 +493,7 @@ html.qmodal-open,html.qmodal-open body{overflow:hidden}
         <div class="l1m" data-l1m="bohr">
         <div class="labtitle">보어 원자 모형 빌더</div>
         <div class="sub">원자번호 Z를 바꿔 보며 K·L·M 껍질에 전자가 채워지는 모습과 원소의 주기·족을 확인해 보세요.</div>
-        <div class="cbox"><canvas id="bv" width="760" height="420"></canvas></div>
+        <div class="cbox"><canvas id="bv" width="760" height="420" role="img" aria-label="보어 원자 모형: 원자핵과 K·L·M 전자 껍질의 전자 배치 그림"></canvas></div>
         <div class="stats">
           <div class="st"><div class="sl">원소 기호 · 이름</div><div class="sv" id="b_s1">0</div></div>
           <div class="st"><div class="sl">전자 배치 (K·L·M)</div><div class="sv" id="b_s2">0</div></div>
@@ -1028,7 +1028,7 @@ html.qmodal-open,html.qmodal-open body{overflow:hidden}
           <li><b>질량수</b> = 양성자 수 + 중성자 수 → 중성자 수 = 질량수 − 원자번호</li>
           <li><b>동위원소</b> 양성자 수 같음 · 중성자 수 다름 → 질량수만 다름</li>
           <li><b>전자 배치</b> K껍질 2개 · L껍질 8개 · M껍질 18개 (안쪽부터 차례로)</li>
-          <li><b>주기율표</b> 같은 족 = 원자가전자 수 같음 · 같은 주기 = 전자 껍질 수 같음</li>
+          <li><b>주기율표</b> 같은 족 = 원자가전자 수 같음(He은 18족·2개 예외) · 같은 주기 = 전자 껍질 수 같음</li>
         </ul>
         <table class="cstable">
           <thead><tr><th>입자</th><th>전하</th><th>질량수에 포함?</th></tr></thead>
@@ -1044,7 +1044,7 @@ html.qmodal-open,html.qmodal-open body{overflow:hidden}
           <label class="csi"><input type="checkbox" data-k="p_cs_2"><span>질량수 = 양성자 수 + 중성자 수 → 중성자 수 = 질량수 − 원자번호</span></label>
           <label class="csi"><input type="checkbox" data-k="p_cs_3"><span>동위원소는 양성자 수(원자번호)는 같고 중성자 수만 달라 질량수가 다르다</span></label>
           <label class="csi"><input type="checkbox" data-k="p_cs_4"><span>전자 배치: K 2 → L 8 → M 18 순서, 원자번호 18까지는 M껍질에 8개까지</span></label>
-          <label class="csi"><input type="checkbox" data-k="p_cs_5"><span>같은 족 = 원자가전자 수 같음(화학적 성질 비슷) / 같은 주기 = 전자 껍질 수 같음</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_5"><span>같은 족 = 원자가전자 수 같음(화학적 성질 비슷, He은 2개 예외) / 같은 주기 = 전자 껍질 수 같음</span></label>
         </div>
       </div>
       <div class="panel cs" id="cs2" data-unit="2단원">
@@ -1327,7 +1327,7 @@ html.qmodal-open,html.qmodal-open body{overflow:hidden}
           <li><b>자기장·자기력선</b> 나침반 N극이 가리키는 방향 · 자석 밖에서 N → S · 교차 X · 조밀할수록 셈 (단위 T)</li>
           <li><b>직선 전류</b> 오른손 엄지 = 전류, 네 손가락 = 자기장 (동심원) · B ∝ I · B ∝ 1 ÷ r</li>
           <li><b>원형 전류·솔레노이드</b> 네 손가락 = 전류, 엄지 = 중심 자기장(N극) · B ∝ N·I (철심 → 전자석)</li>
-          <li><b>자기력</b> <span class="csF">F = BIl sin θ</span> — 자기장·전류 모두에 수직, 플레밍의 왼손 법칙 (전동기) · 나란하면 0</li>
+          <li><b>자기력</b> <span class="csF">F = BIl sin θ</span> — 자기장·전류 모두에 수직, 플레밍의 왼손 법칙 · 나란하면 0</li>
           <li><b>전자기 유도</b> 코일을 통과하는 자기장의 세기가 변할 때 유도 전류 — 렌츠의 법칙(변화를 방해하는 방향) · 자석을 가만히 두면 0 · 발전기(90°마다 방향 바뀜)</li>
         </ul>
         <table class="cstable">
@@ -4139,9 +4139,9 @@ document.querySelectorAll('#l11_bar .lchip').forEach(b=>b.onclick=()=>{
 
 
 const CARDS=[
-  {id:'p1_1',tag:'1단원 · 물질의 구성 입자',t:'원자번호와 질량수',p:'중성 원자에서 양성자 수와 같은 두 가지는?',f:'질량수 = 양성자 수 + 중성자 수',tip:'원자번호 = 양성자 수 = (중성 원자의) 전자 수!'},
+  {id:'p1_1',tag:'1단원 · 물질의 구성 입자',t:'원자번호와 질량수',p:'중성 원자에서 양성자 수와 같은 두 가지는?',f:'원자번호 = 양성자 수 = 전자 수',tip:'중성 원자에서는 원자번호·전자 수도 양성자 수와 같아요. 질량수 = 양성자 수 + 중성자 수!'},
   {id:'p1_2',tag:'1단원 · 물질의 구성 입자',t:'동위원소',p:'동위원소는 무엇이 같고 무엇이 다를까?',f:'양성자 수 같음 · 중성자 수 다름',tip:'전자 수가 같아서 화학적 성질은 거의 같고 질량수만 달라요.'},
-  {id:'p1_3',tag:'1단원 · 물질의 구성 입자',t:'원소의 주기율',p:'같은 족 원소들은 무엇이 같을까?',f:'같은 족 = 원자가전자 수 같음',tip:'주기율표에서 세로줄(족)이 같으면 원자가전자 수가 같아 화학적 성질이 비슷해요.'},
+  {id:'p1_3',tag:'1단원 · 물질의 구성 입자',t:'원소의 주기율',p:'같은 족 원소들은 무엇이 같을까?',f:'같은 족 = 원자가전자 수 같음 (He 예외)',tip:'주기율표에서 세로줄(족)이 같으면 원자가전자 수가 같아 화학적 성질이 비슷해요. 단, 헬륨(He)은 18족이지만 K껍질 2개가 가득 차 원자가전자 2개예요!'},
   {id:'p1_4',tag:'1단원 · 물질의 구성 입자',t:'전자 배치 (껍질)',p:'전자 껍질은 안쪽부터 몇 개씩 채워질까?',f:'K껍질 2개 · L껍질 8개 · M껍질 18개',tip:'안쪽 껍질부터 차례로! 원자번호 18까지는 M껍질에 8개까지만 들어가고, 가장 바깥 껍질 전자가 원자가전자예요.'},
   /* ===== 1단원 보충 2장 (이온의 전자 배치 · 원자의 구성 입자) ===== */
   {id:'p1_5',tag:'1단원 · 물질의 구성 입자',t:'이온의 전자 수와 전자 배치',p:'Na⁺와 Cl⁻의 전자 수는 각각 몇 개일까?',f:'Na⁺ 10개 = Ne &nbsp;·&nbsp; Cl⁻ 18개 = Ar',tip:'양이온은 전자를 잃고 음이온은 얻어요. Na⁺는 Ne, Cl⁻는 Ar과 전자 배치가 같아요!'},
@@ -4233,9 +4233,9 @@ const CARDS=[
   {id:'p12_6',tag:'12단원 · 자기장과 전자기 유도',t:'유도 전류의 세기와 발전기',p:'유도 전류는 언제 세지고, 발전기는 어떻게 전기를 만들까?',f:'자석 셀수록 · 빠르게 · 코일 많이 감을수록 ↑',tip:'발전기는 코일을 회전시켜 유도 전류를 얻고, 90°마다 유도 전류의 방향이 바뀌어요.'}
 ];
 const QUIZ=[
-  {tag:'1단원',type:'ox',q:'동위원소는 양성자 수는 같고 중성자 수가 달라 질량수가 다른 원자들이다.',a:'O',e:'양성자 수가 같아 원자번호와 화학적 성질이 같아요.'},
+  {tag:'1단원',type:'ox',q:'동위원소는 양성자 수는 같고 중성자 수가 달라 질량수가 다른 원자들이다.',a:'O',e:'양성자 수가 같아 원자번호와 화학적 성질이 거의 같아요.'},
   {tag:'1단원',type:'mc',q:'원자번호 11인 나트륨(Na) 원자의 전자 수는?',o:['10개','11개','12개','23개'],a:1,e:'중성 원자에서 원자번호 = 양성자 수 = 전자 수 = 11이에요.'},
-  {tag:'1단원',type:'ox',q:'같은 족에 속한 원소들은 원자가전자 수가 같다.',a:'O',e:'주기율표 세로줄(족)이 같으면 원자가전자 수가 같아 화학적 성질이 비슷해요.'},
+  {tag:'1단원',type:'ox',q:'같은 족에 속한 원소들은 원자가전자 수가 같다.',a:'O',e:'주기율표 세로줄(족)이 같으면 원자가전자 수가 같아 화학적 성질이 비슷해요. (단, 헬륨(He)은 18족이지만 원자가전자 2개로 예외!)'},
   /* ===== 1단원 보충 3 (중성자 수 · Ar 전자 배치 · Na⁺ 전자 수) ===== */
   {tag:'1단원',type:'mc',q:'질량수가 23, 원자번호가 11인 나트륨(Na) 원자의 중성자 수는?',o:['11개','12개','23개','34개'],a:1,e:'중성자 수 = 질량수 − 원자번호 = 23 − 11 = 12개예요.'},
   {tag:'1단원',type:'ox',q:'원자번호 18인 아르곤(Ar) 원자의 전자 배치는 K 2 · L 8 · M 8이다.',a:'O',e:'2 + 8 + 8 = 18개! 원자번호 18까지는 M껍질에 8개까지만 들어가요.'},
@@ -4375,18 +4375,41 @@ function drawBohr(){
   document.getElementById('b_s3').textContent=el.period+'주기 · '+el.group+'족';
   document.getElementById('b_s4').textContent=el.val+'개';
   let extra='';
-  if(el.group===18)extra=' 18족(비활성 기체)은 최외각 껍질이 다 채워져 화학 반응을 거의 하지 않아요.';
+  if(z===1)extra=' 수소(H)는 1족(원자가전자 1개)이지만 알칼리 금속이 아니에요. 전자를 잃어 H⁺ 이온이 되기 쉽고, 전자 1개를 얻어 H⁻ 이온이 될 수도 있어요.';
+  else if(z===2)extra=' 헬륨(He)은 18족이지만 K껍질 2개가 가득 차서 원자가전자가 2개예요(18족 중 예외 — Ne·Ar은 8개). 18족(비활성 기체)은 최외각 껍질이 다 채워져 화학 반응을 거의 하지 않아요.';
+  else if(el.group===18)extra=' 18족(비활성 기체)은 최외각 껍질이 다 채워져 화학 반응을 거의 하지 않아요. (단, 18족 중 헬륨(He)만 K껍질 2개가 가득 차 원자가전자 2개예요.)';
   else if(el.group===1)extra=' 1족(알칼리 금속)은 원자가전자 1개를 잃고 +1 이온이 되기 쉬워요.';
   else if(el.group===17)extra=' 17족(할로젠)은 전자 1개를 얻어 −1 이온이 되기 쉬워요.';
   document.getElementById('b_note').innerHTML='<strong>'+el.sym+'('+el.name+')</strong>: 양성자 '+z+'개, 중성자 '+NEUTRONS[z-1]+'개, 전자 '+z+'개 → K껍질 '+el.shells[0]+'개'+(el.shells[1]!=null?', L껍질 '+el.shells[1]+'개':'')+(el.shells[2]!=null?', M껍질 '+el.shells[2]+'개':'')+'. 가장 바깥 껍질 전자(원자가전자)는 '+el.val+'개예요.'+extra;
   stageBegin(bv,bc,760,420);const c=bc,W=760,H=420;
   c.clearRect(0,0,W,H);c.fillStyle='#FBF8FF';c.fillRect(0,0,W,H);
-  const cx=290,cy=210,R=[60,115,170];
+  const cx=290,cy=210,R=[60,115,170],SHC=['#5B32C9','#0A766C','#8C6200'];
+  /* 껍질 이름표: 전자들이 있는 각도를 피해 '이웃한 전자 사이 틈의 가운데'에 배지를 놓아 전자와 절대 겹치지 않게 */
+  const shellLabAngle=(n,i)=>{
+    const mids=[];for(let k=0;k<n;k++)mids.push(-Math.PI/2+(k+0.5)*2*Math.PI/n);
+    const want=(i%2===1)?Math.PI-0.5:Math.PI+0.5; /* 아래·위 번갈아 선호해 껍질끼리도 겹치지 않게 */
+    let best=null;
+    mids.forEach(a=>{
+      const d=Math.abs(Math.atan2(Math.sin(a-want),Math.cos(a-want)));
+      const nearLeft=Math.abs(Math.atan2(Math.sin(a-Math.PI),Math.cos(a-Math.PI)))<0.2;
+      if(i>0&&nearLeft&&mids.length>1)return; /* 안쪽 K 이름표(왼쪽)와 같은 줄에 겹치지 않게 */
+      if(!best||d<best.d)best={d:d,a:a};
+    });
+    return best.a;
+  };
   for(let i=0;i<el.shells.length;i++){
     c.strokeStyle='rgba(38,28,59,.22)';c.lineWidth=2;
     c.beginPath();c.arc(cx,cy,R[i],0,6.283);c.stroke();
-    c.fillStyle='#4E4370';c.font='bold 15px Pretendard,sans-serif';c.textAlign='right';
-    c.fillText(['K','L','M'][i]+' ('+el.shells[i]+')',cx-R[i]-16,cy+5);
+    const la=shellLabAngle(el.shells[i],i);
+    const lx=cx+R[i]*Math.cos(la),ly=cy+R[i]*Math.sin(la);
+    const txt=['K','L','M'][i]+' ('+el.shells[i]+')';
+    c.font='bold 15px Pretendard,sans-serif';
+    const tw=c.measureText(txt).width,pw=tw+12,ph=22;
+    c.fillStyle='#FBF8FF';rr(c,lx-pw/2,ly-ph/2,pw,ph,8);c.fill();
+    c.strokeStyle=SHC[i];c.lineWidth=1.8;c.stroke();
+    c.fillStyle=SHC[i];c.textAlign='center';c.textBaseline='middle';
+    c.fillText(txt,lx,ly+1);
+    c.textBaseline='alphabetic';
   }
   c.fillStyle='#F5C55C';c.strokeStyle='#261C3B';c.lineWidth=2.5;
   c.beginPath();c.arc(cx,cy,30,0,6.283);c.fill();c.stroke();
@@ -5457,7 +5480,7 @@ const TRAPS=[
   {tag:'1단원 · 물질의 구성 입자', title:'족 vs 주기',
     a:{h:'같은 족 (세로줄)', f:'원자가전자 수가 같음', p:'화학적 성질이 비슷 (예: 1족 Li, Na)'},
     b:{h:'같은 주기 (가로줄)', f:'전자 껍질 수가 같음', p:'전자 배치의 껍질 수가 같음'},
-    trap:'"같은 주기 = 원자가전자 수 같음"은 함정! <b>세로줄(족)이 같아야 원자가전자 수가 같고</b>, 가로줄(주기)이 같으면 전자 껍질 수가 같아요.'},
+    trap:'"같은 주기 = 원자가전자 수 같음"은 함정! <b>세로줄(족)이 같아야 원자가전자 수가 같고</b>, 가로줄(주기)이 같으면 전자 껍질 수가 같아요. (단, <b>헬륨(He)은 18족이지만 K껍질 2개가 가득 차 원자가전자 2개</b> — 예외!)'},
   {tag:'2단원 · 화학 결합', title:'이온 결합 vs 공유 결합',
     a:{h:'이온 결합', f:'금속 + 비금속 · 전자를 주고받음', p:'양이온과 음이온이 정전기적 인력으로 결합 (NaCl, MgCl₂)'},
     b:{h:'공유 결합', f:'비금속 + 비금속 · 전자쌍을 공유', p:'분자로 존재 (H₂O, CO₂)'},
@@ -5605,7 +5628,7 @@ const TRAPS=[
   {tag:'12단원 · 자기장과 전자기 유도', title:'오른손 법칙 vs 플레밍의 왼손 법칙',
     a:{h:'흔한 착각', f:'전류가 받는 자기력의 방향도 오른손 법칙으로 찾는다', p:'두 법칙을 섞으면 함정!'},
     b:{h:'정확한 개념', f:'전류 → 자기장: 오른손 법칙 (엄지=전류) · 자기력: 플레밍의 왼손 법칙 (중지=전류, 검지=자기장, 엄지=자기력)', p:'자기력은 전류·자기장 모두에 수직!'},
-    trap:'<b>자기장은 오른손, 자기력은 왼손!</b> 전동기는 자기력으로 회전해요.'},
+    trap:'<b>자기장은 오른손, 자기력은 왼손!</b> 전류가 흐르는 코일은 자기력으로 회전해요.'},
   {tag:'12단원 · 자기장과 전자기 유도', title:'자석을 가만히 두면 유도 전류는?',
     a:{h:'흔한 착각', f:'자석을 코일 속에 넣고 가만히 두어도 유도 전류가 계속 흐른다', p:'자기장이 있으면 전류가 흐른다고 생각하면 함정!'},
     b:{h:'정확한 개념', f:'코일을 통과하는 자기장의 세기가 변할 때만 유도 전류가 흐른다 — 가만히 두면 0', p:'자석이 가까워지면 밀어내고, 멀어지면 끌어당기는 방향(렌츠)'},
@@ -5762,11 +5785,18 @@ setInterval(()=>{
   }
 },250);
 
+  /* 1단원 계산 연습용 — 실제로 존재하는 대표 동위원소(핵종)만 사용 */
+const ISO=[
+  {Z:1,A:1},{Z:1,A:2},{Z:1,A:3},{Z:2,A:4},{Z:3,A:7},{Z:4,A:9},{Z:5,A:11},
+  {Z:6,A:12},{Z:6,A:13},{Z:6,A:14},{Z:7,A:14},{Z:8,A:16},{Z:8,A:18},{Z:9,A:19},
+  {Z:10,A:20},{Z:11,A:23},{Z:12,A:24},{Z:13,A:27},{Z:14,A:28},{Z:15,A:31},
+  {Z:16,A:32},{Z:17,A:35},{Z:17,A:37},{Z:18,A:40}
+];
 const CALC_TPL=[
   {id:'p_c1',unit:'1단원',topic:'중성자 수',
     make(){
-      const Z=rnd(1,18), N=rnd(1,20), A=Z+N, ans=A-Z;
-      return {q:`원자번호 <b>${Z}</b>, 질량수 <b>${A}</b>인 중성 원자의 <b>중성자 수</b>는?`, unit:'개', ans, tol:0.01,
+      const iso=pickOne(ISO), Z=iso.Z, A=iso.A, ans=A-Z, el=ELEMENTS[Z-1];
+      return {q:`원자번호 <b>${Z}</b>, 질량수 <b>${A}</b>인 ${el.name}(${el.sym}) 원자의 <b>중성자 수</b>는?`, unit:'개', ans, tol:0.01,
         hint:'중성자 수 = 질량수 − 양성자 수(원자번호)',
         steps:['중성자 수 = 질량수 − 원자번호',`= ${A} − ${Z}`,`= ${nf(ans)}개`]};
     }},
@@ -5774,13 +5804,13 @@ const CALC_TPL=[
     make(){
       const el=ELEMENTS[rnd(2,17)], sh=['K','L','M'].slice(0,el.shells.length).map((n,i)=>n+' '+el.shells[i]).join(' · '), ans=el.val;
       return {q:`원자번호 <b>${el.z}</b>인 ${el.name}(${el.sym}) 원자의 <b>원자가전자 수</b>는?`, unit:'개', ans, tol:0.01,
-        hint:'안쪽 껍질부터 K 2 · L 8 · M 18 순서로 채우고, 가장 바깥 껍질의 전자가 원자가전자',
+        hint:'안쪽 껍질부터 K 2 · L 8 · M 8 순서로 채우고(원자번호 18까지는 M껍질에 8개), 가장 바깥 껍질의 전자가 원자가전자',
         steps:[`${el.sym} 전자 배치: ${sh}`,`가장 바깥 껍질의 전자 = ${ans}개`]};
     }},
   {id:'p_c3',unit:'1단원',topic:'질량수',
     make(){
-      const Z=rnd(1,18), N=rnd(1,20), ans=Z+N;
-      return {q:`양성자 수가 <b>${Z}</b>개, 중성자 수가 <b>${N}</b>개인 원자의 <b>질량수</b>는?`, unit:'', ans, tol:0.01,
+      const iso=pickOne(ISO), Z=iso.Z, N=iso.A-iso.Z, ans=iso.A, el=ELEMENTS[Z-1];
+      return {q:`양성자 수가 <b>${Z}</b>개, 중성자 수가 <b>${N}</b>개인 ${el.name}(${el.sym}) 원자의 <b>질량수</b>는?`, unit:'', ans, tol:0.01,
         hint:'질량수 = 양성자 수 + 중성자 수',
         steps:['질량수 = 양성자 수 + 중성자 수',`= ${Z} + ${N}`,`= ${nf(ans)}`]};
     }},

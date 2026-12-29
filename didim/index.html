@@ -42,7 +42,7 @@ html,body{margin:0;background-color:var(--bg);background-image:linear-gradient(1
 .wrap{max-width:960px;margin:0 auto;padding:16px 16px calc(88px + env(safe-area-inset-bottom))}
 header{background:var(--panel);border:1px solid var(--line);border-bottom:6px solid var(--rail);border-radius:var(--r);padding:14px 16px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:var(--shadow);margin-bottom:14px}
 h1{font-family:"Jua",sans-serif;font-size:clamp(22px,5vw,28px);font-weight:400;margin:0}
-.sub{font-size:13px;color:var(--soft);margin:4px 0 0}
+.sub{font-size:13px;color:var(--soft);margin:4px 0 0;word-break:keep-all}
 .pill{text-align:right;background:var(--accent-soft);border:1px dashed var(--accent-line);border-radius:14px;padding:8px 12px;min-width:78px}
 .pill .n{font-family:"Jua",sans-serif;font-size:20px;color:var(--accent);line-height:1.1}
 .pill .l{font-size:11px;color:var(--soft)}
@@ -69,14 +69,14 @@ nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bo
 .kbtn{min-height:44px;padding:0 13px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);color:var(--chalk);font-size:13px;font-weight:700;cursor:pointer}
 .kbtn.done{background:var(--ok-fill);color:#FFFFFF;border-color:var(--ok-fill)}
 .panel{background:var(--panel);border:1.5px solid var(--line);border-bottom:6px solid var(--rail);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
-.qh{display:flex;justify-content:space-between;margin-bottom:10px}.qp{font-family:"Jua",sans-serif;font-size:17px;color:var(--accent)}.qs{font-size:13.5px;color:var(--soft);font-weight:600}
+.qh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px;padding-right:52px}.qp{font-family:"Jua",sans-serif;font-size:17px;color:var(--accent)}.qs{font-size:13.5px;color:var(--soft);font-weight:600;white-space:nowrap}
 .qq{font-size:clamp(18px,4.2vw,21px);font-weight:700;margin:4px 0 16px;line-height:1.42}
 .ox{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .oxb{min-height:80px;border-radius:16px;border:2px solid var(--line2);background:var(--paper);color:var(--chalk);font-family:"Jua",sans-serif;font-size:40px;cursor:pointer}
 .oxb.ok,.cb.ok{background:var(--ok-fill);color:#FFFFFF;border-color:var(--ok-fill)}
 .oxb.no,.cb.no{background:var(--warn-fill);color:#FFFFFF;border-color:var(--warn-fill)}
 .cl{display:grid;gap:10px}.cb{min-height:50px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line2);background:var(--paper);color:var(--chalk);font-size:15.5px;font-weight:600;text-align:left;cursor:pointer}
-.stamp{position:absolute;top:12px;right:16px;font-family:"Jua",sans-serif;font-size:52px;opacity:0;transform:scale(1.5) rotate(-12deg);transition:.22s ease;pointer-events:none}
+.stamp{position:absolute;top:6px;right:8px;font-family:"Jua",sans-serif;font-size:46px;line-height:1;opacity:0;transform:scale(1.5) rotate(-12deg);transition:.22s ease;pointer-events:none}
 .stamp.show{opacity:.92;transform:scale(1) rotate(-10deg)}.stamp.ok{color:var(--ok-fill)}.stamp.no{color:var(--warn-fill)}
 .fb{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--accent-soft);border-left:4px solid var(--accent-fill);font-size:14.5px;display:none}.fb.show{display:block}
 .qa{display:flex;justify-content:flex-end;gap:10px;margin-top:14px;flex-wrap:wrap}
@@ -472,7 +472,7 @@ html.qmodal-open,html.qmodal-open body{overflow:hidden}
     <div class="labp active" data-lab="1">
       <div class="panel">
         <div class="labtitle">자동차 주행 · 실시간 운동 그래프 실험실</div>
-        <div class="sub">자동차가 달리는 동안 s–t · v–t · a–t 그래프가 실시간으로 그려져요. v–t 아래 넓이 = 이동거리, s–t 기울기 = 속도!</div>
+        <div class="sub">자동차가 달리는 동안 s–t · v–t · a–t 그래프가 실시간으로 그려져요. v–t 아래 넓이 = 변위(부호 포함), s–t 기울기 = 속도! (이 실험실 자동차는 항상 앞으로 달려 변위 = 이동거리)</div>
         <div class="cbox"><canvas id="cv" width="480" height="586"></canvas></div>
         <div class="animrow" role="group" aria-label="자동차 재생 조절">
           <button type="button" class="pbtn" id="g1_play">▶ 재생</button>
@@ -1261,7 +1261,7 @@ html.qmodal-open,html.qmodal-open body{overflow:hidden}
           <li><b>속력</b> = 이동 거리 ÷ 시간 · <b>속도</b> = 변위 ÷ 시간 (방향 있는 벡터)</li>
           <li><b>가속도</b> <span class="csF">a = (v − v₀) ÷ t</span> [m/s²]</li>
           <li><b>등가속도 평균 속도</b> <span class="csF"><span class="vbar">v</span> = (v₀ + v) ÷ 2</span><br><b>변위</b> <span class="csF" style="white-space:nowrap">Δx = <span class="vbar">v</span> × t</span></li>
-          <li><b>등가속도 직선 운동</b> <span class="csF">v = v₀ + at</span> · <span class="csF">Δx = v₀t + ½at²</span></li>
+          <li><b>등가속도 직선 운동</b> <span class="csF">v = v₀ + at</span> · <span class="csF">Δx = v₀t + <span class="frac"><span class="num">1</span><span class="den">2</span></span>at²</span></li>
           <li><b>자유 낙하</b> v₀ = 0, a = g = 10 m/s²인 등가속도 직선 운동</li>
         </ul>
         <table class="cstable">
@@ -1277,7 +1277,7 @@ html.qmodal-open,html.qmodal-open body{overflow:hidden}
           <label class="csi"><input type="checkbox" data-k="d_cs_1"><span>평균 속력은 '이동 거리 ÷ 시간', 평균 속도는 '변위 ÷ 시간'</span></label>
           <label class="csi"><input type="checkbox" data-k="d_cs_2"><span>왕복해 제자리로 오면 변위 0 → 평균 속도 0 (평균 속력은 0이 아님)</span></label>
           <label class="csi"><input type="checkbox" data-k="d_cs_3"><span>x-t 기울기 = 속도, v-t 기울기 = 가속도, v-t 넓이 = 변위</span></label>
-          <label class="csi"><input type="checkbox" data-k="d_cs_4"><span>등가속도: <span class="vbar">v</span> = (v₀ + v) ÷ 2, Δx = <span class="vbar">v</span> × t, Δx = v₀t + ½at²</span></label>
+          <label class="csi"><input type="checkbox" data-k="d_cs_4"><span>등가속도: <span class="vbar">v</span> = (v₀ + v) ÷ 2, Δx = <span class="vbar">v</span> × t, Δx = v₀t + <span class="frac"><span class="num">1</span><span class="den">2</span></span>at²</span></label>
           <label class="csi"><input type="checkbox" data-k="d_cs_5"><span>자유 낙하는 v₀ = 0, 가속도 g = 10 m/s²인 등가속도 직선 운동</span></label>
         </div>
       </div>
@@ -1809,7 +1809,7 @@ const CARDS=[
   {id:'d1_1',tag:'1단원 · 운동',t:'운동 그래프 기울기 · 넓이',p:'v-t 그래프의 기울기와 넓이는?',f:'기울기 = 가속도 &nbsp;·&nbsp; 넓이 = 변위',tip:'x-t 기울기는 속도, a-t 넓이는 속도 변화량(Δv)이에요!'},
   {id:'d1_2',tag:'1단원 · 운동',t:'등가속도 운동의 평균 속도',p:'가속도가 일정할 때 평균 속도는 어떻게 구할까?',f:'<span class="vbar">v</span> = <span class="frac"><span class="num">v₀ + v</span><span class="den">2</span></span> &nbsp;·&nbsp; Δx = <span class="vbar">v</span> × t',tip:'등가속도 운동에선 처음 속도와 나중 속도의 가운데 값이 평균 속도예요! (v-t 사다리꼴 넓이)'},
   {id:'d1_3',tag:'1단원 · 운동',t:'평균 속력 · 평균 속도',p:'방향까지 따지는 물리량은 어느 쪽?',f:'평균 속도 = <span class="frac"><span class="num">변위</span><span class="den">시간</span></span>',tip:'변위는 벡터(방향 포함), 이동 거리는 스칼라(경로 전체 길이)!'},
-  {id:'d1_4',tag:'1단원 · 운동',t:'등가속도 직선 운동 (변위)',p:'v-t 그래프의 넓이를 식으로 쓰면?',f:'Δx = v₀t + <span class="frac"><span class="num">1</span><span class="den">2</span></span>at²',tip:'v-t 그래프 아래 사다리꼴 넓이를 계산하면 Δx = v₀t + ½at²이에요.'},
+  {id:'d1_4',tag:'1단원 · 운동',t:'등가속도 직선 운동 (변위)',p:'v-t 그래프의 넓이를 식으로 쓰면?',f:'Δx = v₀t + <span class="frac"><span class="num">1</span><span class="den">2</span></span>at²',tip:'v-t 그래프 아래 사다리꼴 넓이를 계산하면 Δx = v₀t + <span class="frac"><span class="num">1</span><span class="den">2</span></span>at²이에요.'},
   {id:'d1_5',tag:'1단원 · 운동',t:'x-t 그래프 해석',p:'x-t 그래프의 기울기는 무엇일까?',f:'x-t 기울기 = 속도',tip:'기울기가 점점 커지면 가속도가 +, 작아지면 가속도가 −인 운동이에요.'},
   {id:'d2_1',tag:'2단원 · 뉴턴의 운동법칙',t:'힘의 3요소 · 합력',p:'힘을 화살표로 나타낼 때 3가지는?',f:'크기 · 방향 · 작용점',tip:'직각이 아닌 두 힘은 평행사변형법이나 성분 분해(F<sub>x</sub>, F<sub>y</sub>)로 합쳐요.'},
   {id:'d2_2',tag:'2단원 · 뉴턴의 운동법칙',t:'관성 법칙 (제1법칙)',p:'알짜힘이 0일 때 물체의 운동 상태는?',f:'ΣF = 0 → 정지 또는 등속도',tip:'질량이 클수록 관성도 커서 운동 상태를 바꾸기 어려워요.'},
@@ -1880,7 +1880,7 @@ const CARDS=[
 const QUIZ=[
   {tag:'1단원',type:'mc',q:'v-t 그래프에서 그래프와 시간축 사이의 넓이가 뜻하는 것은?',o:['가속도','변위','질량','힘'],a:1,e:'기울기는 가속도, 부호를 포함한 넓이는 변위 Δx예요.'},
   {tag:'1단원',type:'ox',q:'a-t 그래프의 넓이는 물체의 이동 거리를 나타낸다.',a:'X',e:'a-t 그래프의 넓이는 속도 변화량 Δv예요.'},
-  {tag:'1단원',type:'mc',q:'v₀ = 0에서 출발해 a = 2 m/s²로 3초 동안 이동한 거리는?',o:['3 m','6 m','9 m','18 m'],a:2,e:'Δx = v₀t + ½at² = 0 + ½ × 2 × 3² = 9 m예요.'},
+  {tag:'1단원',type:'mc',q:'v₀ = 0에서 출발해 a = 2 m/s²로 3초 동안 이동한 거리는?',o:['3 m','6 m','9 m','18 m'],a:2,e:'Δx = v₀t + <span class="frac"><span class="num">1</span><span class="den">2</span></span>at² = 0 + <span class="frac"><span class="num">1</span><span class="den">2</span></span> × 2 × 3² = 9 m예요.'},
   {tag:'1단원',type:'ox',q:'x-t 그래프에서 직선의 기울기는 속도를 뜻한다.',a:'O',e:'x-t 그래프의 기울기가 속도이고, 곡선이면 접선의 기울기를 봐요.'},
   {tag:'1단원',type:'mc',q:'45 m 높이에서 물체를 가만히 놓아 자유 낙하시켰을 때 지면에 닿을 때까지 걸린 시간은? (g = 10 m/s²)',o:['1 s','2 s','3 s','4.5 s'],a:2,e:'t = √(2h ÷ g) = √(2 × 45 ÷ 10) = √9 = 3 s예요.'},
   {tag:'2단원',type:'mc',q:'직교 좌표에서 힘 F가 x축과 θ를 이룰 때 x성분 크기는?',o:['Fcosθ','Fsinθ','Ftanθ','F/cosθ'],a:0,e:'각에 이웃한 변이 cosθ이므로 Fₓ = Fcosθ, Fᵧ = Fsinθ예요.'},
@@ -2289,7 +2289,7 @@ function g1DrawPanel(c,P,kind,mdl,cur,T){
   const title=kind==='st'?'s–t · 위치 s (m)':(kind==='vt'?'v–t · 속도 v (m/s)':'a–t · 가속도 a (m/s²)');
   let hint,htxt;
   if(kind==='st'){hint='기울기 = 속도 v';htxt='기울기 = v = '+cur.v.toFixed(1)+' m/s';}
-  else if(kind==='vt'){hint='넓이 = s · 기울기 = a';htxt='기울기 = a = '+g1fmt0(cur.a)+' m/s²';}
+  else if(kind==='vt'){hint='넓이 = 변위 s · 기울기 = a';htxt='기울기 = a = '+g1fmt0(cur.a)+' m/s²';}
   else {hint='넓이 = Δv';htxt='넓이 = Δv = '+g1fmt(cur.v-mdl.segs[0].v0,1)+' m/s';}
   /* 제목 */
   c.textBaseline='alphabetic';c.textAlign='left';
@@ -2358,9 +2358,9 @@ function g1DrawPanel(c,P,kind,mdl,cur,T){
     }
     c.stroke();
   }
-  /* v–t 넓이 = 이동거리 안내 */
+  /* v–t 넓이 = 변위 안내 */
   if(kind==='vt'&&cur.t>0){
-    const atxt=(P.big?'v–t 아래 넓이 = ':'넓이 = ')+'s = '+cur.s.toFixed(1)+' m';
+    const atxt=(P.big?'v–t 아래 넓이 = 변위 s = ':'넓이 = 변위 s = ')+cur.s.toFixed(1)+' m';
     c.font='bold '+(mini?11:14)+'px JetBrains Mono, Pretendard, sans-serif';
     const atw=c.measureText(atxt).width,atx=P.plotL+6,aty=P.plotT+(mini?3:5);
     c.fillStyle='rgba(245,250,255,.88)';rr(c,atx-4,aty,atw+8,mini?15:20,5);c.fill();
@@ -2431,7 +2431,7 @@ function g1Dom(mdl,cur){
     html+='<b>'+ph+'</b> · ';
   }
   if(!mdl.three&&G1.v0<=0&&G1.a<0)html+='<span style="color:var(--warn)">v₀=0이고 a&lt;0이면 자동차가 출발하지 못하고 정지해 있어요.</span> ';
-  html+='<b>v–t 아래 넓이 = 이동거리 s = '+cur.s.toFixed(1)+' m</b> · <b>s–t 기울기 = 속도 v = '+cur.v.toFixed(1)+' m/s</b> · <b>v–t 기울기 = 가속도 a = '+g1fmt0(cur.a)+' m/s²</b>';
+  html+='<b>v–t 아래 넓이 = 변위 s = '+cur.s.toFixed(1)+' m</b> (이 실험실은 항상 앞으로 달려 이동거리와 같아요) · <b>s–t 기울기 = 속도 v = '+cur.v.toFixed(1)+' m/s</b> · <b>v–t 기울기 = 가속도 a = '+g1fmt0(cur.a)+' m/s²</b>';
   if(mdl.stopT!=null&&mdl.stopT<=mdl.T)html+=' · <span style="color:var(--warn)">t = '+mdl.stopT.toFixed(1)+' s에 v=0이 되어 멈추고, 그 뒤로는 뒤로 가지 않아요</span>';
   html+=' · <span style="color:var(--dim)">그래프를 좌우로 드래그해도 시간을 옮길 수 있어요</span>';
   document.getElementById('g1_note').innerHTML=html;
@@ -2966,11 +2966,11 @@ function drawElas(){
   document.getElementById('fe_lx').textContent=xTxt;
   document.getElementById('fe_k').textContent=k+' N/m';
   document.getElementById('fe_x').textContent=xTxt+' ('+stateTxt+')';
-  document.getElementById('fe_f').textContent=F.toFixed(1)+' N'+(absx<1e-9?'':' · '+dir+' 복원력');
+  document.getElementById('fe_f').textContent=F.toFixed(1)+' N'+(absx<1e-9?'':' · '+dir+' 탄성력');
   document.getElementById('fe_e').textContent=E.toFixed(2)+' J';
   document.getElementById('fe_note').innerHTML=absx<1e-9
     ?'<b>x = 0 (평형점)</b>: 용수철이 변형되지 않아 탄성력 <b>F = 0 N</b>, 저장된 탄성 에너지도 0 J이에요. 슬라이더를 움직여 늘리거나 압축해 보세요!'
-    :'<b>F = −kx</b> · |F| = '+k+' × '+absx.toFixed(2)+' = <b>'+F.toFixed(1)+' N</b> → <b style="color:var(--warn)">'+dir+' 복원력</b> (변위 x의 반대 방향!) · 저장된 탄성 에너지 ½kx² = '+E.toFixed(2)+' J';
+    :'<b>F = −kx</b> · |F| = '+k+' × '+absx.toFixed(2)+' = <b>'+F.toFixed(1)+' N</b> → <b style="color:var(--warn)">'+dir+' 탄성력</b> (변위 x의 반대 방향!) · 저장된 탄성 에너지 <span class=\"frac\"><span class=\"num\">1</span><span class=\"den\">2</span></span>kx² = '+E.toFixed(2)+' J';
   const W=520,H=440,c=feCtx;
   stageBegin(feCv,c,W,H);
   const wallX=68,eqX=284,by=216,bh=72,bw=92,midY=by+bh/2;
@@ -2997,7 +2997,7 @@ function drawElas(){
   }else{
     g2txt(c,'x = 0 (평형점)',eqX+12,356,G2C.mint,'bold 15px JetBrains Mono,Pretendard,sans-serif','left');
   }
-  /* 복원력 화살표 (변위의 반대 방향) */
+  /* 탄성력 화살표 (변위의 반대 방향) */
   const arrowY=170,sxC=bx+bw/2;
   if(absx>1e-9&&F>0.05){
     const len=Math.min(140,20+F*1.5);
@@ -3005,7 +3005,7 @@ function drawElas(){
     const ex=Math.max(34,Math.min(W-24,sxC+sg*len));
     c.save();c.setLineDash([4,4]);c.strokeStyle='rgba(22,43,60,.35)';c.lineWidth=1.5;c.beginPath();c.moveTo(sxC,by);c.lineTo(sxC,arrowY);c.stroke();c.restore();
     arrow2(c,sxC,arrowY,ex,arrowY,G2C.coral,5.5,17);
-    g2pill(c,'F = '+F.toFixed(1)+' N ('+dir+' 복원력)',Math.max(120,Math.min(W-120,(sxC+ex)/2)),arrowY-40,G2C.coral,'bold 14.5px JetBrains Mono,Pretendard,sans-serif','center');
+    g2pill(c,'F = '+F.toFixed(1)+' N ('+dir+' 탄성력)',Math.max(120,Math.min(W-120,(sxC+ex)/2)),arrowY-40,G2C.coral,'bold 14.5px JetBrains Mono,Pretendard,sans-serif','center');
   }else{
     g2pill(c,'F = 0 N (평형점)',sxC,arrowY-40,G2C.mint,'bold 14.5px JetBrains Mono,Pretendard,sans-serif','center');
   }
@@ -5588,7 +5588,7 @@ function stopwatch(c,x,y,r,t,col){
   const ang=-Math.PI/2+Math.min(t,10)/10*Math.PI*2*3.2;
   c.strokeStyle=col;c.lineWidth=2.6;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(ang)*r*0.72,y+Math.sin(ang)*r*0.72);c.stroke();
   c.fillStyle=col;c.beginPath();c.arc(x,y,3.5,0,6.283);c.fill();
-  g2txt(c,'t = '+fN(t,1)+' s',x,y+r+20,13,G2C.green,'bold 13px JetBrains Mono,sans-serif','center');
+  g2txt(c,'t = '+fN(t,1)+' s',x,y+r+20,G2C.green,'bold 13px JetBrains Mono,sans-serif','center');
 }
 
 /* ---------- 4단원 · 일과 일률: 수평으로 밀기 ---------- */
@@ -5694,7 +5694,7 @@ function drawD5(){
   const rows=[['위치 에너지 mgh',pe,G2C.mint],['운동 에너지 ½mv²',ke,'#D99A22'],['역학적 에너지 합 E',E,G2C.green]];
   rows.forEach((r,i)=>{
     const y=90+i*74;
-    g2txt(c,r[0]+' = '+fN(r[1],1)+' J',barX,y,13.5,G2C.ink,'bold 13.5px JetBrains Mono,Pretendard,sans-serif','left');
+    g2txt(c,r[0]+' = '+fN(r[1],1)+' J',barX,y,G2C.ink,'bold 13.5px JetBrains Mono,Pretendard,sans-serif','left');
     c.fillStyle='#E4EFF8';rr(c,barX,y+10,barW,24,7);c.fill();
     c.fillStyle=r[2];rr(c,barX,y+10,Math.max(4,r[1]/scale*barW),24,7);c.fill();
   });
@@ -6531,8 +6531,8 @@ const CALC_TPL=[
     make(){
       const v0=rnd(0,8)*2, a=rnd(1,4)*2, t=rnd(2,5), ans=v0*t+a*t*t/2;
       return {q:`<b>v₀ = ${v0} m/s</b>인 물체가 <b>a = ${a} m/s²</b>의 가속도로 <b>${t}초</b> 동안 등가속도 운동했다. 이 사이의 <b>변위 Δx</b>는?`, unit:'m', ans, tol:0.01,
-        hint:'Δx = v₀t + ½at²',
-        steps:['Δx = v₀t + ½at²',`= ${v0} × ${t} + ½ × ${a} × ${t}²`,`= ${v0*t} + ${a*t*t/2}`,`= ${nf(ans)} m`]};
+        hint:'Δx = v₀t + <span class="frac"><span class="num">1</span><span class="den">2</span></span>at²',
+        steps:['Δx = v₀t + <span class="frac"><span class="num">1</span><span class="den">2</span></span>at²',`= ${v0} × ${t} + <span class="frac"><span class="num">1</span><span class="den">2</span></span> × ${a} × ${t}²`,`= ${v0*t} + ${a*t*t/2}`,`= ${nf(ans)} m`]};
     }},
   {id:'d_c4',unit:'1단원',topic:'자유 낙하 속력',
     make(){
