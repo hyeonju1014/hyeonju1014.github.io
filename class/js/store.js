@@ -881,6 +881,8 @@
     isTeacherAuthed: function () {
       try { return sessionStorage.getItem(TEACHER_FLAG) === '1' || localStorage.getItem(TEACHER_FLAG) === '1'; } catch (e) { return false; }
     },
+    /* v3.8: 데모 모드에는 Supabase 세션 토큰이 없습니다 — 자동 발송은 데모 미리보기만 */
+    teacherToken: function () { return Promise.resolve(''); },
     resetDemo: function () {
       try { localStorage.removeItem(DEMO_KEY); } catch (e) {}
       this.db = null;
@@ -1762,6 +1764,13 @@
 
     isTeacherAuthed: function () {
       return !!(sb.session && sb.session.access_token);
+    },
+    /* v3.8: 솔라피 자동 발송 인증용 — 선생님 Supabase 세션의 access_token (만료됐으면 refresh_token 으로 갱신) */
+    teacherToken: function () {
+      if (!sb.session || !sb.session.access_token) return Promise.resolve('');
+      return sb.ensureFresh().then(function (ok) {
+        return (ok && sb.session && sb.session.access_token) ? sb.session.access_token : '';
+      }).catch(function () { return ''; });
     }
   };
 
@@ -1820,7 +1829,8 @@
     createLesson: pick(supa.createLesson, demo.createLesson),
     teacherLogin: pick(supa.teacherLogin, demo.teacherLogin),
     teacherLogout: pick(supa.teacherLogout, demo.teacherLogout),
-    isTeacherAuthed: pick(supa.isTeacherAuthed, demo.isTeacherAuthed)
+    isTeacherAuthed: pick(supa.isTeacherAuthed, demo.isTeacherAuthed),
+    teacherToken: pick(supa.teacherToken, demo.teacherToken)   /* v3.8: 솔라피 자동 발송 Authorization: Bearer */
   };
   if (!IS_SUPABASE) {
     window.LMS.resetDemo = function () { demo.resetDemo(); };

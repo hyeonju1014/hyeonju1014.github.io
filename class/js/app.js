@@ -959,6 +959,7 @@
     try { history.go(-n); } catch (e) { navIgnorePop = false; }
   }
   function closeTopLayerFromBack() {
+    if (state.autoSms) { state.autoSms = null; renderModal(); return; }   /* v3.8: 자동 발송 확인 모달만 닫기 (원래 문자 모달 유지) */
     if (state.annot) { closeAnnotCanvas(true); return; }
     if (state.lightbox) { state.lightbox = null; renderModal(); return; }
     if (state.report) { state.report = null; renderModal(); return; }
@@ -1070,6 +1071,7 @@
     teacherExamFilter: {},  /* v3.6: 시험 패널 상태 필터 { [examId]: 'all'|'att'|'not' } */
     teacherSmsMenu: null,   /* v3.6: 숙제·시험 단체 문자 종류 선택 모달 { kind:'hw'|'exam', id } */
     teacherCombo: null,     /* v3.7: 합본 문자 모달 { filter:'all'|'done'|'todo', msg:string } */
+    autoSms: null,          /* v3.8: 솔라피 자동 발송 확인/결과 모달 { source, phase:'loading'|'preview'|'sending'|'result'|'error', demo, groups, dry, previews, error, result } */
     confirm: null,
     rosterBusy: false,
     smsTarget: 'parent',
@@ -3900,6 +3902,7 @@
       '<div class="modal-body">' +
         '<p class="att-sms-lead">' + smLead + '</p>' +
         '<div class="att-sms-preview"><span>보낼 문구</span><p id="att-sms-preview-text">' + esc(sm.msg) + '</p></div>' +
+        autoSmsBoxHtml(sm) +
         '<div class="att-sms-tools">' +
           '<button type="button" class="btn tiny ghost" id="att-sms-copy-phones" data-action="att-sms-copy-phones"' + (zeroPhone ? ' disabled' : '') + '>📋 번호 전체 복사</button>' +
           '<button type="button" class="btn tiny ghost" id="att-sms-copy-msg" data-action="att-sms-copy-msg">📄 문구 복사</button>' +
@@ -4051,6 +4054,8 @@
       date: date, kind: kind,
       title: kind === 'arrive' ? '등원 안내 문자' : '등원 확인 문자',
       className: clsName,
+      classLabel: smsClassLabel(cls),
+      autoTemplate: withClassVar(attSmsMessage(kind, cls, date, '{이름}'), cls),   /* v3.8: 자동 발송 기본 문구 ({이름}·{수업명} 치환) */
       students: studs.map(function (st) {
         var seen = {}, ps = [];
         stParentPhones(st).forEach(function (n) { if (n && !seen[n]) { seen[n] = true; ps.push(n); } });
@@ -4067,6 +4072,7 @@
     if (!state.attSms && !state.attSmsMenu) return;
     state.attSms = null;
     state.attSmsMenu = null;
+    state.autoSms = null;
     renderModal();
     navBack(1);
   }
@@ -4196,6 +4202,8 @@
       kicker: clsName + ' · ' + (isHw ? '숙제' : '시험') + ' · ' + statusTxt,
       title: (isHw ? (done ? '제출 완료' : '미제출') : (done ? '응시 완료' : '미응시')) + (done ? ' 안내 문자' : ' 독려 문자'),
       className: clsName,
+      classLabel: smsClassLabel(cls),
+      autoTemplate: withClassVar(msgOf('{이름}'), cls),   /* v3.8: 자동 발송 기본 문구 ({이름}·{수업명} 치환) */
       leadHtml: statusTxt + ' <b>' + studs.length + '명</b> · 학부모님 번호 <b>' + phones.length + '건</b>(보호자 2 포함 · 중복 제거)',
       date: attCurDate(),
       students: studs.map(function (st) {
@@ -4228,6 +4236,7 @@
     if (!state.attSms && !state.teacherSmsMenu) return;
     state.attSms = null;
     state.teacherSmsMenu = null;
+    state.autoSms = null;
     renderModal();
     navBack(1);
   }
@@ -4435,6 +4444,7 @@
       '<div class="modal-body">' +
         '<div class="combo-chips" role="tablist" aria-label="학생 상태 필터">' + chip('all', '전체') + chip('done', '모두 완료') + chip('todo', '미완료') + '</div>' +
         '<p class="att-sms-lead" id="combo-lead">' + comboFilterLabel(filter) + ' <b>' + rows.length + '명</b> · 학부모님 번호 <b>' + phones.length + '건</b>(보호자 2 포함 · 중복 제거)</p>' +
+        comboAutoBoxHtml(rows.length, phones.length) +
         listHtml +
         (data.drafts ? '<p class="combo-draft-note" id="combo-draft-note">🔒 비공개 초안 시험 <b>' + data.drafts + '건</b>은 자동 제외됨</p>' : '') +
         bulkHtml +
@@ -4468,8 +4478,494 @@
   function closeComboSms() {
     if (!state.teacherCombo) return;
     state.teacherCombo = null;
+    state.autoSms = null;
     renderModal();
     navBack(1);
+  }
+
+  /* ============================================================
+     v3.8: 솔라피 자동 발송 (서울 서버 · dryRun 미리보기 0원 → 확인 후 실제 발송)
+     ------------------------------------------------------------
+     · 공개 설정 js/config.js 의 SOLAPI_API_BASE 만 사용 (API 키·시크릿 0건)
+     · Authorization: Bearer <선생님 Supabase 세션 access_token>
+     · 요청 JSON 은 template · recipients · dryRun 3개 키만 (추가 키는 서버가 400)
+     · 번호는 숫자만 · 중복 번호는 1건으로 합침(여러 학생이면 이름을 '·'로 합침) · 최대 150명
+     · EUC-KR로 보낼 수 없는 문자(이모지·•·—·✓)만 자동 발송 payload 에서 정리(toSolapiSafeText)
+       — 화면·복사·sms: 링크의 예쁜 문구는 그대로 (· U+00B7 은 EUC-KR 에 있어 그대로 둠)
+     · 합본 문자(v3.7)는 학생별 4조합(숙제 O/X · 시험 O/X) 맞춤 문구를 상태별 묶음으로 보냄
+       — 서버가 vars 값의 줄바꿈을 거절(invalid_var_value)하므로 줄바꿈은 template 에 두고
+         {이름}·{수업명}·{숙제내역}·{시험내역} 을 한 줄 문자열로 치환해요
+     ============================================================ */
+  var APP_CFG = window.HYEONJU_LMS_APP_CONFIG || {};
+  var SOLAPI_API_BASE = String(APP_CFG.SOLAPI_API_BASE || '').trim().replace(/\/+$/, '');
+  var SOLAPI_COST_SMS = 18, SOLAPI_COST_LMS = 45, SOLAPI_MAX_RECIPIENTS = 150;
+  /* EUC-KR 에서 그대로 쓸 수 있는 기호(· U+00B7 → a1a4 확인됨) — 그 밖의 특수문자·이모지는 떼어 냄 */
+  var SOLAPI_SAFE_EXTRA = '·…‘’“”→←※「」『』《》〈〉○●◎△▲▽▼□■◇◆★☆℃×÷²°①②③④⑤⑥';
+  function solapiSafeChar(ch) {
+    if (ch === '\n' || ch === '\t') return ch;
+    var c = ch.charCodeAt(0);
+    if (c >= 0x20 && c <= 0x7E) return ch;                 /* ASCII */
+    if (c >= 0xAC00 && c <= 0xD7A3) return ch;              /* 한글 음절 */
+    if (c >= 0x3131 && c <= 0x318E) return ch;              /* ㄱㄴㄷ 자모 */
+    if (c >= 0x4E00 && c <= 0x9FFF) return ch;              /* 한자 */
+    if (SOLAPI_SAFE_EXTRA.indexOf(ch) !== -1) return ch;
+    return null;
+  }
+  function toSolapiSafeText(str) {
+    var s = String(str == null ? '' : str);
+    s = s.replace(/\r\n?/g, '\n').replace(/\u00A0/g, ' ');
+    s = s.replace(/[\u2022\u2023\u2043\u2219]/g, '-');           /* • ‣ ⁃ ∙ → - */
+    s = s.replace(/[\u2013\u2014\u2015\u2212\u2500]/g, '-');   /* – — ― − ─ → - */
+    s = s.replace(/[\u2713\u2714\u2611\u2705\u2612]/g, 'O');    /* ✓ ✔ ☑ ✅ → O */
+    var out = '';
+    for (var i = 0; i < s.length; i++) {
+      var code = s.charCodeAt(i);
+      if (code >= 0xD800 && code <= 0xDBFF) {   /* 서로게이트 쌍(이모지 등) 통째로 제거 */
+        if (i + 1 < s.length) {
+          var lo = s.charCodeAt(i + 1);
+          if (lo >= 0xDC00 && lo <= 0xDFFF) i++;
+        }
+        continue;
+      }
+      if (code >= 0xDC00 && code <= 0xDFFF) continue;
+      if (code === 0xFE0F || code === 0xFE0E || code === 0x200D || code === 0x20E3) continue;  /* 변형 선택자·ZWJ·키캡 */
+      var ok = solapiSafeChar(s.charAt(i));
+      if (ok === null) continue;
+      out += ok;
+    }
+    return out.replace(/[ \t]+\n/g, '\n').replace(/[ \t]{2,}/g, ' ').replace(/^\s+|\s+$/g, '');
+  }
+  /* EUC-KR 바이트 수 — ASCII 1B, 그 밖(한글·기호) 2B (toSolapiSafeText 뒤 문자열 기준) */
+  function solapiByteLen(text) {
+    var s = String(text || ''), n = 0;
+    for (var i = 0; i < s.length; i++) n += (s.charCodeAt(i) < 0x80) ? 1 : 2;
+    return n;
+  }
+  /* 서버(render_template)와 같은 1패스 {키} 치환 — 모르는 {키}는 그대로 둠 */
+  function solapiRenderTemplate(tpl, vars) {
+    var v = vars || {};
+    return String(tpl || '').replace(/\{([^{}\r\n]{1,30})\}/g, function (m, k) {
+      return Object.prototype.hasOwnProperty.call(v, k) ? String(v[k]) : m;
+    });
+  }
+  /* 서버 mask_phone 과 같은 모양: 010-****-1234 */
+  function solapiMaskPhone(raw) {
+    var d = digitsOnly(raw);
+    if (d.length < 7) return '***';
+    return d.slice(0, 3) + '-****-' + d.slice(-4);
+  }
+  function wonFmt(n) {
+    return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  /* vars 값은 한 줄·200자 이하만 (서버가 줄바꿈·탭·200자 초과를 invalid_var_value 로 거절) */
+  function solapiVarValue(text) {
+    var v = toSolapiSafeText(text).replace(/\s*\n\s*/g, ' ');
+    if (v.length > 200) v = v.slice(0, 199) + '…';
+    return v;
+  }
+  /* 기본 문구의 [노현주 선생님의 X] 말머리를 [노현주 선생님의 {수업명}] 변수로 바꿔 자동 발송 기본 문구로 */
+  function withClassVar(text, cls) {
+    var pre = smsPrefixForClass(cls);
+    var i = String(text || '').indexOf(pre);
+    if (i === -1) return text;
+    return text.slice(0, i) + '[노현주 선생님의 {수업명}]' + text.slice(i + pre.length);
+  }
+
+  /* ---------- 오류 → 한국어 안내 ---------- */
+  function autoSmsErrInfo(code, status, title, message, extra) {
+    var o = { code: code, status: status || 0, title: title, message: message };
+    if (extra) Object.keys(extra).forEach(function (k) { o[k] = extra[k]; });
+    return o;
+  }
+  function solapiMapError(status, data, retryAfter) {
+    var code = (data && data.error) || ('http_' + status);
+    var srvMsg = data && data.message ? String(data.message) : '';
+    if (status === 401) return autoSmsErrInfo('unauthorized', 401, '선생님 로그인이 필요해요', '로그인 정보가 만료됐거나 올바르지 않아요. 다시 로그인한 뒤 자동 발송을 눌러 주세요.', { relogin: true });
+    if (status === 403) return autoSmsErrInfo(code, 403, '자동 발송 권한을 확인해 주세요', code === 'origin_not_allowed' ? '허용되지 않은 출처예요. https://hyeonju1014.github.io/class/ 에서 사용해 주세요.' : (srvMsg || '선생님 계정으로만 문자를 보낼 수 있어요.'));
+    if (status === 429) {
+      var sec = parseInt(retryAfter, 10);
+      /* 브라우저 CORS 는 서버가 Access-Control-Expose-Headers: Retry-After 를 줄 때만 이 헤더를 읽을 수 있어요.
+         읽을 수 있으면 초 단위로, 아니면 “약 1분 뒤”로 친절하게 안내합니다. */
+      var waitTxt = (sec > 0) ? ('요청이 너무 많아요. ' + sec + '초 뒤에 다시 시도해 주세요.') : '요청이 너무 많아요. 잠시 후(약 1분 뒤) 다시 시도해 주세요.';
+      return autoSmsErrInfo('rate_limited', 429, '잠시 후 다시 시도해 주세요', waitTxt, { retry: true, retryAfter: sec > 0 ? sec : 60 });
+    }
+    if (status === 400) {
+      if (code === 'duplicate_phone') return autoSmsErrInfo(code, 400, '같은 번호가 두 번 들어 있어요', '같은 번호는 한 번만 보낼 수 있어요. 중복 번호를 정리한 뒤 다시 시도해 주세요.');
+      if (code === 'unsupported_character') return autoSmsErrInfo(code, 400, '보낼 수 없는 문자가 있어요', 'EUC-KR 문자로 보낼 수 없는 문자(이모지·특수기호 등)가 있어요. 문구에서 빼고 다시 시도해 주세요.');
+      if (code === 'message_too_long') return autoSmsErrInfo(code, 400, '문자 내용이 너무 길어요', srvMsg || '2,000바이트를 넘는 문자는 보낼 수 없어요. 내용을 줄여 주세요.');
+      if (code === 'too_many_recipients') return autoSmsErrInfo(code, 400, '한 번에 너무 많은 인원이에요', '한 번에 최대 150명까지 보낼 수 있어요. 대상을 나눠 보내 주세요.');
+      if (code === 'invalid_phone') return autoSmsErrInfo(code, 400, '휴대폰 번호를 확인해 주세요', '휴대폰 번호 형식이 올바르지 않아요. (01로 시작하는 숫자 10~11자리)');
+      return autoSmsErrInfo(code, 400, '요청을 확인해 주세요', srvMsg || '문자 내용과 번호를 확인한 뒤 다시 시도해 주세요.');
+    }
+    if (status === 502) return autoSmsErrInfo('solapi_error', 502, '솔라피 발송 서버가 응답하지 않았어요', srvMsg ? ('발송하지 못했어요: ' + srvMsg) : '잠시 후 다시 시도해 주세요. 계속 안 되면 폰 문자 앱 열기를 이용해 주세요.');
+    if (status === 503) return autoSmsErrInfo('auth_unavailable', 503, '로그인 확인 서버에 연결하지 못했어요', '잠시 후 다시 시도해 주세요.', { retry: true });
+    return autoSmsErrInfo(code, status || 0, '자동 발송에 실패했어요', srvMsg || ('요청을 처리하지 못했어요' + (status ? ' (' + status + ')' : '')));
+  }
+  function solapiNetError() {
+    return autoSmsErrInfo('network', 0, '자동 발송 서버에 연결하지 못했어요', '자동 발송 서버 연결 확인 필요 — 아래 폰 문자 앱 열기를 이용해 주세요.', { retry: true });
+  }
+
+  /* ---------- 서버 호출 (payload 는 template · recipients · dryRun 3개 키만) ---------- */
+  function solapiRequest(token, payload) {
+    return fetch(SOLAPI_API_BASE + '/api/send-sms', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(function (res) {
+      var ra = null;
+      try { ra = res.headers ? res.headers.get('Retry-After') : null; } catch (e) {}
+      return res.text().then(function (txt) {
+        var data = null;
+        try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = null; }
+        if (!res.ok) throw { auto: solapiMapError(res.status, data, ra) };
+        if (!data || typeof data !== 'object') throw { auto: autoSmsErrInfo('bad_response', res.status, '자동 발송 서버 응답을 읽지 못했어요', '잠시 후 다시 시도해 주세요.', { retry: true }) };
+        return data;
+      });
+    }, function () {
+      throw { auto: solapiNetError() };
+    });
+  }
+
+  /* ---------- 합본 문자 4조합 맞춤 문구 → 상태별 template ---------- */
+  function comboAutoTemplateFor(stateKey, hwTotal, exTotal) {
+    var head = '[노현주 선생님의 {수업명}] 안녕하세요, {이름} 학생 ';
+    if (stateKey === 'OO') return head + ((hwTotal === 0 && exTotal === 0) ? '현재 진행 중인 숙제·시험이 없습니다. 감사합니다!' : '숙제·시험 모두 완료 확인됐습니다. 감사합니다!');
+    if (stateKey === 'OX') {
+      return head + '현황 안내드립니다.\n· 숙제: ' + (hwTotal === 0 ? '진행 중 없음' : '완료 (O)')
+        + '\n· 시험: {시험내역} 미응시 (X)\n마감 전 응시 부탁드립니다.';
+    }
+    if (stateKey === 'XO') {
+      return head + '현황 안내드립니다.\n· 숙제: {숙제내역} 미제출 (X)\n· 시험: ' + (exTotal === 0 ? '진행 중 없음' : '완료 (O)')
+        + '\n마감 전 제출 부탁드립니다.';
+    }
+    return head + '현황 안내드립니다.\n· 숙제: {숙제내역} 미제출 (X)\n· 시험: {시험내역} 미응시 (X)\n마감 전 확인 부탁드립니다.';
+  }
+  /* 학생 목록 → 번호 중복 제거한 recipients (같은 번호가 여러 학생이면 이름을 '이채운·이채은' 처럼 합침) */
+  function solapiGroupFromStudents(template, students, classLabel, extraOf) {
+    var byPhone = {}, order = [];
+    (students || []).forEach(function (st) {
+      (st.phones || []).forEach(function (raw) {
+        var ph = digitsOnly(raw);
+        if (!/^01\d{8,9}$/.test(ph)) return;
+        if (!byPhone[ph]) { byPhone[ph] = { phone: ph, names: [], list: [] }; order.push(ph); }
+        if (byPhone[ph].names.indexOf(st.name) === -1) byPhone[ph].names.push(st.name);
+        byPhone[ph].list.push(st);
+      });
+    });
+    var tpl = toSolapiSafeText(template);
+    var notes = [], recipients = [];
+    order.forEach(function (ph) {
+      var e = byPhone[ph];
+      if (e.names.length > 1) notes.push({ phoneMasked: solapiMaskPhone(ph), names: e.names.slice() });
+      var vars = { '이름': solapiVarValue(e.names.join('·')), '수업명': solapiVarValue(classLabel || '') };
+      if (extraOf) {
+        var extra = extraOf(e.list) || {};
+        Object.keys(extra).forEach(function (k) {
+          if (tpl.indexOf('{' + k + '}') !== -1) vars[k] = solapiVarValue(extra[k]);
+        });
+      }
+      recipients.push({ phone: ph, vars: vars });
+    });
+    return { template: tpl, rawTemplate: String(template || ''), recipients: recipients, notes: notes };
+  }
+  function autoSmsContextFromSource(source) {
+    if (source === 'combo') {
+      var d = state.teacherData;
+      if (!d || !state.teacherCombo) return null;
+      var cls = d['class'] || {};
+      var filter = comboFilterOf(state.teacherCombo.filter);
+      var rows = comboRowsFor(d, filter);
+      var classLabel = smsClassLabel(cls);
+      var groups = [], seen = {}, studentCount = 0;
+      ['OO', 'OX', 'XO', 'XX'].forEach(function (stKey) {
+        var list = rows.filter(function (r) { return r.state === stKey; });
+        if (!list.length) return;
+        var hwTotal = list[0].hwTotal, exTotal = list[0].exTotal;
+        var tpl = comboAutoTemplateFor(stKey, hwTotal, exTotal);
+        var students = list.map(function (r) { return { id: r.st.id, name: r.st.name, phones: stParentPhones(r.st), row: r }; });
+        var g = solapiGroupFromStudents(tpl, students, classLabel, function (stList) {
+          var hwItems = [], exItems = [];
+          stList.forEach(function (s) {
+            (s.row.missHw || []).forEach(function (a) { var t = comboItemTxt(a); if (hwItems.indexOf(t) === -1) hwItems.push(t); });
+            (s.row.missEx || []).forEach(function (x) { var t = comboItemTxt(x); if (exItems.indexOf(t) === -1) exItems.push(t); });
+          });
+          return { '숙제내역': hwItems.join(', '), '시험내역': exItems.join(', ') };
+        });
+        if (!g.recipients.length) return;
+        students.forEach(function (s) {
+          if ((s.phones || []).length && !seen[s.id]) { seen[s.id] = true; studentCount++; }
+        });
+        groups.push({ key: stKey, label: stKey.split('').join(' · '), template: g.template, rawTemplate: g.rawTemplate, recipients: g.recipients, notes: g.notes });
+      });
+      return {
+        source: 'combo', title: '합본 문자 (숙제 + 시험)',
+        kicker: (cls.name || '') + ' · ' + comboFilterLabel(filter) + ' ' + rows.length + '명',
+        groups: groups, studentCount: studentCount
+      };
+    }
+    var sm = state.attSms;
+    if (!sm) return null;
+    var tpl2 = sm.autoTemplate != null ? sm.autoTemplate : sm.msg;
+    var classLabel2 = sm.classLabel || smsClassLabel({ name: sm.className || '' });
+    var studs2 = (sm.students || []).map(function (s) { return { id: s.id, name: s.name, phones: (s.phones || []).map(digitsOnly).filter(Boolean) }; });
+    var g2 = solapiGroupFromStudents(tpl2, studs2, classLabel2, null);
+    var withPhone = 0;
+    studs2.forEach(function (s) { if (s.phones.length) withPhone++; });
+    return {
+      source: source, title: sm.title, kicker: sm.kicker || sm.className || '',
+      groups: g2.recipients.length ? [g2] : [], studentCount: withPhone
+    };
+  }
+  /* 데모 모드: 서버 dryRun 응답과 같은 모양으로 브라우저에서 미리보기 계산 */
+  function autoSmsSimulate(groups) {
+    var previews = [], smsCount = 0, lmsCount = 0;
+    for (var gi = 0; gi < groups.length; gi++) {
+      var g = groups[gi];
+      for (var ri = 0; ri < g.recipients.length; ri++) {
+        var rec = g.recipients[ri];
+        var text = solapiRenderTemplate(g.template, rec.vars);
+        var bytes = solapiByteLen(text);
+        if (bytes > 2000) throw { auto: solapiMapError(400, { error: 'message_too_long', message: '문자 내용이 2,000바이트를 넘었어요 (' + bytes + '바이트).' }, null) };
+        var type = bytes <= 90 ? 'SMS' : 'LMS';
+        if (type === 'SMS') smsCount++; else lmsCount++;
+        previews.push({ phoneMasked: solapiMaskPhone(rec.phone), type: type, bytes: bytes, text: text });
+      }
+    }
+    return { count: previews.length, smsCount: smsCount, lmsCount: lmsCount, estimatedCostWon: smsCount * SOLAPI_COST_SMS + lmsCount * SOLAPI_COST_LMS, previews: previews };
+  }
+
+  async function startAutoSms(source) {
+    if (source !== 'combo') {
+      var taEl = document.getElementById('att-auto-template');
+      if (taEl && state.attSms) state.attSms.autoTemplate = taEl.value;
+    }
+    var ctx = autoSmsContextFromSource(source);
+    if (!ctx || !ctx.groups.length) { toast('학부모님 번호가 등록된 학생이 없어요'); return; }
+    var totalRecipients = ctx.groups.reduce(function (n, g) { return n + g.recipients.length; }, 0);
+    if (!totalRecipients) { toast('학부모님 번호가 등록된 학생이 없어요'); return; }
+    if (totalRecipients > SOLAPI_MAX_RECIPIENTS) { toast('한 번에 최대 150명까지 보낼 수 있어요. 대상을 나눠 보내 주세요.'); return; }
+    var emptyTpl = ctx.groups.some(function (g) { return !String(g.rawTemplate || '').trim() || !String(g.template || '').trim(); });
+    if (emptyTpl) { toast('자동 발송 문구를 입력해 주세요'); return; }
+    var notes = [];
+    ctx.groups.forEach(function (g) { (g.notes || []).forEach(function (n) { notes.push(n); }); });
+    state.autoSms = {
+      source: source, title: ctx.title, kicker: ctx.kicker,
+      phase: 'loading', demo: LMS.mode === 'demo', sending: false,
+      groups: ctx.groups.map(function (g) { return { key: g.key || '', label: g.label || '', template: g.template, recipients: g.recipients }; }),
+      recipientCount: totalRecipients, studentCount: ctx.studentCount || 0,
+      notes: notes, dry: null, previews: [], result: null, error: null
+    };
+    renderModal();
+    if (state.autoSms.demo) {
+      await new Promise(function (resolve) { setTimeout(resolve, 60); });
+      if (!state.autoSms || state.autoSms.phase !== 'loading') return;
+      try {
+        var sim = autoSmsSimulate(state.autoSms.groups);
+        state.autoSms.dry = sim; state.autoSms.previews = sim.previews; state.autoSms.phase = 'preview';
+      } catch (err) {
+        state.autoSms.phase = 'error';
+        state.autoSms.error = (err && err.auto) ? err.auto : autoSmsErrInfo('demo_error', 0, '미리보기를 만들지 못했어요', '문구를 확인한 뒤 다시 시도해 주세요.');
+      }
+      renderModal();
+      return;
+    }
+    if (!SOLAPI_API_BASE) {
+      state.autoSms.phase = 'error';
+      state.autoSms.error = autoSmsErrInfo('no_api_base', 0, '자동 발송 서버 주소가 없어요', 'js/config.js 의 SOLAPI_API_BASE 설정을 확인해 주세요.');
+      renderModal();
+      return;
+    }
+    await autoSmsRunDry();
+  }
+
+  async function autoSmsRunDry() {
+    var a = state.autoSms;
+    if (!a) return;
+    a.phase = 'loading'; a.error = null; renderModal();
+    try {
+      var token = await LMS.teacherToken();
+      if (!token) throw { auto: solapiMapError(401, null, null) };
+      var sum = { count: 0, smsCount: 0, lmsCount: 0, estimatedCostWon: 0, previews: [] };
+      for (var i = 0; i < a.groups.length; i++) {
+        var g = a.groups[i];
+        var res = await solapiRequest(token, { template: g.template, recipients: g.recipients, dryRun: true });
+        sum.count += Number(res.count) || 0;
+        sum.smsCount += Number(res.smsCount) || 0;
+        sum.lmsCount += Number(res.lmsCount) || 0;
+        sum.estimatedCostWon += Number(res.estimatedCostWon) || 0;
+        (res.previews || []).forEach(function (pv) {
+          sum.previews.push({ phoneMasked: pv.phoneMasked || '', type: pv.type || 'SMS', bytes: Number(pv.bytes) || 0, text: pv.text || '' });
+        });
+        if (state.autoSms !== a) return;
+      }
+      a.dry = sum; a.previews = sum.previews; a.phase = 'preview'; a.error = null;
+      renderModal();
+    } catch (err) {
+      if (state.autoSms !== a) return;
+      a.phase = 'error';
+      a.error = (err && err.auto) ? err.auto : solapiMapError(0, { message: (err && err.message) || '' }, null);
+      renderModal();
+    }
+  }
+
+  async function autoSmsConfirm() {
+    var a = state.autoSms;
+    if (!a || a.phase !== 'preview' || a.demo || a.sending) return;
+    a.sending = true; a.phase = 'sending'; a.error = null; renderModal();
+    var token = '';
+    try {
+      token = await LMS.teacherToken();
+      if (!token) throw { auto: solapiMapError(401, null, null) };
+    } catch (e1) {
+      if (state.autoSms !== a) return;
+      a.sending = false; a.phase = 'error'; a.error = (e1 && e1.auto) ? e1.auto : solapiMapError(401, null, null);
+      renderModal(); return;
+    }
+    var agg = { sentCount: 0, failCount: 0, estimatedCostWon: 0, groupIds: [], results: [] };
+    var sentGroups = 0, firstError = null;
+    for (var i = 0; i < a.groups.length; i++) {
+      var g = a.groups[i];
+      try {
+        var res = await solapiRequest(token, { template: g.template, recipients: g.recipients, dryRun: false });
+        agg.sentCount += Number(res.sentCount) || 0;
+        agg.failCount += Number(res.failCount) || 0;
+        agg.estimatedCostWon += Number(res.estimatedCostWon) || 0;
+        if (res.groupId) agg.groupIds.push(String(res.groupId));
+        (res.results || []).forEach(function (r) { agg.results.push(r); });
+        sentGroups++;
+      } catch (err) {
+        firstError = { auto: (err && err.auto) ? err.auto : solapiMapError(0, { message: (err && err.message) || '' }, null) };
+        break;
+      }
+      if (state.autoSms !== a) return;
+    }
+    if (state.autoSms !== a) return;
+    a.sending = false;
+    if (firstError && sentGroups === 0) {
+      a.phase = 'error';
+      if (firstError.auto && firstError.auto.code === 'network') {
+        a.error = autoSmsErrInfo('network', 0, '발송 결과를 확인하지 못했어요', '자동 발송 서버 연결 확인 필요 — 솔라피·문자 발송 기록을 확인한 뒤 다시 시도해 주세요.', { retry: false });
+      } else {
+        a.error = firstError.auto;
+      }
+      renderModal(); return;
+    }
+    if (firstError) {
+      agg.partialError = firstError.auto;
+    }
+    agg.groupCount = a.groups.length;
+    agg.sentGroups = sentGroups;
+    a.result = agg;
+    a.phase = 'result';
+    renderModal();
+  }
+
+  function autoSmsDone() {
+    var rs = state.autoSms && state.autoSms.result;
+    state.autoSms = null;
+    var closedSource = false;
+    if (state.teacherCombo) { state.teacherCombo = null; closedSource = true; }
+    if (state.attSms || state.attSmsMenu) { state.attSms = null; state.attSmsMenu = null; closedSource = true; }
+    if (state.teacherSmsMenu) { state.teacherSmsMenu = null; closedSource = true; }
+    renderModal();
+    if (closedSource) navBack(1);
+    if (rs) toast('자동 발송 완료 — 성공 ' + (rs.sentCount || 0) + '건' + ((rs.failCount || 0) ? (' · 실패 ' + rs.failCount + '건') : ''));
+  }
+
+  function autoSmsRelogin() {
+    state.autoSms = null; state.attSms = null; state.attSmsMenu = null; state.teacherSmsMenu = null; state.teacherCombo = null;
+    renderModal();
+    LMS.teacherLogout();
+    navBack(navDepth);
+    state.screen = 'teacher-login';
+    state.teacherData = null; state.teacherClassId = null; state.selectedStudentIds.clear();
+    state.grade = null; state.modal = null; state.newItem = null; state.examEdit = null; state.confirm = null; state.lightbox = null; state.report = null;
+    state.teacherTab = 'manage'; state.attDate = null; state.attView = 'day'; state.attReason = null;
+    state.tError = '로그인이 만료됐어요. 다시 로그인한 뒤 자동 발송을 눌러 주세요.';
+    renderTeacherLogin();
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- v3.8: 자동 발송 문구 입력칸 (변수 칩 + ⚡ 자동 발송 버튼) ---------- */
+  function autoSmsBoxHtml(sm) {
+    var hasPhone = !!(sm && sm.students && sm.students.some(function (s) { return (s.phones || []).length; }));
+    var tpl = sm && sm.autoTemplate != null ? sm.autoTemplate : (sm ? sm.msg : '');
+    return '<div class="auto-sms-box" id="att-auto-box">' +
+      '<label class="auto-sms-label" for="att-auto-template">⚡ 자동 발송 문구 <small>직접 수정 · 변수는 커서 자리에 들어가요</small></label>' +
+      '<div class="auto-var-chips" role="group" aria-label="치환 변수 넣기">' +
+        '<button type="button" class="sms-var-chip" id="att-chip-name" data-action="auto-var-chip" data-var="{이름}" data-for="att-auto-template" title="학생 이름이 1:1로 치환돼요">{이름}</button>' +
+        '<button type="button" class="sms-var-chip" id="att-chip-class" data-action="auto-var-chip" data-var="{수업명}" data-for="att-auto-template" title="수업명이 1:1로 치환돼요">{수업명}</button>' +
+      '</div>' +
+      '<textarea class="combo-msg-input auto-sms-input" id="att-auto-template" rows="4" aria-label="자동 발송 문구">' + esc(tpl) + '</textarea>' +
+      '<p class="auto-sms-hint" id="att-auto-hint">자동 발송 시 학생마다 실제 이름으로 1:1 치환돼요!</p>' +
+      '<button type="button" class="btn primary auto-sms-go" id="att-auto-send" data-action="auto-sms-start" data-source="att"' + (hasPhone ? '' : ' disabled title="학부모님 번호가 등록된 학생이 없어요"') + '>⚡ 자동 발송 (솔라피)</button>' +
+    '</div>';
+  }
+  function comboAutoBoxHtml(rowCount, phoneCount) {
+    var off = !rowCount || !phoneCount;
+    return '<div class="auto-sms-box combo-auto-box" id="combo-auto-box">' +
+      '<p class="auto-sms-hint" id="combo-auto-hint">⚡ 자동 발송은 학생마다 자기 상태(숙제 O/X · 시험 O/X)에 맞는 맞춤 문구로 나가요 — {이름} · {수업명}이 1:1 치환돼요!</p>' +
+      '<button type="button" class="btn primary auto-sms-go" id="combo-auto-send" data-action="auto-sms-start" data-source="combo"' + (off ? ' disabled title="발송할 학부모님 번호가 없어요"' : '') + '>⚡ 자동 발송 (솔라피)</button>' +
+    '</div>';
+  }
+
+  /* ---------- v3.8: 자동 발송 확인 · 결과 모달 ---------- */
+  function renderAutoSmsModal() {
+    var a = state.autoSms;
+    if (!a) return '';
+    var title = a.phase === 'result' ? '자동 발송 결과' : (a.phase === 'error' ? '자동 발송을 할 수 없어요' : '자동 발송 확인');
+    var head = '<header class="modal-head"><div><p class="kicker" id="auto-sms-kicker">⚡ 자동 발송 · ' + esc(a.title || '') + (a.kicker ? ' · ' + esc(a.kicker) : '') + '</p><h2 id="auto-sms-title">' + title + '</h2></div>' +
+      '<button class="icon-btn" data-action="auto-sms-cancel" aria-label="닫기">' + ICON.x + '</button></header>';
+    var body = '', foot = '';
+    if (a.phase === 'loading') {
+      body = '<div class="auto-sms-loading" id="auto-sms-loading"><span class="auto-sms-spin" aria-hidden="true"></span><p>미리보기를 불러오는 중…</p><small>dryRun 미리보기 · 0원 차감 · 실제 발송 안 됨</small></div>';
+      foot = '<button type="button" class="btn ghost" data-action="auto-sms-cancel" id="auto-sms-cancel-btn">취소</button>';
+    } else if (a.phase === 'error') {
+      var er = a.error || {};
+      body = '<div class="auto-sms-error" id="auto-sms-error"><span class="auto-sms-err-ico" aria-hidden="true">⚠️</span>' +
+        '<h3 id="auto-sms-err-title">' + esc(er.title || '자동 발송에 실패했어요') + '</h3>' +
+        '<p id="auto-sms-err-msg">' + esc(er.message || '') + '</p>' +
+        (er.code ? '<p class="auto-sms-err-code" id="auto-sms-err-code">오류: ' + esc(er.code) + (er.status ? ' · HTTP ' + er.status : '') + '</p>' : '') +
+        '<p class="auto-sms-err-fallback">아래 「한 번에 문자 앱 열기」나 📱 폰 문자는 그대로 쓸 수 있어요.</p></div>';
+      foot = '<button type="button" class="btn ghost" data-action="auto-sms-cancel" id="auto-sms-cancel-btn">닫기</button>' +
+        (er.relogin ? '<button type="button" class="btn primary" data-action="auto-sms-relogin" id="auto-sms-relogin">다시 로그인</button>' : '') +
+        (er.retry ? '<button type="button" class="btn primary" data-action="auto-sms-retry" id="auto-sms-retry">다시 시도</button>' : '');
+    } else if (a.phase === 'preview' || a.phase === 'sending') {
+      var dry = a.dry || {};
+      var pvs = a.previews || [];
+      var shown = pvs.slice(0, 3);
+      var breakdown = 'SMS ' + (dry.smsCount || 0) + '건 (18원) · LMS ' + (dry.lmsCount || 0) + '건 (45원)';
+      body = '<p class="auto-sms-lead" id="auto-sms-lead">학생 <b>' + a.studentCount + '명</b> · 발송 번호 <b>' + a.recipientCount + '건</b> (보호자 2 포함 · 중복 제거)</p>' +
+        ((a.notes && a.notes.length) ? '<p class="auto-sms-merge" id="auto-sms-merge">같은 번호로 여러 학생 연결 <b>' + a.notes.length + '건</b>은 이름을 합쳐 1건만 보내요 — ' + a.notes.slice(0, 2).map(function (n) { return esc(n.names.join('·')) + ' (' + esc(n.phoneMasked) + ')'; }).join(' / ') + '</p>' : '') +
+        '<div class="auto-sms-breakdown" id="auto-sms-breakdown">' + breakdown + '</div>' +
+        '<p class="auto-sms-cost-line">예상 차감 약 <b id="auto-sms-cost">' + wonFmt(dry.estimatedCostWon) + '원</b></p>' +
+        (a.demo ? '<p class="auto-sms-demo" id="auto-sms-demo-badge">데모 모드 — 실제 발송 안 됨</p>' : '') +
+        '<div class="auto-sms-previews" id="auto-sms-previews" aria-label="문자 미리보기">' +
+          shown.map(function (pv) {
+            return '<div class="auto-sms-prev"><div class="auto-sms-prev-head"><b>' + esc(pv.phoneMasked || '') + '</b>' +
+              '<span class="auto-sms-type ' + (pv.type === 'SMS' ? 'is-sms' : 'is-lms') + '">[' + esc(pv.type || 'SMS') + ' ' + (Number(pv.bytes) || 0) + 'B]</span></div>' +
+              '<p class="auto-sms-prev-text">' + esc(pv.text || '') + '</p></div>';
+          }).join('') +
+          (pvs.length > shown.length ? '<p class="auto-sms-more" id="auto-sms-more">외 ' + (pvs.length - shown.length) + '건 미리보기</p>' : '') +
+        '</div>' +
+        '<p class="auto-sms-warn" id="auto-sms-warn">⚠️ 실제 학부모님 휴대폰으로 즉시 발송되며 취소할 수 없어요.</p>';
+      var sendLabel = a.demo ? '데모 모드 — 실제 발송 안 됨' : ('⚡ ' + wonFmt(dry.estimatedCostWon) + '원 · ' + (dry.count || 0) + '건 실제 발송');
+      foot = '<button type="button" class="btn ghost" data-action="auto-sms-cancel" id="auto-sms-cancel-btn">취소</button>' +
+        '<button type="button" class="btn primary auto-sms-send" id="auto-sms-send" data-action="auto-sms-confirm"' + ((a.demo || a.sending) ? ' disabled' : '') + (a.demo ? ' title="데모 모드에서는 실제로 보낼 수 없어요"' : '') + '>' + (a.sending ? '발송 중…' : esc(sendLabel)) + '</button>';
+    } else if (a.phase === 'result') {
+      var rs = a.result || {};
+      var fails = (rs.results || []).filter(function (r) { return r.status !== 'sent'; });
+      body = '<div class="auto-sms-result" id="auto-sms-result"><span class="auto-sms-res-ico" aria-hidden="true">✅</span>' +
+        '<h3 id="auto-sms-result-title">발송 성공 ' + (rs.sentCount || 0) + '건</h3>' +
+        '<p class="auto-sms-result-sub" id="auto-sms-result-sub">실패 <b>' + (rs.failCount || 0) + '건</b> · 예상 비용 <b id="auto-sms-result-cost">' + wonFmt(rs.estimatedCostWon) + '원</b></p>' +
+        '<dl class="auto-sms-meta"><div><dt>그룹 ID</dt><dd id="auto-sms-group-id">' + esc((rs.groupIds && rs.groupIds.length) ? rs.groupIds.join(', ') : '-') + '</dd></div></dl>' +
+        (rs.partialError ? '<p class="auto-sms-partial" id="auto-sms-partial">⚠️ 일부 묶음(' + Math.max(0, (rs.groupCount || 1) - (rs.sentGroups || 0)) + '개)은 발송하지 못했어요: ' + esc(rs.partialError.message || rs.partialError.title || '') + '</p>' : '') +
+        (fails.length ? '<div class="auto-sms-failed" id="auto-sms-failed"><b>실패한 번호 ' + fails.length + '건</b><ul id="auto-sms-failed-list">' + fails.map(function (r) { return '<li>' + esc(r.phoneMasked || '') + ' · ' + esc(r.type || '') + (r.error ? ' · ' + esc(r.error) : '') + '</li>'; }).join('') + '</ul></div>' : '') +
+        '</div>';
+      foot = '<button type="button" class="btn primary" data-action="auto-sms-done" id="auto-sms-done">확인</button>';
+    }
+    return '<div class="overlay auto-sms-overlay" id="auto-sms-confirm-overlay"><div class="modal-card auto-sms-card" id="auto-sms-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="auto-sms-title">' +
+      head + '<div class="modal-body">' + body + '</div><div class="modal-foot">' + foot + '</div></div></div>';
   }
 
   function renderTeacher() {
@@ -5067,6 +5563,7 @@
         '<button class="btn primary" data-action="confirm-ok">' + esc(state.confirm.okText || '확인') + '</button></div>' +
       '</div></div>';
     }
+    if (state.autoSms) html += renderAutoSmsModal();   /* v3.8: 솔라피 자동 발송 확인/결과 모달 — 원래 문자 모달 위에 겹쳐 표시 */
     modalRoot.innerHTML = html;
     if (state.annot) bindAnnotCanvas();
     if (state.attReason) {
@@ -5964,6 +6461,7 @@
   /* ---------- 클릭 ---------- */
   document.addEventListener('click', function (e) {
     if (e.target && e.target.classList && e.target.classList.contains('overlay')) {
+      if (state.autoSms) { state.autoSms = null; renderModal(); return; }   /* v3.8: 확인 모달 바깥을 누르면 확인 모달만 닫기 */
       if (state.annot) return; /* 채점 캔버스는 버튼으로만 닫아요 (실수로 안 닫히게) */
       if (state.lightbox) { state.lightbox = null; renderModal(); navBack(1); return; }
       if (state.report) { state.report = null; renderModal(); navBack(1); return; }
@@ -6064,7 +6562,7 @@
         state.teacherClassId = null;
         state.selectedStudentIds.clear();
         state.grade = null; state.modal = null; state.newItem = null; state.examEdit = null; state.confirm = null; state.lightbox = null; state.report = null;
-        state.teacherTab = 'manage'; state.attDate = null; state.attView = 'day'; state.attReason = null; state.attSmsMenu = null; state.attSms = null; state.teacherSmsMenu = null; state.teacherCombo = null;   /* v3.4/3.5/3.6/3.7 */
+        state.teacherTab = 'manage'; state.attDate = null; state.attView = 'day'; state.attReason = null; state.attSmsMenu = null; state.attSms = null; state.teacherSmsMenu = null; state.teacherCombo = null; state.autoSms = null;   /* v3.4/3.5/3.6/3.7/3.8 */
         state.cls = null; state.loginName = ''; state.loginMid4 = ''; state.loginLast4 = ''; state.loginNeedLast4 = false;
         renderModal();
         renderLogin();
@@ -6570,6 +7068,30 @@
       }
       case 'combo-sms-open': state.teacherCombo = null; renderModal(); navBack(1); break;   /* 기본 동작: sms: 앱 열기 */
 
+      /* v3.8: 솔라피 자동 발송 — 변수 칩 · dryRun 미리보기 · 확인 후 실제 발송 · 결과 */
+      case 'auto-var-chip': {
+        e.preventDefault();
+        var chipFor = t.dataset.for || '';
+        var chipTok = t.dataset.var || '';
+        var chipTa = chipFor ? document.getElementById(chipFor) : null;
+        if (!chipTa || !chipTok) break;
+        var selS = (typeof chipTa.selectionStart === 'number') ? chipTa.selectionStart : chipTa.value.length;
+        var selE = (typeof chipTa.selectionEnd === 'number') ? chipTa.selectionEnd : selS;
+        var oldV = String(chipTa.value || '');
+        chipTa.value = oldV.slice(0, selS) + chipTok + oldV.slice(selE);
+        var caret = selS + chipTok.length;
+        chipTa.focus();
+        try { chipTa.setSelectionRange(caret, caret); } catch (err) {}
+        if (chipFor === 'att-auto-template' && state.attSms) state.attSms.autoTemplate = chipTa.value;
+        break;
+      }
+      case 'auto-sms-start': startAutoSms(t.dataset.source || 'att'); break;
+      case 'auto-sms-cancel': state.autoSms = null; renderModal(); break;
+      case 'auto-sms-confirm': autoSmsConfirm(); break;
+      case 'auto-sms-retry': autoSmsRunDry(); break;
+      case 'auto-sms-relogin': autoSmsRelogin(); break;
+      case 'auto-sms-done': autoSmsDone(); break;
+
       case 'unit-step': {
         if (!state.teacherData) break;
         var curU = Number(state.teacherData['class'].unlockedUnit) || 1;
@@ -6881,6 +7403,7 @@
       }
     }
     if (e.key === 'Escape') {
+      if (state.autoSms) { state.autoSms = null; renderModal(); return; }   /* v3.8: 확인 모달만 닫고 문자 모달은 그대로 */
       if (state.annot || state.lightbox || state.grade || state.examEdit || state.studentEdit || state.attReason || state.attSmsMenu || state.attSms || state.teacherSmsMenu || state.teacherCombo || state.modal === 'newItem' || state.modal === 'confirm') {
         var repushC = state.modal === 'confirm' && state.confirm && state.confirm.repush;
         if (state.annot) { closeAnnotCanvas(false); return; }
@@ -6961,6 +7484,9 @@
         var cdIn = comboData(dCmIn, state.teacherCombo.filter);
         if (cdIn.phones.length) openCm.setAttribute('href', smsHref(cdIn.phones, t.value));
       }
+    }
+    if (t.id === 'att-auto-template' && state.attSms) {   /* v3.8: 자동 발송 문구 수정 */
+      state.attSms.autoTemplate = t.value;
     }
 
     if (t.id === 'short-ans' && state.examSession) {

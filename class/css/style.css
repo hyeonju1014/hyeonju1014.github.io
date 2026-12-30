@@ -1896,3 +1896,71 @@ body:has(#roster-dock) .site-foot { padding-bottom: 172px; }
   .combo-entry-main b { font-size: 13px; }
   .combo-entry-badge { font-size: 11px; padding: 3px 8px; }
 }
+
+/* ============================================================
+   v3.8: 솔라피 자동 발송 — 변수 칩 · 자동 발송 문구 · 확인/결과 모달
+   ============================================================ */
+.auto-sms-box { margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: linear-gradient(150deg, #F2F9FF, #fff 82%); border: 1.5px solid #CFE4F6; }
+.auto-sms-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; font-size: 12px; font-weight: 800; color: #1F5E93; }
+.auto-sms-label small { font-size: 10.5px; font-weight: 700; color: var(--ink3); }
+.auto-var-chips { display: flex; gap: 5px; flex-wrap: wrap; margin: 6px 0 4px; }
+.sms-var-chip { display: inline-flex; align-items: center; min-height: 30px; padding: 4px 10px; border-radius: 999px; border: 1.5px solid #BFDCF3; background: #fff; color: #1F5E93; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+.sms-var-chip:hover { background: #E9F4FD; }
+.sms-var-chip:active { transform: translateY(1px); }
+.auto-sms-input { min-height: 76px; margin-top: 0; background: #fff; }
+.auto-sms-hint { margin: 5px 0 8px; font-size: 10.5px; color: var(--ink3); line-height: 1.45; word-break: keep-all; }
+.auto-sms-go { width: 100%; min-height: 42px; border-radius: 12px; font-size: 13.5px; font-weight: 800; }
+.auto-sms-go:disabled { opacity: .45; }
+.combo-auto-box { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.combo-auto-box .auto-sms-hint { margin: 0; }
+.auto-sms-overlay { z-index: 130; }
+.auto-sms-card { max-width: 440px; }
+.auto-sms-lead { font-size: 13px; color: var(--ink2); word-break: keep-all; }
+.auto-sms-lead b { color: var(--mint-deep); }
+.auto-sms-merge { margin-top: 6px; font-size: 11.5px; color: #8A5410; background: #FFF8E8; border: 1px dashed #F0D998; border-radius: 10px; padding: 6px 9px; word-break: keep-all; }
+.auto-sms-breakdown { margin-top: 9px; display: inline-block; padding: 5px 10px; border-radius: 999px; background: #F1F7FB; border: 1px solid #CFE4F6; font-size: 12px; font-weight: 800; color: #1F5E93; font-variant-numeric: tabular-nums; }
+.auto-sms-cost-line { margin-top: 8px; font-size: 13px; color: var(--ink2); }
+.auto-sms-cost-line b { font-family: "Jua", sans-serif; font-weight: 400; font-size: 20px; color: #1F5E93; margin-left: 2px; }
+.auto-sms-demo { margin-top: 8px; display: inline-block; padding: 4px 10px; border-radius: 999px; background: #FFF1DD; color: #8A5410; border: 1px solid #F2D7AC; font-size: 11.5px; font-weight: 800; }
+.auto-sms-previews { margin-top: 10px; display: flex; flex-direction: column; gap: 7px; }
+.auto-sms-prev { padding: 8px 10px; border-radius: 12px; background: #F8FBF9; border: 1px solid #E3EDE8; }
+.auto-sms-prev-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.auto-sms-prev-head b { font-size: 11.5px; color: var(--ink2); font-variant-numeric: tabular-nums; }
+.auto-sms-type { flex: none; font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+.auto-sms-type.is-sms { background: #E4F7EE; color: #146C49; border: 1px solid #BDE9D5; }
+.auto-sms-type.is-lms { background: #FFF0DB; color: #8A5410; border: 1px solid #F2D3A0; }
+.auto-sms-prev-text { margin: 5px 0 0; font-size: 12px; line-height: 1.5; color: var(--ink); white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
+.auto-sms-more { font-size: 11px; color: var(--ink3); text-align: center; }
+.auto-sms-warn { margin-top: 10px; font-size: 11.5px; font-weight: 700; color: #9A4A12; background: #FFF3E4; border: 1px solid #F2D3A0; border-radius: 10px; padding: 7px 9px; line-height: 1.45; word-break: keep-all; }
+.auto-sms-card .modal-foot { flex-wrap: wrap; }
+.auto-sms-card .modal-foot .btn { white-space: normal; text-align: center; }
+.auto-sms-send { min-height: 44px; }
+.auto-sms-loading { padding: 22px 8px; text-align: center; color: var(--ink2); }
+.auto-sms-loading p { font-size: 13.5px; font-weight: 800; margin-top: 8px; }
+.auto-sms-loading small { font-size: 11px; color: var(--ink3); }
+.auto-sms-spin { display: inline-block; width: 26px; height: 26px; border-radius: 50%; border: 3px solid #CFE4F6; border-top-color: #2374B5; animation: autoSmsSpin .8s linear infinite; }
+@keyframes autoSmsSpin { to { transform: rotate(360deg); } }
+.auto-sms-error { padding: 8px 4px 4px; text-align: center; }
+.auto-sms-err-ico { font-size: 28px; }
+.auto-sms-error h3 { font-size: 17px; margin: 6px 0 6px; color: var(--ink); word-break: keep-all; }
+.auto-sms-error p { font-size: 13px; color: var(--ink2); line-height: 1.55; word-break: keep-all; }
+.auto-sms-err-code { margin-top: 7px; font-size: 10.5px; color: var(--ink3); font-family: "JetBrains Mono", monospace; }
+.auto-sms-err-fallback { margin-top: 9px; font-size: 11.5px; color: var(--ink3); }
+.auto-sms-result { padding: 6px 2px 2px; text-align: center; }
+.auto-sms-res-ico { font-size: 30px; }
+.auto-sms-result h3 { font-size: 20px; margin: 4px 0 4px; color: #146C49; }
+.auto-sms-result-sub { font-size: 13px; color: var(--ink2); }
+.auto-sms-result-sub b { color: var(--ink); }
+.auto-sms-meta { margin: 10px auto 0; max-width: 100%; background: #F7FAF9; border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; text-align: left; }
+.auto-sms-meta div { display: flex; gap: 8px; align-items: baseline; }
+.auto-sms-meta dt { flex: none; font-size: 11px; font-weight: 800; color: var(--ink3); }
+.auto-sms-meta dd { flex: 1; min-width: 0; font-size: 11.5px; color: var(--ink); word-break: break-all; font-family: "JetBrains Mono", monospace; }
+.auto-sms-partial { margin-top: 8px; font-size: 12px; color: #9A4A12; background: #FFF3E4; border: 1px solid #F2D3A0; border-radius: 10px; padding: 7px 9px; line-height: 1.45; word-break: keep-all; }
+.auto-sms-failed { margin-top: 9px; text-align: left; background: #FFF7F2; border: 1px solid #F3D6C4; border-radius: 12px; padding: 8px 10px; }
+.auto-sms-failed > b { font-size: 11.5px; color: #9A4A12; }
+.auto-sms-failed ul { margin: 5px 0 0; padding-left: 16px; font-size: 11.5px; color: var(--ink2); line-height: 1.5; }
+@media (max-width: 480px) {
+  .auto-sms-card .modal-foot { flex-direction: column-reverse; align-items: stretch; gap: 6px; }
+  .auto-sms-card .modal-foot .btn { width: 100%; min-height: 44px; }
+  .auto-sms-label { font-size: 11.5px; }
+}
