@@ -963,6 +963,7 @@
     if (state.lightbox) { state.lightbox = null; renderModal(); return; }
     if (state.report) { state.report = null; renderModal(); return; }
     if (state.attReason) { state.attReason = null; renderModal(); return; }   /* v3.4 */
+    if (state.teacherSmsMenu) { state.teacherSmsMenu = null; renderModal(); return; } /* v3.6 */
     if (state.attSmsMenu) { state.attSmsMenu = null; renderModal(); return; } /* v3.5 */
     if (state.attSms) { state.attSms = null; renderModal(); return; }         /* v3.4 */
     if (state.examEdit) { state.examEdit = null; renderModal(); return; }
@@ -1063,7 +1064,10 @@
     attView: 'day',         /* v3.4: 출석부 보기 — 'day'(오늘 체크) | 'table'(전체 표) */
     attReason: null,        /* v3.4: 출석 사유 입력 모달 { studentId, date, text } */
     attSmsMenu: null,       /* v3.5: 출결문자 종류 선택 모달 { date } — 등원 안내 | 등원 확인 */
-    attSms: null,           /* v3.4/3.5: 출결문자 확인 모달 { date, kind, title, className, students:[{id,name,phones,msg,href}], phones, count, href, msg } */
+    attSms: null,           /* v3.4/3.5: 출결문자 확인 모달 / v3.6: 숙제·시험 단체 문자 확인 모달도 이 상태를 함께 씀 { date, kind, title, className, kicker, leadHtml, students:[{id,name,phones,msg,href}], phones, count, href, msg } */
+    teacherHwFilter: {},    /* v3.6: 숙제 패널 상태 필터 { [assignmentId]: 'all'|'sub'|'not' } */
+    teacherExamFilter: {},  /* v3.6: 시험 패널 상태 필터 { [examId]: 'all'|'att'|'not' } */
+    teacherSmsMenu: null,   /* v3.6: 숙제·시험 단체 문자 종류 선택 모달 { kind:'hw'|'exam', id } */
     confirm: null,
     rosterBusy: false,
     smsTarget: 'parent',
@@ -3678,11 +3682,36 @@
       return !r || r.status === 'absent' || r.status === 'late';
     });
   }
+  /* v3.6: 문자 말머리 — 반의 교재·수업명 기준 [노현주 선생님의 {수업명}]
+     예) 프라임물화 일7 → [노현주 선생님의 프라임물화] · 엘리트물리 토6 → [노현주 선생님의 엘리트물리]
+     [테스트 전용] 점검반 처럼 대괄호로 시작하는 이름은 대괄호를 떼고 [노현주 선생님의 점검반] 으로 깔끔하게 매칭 */
+  var SMS_CLASS_LABELS = { guide: '물리길라잡이', didim: '디딤물리', elite: '엘리트물리', prime: '프라임물화' };
+  function smsClassLabel(cls) {
+    var obj = (cls && typeof cls === 'object') ? cls : { name: String(cls || '') };
+    var name = String(obj.name || '').trim();
+    var tb = String(obj.textbook || '').toLowerCase();
+    var clean = name.replace(/\[[^\]]*\]/g, ' ').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+    var pick = function (s) {
+      if (s.indexOf('프라임') !== -1) return '프라임물화';
+      if (s.indexOf('디딤') !== -1) return '디딤물리';
+      if (s.indexOf('길라잡이') !== -1) return '물리길라잡이';
+      if (s.indexOf('엘리트') !== -1) return '엘리트물리';
+      return '';
+    };
+    var byName = pick(clean) || pick(name);
+    if (byName) return byName;
+    if (clean && clean !== name) return clean;   /* [테스트 전용] 점검반 → 점검반 */
+    if (SMS_CLASS_LABELS[tb]) return SMS_CLASS_LABELS[tb];
+    return clean || name || '수업';
+  }
+  function smsPrefixForClass(cls) {
+    return '[노현주 선생님의 ' + smsClassLabel(cls) + ']';
+  }
   /* v3.5: 출결문자 기본 문구 — 단체 발송용 공통 문구 / studentName 을 주면 개별 학생용 이름 포함
-     등원 안내: [노현주 선생님 자료실] 안녕하세요, {반명} {M/D(요일)} 수업 정상 등원했습니다.
-     등원 확인: [노현주 선생님 자료실] 안녕하세요, {반명} {M/D(요일)} 수업 아직 등원 확인되지 않아 연락드립니다. 확인 부탁드립니다. */
-  function attSmsMessage(kind, clsName, date, studentName) {
-    var head = '[노현주 선생님 자료실] 안녕하세요, ' + clsName + ' ' + attDateShort(date) + ' 수업';
+     등원 안내: [노현주 선생님의 {수업명}] 안녕하세요, {M/D(요일)} 수업 정상 등원했습니다.
+     등원 확인: [노현주 선생님의 {수업명}] 안녕하세요, {M/D(요일)} 수업 아직 등원 확인되지 않아 연락드립니다. 확인 부탁드립니다. */
+  function attSmsMessage(kind, cls, date, studentName) {
+    var head = smsPrefixForClass(cls) + ' 안녕하세요, ' + attDateShort(date) + ' 수업';
     if (kind === 'arrive') {
       if (studentName) return head + '에 ' + studentName + ' 학생이 정상 등원했습니다.';
       return head + ' 정상 등원했습니다.';
@@ -3861,11 +3890,13 @@
       '</li>';
     }).join('');
     var zeroPhone = sm.count === 0;
+    var smKicker = sm.kicker || (attFmtYmd(sm.date) + (sm.className ? ' · ' + sm.className : ''));
+    var smLead = sm.leadHtml || ((arrive ? '출석 체크' : '미체크·결석·지각') + ' <b>' + sm.students.length + '명</b> · 학부모님 번호 <b>' + sm.count + '건</b>(보호자 2 포함 · 중복 제거)');
     return '<div class="overlay att-sms-overlay"><div class="modal-card att-sms-card" role="dialog" aria-modal="true" aria-labelledby="att-sms-title">' +
-      '<header class="modal-head"><div><p class="kicker">' + esc(attFmtYmd(sm.date)) + (sm.className ? ' · ' + esc(sm.className) : '') + '</p><h2 id="att-sms-title">' + esc(sm.title) + '</h2></div>' +
+      '<header class="modal-head"><div><p class="kicker">' + esc(smKicker) + '</p><h2 id="att-sms-title">' + esc(sm.title) + '</h2></div>' +
         '<button class="icon-btn" data-action="att-sms-cancel" aria-label="닫기">' + ICON.x + '</button></header>' +
       '<div class="modal-body">' +
-        '<p class="att-sms-lead">' + (arrive ? '출석 체크' : '미체크·결석·지각') + ' <b>' + sm.students.length + '명</b> · 학부모님 번호 <b>' + sm.count + '건</b>(보호자 2 포함 · 중복 제거)</p>' +
+        '<p class="att-sms-lead">' + smLead + '</p>' +
         '<div class="att-sms-preview"><span>보낼 문구</span><p id="att-sms-preview-text">' + esc(sm.msg) + '</p></div>' +
         '<div class="att-sms-tools">' +
           '<button type="button" class="btn tiny ghost" id="att-sms-copy-phones" data-action="att-sms-copy-phones"' + (zeroPhone ? ' disabled' : '') + '>📋 번호 전체 복사</button>' +
@@ -4012,7 +4043,7 @@
       return;
     }
     var phones = attSmsPhones(studs);
-    var msg = attSmsMessage(kind, clsName, date);
+    var msg = attSmsMessage(kind, cls, date);
     state.attSmsMenu = null;
     state.attSms = {
       date: date, kind: kind,
@@ -4021,7 +4052,7 @@
       students: studs.map(function (st) {
         var seen = {}, ps = [];
         stParentPhones(st).forEach(function (n) { if (n && !seen[n]) { seen[n] = true; ps.push(n); } });
-        var pmsg = attSmsMessage(kind, clsName, date, st.name);
+        var pmsg = attSmsMessage(kind, cls, date, st.name);
         var labels = ps.map(function (n) { return normPhoneInput(n) || n; });
         return { id: st.id, name: st.name, phones: ps, labels: labels, msg: pmsg, href: ps.length ? smsHref(ps, pmsg) : '' };
       }),
@@ -4036,6 +4067,203 @@
     state.attSmsMenu = null;
     renderModal();
     navBack(1);
+  }
+
+  /* ---------- v3.6: 숙제·시험 제출/응시 상태 필터 + 단체 문자 ---------- */
+  /* 숙제 패널 필터 — 'all'(전체) | 'sub'(제출) | 'not'(미제출) */
+  function hwFilterOf(id) {
+    var v = state.teacherHwFilter[id];
+    return v === 'sub' || v === 'not' ? v : 'all';
+  }
+  /* 시험 패널 필터 — 'all'(전체) | 'att'(응시) | 'not'(미응시) */
+  function examFilterOf(id) {
+    var v = state.teacherExamFilter[id];
+    return v === 'att' || v === 'not' ? v : 'all';
+  }
+  /* 마감일 짧게 — 12/31(목) */
+  function dueDateShort(iso) {
+    var dt = new Date(iso);
+    if (!iso || isNaN(dt.getTime())) return '';
+    return (dt.getMonth() + 1) + '/' + dt.getDate() + '(' + WEEK[dt.getDay()] + ')';
+  }
+  /* v3.6: 숙제·시험 단체 문자 기본 문구 — group: 'todo'(미제출·미응시 독려) | 'done'(제출·응시 완료)
+     studentName 을 주면 개별 학생 이름이 들어간 문구 · 말머리는 반별 [노현주 선생님의 {수업명}]
+     숙제 미제출: [노현주 선생님의 {수업명}] 안녕하세요, '{숙제명}' 아직 제출 전입니다. 마감({마감일}) 전 제출 부탁드립니다.
+     숙제 제출 완료: [노현주 선생님의 {수업명}] 안녕하세요, '{숙제명}' 제출 확인됐습니다.
+     시험 미응시: [노현주 선생님의 {수업명}] 안녕하세요, '{시험명}' 아직 응시 전입니다. 마감({마감일}) 전 응시 부탁드립니다.
+     시험 응시 완료: [노현주 선생님의 {수업명}] 안녕하세요, '{시험명}' 응시 완료 확인됐습니다. */
+  function hwSmsMessage(a, cls, group, studentName) {
+    var head = smsPrefixForClass(cls) + ' 안녕하세요,';
+    var title = "'" + a.title + "'";
+    if (group === 'done') {
+      if (studentName) return head + ' ' + studentName + ' 학생의 ' + title + ' 제출 확인됐습니다.';
+      return head + ' ' + title + ' 제출 확인됐습니다.';
+    }
+    var due = dueDateShort(a.dueAt);
+    var tail = ' 아직 제출 전입니다.' + (due ? ' 마감(' + due + ') 전' : ' 마감 전') + ' 제출 부탁드립니다.';
+    if (studentName) return head + ' ' + studentName + ' 학생의 ' + title + tail;
+    return head + ' ' + title + tail;
+  }
+  function examSmsMessage(e, cls, group, studentName) {
+    var head = smsPrefixForClass(cls) + ' 안녕하세요,';
+    var title = "'" + e.title + "'";
+    if (group === 'done') {
+      if (studentName) return head + ' ' + studentName + ' 학생의 ' + title + ' 응시 완료 확인됐습니다.';
+      return head + ' ' + title + ' 응시 완료 확인됐습니다.';
+    }
+    var due = dueDateShort(e.dueAt);
+    var tail = ' 아직 응시 전입니다.' + (due ? ' 마감(' + due + ') 전' : ' 마감 전') + ' 응시 부탁드립니다.';
+    if (studentName) return head + ' ' + studentName + ' 학생의 ' + title + tail;
+    return head + ' ' + title + tail;
+  }
+  /* v3.6: 숙제별 학생·제출 현황 (재원 학생만 · d.students 순서) */
+  function hwPanelEntries(d, a) {
+    var studs = activeStudents(d), idSet = activeIdSet(d);
+    var subs = d.submissions.filter(function (s) { return s.assignmentId === a.id && idSet[s.studentId]; });
+    return studs.map(function (st) {
+      return { st: st, sub: subs.filter(function (s) { return s.studentId === st.id; })[0] || null };
+    });
+  }
+  function examPanelEntries(d, e) {
+    var studs = activeStudents(d), idSet = activeIdSet(d);
+    var atts = d.attempts.filter(function (a) { return a.examId === e.id && idSet[a.studentId]; });
+    return studs.map(function (st) {
+      return { st: st, att: atts.filter(function (a) { return a.studentId === st.id; })[0] || null };
+    });
+  }
+  /* v3.6: 숙제 패널 상태 필터 칩(전체·제출·미제출) + 단체 문자 버튼 */
+  function hwFilterBar(a, total, subCount, flt) {
+    var notCount = total - subCount;
+    var chip = function (key, label, n) {
+      var on = flt === key;
+      return '<button type="button" role="tab" class="hwx-chip' + (on ? ' on' : '') + '" data-action="teacher-hw-filter" data-id="' + esc(a.id) + '" data-filter="' + key + '" aria-selected="' + (on ? 'true' : 'false') + '">' + label + ' (' + n + ')</button>';
+    };
+    var smsLabel, smsGroup;
+    if (flt === 'sub') { smsLabel = '제출 완료 문자 (' + subCount + '명)'; smsGroup = 'done'; }
+    else if (flt === 'not') { smsLabel = '미제출자 문자 (' + notCount + '명)'; smsGroup = 'todo'; }
+    else { smsLabel = '제출·미제출 문자'; smsGroup = 'menu'; }
+    return '<div class="hwx-bar">' +
+      '<div class="hwx-chips" role="tablist" aria-label="숙제 제출 상태 필터">' + chip('all', '전체', total) + chip('sub', '제출', subCount) + chip('not', '미제출', notCount) + '</div>' +
+      '<button type="button" class="btn hwx-sms-btn" id="hw-sms-' + esc(a.id) + '" data-action="teacher-hw-sms" data-id="' + esc(a.id) + '" data-group="' + smsGroup + '" aria-label="' + esc(a.title + ' ' + smsLabel) + '">' + smsLabel + '</button>' +
+    '</div>';
+  }
+  /* v3.6: 시험 패널 상태 필터 칩(전체·응시·미응시) + 단체 문자 버튼 (비공개 초안은 문자 불가 안내) */
+  function examFilterBar(e, total, attCount, flt) {
+    var notCount = total - attCount;
+    var chip = function (key, label, n) {
+      var on = flt === key;
+      return '<button type="button" role="tab" class="hwx-chip' + (on ? ' on' : '') + '" data-action="teacher-exam-filter" data-id="' + esc(e.id) + '" data-filter="' + key + '" aria-selected="' + (on ? 'true' : 'false') + '">' + label + ' (' + n + ')</button>';
+    };
+    var smsLabel, smsGroup;
+    if (flt === 'att') { smsLabel = '응시 완료 문자 (' + attCount + '명)'; smsGroup = 'done'; }
+    else if (flt === 'not') { smsLabel = '미응시자 문자 (' + notCount + '명)'; smsGroup = 'todo'; }
+    else { smsLabel = '응시·미응시 문자'; smsGroup = 'menu'; }
+    var draft = !isExamPublished(e);
+    return '<div class="hwx-bar">' +
+      '<div class="hwx-chips" role="tablist" aria-label="시험 응시 상태 필터">' + chip('all', '전체', total) + chip('att', '응시', attCount) + chip('not', '미응시', notCount) + '</div>' +
+      '<button type="button" class="btn hwx-sms-btn' + (draft ? ' is-draft' : '') + '" id="exam-sms-' + esc(e.id) + '" data-action="teacher-exam-sms" data-id="' + esc(e.id) + '" data-group="' + smsGroup + '"' + (draft ? ' aria-disabled="true" title="비공개 초안 시험은 공개한 뒤 문자를 보낼 수 있어요"' : '') + '>' + smsLabel + '</button>' +
+    '</div>';
+  }
+  /* v3.6: 숙제·시험 단체 문자 — 대상(미제출/제출 완료 · 미응시/응시 완료)의 학부모 번호·문구·학생 목록으로 확인 모달(state.attSms) 열기 */
+  function teacherPickSmsGroup(kind, id, group) {
+    var d = state.teacherData;
+    if (!d || (kind !== 'hw' && kind !== 'exam')) return;
+    var isHw = kind === 'hw';
+    var item = isHw ? (d.assignments || []).filter(function (a) { return a.id === id; })[0] : (d.exams || []).filter(function (e) { return e.id === id; })[0];
+    if (!item) return;
+    if (!isHw && !isExamPublished(item)) { toast('비공개 초안 시험은 공개한 뒤 문자를 보낼 수 있어요'); return; }
+    var cls = d['class'] || {};
+    var clsName = cls.name || '';
+    var done = group === 'done';
+    var entries = isHw ? hwPanelEntries(d, item) : examPanelEntries(d, item);
+    var studs = entries.filter(function (x) {
+      var isDone = isHw ? !!x.sub : !!x.att;
+      return done ? isDone : !isDone;
+    }).map(function (x) { return x.st; });
+    if (!studs.length) {
+      toast(isHw ? (done ? '제출 완료한 학생이 없어요' : '미제출 학생이 없어요') : (done ? '응시 완료한 학생이 없어요' : '미응시 학생이 없어요'));
+      return;
+    }
+    var msgOf = function (name) { return isHw ? hwSmsMessage(item, cls, group, name) : examSmsMessage(item, cls, group, name); };
+    var phones = attSmsPhones(studs);
+    var msg = msgOf('');
+    var statusTxt = isHw ? (done ? '제출 완료' : '미제출') : (done ? '응시 완료' : '미응시');
+    state.teacherSmsMenu = null;
+    state.attSms = {
+      kind: kind + '-' + group,
+      kicker: clsName + ' · ' + (isHw ? '숙제' : '시험') + ' · ' + statusTxt,
+      title: (isHw ? (done ? '제출 완료' : '미제출') : (done ? '응시 완료' : '미응시')) + (done ? ' 안내 문자' : ' 독려 문자'),
+      className: clsName,
+      leadHtml: statusTxt + ' <b>' + studs.length + '명</b> · 학부모님 번호 <b>' + phones.length + '건</b>(보호자 2 포함 · 중복 제거)',
+      date: attCurDate(),
+      students: studs.map(function (st) {
+        var seen = {}, ps = [];
+        stParentPhones(st).forEach(function (n) { if (n && !seen[n]) { seen[n] = true; ps.push(n); } });
+        var pmsg = msgOf(st.name);
+        var labels = ps.map(function (n) { return normPhoneInput(n) || n; });
+        return { id: st.id, name: st.name, phones: ps, labels: labels, msg: pmsg, href: ps.length ? smsHref(ps, pmsg) : '' };
+      }),
+      phones: phones, count: phones.length, href: smsHref(phones, msg), msg: msg
+    };
+    renderModal();
+  }
+  /* v3.6: 숙제·시험 패널의 문자 버튼 — 전체 탭이면 종류 선택 모달, 제출/미제출(응시/미응시) 탭이면 그 대상으로 바로 확인 모달 */
+  function teacherOpenSms(kind, id, group) {
+    var d = state.teacherData;
+    if (!d) return;
+    if (kind === 'exam') {
+      var ex = (d.exams || []).filter(function (e) { return e.id === id; })[0];
+      if (!ex) return;
+      if (!isExamPublished(ex)) { toast('비공개 초안 시험은 공개한 뒤 문자를 보낼 수 있어요'); return; }
+    }
+    if (group === 'done' || group === 'todo') { teacherPickSmsGroup(kind, id, group); return; }
+    state.attSms = null;
+    state.teacherSmsMenu = { kind: kind, id: id };
+    navPush();
+    renderModal();
+  }
+  function closeTeacherSms() {
+    if (!state.attSms && !state.teacherSmsMenu) return;
+    state.attSms = null;
+    state.teacherSmsMenu = null;
+    renderModal();
+    navBack(1);
+  }
+  /* v3.6: 숙제·시험 단체 문자 종류 선택 모달 (출석부 v3.5 선택 모달과 같은 모양) */
+  function renderTeacherSmsMenuModal() {
+    var mn = state.teacherSmsMenu;
+    var d = state.teacherData || { students: [], assignments: [], exams: [] };
+    var cls = d['class'] || {};
+    var isHw = mn.kind === 'hw';
+    var item = isHw ? (d.assignments || []).filter(function (a) { return a.id === mn.id; })[0] : (d.exams || []).filter(function (e) { return e.id === mn.id; })[0];
+    if (!item) return '';
+    var entries = isHw ? hwPanelEntries(d, item) : examPanelEntries(d, item);
+    var total = entries.length;
+    var doneCount = entries.filter(function (x) { return isHw ? !!x.sub : !!x.att; }).length;
+    var todoCount = total - doneCount;
+    var noun = isHw ? '숙제' : '시험';
+    var due = dueDateShort(item.dueAt);
+    return '<div class="overlay att-sms-overlay"><div class="modal-card att-sms-menu-card" id="teacher-sms-menu" role="dialog" aria-modal="true" aria-labelledby="teacher-sms-menu-title">' +
+      '<header class="modal-head"><div><p class="kicker">' + esc(cls.name || '') + ' · ' + noun + (due ? ' · 마감 ' + esc(due) : '') + '</p><h2 id="teacher-sms-menu-title">' + noun + ' 문자 보내기</h2></div>' +
+        '<button class="icon-btn" data-action="teacher-sms-cancel" aria-label="닫기">' + ICON.x + '</button></header>' +
+      '<div class="modal-body">' +
+        '<p class="att-sms-lead"><b>' + esc(item.title) + '</b> — 보낼 문자를 골라 주세요. 학부모님 번호(<b>보호자 2 포함</b> · 중복 제거)로 문자 앱을 열어요.</p>' +
+        '<div class="att-sms-opts">' +
+          '<button type="button" class="att-sms-opt opt-check" id="teacher-sms-opt-todo" data-action="teacher-sms-pick" data-kind="' + mn.kind + '" data-id="' + esc(mn.id) + '" data-group="todo">' +
+            '<span class="att-sms-opt-ico" aria-hidden="true">🟠</span>' +
+            '<span class="att-sms-opt-main"><b>' + (isHw ? '미제출 독려 문자' : '미응시 독려 문자') + '</b><small>' + (isHw ? '아직 제출 전' : '아직 응시 전') + ' <b>' + todoCount + '명</b>에게 · 마감 전 ' + (isHw ? '제출' : '응시') + ' 안내</small></span>' +
+            '<span class="att-sms-opt-go" aria-hidden="true">→</span>' +
+          '</button>' +
+          '<button type="button" class="att-sms-opt opt-arrive" id="teacher-sms-opt-done" data-action="teacher-sms-pick" data-kind="' + mn.kind + '" data-id="' + esc(mn.id) + '" data-group="done">' +
+            '<span class="att-sms-opt-ico" aria-hidden="true">🟢</span>' +
+            '<span class="att-sms-opt-main"><b>' + (isHw ? '제출 완료 문자' : '응시 완료 문자') + '</b><small>' + (isHw ? '제출 완료' : '응시 완료') + ' <b>' + doneCount + '명</b>에게 · ' + (isHw ? '제출' : '응시') + ' 확인 안내</small></span>' +
+            '<span class="att-sms-opt-go" aria-hidden="true">→</span>' +
+          '</button>' +
+        '</div>' +
+        '<p class="att-sms-menu-note">문자 앱에서 <b>개별 발송</b>(상대방 번호 비공개)인지 꼭 확인하세요.</p>' +
+      '</div>' +
+      '<div class="modal-foot"><button type="button" class="btn ghost" data-action="teacher-sms-cancel">닫기</button></div>' +
+    '</div></div>';
   }
 
   function renderTeacher() {
@@ -4143,8 +4371,13 @@
       var subs = d.submissions.filter(function (s) { return s.assignmentId === a.id && idSet[s.studentId]; });
       var gradedCount = subs.filter(function (s) { return s.status === 'graded'; }).length;
       var due = dueLabel(a.dueAt);
-      var rows = studs.map(function (st) {
-        var sub = subs.filter(function (s) { return s.studentId === st.id; })[0];
+      /* v3.6: 상태 필터 칩 — 전체 | 제출 | 미제출 */
+      var entries = hwPanelEntries(d, a);
+      var subCount = entries.filter(function (x) { return !!x.sub; }).length;
+      var flt = hwFilterOf(a.id);
+      var shownEntries = entries.filter(function (x) { return flt === 'all' || (flt === 'sub' ? !!x.sub : !x.sub); });
+      var rows = shownEntries.map(function (en) {
+        var st = en.st, sub = en.sub;
         var nameCell = '<td class="td-name"><span class="mini-avatar">' + esc(st.name.slice(0, 1)) + '</span>' + esc(st.name) + '</td>';
         var smsCell = '<td class="td-sms">' + smsActions(st, buildSmsMessage(d, st)) + '</td>';
         if (!sub) {
@@ -4160,15 +4393,19 @@
         return '<tr>' + nameCell + '<td><span class="badge submitted">제출 완료</span></td><td>' + sub.files.length + '장</td><td><span class="muted">채점 전</span></td><td class="muted">–</td>' +
           '<td><button class="btn tiny primary" data-action="open-grade" data-id="' + sub.id + '">채점하기</button></td>' + smsCell + '</tr>';
       }).join('');
-      return '<section class="panel card">' +
+      if (!shownEntries.length) {
+        rows = '<tr class="row-none hwx-empty-row"><td class="hwx-empty-cell" colspan="7">' + (flt === 'sub' ? '아직 제출한 학생이 없어요.' : '모두 제출했어요! 🎉') + '</td></tr>';
+      }
+      return '<section class="panel card hw-panel" data-hw-id="' + esc(a.id) + '">' +
         '<div class="panel-head">' +
           '<div class="panel-title">' +
             '<div class="tag-row"><span class="tag ' + (a.required ? 'req' : 'opt') + '">' + (a.required ? '[필수]' : '[선택]') + '</span><span class="tag kind-hw">숙제</span></div>' +
             '<h3>' + esc(a.title) + '</h3>' +
             '<p class="muted">마감 ' + fmtDate(a.dueAt) + ' <span class="due-chip ' + due.cls + '">' + due.text + '</span></p>' +
           '</div>' +
-          '<div class="panel-stats"><span><b>' + subs.length + '</b>/' + studs.length + ' 제출</span><span><b>' + gradedCount + '</b> 채점</span></div>' +
+          '<div class="panel-stats"><span><b>' + subCount + '</b>/' + studs.length + ' 제출</span><span><b>' + gradedCount + '</b> 채점</span></div>' +
         '</div>' +
+        hwFilterBar(a, studs.length, subCount, flt) +
         '<div class="table-wrap"><table class="data-table"><thead><tr><th>학생</th><th>제출</th><th>사진</th><th>O / /</th><th>점수</th><th>채점</th><th>문자</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
       '</section>';
     }).join('');
@@ -4183,8 +4420,13 @@
       var qs = d.questions.filter(function (q) { return q.examId === e.id; });
       var atts = d.attempts.filter(function (a) { return a.examId === e.id && idSet[a.studentId]; });
       var avg = atts.length ? Math.round(atts.reduce(function (s, a) { return s + a.accuracy; }, 0) / atts.length) : null;
-      var rows = studs.map(function (st) {
-        var att = atts.filter(function (a) { return a.studentId === st.id; })[0];
+      /* v3.6: 상태 필터 칩 — 전체 | 응시 | 미응시 */
+      var entries = examPanelEntries(d, e);
+      var attCount = entries.filter(function (x) { return !!x.att; }).length;
+      var eflt = examFilterOf(e.id);
+      var shownEntries = entries.filter(function (x) { return eflt === 'all' || (eflt === 'att' ? !!x.att : !x.att); });
+      var rows = shownEntries.map(function (en) {
+        var st = en.st, att = en.att;
         var nameCell = '<td class="td-name"><span class="mini-avatar">' + esc(st.name.slice(0, 1)) + '</span>' + esc(st.name) + '</td>';
         if (!att) return '<tr class="row-none">' + nameCell + '<td><span class="badge todo">미응시</span></td><td class="muted">–</td><td class="muted">–</td><td class="muted">–</td><td class="muted">–</td><td class="td-sms">' + smsActions(st, buildSmsMessage(d, st)) + '</td></tr>';
         var low = att.accuracy <= 30;
@@ -4197,6 +4439,9 @@
           '<td>' + (low ? '<span class="badge focus">집중 보완</span>' + (wrongNos.length ? ' <small class="muted">' + wrongNos.join(', ') + '번</small>' : '') : (wrongNos.length ? '<small class="muted">' + wrongNos.length + '개 오답</small>' : '<small class="muted">만점!</small>')) + '</td>' +
           '<td class="td-sms">' + smsActions(st, buildSmsMessage(d, st, low ? { focusAttempt: att } : {})) + '</td></tr>';
       }).join('');
+      if (!shownEntries.length) {
+        rows = '<tr class="row-none hwx-empty-row"><td class="hwx-empty-cell" colspan="7">' + (eflt === 'att' ? '아직 응시한 학생이 없어요.' : '모두 응시했어요! 🎉') + '</td></tr>';
+      }
       var due = dueLabel(e.dueAt);
       var pub = isExamPublished(e);   /* v3.1: 공개 중 ↔ 비공개 초안 */
       return '<section class="panel card exam-panel ' + (pub ? 'is-pub' : 'is-draft') + '" data-exam-id="' + esc(e.id) + '">' +
@@ -4210,7 +4455,7 @@
             '<h3>' + esc(e.title) + '</h3>' +
             '<p class="muted">마감 ' + fmtDate(e.dueAt) + ' <span class="due-chip ' + due.cls + '">' + due.text + '</span>' + (pub ? '' : ' · <b class="draft-only">학생 화면에 아직 안 보여요</b>') + '</p>' +
           '</div>' +
-          '<div class="panel-stats exam-panel-stats"><span><b>' + atts.length + '</b>/' + studs.length + ' 응시</span><span>평균 <b>' + (avg === null ? '–' : avg + '%') + '</b></span>' +
+          '<div class="panel-stats exam-panel-stats"><span><b>' + attCount + '</b>/' + studs.length + ' 응시</span><span>평균 <b>' + (avg === null ? '–' : avg + '%') + '</b></span>' +
             '<span class="exam-pub-actions">' +
               '<button type="button" class="btn tiny ghost" data-action="open-exam-edit" data-id="' + esc(e.id) + '" title="시험 문항 미리보기 · 수정">문항 보기·수정</button>' +
               (pub
@@ -4220,6 +4465,7 @@
           '</div>' +
         '</div>' +
         (pub ? '' : '<p class="exam-draft-note">🔒 <b>비공개 초안</b>이에요 — 학생 화면에 보이지 않고 응시할 수 없어요. 문항을 다듬은 뒤 <b>공개하기</b>를 누르면 학생에게 바로 열려요.</p>') +
+        examFilterBar(e, studs.length, attCount, eflt) +
         '<div class="table-wrap"><table class="data-table"><thead><tr><th>학생</th><th>응시</th><th>정답</th><th>정답률</th><th>환산(10점)</th><th>비고</th><th>문자</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
       '</section>';
     }).join('');
@@ -4596,6 +4842,8 @@
       html = renderReportModal();
     } else if (state.attReason) {
       html = renderAttReasonModal();   /* v3.4: 출석 사유 입력 모달 */
+    } else if (state.teacherSmsMenu) {
+      html = renderTeacherSmsMenuModal(); /* v3.6: 숙제·시험 단체 문자 종류 선택 모달 */
     } else if (state.attSmsMenu) {
       html = renderAttSmsMenuModal();  /* v3.5: 출결문자 종류 선택 모달 */
     } else if (state.attSms) {
@@ -5511,6 +5759,7 @@
       if (state.lightbox) { state.lightbox = null; renderModal(); navBack(1); return; }
       if (state.report) { state.report = null; renderModal(); navBack(1); return; }
       if (state.attReason) { state.attReason = null; renderModal(); navBack(1); return; }   /* v3.4 */
+      if (state.teacherSmsMenu) { state.teacherSmsMenu = null; renderModal(); navBack(1); return; } /* v3.6 */
       if (state.attSmsMenu) { state.attSmsMenu = null; renderModal(); navBack(1); return; } /* v3.5 */
       if (state.attSms) { state.attSms = null; renderModal(); navBack(1); return; }         /* v3.4 */
       if (state.grade) { state.grade = null; renderModal(); navBack(1); return; }
@@ -6049,6 +6298,26 @@
         break;
       }
 
+      /* v3.6: 숙제·시험 상태 필터 칩 + 단체 문자 */
+      case 'teacher-hw-filter': {
+        if (!state.teacherData) break;
+        var hwF = t.dataset.filter === 'sub' || t.dataset.filter === 'not' ? t.dataset.filter : 'all';
+        state.teacherHwFilter[t.dataset.id] = hwF;
+        rerender(renderTeacher);
+        break;
+      }
+      case 'teacher-exam-filter': {
+        if (!state.teacherData) break;
+        var exF = t.dataset.filter === 'att' || t.dataset.filter === 'not' ? t.dataset.filter : 'all';
+        state.teacherExamFilter[t.dataset.id] = exF;
+        rerender(renderTeacher);
+        break;
+      }
+      case 'teacher-hw-sms': teacherOpenSms('hw', t.dataset.id, t.dataset.group); break;
+      case 'teacher-exam-sms': teacherOpenSms('exam', t.dataset.id, t.dataset.group); break;
+      case 'teacher-sms-pick': teacherPickSmsGroup(t.dataset.kind, t.dataset.id, t.dataset.group); break;
+      case 'teacher-sms-cancel': closeTeacherSms(); break;
+
       case 'unit-step': {
         if (!state.teacherData) break;
         var curU = Number(state.teacherData['class'].unlockedUnit) || 1;
@@ -6061,6 +6330,7 @@
         if (ac === state.teacherAcademy) break;
         state.teacherAcademy = ac;
         state.selectedStudentIds.clear(); /* v2.4: 반이 바뀌면 선택 초기화 */
+        state.teacherHwFilter = {}; state.teacherExamFilter = {}; /* v3.6: 반이 바뀌면 필터 초기화 */
         var acList = teacherClassesInAcademy(ac);
         if (!acList.length) { renderTeacher(); break; }
         state.teacherClassId = acList[0].id;
@@ -6076,6 +6346,7 @@
         if (t.dataset.id === state.teacherClassId) break;
         state.teacherClassId = t.dataset.id;
         state.selectedStudentIds.clear(); /* v2.4: 반을 바꾸면 선택 상태 초기화 */
+        state.teacherHwFilter = {}; state.teacherExamFilter = {}; /* v3.6: 반을 바꾸면 필터 초기화 */
         LMS.getTeacherClass(state.teacherClassId).then(function (data) {
           state.teacherData = data;
           renderTeacher();
@@ -6358,7 +6629,7 @@
       }
     }
     if (e.key === 'Escape') {
-      if (state.annot || state.lightbox || state.grade || state.examEdit || state.studentEdit || state.attReason || state.attSmsMenu || state.attSms || state.modal === 'newItem' || state.modal === 'confirm') {
+      if (state.annot || state.lightbox || state.grade || state.examEdit || state.studentEdit || state.attReason || state.attSmsMenu || state.attSms || state.teacherSmsMenu || state.modal === 'newItem' || state.modal === 'confirm') {
         var repushC = state.modal === 'confirm' && state.confirm && state.confirm.repush;
         if (state.annot) { closeAnnotCanvas(false); return; }
         closeTopLayerFromBack();

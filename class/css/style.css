@@ -1801,3 +1801,28 @@ body:has(#roster-dock) .site-foot { padding-bottom: 172px; }
 @media (hover: none) {
   .att-sms-opt:hover { transform: none; }
 }
+
+/* ============================================================
+   v3.6 — 숙제·시험 현황 상태 필터 칩(전체·제출·미제출 / 전체·응시·미응시) + 단체 문자 버튼
+   ============================================================ */
+.hwx-bar { display: flex; align-items: center; justify-content: space-between; gap: 7px 8px; flex-wrap: wrap; margin: 0 0 10px; }
+.hwx-chips { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; background: #F3F7F5; border: 1px solid var(--line); max-width: 100%; }
+.hwx-chip { border: 1.5px solid transparent; background: transparent; border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 800; color: var(--ink2); white-space: nowrap; line-height: 1.25; min-height: 32px; cursor: pointer; font-variant-numeric: tabular-nums; }
+.hwx-chip:hover { color: var(--ink); }
+.hwx-chip.on { background: #fff; box-shadow: var(--shadow-sm); }
+.hwx-chip[data-filter="all"].on { color: var(--mint-deep); border-color: var(--mint-line); }
+.hwx-chip[data-filter="sub"].on, .hwx-chip[data-filter="att"].on { background: #ECFBF4; color: #146C49; border-color: #C4EEDD; }
+.hwx-chip[data-filter="not"].on { background: #FFF5E4; color: #8A5410; border-color: #F3DFB7; }
+.hwx-sms-btn { background: #2374B5; color: #fff; border-radius: 12px; padding: 8px 13px; font-size: 12px; font-weight: 800; white-space: nowrap; min-height: 36px; box-shadow: 0 4px 10px rgba(35, 116, 181, .22); }
+.hwx-sms-btn:hover { background: #1D659E; }
+.hwx-sms-btn.is-draft { background: #B9C6C1; box-shadow: none; }
+.hwx-empty-row .hwx-empty-cell { text-align: center; padding: 18px 10px; color: var(--ink3); font-size: 12.5px; font-weight: 700; }
+@media (max-width: 480px) {
+  .hwx-bar { gap: 6px; }
+  .hwx-chips { flex: 1 1 auto; justify-content: space-between; }
+  .hwx-chip { padding: 5px 8px; font-size: 11.5px; }
+  .hwx-sms-btn { flex: 1 1 100%; width: 100%; min-height: 40px; font-size: 12.5px; }
+}
+@media (max-width: 360px) {
+  .hwx-chip { padding: 4px 6px; font-size: 11px; letter-spacing: -0.03em; }
+}
