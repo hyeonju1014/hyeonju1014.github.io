@@ -731,7 +731,7 @@ html.qmodal-open,html.qmodal-open body{overflow:hidden}
     <div class="labp" data-lab="7">
       <div class="panel">
         <div class="labtitle">빗면 공 굴러가기 · 일 · 에너지 보존 실험실</div>
-        <div class="sub">높이 h에서 출발한 공이 빗면(30°)을 따라 내려가요! <b>역학적 E = 운동E(K) + 위치E(U) = ½mv² + mgh</b> — 위치에너지가 운동에너지로 바뀌고, 마찰이 있으면 일부가 열로 손실돼요. <b>일률 P = W ÷ t [W = J/s]</b> (g = 10 m/s²)</div>
+        <div class="sub">높이 h에서 출발한 공이 빗면(30°)을 따라 내려가요! <b>역학적 E = 운동E(K) + 위치E(U) = <span class="frac"><span class="num">1</span><span class="den">2</span></span>mv² + mgh</b> — 위치에너지가 운동에너지로 바뀌고, 마찰이 있으면 일부가 열로 손실돼요. <b>일률 P = W ÷ t [W = J/s]</b> (g = 10 m/s²)</div>
         <div class="cbox"><canvas id="cv_l3" width="520" height="440"></canvas></div>
         <div class="animrow" role="group" aria-label="빗면 공 재생 조절">
           <button type="button" class="pbtn" id="l3_play">▶ 재생</button>
@@ -742,7 +742,7 @@ html.qmodal-open,html.qmodal-open body{overflow:hidden}
         <div class="stats">
           <div class="st"><div class="sl">현재 속력 v</div><div class="sv" id="l3_v">0.0 m/s</div></div>
           <div class="st"><div class="sl">위치E E_p = mgy</div><div class="sv" id="l3_u">100 J</div></div>
-          <div class="st"><div class="sl">운동E E_k = ½mv²</div><div class="sv" id="l3_k">0 J</div></div>
+          <div class="st"><div class="sl">운동E E_k = <span class="frac"><span class="num">1</span><span class="den">2</span></span>mv²</div><div class="sv" id="l3_k">0 J</div></div>
           <div class="st"><div class="sl">역학적 E (E_p + E_k)</div><div class="sv" id="l3_e">100 J</div></div>
         </div>
         <div class="note" id="l3_note" aria-live="polite" style="margin:0 0 14px"></div>
@@ -1079,7 +1079,7 @@ html.qmodal-open,html.qmodal-open body{overflow:hidden}
       <div class="panel cs" id="cs3" data-unit="3단원">
         <div class="csHead"><div class="csTitle">3단원 · 여러 가지 운동</div><span class="csCnt">0/5</span></div>
         <ul class="csList">
-          <li><b>자유 낙하</b> <span class="csF">v = gt</span> · <span class="csF">h = ½gt²</span> (v₀ = 0, g = 10 m/s²)</li>
+          <li><b>자유 낙하</b> <span class="csF">v = gt</span> · <span class="csF">h = <span class="frac"><span class="num">1</span><span class="den">2</span></span>gt²</span> (v₀ = 0, g = 10 m/s²)</li>
           <li><b>연직 상방 운동</b> 최고점 <span class="csF">t = v₀ ÷ g</span> · <span class="csF">H = v₀² ÷ 2g</span> · 총 걸린 시간 2v₀ ÷ g</li>
           <li><b>등가속도 직선 운동</b> <span class="csF">v = v₀ + at</span> · <span class="csF">2aΔx = v² − v₀²</span></li>
           <li><b>v-t 그래프</b> 기울기 = 가속도 · 넓이 = 변위 (t축 아래는 음의 변위)</li>
@@ -1088,15 +1088,15 @@ html.qmodal-open,html.qmodal-open body{overflow:hidden}
         <table class="cstable">
           <thead><tr><th>운동</th><th>속도</th><th>변위(높이)</th></tr></thead>
           <tbody>
-            <tr><td>자유 낙하</td><td class="hl">v = gt</td><td class="hl">h = ½gt²</td></tr>
-            <tr><td>연직 상방</td><td>v = v₀ − gt</td><td>h = v₀t − ½gt²</td></tr>
+            <tr><td>자유 낙하</td><td class="hl">v = gt</td><td class="hl">h = <span class="frac"><span class="num">1</span><span class="den">2</span></span>gt²</td></tr>
+            <tr><td>연직 상방</td><td>v = v₀ − gt</td><td>h = v₀t − <span class="frac"><span class="num">1</span><span class="den">2</span></span>gt²</td></tr>
             <tr><td>최고점</td><td>v = 0</td><td>H = v₀² ÷ 2g</td></tr>
           </tbody>
         </table>
         <div class="csSub">시험 전 체크리스트</div>
         <div class="csCheck">
           <label class="csi"><input type="checkbox" data-k="p_cs_11"><span>공기 저항이 없으면 질량과 관계없이 모든 물체가 a = g = 10 m/s²로 낙하</span></label>
-          <label class="csi"><input type="checkbox" data-k="p_cs_12"><span>자유 낙하: v = gt, h = ½gt² (v₀ = 0)</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_12"><span>자유 낙하: v = gt, h = <span class="frac"><span class="num">1</span><span class="den">2</span></span>gt² (v₀ = 0)</span></label>
           <label class="csi"><input type="checkbox" data-k="p_cs_13"><span>연직 상방: 최고점 도달 시간 t = v₀ ÷ g, 최고점 높이 H = v₀² ÷ 2g</span></label>
           <label class="csi"><input type="checkbox" data-k="p_cs_14"><span>최고점에서 속도는 0이지만 가속도는 g = 10 m/s²(아래 방향)로 계속 작용</span></label>
           <label class="csi"><input type="checkbox" data-k="p_cs_15"><span>v-t 그래프의 기울기 = 가속도, 넓이 = 변위</span></label>
@@ -1191,16 +1191,16 @@ html.qmodal-open,html.qmodal-open body{overflow:hidden}
         <ul class="csList">
           <li><b>일</b> <span class="csF">W = F·s [J]</span> (1 J = 1 N·m) · 힘과 변위가 수직(90°)이면 일은 0</li>
           <li><b>일률</b> <span class="csF">P = W ÷ t [W]</span> · 1 W = 1 J/s = 1 N·m/s · 일정한 힘·속력이면 P = Fv</li>
-          <li><b>운동 에너지</b> <span class="csF">E_k = ½mv² [J]</span> — 속력의 제곱에 비례 (2배면 4배) · W = ΔE_k</li>
+          <li><b>운동 에너지</b> <span class="csF">E_k = <span class="frac"><span class="num">1</span><span class="den">2</span></span>mv² [J]</span> — 속력의 제곱에 비례 (2배면 4배) · W = ΔE_k</li>
           <li><b>중력 위치 에너지</b> <span class="csF">E_p = mgh [J]</span> — 기준면 위 (+), 아래 (−) · g = 10 m/s²</li>
-          <li><b>역학적 E = 운동E(K) + 위치E(U) = ½mv² + mgh</b> — 마찰·공기 저항이 없으면 보존 · 마찰이 있으면 mgh = ½mv² + Q (에너지 보존)</li>
+          <li><b>역학적 E = 운동E(K) + 위치E(U) = <span class="frac"><span class="num">1</span><span class="den">2</span></span>mv² + mgh</b> — 마찰·공기 저항이 없으면 보존 · 마찰이 있으면 mgh = <span class="frac"><span class="num">1</span><span class="den">2</span></span>mv² + Q (에너지 보존)</li>
         </ul>
         <table class="cstable">
           <thead><tr><th>에너지</th><th>공식</th><th>단위</th></tr></thead>
           <tbody>
             <tr><td>일</td><td>W = F·s</td><td>J (N·m)</td></tr>
             <tr><td>일률</td><td>P = W ÷ t</td><td>W (J/s)</td></tr>
-            <tr><td>운동 에너지</td><td>E_k = ½mv²</td><td>J</td></tr>
+            <tr><td>운동 에너지</td><td>E_k = <span class="frac"><span class="num">1</span><span class="den">2</span></span>mv²</td><td>J</td></tr>
             <tr><td>중력 위치 에너지</td><td>E_p = mgh</td><td>J</td></tr>
             <tr><td>역학적 에너지</td><td>E = K + U</td><td>J</td></tr>
           </tbody>
@@ -1209,7 +1209,7 @@ html.qmodal-open,html.qmodal-open body{overflow:hidden}
         <div class="csCheck">
           <label class="csi"><input type="checkbox" data-k="p_cs_31"><span>일 W = F·s, 힘과 이동 방향이 수직이면 일은 0</span></label>
           <label class="csi"><input type="checkbox" data-k="p_cs_32"><span>일률 P = W ÷ t, 1 W = 1 J/s (일정한 힘·속력이면 P = Fv)</span></label>
-          <label class="csi"><input type="checkbox" data-k="p_cs_33"><span>운동에너지 E_k = ½mv² — 속력 2배면 4배</span></label>
+          <label class="csi"><input type="checkbox" data-k="p_cs_33"><span>운동에너지 E_k = <span class="frac"><span class="num">1</span><span class="den">2</span></span>mv² — 속력 2배면 4배</span></label>
           <label class="csi"><input type="checkbox" data-k="p_cs_34"><span>중력 위치에너지 E_p = mgh (기준면 위 +, 아래 −)</span></label>
           <label class="csi"><input type="checkbox" data-k="p_cs_35"><span>역학적 E = K + U — 마찰 없으면 보존, 마찰 있으면 열E로 전환 (전체 에너지 보존)</span></label>
         </div>
@@ -4190,10 +4190,10 @@ const CARDS=[
   /* ===== 7단원 · 일과 에너지 ===== */
   {id:'p7_1',tag:'7단원 · 일과 에너지',t:'일 (W = F·s)',p:'힘 F로 물체를 거리 s만큼 밀었을 때 한 일은?',f:'W = F·s [J] &nbsp;·&nbsp; 1 J = 1 N·m',tip:'힘과 변위의 방향이 같을 때 W = F·s! 수직(90°)이면 일은 0이에요.'},
   {id:'p7_2',tag:'7단원 · 일과 에너지',t:'일률 (P = W ÷ t)',p:'일률은 무엇이고 단위는?',f:'P = <span class="frac"><span class="num">W</span><span class="den">t</span></span> &nbsp;·&nbsp; 1 W = 1 J/s = 1 N·m/s',tip:'단위 시간(1초)당 한 일의 양! 일정한 힘 F로 속력 v로 움직이면 P = Fv.'},
-  {id:'p7_3',tag:'7단원 · 일과 에너지',t:'운동 에너지',p:'속력이 2배가 되면 운동 에너지는 어떻게 될까?',f:'E_k = ½mv² [J]',tip:'운동 에너지는 속력의 제곱에 비례 → 속력 2배면 4배! 물체에 한 일 = 운동E 변화량 (W = ΔE_k).'},
+  {id:'p7_3',tag:'7단원 · 일과 에너지',t:'운동 에너지',p:'속력이 2배가 되면 운동 에너지는 어떻게 될까?',f:'E_k = <span class="frac"><span class="num">1</span><span class="den">2</span></span>mv² [J]',tip:'운동 에너지는 속력의 제곱에 비례 → 속력 2배면 4배! 물체에 한 일 = 운동E 변화량 (W = ΔE_k).'},
   {id:'p7_4',tag:'7단원 · 일과 에너지',t:'중력 위치 에너지',p:'기준면보다 h만큼 위에 있으면 위치 에너지는?',f:'E_p = mgh [J]',tip:'기준면은 임의로 정하고 위면 (+), 아래면 (−)! g = 10 m/s².'},
-  {id:'p7_5',tag:'7단원 · 일과 에너지',t:'역학적 에너지 (E = K + U)',p:'마찰이 없을 때 역학적 에너지는 어떻게 될까?',f:'역학적 E = 운동E(K) + 위치E(U) = ½mv² + mgh',tip:'마찰과 공기 저항이 없으면 역학적 에너지는 항상 보존돼요 (mgh₁ + ½mv₁² = mgh₂ + ½mv₂²).'},
-  {id:'p7_6',tag:'7단원 · 일과 에너지',t:'에너지 보존 (마찰이 있을 때)',p:'마찰이 있으면 에너지는 사라질까?',f:'mgh = ½mv² + Q (열에너지)',tip:'줄어든 역학적 E만큼 열E로 전환될 뿐 전체 에너지는 항상 일정해요!'},
+  {id:'p7_5',tag:'7단원 · 일과 에너지',t:'역학적 에너지 (E = K + U)',p:'마찰이 없을 때 역학적 에너지는 어떻게 될까?',f:'역학적 E = 운동E(K) + 위치E(U) = <span class="frac"><span class="num">1</span><span class="den">2</span></span>mv² + mgh',tip:'마찰과 공기 저항이 없으면 역학적 에너지는 항상 보존돼요 (mgh₁ + <span class="frac"><span class="num">1</span><span class="den">2</span></span>mv₁² = mgh₂ + <span class="frac"><span class="num">1</span><span class="den">2</span></span>mv₂²).'},
+  {id:'p7_6',tag:'7단원 · 일과 에너지',t:'에너지 보존 (마찰이 있을 때)',p:'마찰이 있으면 에너지는 사라질까?',f:'mgh = <span class="frac"><span class="num">1</span><span class="den">2</span></span>mv² + Q (열에너지)',tip:'줄어든 역학적 E만큼 열E로 전환될 뿐 전체 에너지는 항상 일정해요!'},
 
   /* ===== 8단원 · 운동량과 충격량 ===== */
   {id:'p8_1',tag:'8단원 · 운동량과 충격량',t:'운동량 (p = mv)',p:'운동량의 크기와 방향, 단위는?',f:'p = mv [kg·m/s]',tip:'크기와 방향을 가진 벡터! 방향은 속도의 방향과 같아요.'},
@@ -4253,7 +4253,7 @@ const QUIZ=[
   {tag:'3단원',type:'mc',q:'v₀ = 20 m/s로 연직 위로 던진 공의 최고점 도달 시각은? (g=10)',o:['1초','2초','3초','4초'],a:1,e:'t = v₀ / g = 20 / 10 = 2초예요.'},
   {tag:'3단원',type:'ox',q:'공기 저항이 없을 때, 수평으로 던진 공과 자유 낙하시킨 공은 동시에 바닥에 닿는다.',a:'O',e:'연직 방향으로는 둘 다 자유 낙하 운동이라 시간이 같아요!'},
   {tag:'3단원',type:'mc',q:'자유 낙하하는 물체가 3초 후 가지는 속력은? (g=10)',o:['10 m/s','20 m/s','30 m/s','45 m/s'],a:2,e:'v = gt = 10 × 3 = 30 m/s예요.'},
-  {tag:'3단원',type:'mc',q:'자유 낙하하는 물체가 2초 동안 떨어진 거리는? (g=10, v₀=0)',o:['10 m','20 m','30 m','40 m'],a:1,e:'h = ½gt² = ½ × 10 × 2² = 20 m예요.'},
+  {tag:'3단원',type:'mc',q:'자유 낙하하는 물체가 2초 동안 떨어진 거리는? (g=10, v₀=0)',o:['10 m','20 m','30 m','40 m'],a:1,e:'h = <span class="frac"><span class="num">1</span><span class="den">2</span></span>gt² = <span class="frac"><span class="num">1</span><span class="den">2</span></span> × 10 × 2² = 20 m예요.'},
   {tag:'3단원',type:'ox',q:'연직 위로 던진 공은 최고점에서 잠깐 멈추므로 가속도도 0이 된다.',a:'X',e:'최고점에서 속도는 0이지만 중력 가속도 g = 10 m/s²는 계속 아래로 작용해요.'},
   /* ===== 3단원 보충 1 (최고점 높이) ===== */
   {tag:'3단원',type:'mc',q:'v₀ = 30 m/s로 연직 위로 던진 물체의 최고점 높이는? (g=10)',o:['30 m','45 m','90 m','900 m'],a:1,e:'H = v₀² ÷ 2g = 900 ÷ 20 = 45 m예요.'},
@@ -4283,7 +4283,7 @@ const QUIZ=[
   {tag:'7단원',type:'ox',q:'물체에 작용한 힘과 이동 방향이 수직이면 한 일은 0이다.',a:'O',e:'일 W = F·s cos θ에서 θ = 90°이면 cos 90° = 0 → 일은 0이에요.'},
   {tag:'7단원',type:'ox',q:'무게 20 N인 물체를 2 m 들어 올리면 한 일은 40 J이다.',a:'O',e:'W = F·s = 20 N × 2 m = 40 J이에요.'},
   {tag:'7단원',type:'ox',q:'마찰이 있는 빗면에서도 역학적 에너지는 보존된다.',a:'X',e:'마찰이 있으면 역학적 E가 줄어 열E로 전환돼요. 전체 에너지는 보존돼요.'},
-  {tag:'7단원',type:'mc',q:'질량 2 kg인 물체가 10 m/s로 움직일 때 운동 에너지는?',o:['50 J','100 J','200 J','400 J'],a:1,e:'E_k = ½mv² = ½ × 2 × 10² = 100 J이에요.'},
+  {tag:'7단원',type:'mc',q:'질량 2 kg인 물체가 10 m/s로 움직일 때 운동 에너지는?',o:['50 J','100 J','200 J','400 J'],a:1,e:'E_k = <span class="frac"><span class="num">1</span><span class="den">2</span></span>mv² = <span class="frac"><span class="num">1</span><span class="den">2</span></span> × 2 × 10² = 100 J이에요.'},
   {tag:'7단원',type:'mc',q:'일률 50 W로 10초 동안 한 일은?',o:['5 J','50 J','500 J','5,000 J'],a:2,e:'W = P × t = 50 W × 10 s = 500 J이에요.'},
   {tag:'7단원',type:'mc',q:'질량 3 kg인 물체가 높이 5 m에 있을 때 중력 위치 에너지는? (g = 10 m/s²)',o:['15 J','50 J','150 J','300 J'],a:2,e:'E_p = mgh = 3 × 10 × 5 = 150 J이에요.'},
 
@@ -5582,11 +5582,11 @@ const TRAPS=[
     trap:'<b>일률 = 일 ÷ 시간!</b> 100 J을 10초에 하면 10 W, 2초에 하면 50 W예요. 단위도 J과 W를 구별하세요.'},
   {tag:'7단원 · 일과 에너지', title:'역학적 에너지 — 마찰이 있으면 사라질까?',
     a:{h:'흔한 착각', f:'마찰이 있으면 역학적 에너지가 없어지고 에너지도 사라진다', p:'역학적 E만 감소하는 것을 에너지 소멸로 착각!'},
-    b:{h:'정확한 개념', f:'마찰이 있으면 역학적 E는 줄지만 줄어든 만큼 열E(Q)로 전환 → 전체 에너지는 일정', p:'mgh = ½mv² + Q (에너지 보존)'},
-    trap:'<b>사라지는 건 역학적 E뿐, 에너지 총량은 변하지 않아요.</b> mgh = ½mv² + Q!'},
+    b:{h:'정확한 개념', f:'마찰이 있으면 역학적 E는 줄지만 줄어든 만큼 열E(Q)로 전환 → 전체 에너지는 일정', p:'mgh = <span class="frac"><span class="num">1</span><span class="den">2</span></span>mv² + Q (에너지 보존)'},
+    trap:'<b>사라지는 건 역학적 E뿐, 에너지 총량은 변하지 않아요.</b> mgh = <span class="frac"><span class="num">1</span><span class="den">2</span></span>mv² + Q!'},
   {tag:'7단원 · 일과 에너지', title:'운동E는 속력에 비례할까, 제곱에 비례할까?',
     a:{h:'흔한 착각', f:'속력이 2배가 되면 운동 에너지도 2배가 된다', p:'속력과 속력의 제곱을 혼동!'},
-    b:{h:'정확한 개념', f:'E_k = ½mv² → 속력 2배면 운동E는 4배', p:'½ × m × (2v)² = 4 × (½mv²)'},
+    b:{h:'정확한 개념', f:'E_k = <span class="frac"><span class="num">1</span><span class="den">2</span></span>mv² → 속력 2배면 운동E는 4배', p:'<span class="frac"><span class="num">1</span><span class="den">2</span></span> × m × (2v)² = 4 × (<span class="frac"><span class="num">1</span><span class="den">2</span></span>mv²)'},
     trap:'<b>운동 에너지는 속력의 제곱에 비례!</b> 속력 3배면 9배예요.'},
   {tag:'8단원 · 운동량과 충격량', title:'운동량 vs 충격량',
     a:{h:'흔한 착각', f:'충격량은 물체가 가진 운동량 그 자체이고, 단위도 다르다', p:'운동량과 충격량을 같은 것으로 착각!'},
@@ -5695,7 +5695,7 @@ const PAIRS=[
   {id:24,u:6,name:'앙금 발생',sym:'↓'},
   {id:25,u:7,name:'일',sym:'J (N·m)'},
   {id:26,u:7,name:'일률',sym:'W (J/s)'},
-  {id:27,u:7,name:'운동 에너지',sym:'½mv²'},
+  {id:27,u:7,name:'운동 에너지',sym:'<span class="frac"><span class="num">1</span><span class="den">2</span></span>mv²'},
   {id:28,u:7,name:'중력 위치 에너지',sym:'mgh'},
   {id:29,u:8,name:'운동량',sym:'p = mv'},
   {id:30,u:8,name:'충격량',sym:'I = FΔt'},
@@ -5741,8 +5741,8 @@ function mRender(){
     b.type='button';
     b.className='mtile'+(t.side==='sym'?' sym':'')+(t.sel?' sel':'')+(t.ok?' ok':'')+(t.bad?' bad':'');
     b.disabled=!!t.ok;
-    b.textContent=t.label;
-    b.setAttribute('aria-label',(t.side==='sym'?'단위·기호 ':'이름 ')+t.label+(t.ok?' (맞힘)':''));
+    b.innerHTML=t.label;
+    b.setAttribute('aria-label',(t.side==='sym'?'단위·기호 ':'이름 ')+t.label.replace(/<[^>]+>/g,'')+(t.ok?' (맞힘)':''));
     b.onclick=()=>mPick(i);
     g.appendChild(b);
   });
@@ -5849,8 +5849,8 @@ const CALC_TPL=[
     make(){
       const g=10, t=rnd(1,5), ans=0.5*g*t*t;
       return {q:`물체를 가만히 놓아 <b>자유 낙하</b>시켰다. <b>${t}초</b> 동안 떨어진 거리 h는? (단, 중력 가속도 <b>g = ${g} m/s²</b>)`, unit:'m', ans, tol:0.01,
-        hint:'h = ½gt² (v₀ = 0)',
-        steps:['h = ½gt²',`= ½ × ${g} × ${t}²`,`= 5 × ${t*t}`,`= ${nf(ans)} m`]};
+        hint:'h = <span class="frac"><span class="num">1</span><span class="den">2</span></span>gt² (v₀ = 0)',
+        steps:['h = <span class="frac"><span class="num">1</span><span class="den">2</span></span>gt²',`= <span class="frac"><span class="num">1</span><span class="den">2</span></span> × ${g} × ${t}²`,`= 5 × ${t*t}`,`= ${nf(ans)} m`]};
     }},
   {id:'p_c9',unit:'3단원',topic:'연직 상방 · 최고점 높이',
     make(){
@@ -5943,12 +5943,12 @@ const CALC_TPL=[
         hint:'P = W ÷ t · 1 W = 1 J/s',
         steps:['P = W ÷ t',`= ${W} ÷ ${t}`,`= ${P} W`]};
     }},
-  {id:'p_c21',unit:'7단원',topic:'운동 에너지 (½mv²)',
+  {id:'p_c21',unit:'7단원',topic:'운동 에너지 (<span class="frac"><span class="num">1</span><span class="den">2</span></span>mv²)',
     make(){
       const m=pickOne([2,4,6,10]), v=pickOne([2,4,6,10]), ans=0.5*m*v*v;
       return {q:`질량 <b>${m} kg</b>인 물체가 <b>${v} m/s</b>의 속력으로 움직일 때 운동 에너지는?`, unit:'J', ans, tol:0.01,
-        hint:'E_k = ½mv²',
-        steps:['E_k = ½mv²',`= ½ × ${m} × ${v}²`,`= ${nf(ans)} J`]};
+        hint:'E_k = <span class="frac"><span class="num">1</span><span class="den">2</span></span>mv²',
+        steps:['E_k = <span class="frac"><span class="num">1</span><span class="den">2</span></span>mv²',`= <span class="frac"><span class="num">1</span><span class="den">2</span></span> × ${m} × ${v}²`,`= ${nf(ans)} J`]};
     }},
   {id:'p_c22',unit:'7단원',topic:'중력 위치 에너지 (mgh)',
     make(){
@@ -5961,8 +5961,8 @@ const CALC_TPL=[
     make(){
       const h=pickOne([5,20,45,80]), ans=Math.sqrt(2*10*h);
       return {q:`높이 <b>${h} m</b>에서 가만히 놓은 공이 마찰 없이 굴러 내려왔다. 바닥에 도달할 때 속력은? (g = 10 m/s²)`, unit:'m/s', ans, tol:0.05,
-        hint:'역학적 E 보존: mgh = ½mv² → v = √(2gh)',
-        steps:['mgh = ½mv² → v = √(2gh)',`= √(2 × 10 × ${h})`,`= √${2*10*h} = ${nf(ans)} m/s`]};
+        hint:'역학적 E 보존: mgh = <span class="frac"><span class="num">1</span><span class="den">2</span></span>mv² → v = √(2gh)',
+        steps:['mgh = <span class="frac"><span class="num">1</span><span class="den">2</span></span>mv² → v = √(2gh)',`= √(2 × 10 × ${h})`,`= √${2*10*h} = ${nf(ans)} m/s`]};
     }},
   {id:'p_c24',unit:'8단원',topic:'운동량 (p = mv)',
     make(){
@@ -6086,7 +6086,7 @@ function newCalc(){
   while(pool.length>1&&t.id===lastTplId&&guard++<10)t=pickOne(pool);
   lastTplId=t.id;
   cQ=t.make();cQ._unit=t.unit;cQ._topic=t.topic;cSolved=false;
-  document.getElementById('cTag').textContent=t.unit+' · '+t.topic;
+  document.getElementById('cTag').innerHTML=t.unit+' · '+t.topic;
   document.getElementById('cQ').innerHTML=cQ.q;
   const cu=document.getElementById('cUnit');
   cu.textContent=cQ.unit||'';

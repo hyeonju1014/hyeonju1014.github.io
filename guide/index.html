@@ -641,7 +641,7 @@ html.qmodal-open,html.qmodal-open body{overflow:hidden}
             <div class="st"><div class="sl">용수철 상수 k</div><div class="sv" id="fe_k">40 N/m</div></div>
             <div class="st"><div class="sl">변위 x (평형점 기준)</div><div class="sv" id="fe_x">+0.20 m (늘어남)</div></div>
             <div class="st"><div class="sl">탄성력 |F| = k|x|</div><div class="sv" id="fe_f">8.0 N</div></div>
-            <div class="st"><div class="sl">저장된 탄성 에너지 ½kx²</div><div class="sv" id="fe_e">0.80 J</div></div>
+            <div class="st"><div class="sl">저장된 탄성 에너지 <span class="frac"><span class="num">1</span><span class="den">2</span></span>kx²</div><div class="sv" id="fe_e">0.80 J</div></div>
           </div>
           <div class="sgrp2">
             <div class="si"><label>용수철 상수 k <span id="fe_lk">40 N/m</span></label><input id="fe_kr" type="range" min="10" max="100" step="5" value="40"></div>
@@ -736,7 +736,7 @@ html.qmodal-open,html.qmodal-open body{overflow:hidden}
         <div class="stats">
           <div class="st"><div class="sl">현재 속력 v</div><div class="sv" id="l3_v">0.0 m/s</div></div>
           <div class="st"><div class="sl">위치E E_p = mgy</div><div class="sv" id="l3_u">100 J</div></div>
-          <div class="st"><div class="sl">운동E E_k = ½mv²</div><div class="sv" id="l3_k">0 J</div></div>
+          <div class="st"><div class="sl">운동E E_k = <span class="frac"><span class="num">1</span><span class="den">2</span></span>mv²</div><div class="sv" id="l3_k">0 J</div></div>
           <div class="st"><div class="sl">역학적 E (E_p + E_k)</div><div class="sv" id="l3_e">100 J</div></div>
         </div>
         <div class="note" id="l3_note" aria-live="polite" style="margin:0 0 14px"></div>
@@ -787,9 +787,9 @@ html.qmodal-open,html.qmodal-open body{overflow:hidden}
         </div>
         <div class="g3m" data-m="springU" style="display:none">
           <div class="labtitle">용수철 탄성 위치에너지 · F–x · U–x · K–x · E–x 4단 연동 실험실</div>
-          <div class="sub">용수철을 손으로 <b>잡아당기면(x &gt; 0)</b> 늘어나고 <b>누르면(x &lt; 0)</b> 압축돼요. 최대 변형을 <b>A = 0.50 m</b>라 하면 역학적 에너지 <b>E = ½kA²</b>로 늘 일정! 아래 4개 그래프가 같은 x축(−0.50 ~ +0.50 m, 가운데 0)으로 세로 정렬돼요 — ① <b>F–x</b> 직선의 민트 삼각형 넓이 = <b>U</b>, ② <b>U–x</b>는 아래로 볼록한 포물선 U = ½kx², ③ <b>K–x</b>는 위로 볼록한 포물선 K = E − U = ½k(A² − x²)(평형 x = 0에서 최대 E, 양 끝 ±0.50 m에서 0!), ④ <b>E–x</b>는 일정한 수평 직선 E = U + K = ½kA²예요.</div>
+          <div class="sub">용수철을 손으로 <b>잡아당기면(x &gt; 0)</b> 늘어나고 <b>누르면(x &lt; 0)</b> 압축돼요. 최대 변형을 <b>A = 0.50 m</b>라 하면 역학적 에너지 <b>E = <span class="frac"><span class="num">1</span><span class="den">2</span></span>kA²</b>로 늘 일정! 아래 4개 그래프가 같은 x축(−0.50 ~ +0.50 m, 가운데 0)으로 세로 정렬돼요 — ① <b>F–x</b> 직선의 민트 삼각형 넓이 = <b>U</b>, ② <b>U–x</b>는 아래로 볼록한 포물선 U = <span class="frac"><span class="num">1</span><span class="den">2</span></span>kx², ③ <b>K–x</b>는 위로 볼록한 포물선 K = E − U = <span class="frac"><span class="num">1</span><span class="den">2</span></span>k(A² − x²)(평형 x = 0에서 최대 E, 양 끝 ±0.50 m에서 0!), ④ <b>E–x</b>는 일정한 수평 직선 E = U + K = <span class="frac"><span class="num">1</span><span class="den">2</span></span>kA²예요.</div>
           <div class="cbox"><canvas id="cv_l3u" width="520" height="1016" aria-label="왼쪽 벽에 고정된 수평 용수철을 손으로 잡아당기거나 누르는 장면과 F–x·U–x·K–x·E–x 그래프 4개"></canvas></div>
-          <div class="fehint" id="l3u_hint"><span class="fhIco" aria-hidden="true">✋</span><span>물체(손)를 잡고 좌우로 끌어 보세요! 오른쪽으로 당기면 +x, 왼쪽으로 누르면 −x — 아래 네 그래프의 점이 실시간으로 함께 움직이고, U + K는 늘 E = ½kA²로 일정해요.</span></div>
+          <div class="fehint" id="l3u_hint"><span class="fhIco" aria-hidden="true">✋</span><span>물체(손)를 잡고 좌우로 끌어 보세요! 오른쪽으로 당기면 +x, 왼쪽으로 누르면 −x — 아래 네 그래프의 점이 실시간으로 함께 움직이고, U + K는 늘 E = <span class="frac"><span class="num">1</span><span class="den">2</span></span>kA²로 일정해요.</span></div>
           <div class="animrow" role="group" aria-label="용수철 진동 재생 조절">
             <button type="button" class="pbtn" id="l3u_play">▶ 진동 보기</button>
             <button type="button" class="gbtn" id="l3u_pause">⏸ 일시정지</button>
@@ -798,9 +798,9 @@ html.qmodal-open,html.qmodal-open body{overflow:hidden}
           </div>
           <div class="stats">
             <div class="st"><div class="sl">변형량 x</div><div class="sv" id="l3u_sx">0.00 m</div></div>
-            <div class="st"><div class="sl">탄성 위치E U = ½kx²</div><div class="sv" id="l3u_su">0.00 J</div></div>
+            <div class="st"><div class="sl">탄성 위치E U = <span class="frac"><span class="num">1</span><span class="den">2</span></span>kx²</div><div class="sv" id="l3u_su">0.00 J</div></div>
             <div class="st"><div class="sl">운동E K = E − U</div><div class="sv" id="l3u_sk">12.50 J</div></div>
-            <div class="st"><div class="sl">역학적 E E = ½kA² (일정)</div><div class="sv" id="l3u_se">12.50 J</div></div>
+            <div class="st"><div class="sl">역학적 E E = <span class="frac"><span class="num">1</span><span class="den">2</span></span>kA² (일정)</div><div class="sv" id="l3u_se">12.50 J</div></div>
             <div class="st"><div class="sl">가한 힘 F = kx</div><div class="sv" id="l3u_sf">0.0 N</div></div>
             <div class="st"><div class="sl">탄성력 (방향)</div><div class="sv" id="l3u_sfel">0 N (평형)</div></div>
           </div>
@@ -1378,7 +1378,7 @@ const CARDS=[
   {id:'g2_6',tag:'2단원 · 힘과 운동',t:'여러 가지 힘 — 중력 · 탄성력',p:'무게(중력)와 용수철 탄성력은 어떻게 구할까?',f:'중력 W = mg<br>탄성력 F = kx',tip:'중력은 지구 중심 방향(g=10 m/s²), 탄성력은 변형된 방향의 반대 방향(k: 용수철 상수, x: 늘어난/줄어든 길이)!'},
   {id:'g3_1',tag:'3단원 · 일과 에너지',t:'일의 정의',p:'힘이 한 일은 언제 0이 될까?',f:'W = Fd cos θ [J]',tip:'힘과 변위가 수직(90°)이면 일은 0! 같은 방향이면 +Fd, 반대 방향이면 −Fd예요. 수직항력·장력이 한 일은 항상 0.'},
   {id:'g3_2',tag:'3단원 · 일과 에너지',t:'운동에너지와 일-운동E 정리',p:'속력이 2배가 되면 운동에너지는?',f:'K = <span class="frac"><span class="num">1</span><span class="den">2</span></span>mv² [J]<br>W = ΔK',tip:'운동E는 속력의 제곱에 비례 → 속력 2배면 4배! 알짜힘이 한 일 = 운동E 변화량, 등속 운동이면 알짜힘이 한 일은 0.'},
-  {id:'g3_3',tag:'3단원 · 일과 에너지',t:'중력 · 탄성 위치에너지',p:'위치에너지는 기준면에 따라 달라질까?',f:'U = mgh<br>U = <span class="frac"><span class="num">1</span><span class="den">2</span></span>kx² [J]',tip:'h는 기준면부터의 높이(위 +, 아래 −). 용수철은 x만큼 늘리는 데 한 일이 ½kx², 2배 늘리면 일은 4배!'},
+  {id:'g3_3',tag:'3단원 · 일과 에너지',t:'중력 · 탄성 위치에너지',p:'위치에너지는 기준면에 따라 달라질까?',f:'U = mgh<br>U = <span class="frac"><span class="num">1</span><span class="den">2</span></span>kx² [J]',tip:'h는 기준면부터의 높이(위 +, 아래 −). 용수철은 x만큼 늘리는 데 한 일이 <span class="frac"><span class="num">1</span><span class="den">2</span></span>kx², 2배 늘리면 일은 4배!'},
   {id:'g3_4',tag:'3단원 · 일과 에너지',t:'역학적 에너지 보존 · 일률',p:'마찰이 있으면 역학적 에너지는 사라질까?',f:'K + U = 일정<br>P = <span class="frac"><span class="num">W</span><span class="den">t</span></span> = Fv',tip:'마찰이 한 일(f × 이동 거리)만큼 역학적 E가 줄어 열·소리E로 전환 — 전체 에너지는 일정! 1 J/s = 1 W, 일(J)과 일률(W) 구분.'},
   {id:'g3_5',tag:'3단원 · 일과 에너지',t:'중력이 한 일과 위치에너지 변화',p:'물체가 h만큼 떨어질 때 중력이 한 일은?',f:'W<sub>중력</sub> = −ΔU = mgh',tip:'중력은 아래 방향! 아래로 h만큼 떨어지면 중력이 한 일은 +mgh, 위치E는 mgh만큼 줄어요(ΔU = U나중 − U처음 = −mgh). g = 10 m/s² 기준!'},
   {id:'g4_1',tag:'4단원 · 전압과 전류',t:'전류의 방향과 세기',p:'전자의 이동 방향과 전류의 방향은?',f:'I = <span class="frac"><span class="num">q</span><span class="den">t</span></span> [A]<br>1A = 1C/s',tip:'전류는 (+)전하가 움직이는 방향((+)극 → (−)극), 금속 속 전자 이동은 그 반대! 음전하는 운동 반대 방향이 전류예요.'},
@@ -1390,13 +1390,13 @@ const CARDS=[
   {id:'g5_2',tag:'5단원 · 전기 회로',t:'병렬 연결',p:'병렬 연결에서 전압과 전류는?',f:'V 일정<br><span class="frac"><span class="num">1</span><span class="den">Req</span></span> = <span class="frac"><span class="num">1</span><span class="den">R₁</span></span> + <span class="frac"><span class="num">1</span><span class="den">R₂</span></span>',tip:'전류는 저항에 반비례(I₁:I₂ = R₂:R₁), 저항 2개면 Req = R₁R₂ ÷ (R₁+R₂)(곱/합) — 가장 작은 저항보다 항상 작아요. 병렬은 P = V²/R → 작은 저항이 밝음.'},
   {id:'g5_3',tag:'5단원 · 전기 회로',t:'혼합 회로 계산 순서',p:'혼합 회로는 어디부터 합성할까?',f:'안쪽 병렬(곱/합) → 바깥 직렬<br>I = <span class="frac"><span class="num">V</span><span class="den">Req</span></span>',tip:'가장 안쪽 병렬부터 하나의 저항으로 바꿔 전체 합성 저항과 전체 전류를 구하고, 직렬 전압 분배 → 가지 전류 순으로 풀어요.'},
   {id:'g5_4',tag:'5단원 · 전기 회로',t:'전류계 · 전압계 연결',p:'전류계와 전압계는 직렬 · 병렬 중 어디에 연결할까?',f:'전류계 : 직렬연결<br>전압계 : 병렬연결',tip:'전류계 내부 저항 ≈ 0, 전압계 ≈ ∞, (+)단자는 전위 높은 쪽.'},
-  {id:'g5_5',tag:'5단원 · 전기 회로',t:'직렬 · 병렬에서 전구의 밝기',p:'전구 2개를 직렬·병렬로 연결하면 어느 쪽이 밝을까?',f:'직렬: P = I²R<br>(큰 R이 밝음)<br>병렬: P = <span class="frac"><span class="num">V²</span><span class="den">R</span></span><br>(작은 R이 밝음)',tip:'직렬은 전류 일정 → 저항이 큰 쪽이, 병렬은 전압 일정 → 저항이 작은 쪽이 밝아요. 같은 전구 2개를 직렬로 이으면 전체 저항 2배 → 전류 ½, 각 전구는 ¼ 밝기!'},
+  {id:'g5_5',tag:'5단원 · 전기 회로',t:'직렬 · 병렬에서 전구의 밝기',p:'전구 2개를 직렬·병렬로 연결하면 어느 쪽이 밝을까?',f:'직렬: P = I²R<br>(큰 R이 밝음)<br>병렬: P = <span class="frac"><span class="num">V²</span><span class="den">R</span></span><br>(작은 R이 밝음)',tip:'직렬은 전류 일정 → 저항이 큰 쪽이, 병렬은 전압 일정 → 저항이 작은 쪽이 밝아요. 같은 전구 2개를 직렬로 이으면 전체 저항 2배 → 전류 <span class="frac"><span class="num">1</span><span class="den">2</span></span>, 각 전구는 <span class="frac"><span class="num">1</span><span class="den">4</span></span> 밝기!'},
   {id:'g6_1',tag:'6단원 · 자기장',t:'자기장과 자기력선',p:'자기장의 방향은 무엇으로 정할까?',f:'나침반 N극 방향<br>바깥 자기력선 N → S',tip:'⊙ 종이면 밖, ⊗ 종이면 안쪽. 지구 북극 근처 = S극, 남극 근처 = N극이라 나침반 N극이 북쪽을 가리켜요. 자기력선은 교차하지 않음.'},
   {id:'g6_2',tag:'6단원 · 자기장',t:'전류에 의한 자기장',p:'직선·원형 전류와 솔레노이드 자기장은?',f:'B = <span class="frac"><span class="num">kI</span><span class="den">r</span></span><br>B = <span class="frac"><span class="num">k′I</span><span class="den">R</span></span><br>B = k″nI',tip:'직선: 엄지=전류, 네 손가락=자기장 / 원형: 네 손가락=전류, 엄지=중심 자기장. n = N/l, 엄지 방향 끝이 N극, 철심 → 전자석.'},
   {id:'g6_3',tag:'6단원 · 자기장',t:'전류·전하가 받는 자기력',p:'도선이 자기장과 나란하면 자기력은?',f:'F = BIL sin θ<br>F = qvB sin θ',tip:'수직(90°)일 때 최대, 나란하면 0! 힘은 전류·자기장 모두에 수직. 음전하는 운동 반대 방향이 전류, 평행 두 도선은 같은 방향 인력·반대 방향 척력.'},
   {id:'g6_4',tag:'6단원 · 자기장',t:'전자기 유도 — 렌츠의 법칙',p:'유도 전류는 어느 방향으로 흐를까?',f:'V ∝ N · |<span class="frac"><span class="num">ΔB</span><span class="den">Δt</span></span>|<br>I = <span class="frac"><span class="num">V</span><span class="den">R</span></span>',tip:'유도 전류는 자기장의 변화를 방해하는 방향! N극이 가까이 오면 코일 가까운 쪽이 N극이 되어 밀어내요(척력). 역학적 E → 전기 E.'},
   {id:'g6_5',tag:'6단원 · 자기장',t:'자기력의 방향',p:'전류·자기장과 자기력의 방향 관계는?',f:'자기력 ⊥ 전류 ⊥ 자기장<br>(서로 수직)',tip:'자기력의 방향은 전류의 방향과 자기장의 방향 모두에 수직! 전류의 방향을 반대로 바꾸면 자기력의 방향도 반대로 바뀌고, 자기장의 방향을 반대로 바꿔도 자기력의 방향이 반대로 바뀌어요.'},
-  {id:'g7_1',tag:'7단원 · 파동과 빛',t:'파동의 속력',p:'마루에서 이웃한 골까지의 거리는?',f:'v = fλ = <span class="frac"><span class="num">λ</span><span class="den">T</span></span><br>f = <span class="frac"><span class="num">1</span><span class="den">T</span></span>',tip:'마루~골 = ½λ! 매질이 바뀌면 속력·파장만 변하고 진동수는 그대로예요. 파동은 매질이 이동하는 것이 아니라 진동만 전달.'},
+  {id:'g7_1',tag:'7단원 · 파동과 빛',t:'파동의 속력',p:'마루에서 이웃한 골까지의 거리는?',f:'v = fλ = <span class="frac"><span class="num">λ</span><span class="den">T</span></span><br>f = <span class="frac"><span class="num">1</span><span class="den">T</span></span>',tip:'마루~골 = <span class="frac"><span class="num">1</span><span class="den">2</span></span>λ! 매질이 바뀌면 속력·파장만 변하고 진동수는 그대로예요. 파동은 매질이 이동하는 것이 아니라 진동만 전달.'},
   {id:'g7_2',tag:'7단원 · 파동과 빛',t:'횡파와 종파 · 소리',p:'소리의 높이·세기·맵시는 무엇이 정할까?',f:'높이 = 진동수 · 세기 = 진폭<br>맵시 = 파형',tip:'횡파(진동 ⊥ 진행): 물결파·전자기파·S파 / 종파(진동 ∥ 진행): 소리·P파. 15℃ 공기에서 소리의 속력은 약 340 m/s.'},
   {id:'g7_3',tag:'7단원 · 파동과 빛',t:'반사와 굴절 (스넬의 법칙)',p:'입사각은 어느 기준으로 재는 각일까?',f:'n = <span class="frac"><span class="num">c</span><span class="den">v</span></span><br>n₁ sinθ₁ = n₂ sinθ₂',tip:'각은 항상 법선 기준, 입사각 = 반사각! 작은 n → 큰 n으로 갈 때 법선 쪽으로 꺾여요. n = c/v (n이 클수록 속력이 작다).'},
   {id:'g7_4',tag:'7단원 · 파동과 빛',t:'전반사와 빛의 분산',p:'전반사는 어떤 조건에서 일어날까?',f:'sin θc = <span class="frac"><span class="num">1</span><span class="den">n</span></span><br>(큰 n → 작은 n, θ > θc)',tip:'공기→물로 들어갈 때는 전반사 X. 파장이 짧을수록 굴절률이 커서 보라색이 가장 크게 꺾이고, 매질 속에서 빨간색이 가장 빨라요.'},
@@ -1420,8 +1420,8 @@ const QUIZ=[
   {tag:'2단원',type:'ox',q:'알짜힘이 0이면 물체는 정지해 있거나 등속도 직선 운동을 한다.',a:'O',e:'뉴턴 제1법칙(관성 법칙)! 힘이 평형이면 운동 상태가 변하지 않아요.'},
   {tag:'2단원',type:'mc',q:'질량 4 kg 물체에 0.5 m/s²의 가속도를 내려면 필요한 알짜힘은?',o:['2 N','4 N','8 N','20 N'],a:0,e:'ΣF = ma = 4 × 0.5 = 2 N이에요.'},
   {tag:'3단원',type:'ox',q:'힘과 변위가 서로 수직이면 그 힘이 한 일은 0이다.',a:'O',e:'W = Fd cos θ에서 θ = 90°면 cos 90° = 0 → 한 일 0! 짐을 들고 수평으로 걸어도 중력·수직항력이 한 일은 0이에요.'},
-  {tag:'3단원',type:'ox',q:'속력이 2배가 되면 운동에너지도 2배가 된다.',a:'X',e:'K = ½mv² — 속력의 제곱에 비례하므로 속력 2배면 운동에너지는 4배예요.'},
-  {tag:'3단원',type:'mc',q:'질량 2 kg인 물체가 3 m/s의 속력으로 움직일 때 운동에너지는?',o:['3 J','6 J','9 J','18 J'],a:2,e:'K = ½mv² = ½ × 2 × 3² = 9 J이에요.'},
+  {tag:'3단원',type:'ox',q:'속력이 2배가 되면 운동에너지도 2배가 된다.',a:'X',e:'K = <span class="frac"><span class="num">1</span><span class="den">2</span></span>mv² — 속력의 제곱에 비례하므로 속력 2배면 운동에너지는 4배예요.'},
+  {tag:'3단원',type:'mc',q:'질량 2 kg인 물체가 3 m/s의 속력으로 움직일 때 운동에너지는?',o:['3 J','6 J','9 J','18 J'],a:2,e:'K = <span class="frac"><span class="num">1</span><span class="den">2</span></span>mv² = <span class="frac"><span class="num">1</span><span class="den">2</span></span> × 2 × 3² = 9 J이에요.'},
   {tag:'3단원',type:'mc',q:'무게 50 N인 물체를 일정한 속력으로 2 m 들어 올리는 데 한 일은?',o:['25 J','50 J','100 J','500 J'],a:2,e:'W = mgh = 무게 × 높이 = 50 × 2 = 100 J이에요.'},
   {tag:'3단원',type:'mc',q:'무게 20 N인 물체를 5 m 들어 올리는 데 4초가 걸렸다. 일률은?',o:['20 W','25 W','40 W','400 W'],a:1,e:'W = 20 × 5 = 100 J, P = W ÷ t = 100 ÷ 4 = 25 W예요.'},
   {tag:'4단원',type:'ox',q:'금속 도선 속에서 전자의 이동 방향은 전류의 방향과 같다.',a:'X',e:'전류는 (+)전하가 움직이는 방향으로 약속했어요. 금속 속 전자(−)는 전류의 반대 방향으로 이동해요.'},
@@ -2505,7 +2505,7 @@ function drawElas(){
   document.getElementById('fe_e').textContent=E.toFixed(2)+' J';
   document.getElementById('fe_note').innerHTML=absx<1e-9
     ?'<b>x = 0 (평형점)</b>: 용수철이 변형되지 않아 탄성력 <b>F = 0 N</b>, 저장된 탄성 에너지도 0 J이에요. 물체 m을 손으로 좌우로 끌거나 슬라이더를 움직여 늘리거나 압축해 보세요!'
-    :'<b>F = −kx</b> · |F| = '+k+' × '+absx.toFixed(2)+' = <b>'+F.toFixed(1)+' N</b> → <b style="color:var(--warn)">'+dir+' 탄성력</b> (변위 x의 반대 방향!) · 저장된 탄성 에너지 ½kx² = '+E.toFixed(2)+' J';
+    :'<b>F = −kx</b> · |F| = '+k+' × '+absx.toFixed(2)+' = <b>'+F.toFixed(1)+' N</b> → <b style="color:var(--warn)">'+dir+' 탄성력</b> (변위 x의 반대 방향!) · 저장된 탄성 에너지 <span class="frac"><span class="num">1</span><span class="den">2</span></span>kx² = '+E.toFixed(2)+' J';
   const W=FE.W,H=FE.H,c=feCtx;
   stageBegin(feCv,c,W,H);
   const wallX=FE.wallX,eqX=FE.eqX,by=FE.by,bh=FE.bh,bw=FE.bw,arrowY=FE.arrowY,midY=by+bh/2;
@@ -6830,12 +6830,12 @@ const TRAPS=[
     trap:'힘과 변위가 반대 방향이면 <b>음의 일</b>(운동에너지를 줄임). 마찰력이 한 일은 −f × 이동 거리 — 부호를 틀리면 계산이 맞아도 답이 틀려요.'},
   {tag:'3단원 · 일과 에너지', title:'운동에너지와 속력',
     a:{h:'흔한 착각', f:'속력 2배 → 운동E 2배', p:'운동E는 속력에 비례한다'},
-    b:{h:'정확한 개념', f:'K = ½mv²', p:'속력 2배 → 운동에너지 4배 · 알짜힘이 한 일 W = ΔK'},
+    b:{h:'정확한 개념', f:'K = <span class="frac"><span class="num">1</span><span class="den">2</span></span>mv²', p:'속력 2배 → 운동에너지 4배 · 알짜힘이 한 일 W = ΔK'},
     trap:'운동에너지는 속력의 <b>제곱</b>에 비례! 속력이 2배가 되면 K는 <b>4배</b>, 3배면 9배예요. 등속 운동이면 알짜힘이 한 일은 0이에요.'},
   {tag:'3단원 · 일과 에너지', title:'용수철에 저장된 에너지 · 역학적 E',
     a:{h:'흔한 착각', f:'x만큼 늘리면 W = kx², 2배면 2배', p:'마찰로 멈춘 공은 역학적 E가 사라진 것'},
-    b:{h:'정확한 개념', f:'W = ½kx² → 2배 늘리면 4배', p:'줄어든 역학적 E는 열·소리E로 전환(총량 일정)'},
-    trap:'용수철은 힘이 0 → kx로 커지므로 <b>F–x 그래프 삼각형 넓이 = ½kx²</b>. 2배 늘리면 일은 4배, 추가로 드는 일은 3배! 마찰이 한 일 f × 이동 거리만큼 역학적 E가 줄어 열·소리E로 바뀌어요.'},
+    b:{h:'정확한 개념', f:'W = <span class="frac"><span class="num">1</span><span class="den">2</span></span>kx² → 2배 늘리면 4배', p:'줄어든 역학적 E는 열·소리E로 전환(총량 일정)'},
+    trap:'용수철은 힘이 0 → kx로 커지므로 <b>F–x 그래프 삼각형 넓이 = <span class="frac"><span class="num">1</span><span class="den">2</span></span>kx²</b>. 2배 늘리면 일은 4배, 추가로 드는 일은 3배! 마찰이 한 일 f × 이동 거리만큼 역학적 E가 줄어 열·소리E로 바뀌어요.'},
   {tag:'4단원 · 전압과 전류', title:'전류의 방향',
     a:{h:'흔한 착각', f:'전자(−)와 같은 방향으로 전류가 흐른다', p:'전자가 (−)전하이므로'},
     b:{h:'정확한 개념', f:'전류 = (+)전하 이동 방향', p:'금속 속 전자 이동의 반대 · I = q/t [A = C/s]'},
@@ -6890,8 +6890,8 @@ const TRAPS=[
     trap:'파동은 매질이 이동하는 게 아니라 <b>진동(에너지)만 전달</b>! 물결 위 코르크는 제자리에서 위아래로만 움직여요. 전자기파는 진공에서도 전달!'},
   {tag:'7단원 · 파동과 빛', title:'v = fλ · 매질이 바뀌어도 진동수 불변',
     a:{h:'흔한 착각', f:'마루~이웃 골 = 한 파장', p:'빛이 물로 들어가면 진동수도 작아진다'},
-    b:{h:'정확한 개념', f:'마루~골 = ½λ · v = fλ = λ/T', p:'매질이 바뀌면 속력·파장만 변하고 진동수는 그대로'},
-    trap:'마루에서 이웃한 골까지는 <b>반 파장(½λ)</b>! 매질이 바뀌면 파장과 속력은 변하지만 <b>진동수는 변하지 않아요</b> (물 n = 4/3 → v = 3c/4, 파장 3/4λ).'},
+    b:{h:'정확한 개념', f:'마루~골 = <span class="frac"><span class="num">1</span><span class="den">2</span></span>λ · v = fλ = λ/T', p:'매질이 바뀌면 속력·파장만 변하고 진동수는 그대로'},
+    trap:'마루에서 이웃한 골까지는 <b>반 파장(<span class="frac"><span class="num">1</span><span class="den">2</span></span>λ)</b>! 매질이 바뀌면 파장과 속력은 변하지만 <b>진동수는 변하지 않아요</b> (물 n = 4/3 → v = 3c/4, 파장 3/4λ).'},
   {tag:'7단원 · 파동과 빛', title:'굴절과 스넬의 법칙 — n = c/v',
     a:{h:'흔한 착각', f:'공기→물: 굴절각 > 입사각', p:'굴절률이 클수록 빛의 속력도 크다'},
     b:{h:'정확한 개념', f:'n = c/v · n₁ sinθ₁ = n₂ sinθ₂', p:'작은 n → 큰 n: 법선 쪽으로 꺾여 굴절각 < 입사각'},
@@ -6953,9 +6953,9 @@ const PAIRS=[
   {id:6,u:2,name:'질량',sym:'kg'},
   {id:7,u:2,name:'용수철 상수',sym:'N/m'},
   {id:8,u:2,name:'일 · 에너지',sym:'J'},
-  {id:9,u:3,name:'운동 에너지',sym:'½mv²'},
+  {id:9,u:3,name:'운동 에너지',sym:'<span class="frac"><span class="num">1</span><span class="den">2</span></span>mv²'},
   {id:10,u:3,name:'중력 위치 에너지',sym:'mgh'},
-  {id:11,u:3,name:'탄성 위치 에너지',sym:'½kx²'},
+  {id:11,u:3,name:'탄성 위치 에너지',sym:'<span class="frac"><span class="num">1</span><span class="den">2</span></span>kx²'},
   {id:12,u:3,name:'일률',sym:'W/t'},
   {id:13,u:4,name:'전류',sym:'q/t [A]'},
   {id:14,u:4,name:'전기력',sym:'kq₁q₂/r²'},
@@ -6999,8 +6999,8 @@ function mRender(){
     b.type='button';
     b.className='mtile'+(t.side==='sym'?' sym':'')+(t.sel?' sel':'')+(t.ok?' ok':'')+(t.bad?' bad':'');
     b.disabled=!!t.ok;
-    b.textContent=t.label;
-    b.setAttribute('aria-label',(t.side==='sym'?'단위 ':'물리량 ')+t.label+(t.ok?' (맞힘)':''));
+    b.innerHTML=t.label;
+    b.setAttribute('aria-label',(t.side==='sym'?'단위 ':'물리량 ')+t.label.replace(/<[^>]+>/g,'')+(t.ok?' (맞힘)':''));
     b.onclick=()=>mPick(i);
     g.appendChild(b);
   });
@@ -7118,8 +7118,8 @@ const CALC_TPL=[
     make(){
       const m=rnd(1,10), v=pickOne([2,4,6,8,10]), ans=0.5*m*v*v;
       return {q:`질량 <b>${m} kg</b>인 물체가 <b>${v} m/s</b>의 속력으로 움직일 때 운동에너지 K는?`, unit:'J', ans, tol:0.01,
-        hint:'K = ½mv²',
-        steps:[`K = ½mv²`,`= ½ × ${m} × ${v}²`,`= ${nf(ans)} J`]};
+        hint:'K = <span class="frac"><span class="num">1</span><span class="den">2</span></span>mv²',
+        steps:[`K = <span class="frac"><span class="num">1</span><span class="den">2</span></span>mv²`,`= <span class="frac"><span class="num">1</span><span class="den">2</span></span> × ${m} × ${v}²`,`= ${nf(ans)} J`]};
     }},
   {id:'c10',unit:'3단원',topic:'일률',
     make(){
@@ -7337,15 +7337,15 @@ const CHEAT=[
    ]},
   {u:3,title:'3단원 · 일과 에너지',
    list:`<li><b>일</b> <span class="csF">W = Fd cos θ</span> [J] · 힘과 변위가 수직이면 일 0, 반대 방향이면 음의 일</li>
-     <li><b>운동에너지</b> <span class="csF">K = ½mv²</span> · 일-운동E 정리 <span class="csF">W = ΔK</span> · 속력 2배 → K 4배</li>
-     <li><b>중력 위치에너지</b> <span class="csF">U = mgh</span> · <b>탄성 위치에너지</b> <span class="csF">½kx²</span></li>
+     <li><b>운동에너지</b> <span class="csF">K = <span class="frac"><span class="num">1</span><span class="den">2</span></span>mv²</span> · 일-운동E 정리 <span class="csF">W = ΔK</span> · 속력 2배 → K 4배</li>
+     <li><b>중력 위치에너지</b> <span class="csF">U = mgh</span> · <b>탄성 위치에너지</b> <span class="csF"><span class="frac"><span class="num">1</span><span class="den">2</span></span>kx²</span></li>
      <li><b>일률</b> <span class="csF">P = W ÷ t = Fv</span> [W = J/s]</li>
-     <li><b>역학적 E = 운동E(K) + 위치E(U)</b> · <b>보존</b>: 낙하·빗면·진자 모두 <span class="csF">mgh = ½mv² → v = √(2gh)</span> · 마찰이 한 일 f × 이동 거리만큼 열·소리E로 전환</li>`,
+     <li><b>역학적 E = 운동E(K) + 위치E(U)</b> · <b>보존</b>: 낙하·빗면·진자 모두 <span class="csF">mgh = <span class="frac"><span class="num">1</span><span class="den">2</span></span>mv² → v = √(2gh)</span> · 마찰이 한 일 f × 이동 거리만큼 열·소리E로 전환</li>`,
    table:`<table class="cstable"><thead><tr><th>힘과 변위</th><th>한 일 W</th></tr></thead><tbody><tr><td>같은 방향 (0°)</td><td class="hl">+Fd</td></tr><tr><td>수직 (90°)</td><td class="hl">0</td></tr><tr><td>반대 방향 (180°)</td><td class="hl">−Fd</td></tr></tbody></table>`,
    checks:[
      {k:'g_cs_12',t:`수직항력·장력은 운동 방향에 수직 → 한 일 0 (짐 들고 수평으로 걸어도 중력이 한 일 0)`},
      {k:'g_cs_13',t:`일률 100 W는 1초에 100 J을 한 빠르기 (일 J와 일률 W 구분)`},
-     {k:'g_cs_14',t:`K = ½mv² → 속력 2배면 운동E 4배, W = ΔK (등속이면 알짜힘이 한 일 0)`},
+     {k:'g_cs_14',t:`K = <span class="frac"><span class="num">1</span><span class="den">2</span></span>mv² → 속력 2배면 운동E 4배, W = ΔK (등속이면 알짜힘이 한 일 0)`},
      {k:'g_cs_15',t:`위치E는 기준면에 따라 달라짐 — 기준면부터 위 +, 아래 −`},
      {k:'g_cs_16',t:`낙하·마찰 없는 빗면·진자 모두 높이차 h만 보면 v = √(2gh)`},
      {k:'g_cs_17',t:`마찰이 한 일 f × 이동 거리 = 줄어든 역학적 E, 전체 에너지 총량은 일정`}
@@ -7393,7 +7393,7 @@ const CHEAT=[
      {k:'g_cs_35',t:`렌츠의 법칙: 유도 전류는 자기장의 변화를 방해하는 방향, I = V/R`}
    ]},
   {u:7,title:'7단원 · 파동과 빛',
-   list:`<li><b>파동</b> <span class="csF">v = fλ = λ ÷ T</span> · f = 1/T · 마루~골 = ½λ · 매질이 바뀌어도 진동수 불변</li>
+   list:`<li><b>파동</b> <span class="csF">v = fλ = λ ÷ T</span> · f = 1/T · 마루~골 = <span class="frac"><span class="num">1</span><span class="den">2</span></span>λ · 매질이 바뀌어도 진동수 불변</li>
      <li><b>횡파</b>(진동 ⊥ 진행): 물결파·전자기파·S파 / <b>종파</b>(진동 ∥ 진행): 소리·P파</li>
      <li><b>소리</b>: 높이 = 진동수, 세기 = 진폭, 맵시 = 파형 · 15℃ 공기 340 m/s</li>
      <li><b>반사</b>: 입사각 = 반사각 (법선 기준) · <b>굴절</b> <span class="csF">n = c/v</span> · <span class="csF">n₁ sinθ₁ = n₂ sinθ₂</span></li>
@@ -7401,7 +7401,7 @@ const CHEAT=[
      <li><b>분산</b>: 파장이 짧을수록 n 큼 → 보라색이 가장 크게 꺾임 · 매질 속에서 빨간색이 가장 빠름</li>`,
    table:``,
    checks:[
-     {k:'g_cs_36',t:`v = fλ = λ/T, 마루에서 이웃한 골까지는 ½λ`},
+     {k:'g_cs_36',t:`v = fλ = λ/T, 마루에서 이웃한 골까지는 <span class="frac"><span class="num">1</span><span class="den">2</span></span>λ`},
      {k:'g_cs_37',t:`매질이 바뀌면 속력·파장만 변하고 진동수는 그대로`},
      {k:'g_cs_38',t:`소리: 높이 = 진동수, 세기 = 진폭, 맵시 = 파형`},
      {k:'g_cs_39',t:`입사각·반사각은 항상 법선 기준, 입사각 = 반사각`},
