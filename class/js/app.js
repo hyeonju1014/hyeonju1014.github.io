@@ -446,8 +446,20 @@
     if (/^data:image\//i.test(u) || /\.(png|jpe?g|webp|gif|svg)(\?|#|$)/i.test(u)) return 'image';
     return 'link';
   }
+  /* v3.8.2: 학생 목록은 언제나 가나다(한글) 순 — 이름 ko localeCompare · 동명이인은 학부모 번호 → id 순으로 고정 */
+  function koStudentCmp(a, b) {
+    var an = String((a && a.name) || ''), bn = String((b && b.name) || '');
+    var c = an.localeCompare(bn, 'ko');
+    if (c !== 0) return c;
+    var ap = stParentPhones(a)[0] || '', bp = stParentPhones(b)[0] || '';
+    if (ap !== bp) return ap.localeCompare(bp);
+    return String((a && a.id) || '').localeCompare(String((b && b.id) || ''));
+  }
+  function sortStudentsKo(list) {
+    return (list || []).slice().sort(koStudentCmp);
+  }
   function activeStudents(d) {
-    return d.students.filter(function (s) { return s.active !== false; });
+    return sortStudentsKo(d.students.filter(function (s) { return s.active !== false; }));
   }
   function activeIdSet(d) {
     var set = {};
@@ -3736,9 +3748,8 @@
     return state.attDate;
   }
   function attSortedStudents(d) {
-    return activeStudents(d).slice().sort(function (a, b) {
-      return String(a.name || '').localeCompare(String(b.name || ''), 'ko');
-    });
+    /* v3.8.2: 가나다 순 + 동명이인 tie-breaker (activeStudents 가 이미 정렬하지만 명시적으로 한 번 더) */
+    return sortStudentsKo(activeStudents(d));
   }
   /* 동명이인 구분용 — 같은 이름이 2명 이상일 때만 번호 뒷 4자리(없으면 순번)를 붙인다 */
   function attDupMap(studs) {
@@ -4249,7 +4260,7 @@
     var dueTxt = due ? '마감(' + due + ') 전' : '마감 전';
     return head + who + title + ' 아직 응시 전입니다. ' + dueTxt + ' 응시 부탁드리며,' + EXAM_EXTRA_GUIDE + SMS_ASK_TAIL;
   }
-  /* v3.6: 숙제별 학생·제출 현황 (재원 학생만 · d.students 순서) */
+  /* v3.6: 숙제별 학생·제출 현황 (재원 학생만 · v3.8.2 가나다 순) */
   function hwPanelEntries(d, a) {
     var studs = activeStudents(d), idSet = activeIdSet(d);
     var subs = d.submissions.filter(function (s) { return s.assignmentId === a.id && idSet[s.studentId]; });
@@ -5535,7 +5546,7 @@
       '<div class="focus-head roster-head"><span class="roster-icon">' + ICON.people + '</span><div><h3>학생 명단 · 재원 관리</h3><p>재원 ' + act + '명 · 퇴원 ' + (d.students.length - act) + '명</p></div>' +
         '<button type="button" class="btn tiny ghost roster-add-btn" data-action="open-student-new" title="이 반에 학생 추가">＋ 학생 추가</button></div>' +
       selectRow +
-      '<div class="roster-list">' + d.students.map(function (s) {
+      '<div class="roster-list">' + sortStudentsKo(d.students).map(function (s) {   /* v3.8.2: 가나다 순 */
         var on = s.active !== false;
         var checked = on && state.selectedStudentIds.has(s.id);
         var stTxt = on ? '재원' : ('퇴원' + (s.withdrawnAt ? ' · ' + fmtDate(s.withdrawnAt) : ''));
@@ -6266,7 +6277,7 @@
     });
     header.push('집중 보완');
     var lines = [header.map(csvCell).join(',')];
-    d.students.forEach(function (st) {
+    sortStudentsKo(d.students).forEach(function (st) {   /* v3.8.2: CSV 도 가나다 순 */
       var row = [st.name];
       d.assignments.forEach(function (a) {
         var sub = d.submissions.filter(function (s) { return s.assignmentId === a.id && s.studentId === st.id; })[0];
