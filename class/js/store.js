@@ -16,7 +16,7 @@
   var IS_SUPABASE = !!(SUPABASE_URL && SUPABASE_KEY);
 
   var DEMO_KEY = 'hyeonju-lms-demo-v2';
-  var DEMO_VERSION = 13; /* v3.2: students.parentPhone2(두 번째 학부모님 번호) 추가 · v3.1: exams.isPublished(비공개 초안) · v3.0: examSessions */
+  var DEMO_VERSION = 14; /* v3.4: attendance(선생님 출석부) 추가 · v3.2: students.parentPhone2(두 번째 학부모님 번호) 추가 · v3.1: exams.isPublished(비공개 초안) · v3.0: examSessions */
   /* 교재별 전체 단원 수 (v2 진도 단원 스위치 · 복습카드 목록) */
   var UNIT_TOTAL = { guide: 8, didim: 14, elite: 15, prime: 12 };
   var DEMO_PASSWORD = 'teacher';
@@ -228,6 +228,11 @@
         if (ocDemo && ocDemo.parentPhone === '010-0101-0101' && !ocDemo.parentPhone2) ocDemo.parentPhone2 = '010-2201-8801';
         v = 13;
       }
+      if (v < 14) {
+        /* v3.4: 선생님 출석부(attendance) 배열 추가 — 기존 데모 데이터는 그대로 */
+        if (!Array.isArray(db.attendance)) db.attendance = [];
+        v = 14;
+      }
       if (v !== db.version) {
         db.version = v;
         this.persist();
@@ -255,6 +260,7 @@
       (seed.exams || []).forEach(function (e) {
         if (e.isPublished == null) e.isPublished = true;
       });
+      if (!Array.isArray(seed.attendance)) seed.attendance = []; /* v3.4: 출석부 */
       seed.version = DEMO_VERSION;
       return seed;
     },
@@ -636,8 +642,61 @@
         lessons: (db.lessons || []).filter(function (l) { return l.classId === classId; })
           .sort(function (a, b) { return new Date(a.publishAt) - new Date(b.publishAt); })
           .map(function (l) { return Object.assign({}, l, { resources: (l.resources || []).map(function (r) { return Object.assign({}, r); }) }); }),
-        lessonProgress: (db.lessonProgress || []).filter(function (p) { return sIds.indexOf(p.studentId) !== -1; }).map(mapProgress)
+        lessonProgress: (db.lessonProgress || []).filter(function (p) { return sIds.indexOf(p.studentId) !== -1; }).map(mapProgress),
+        attendance: (db.attendance || []).filter(function (a) { return a.classId === classId; }).map(function (a) { return Object.assign({}, a); })   /* v3.4: 선생님 출석부 */
       });
+    },
+
+    /* v3.4: 출석부 저장 — 행 목록 upsert (class_id+student_id+session_date 기준) */
+    saveAttendance: function (classId, rows) {
+      var db = this.load();
+      if (!Array.isArray(db.attendance)) db.attendance = [];
+      var now = new Date().toISOString();
+      var out = [];
+      (rows || []).forEach(function (r) {
+        if (!r || !r.studentId || !r.sessionDate || !r.status) return;
+        var cur = db.attendance.filter(function (a) {
+          return a.classId === classId && a.studentId === r.studentId && a.sessionDate === r.sessionDate;
+        })[0];
+        if (cur) {
+          cur.status = r.status; cur.memo = r.memo || ''; cur.updatedAt = now;
+          out.push(Object.assign({}, cur));
+        } else {
+          var row = {
+            id: 'att-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+            classId: classId, studentId: r.studentId, sessionDate: r.sessionDate,
+            status: r.status, memo: r.memo || '', updatedAt: now
+          };
+          db.attendance.push(row);
+          out.push(Object.assign({}, row));
+        }
+      });
+      this.persist();
+      return Promise.resolve(out);
+    },
+
+    /* v3.4: 출석 한 줄 삭제 (체크 해제) */
+    deleteAttendance: function (classId, studentId, sessionDate) {
+      var db = this.load();
+      if (!Array.isArray(db.attendance)) db.attendance = [];
+      var before = db.attendance.length;
+      db.attendance = db.attendance.filter(function (a) {
+        return !(a.classId === classId && a.studentId === studentId && a.sessionDate === sessionDate);
+      });
+      if (db.attendance.length !== before) this.persist();
+      return Promise.resolve({ ok: true, deleted: before - db.attendance.length });
+    },
+
+    /* v3.4: 그날 출석 전체 삭제 (초기화) */
+    clearAttendanceDay: function (classId, sessionDate) {
+      var db = this.load();
+      if (!Array.isArray(db.attendance)) db.attendance = [];
+      var before = db.attendance.length;
+      db.attendance = db.attendance.filter(function (a) {
+        return !(a.classId === classId && a.sessionDate === sessionDate);
+      });
+      if (db.attendance.length !== before) this.persist();
+      return Promise.resolve({ ok: true, deleted: before - db.attendance.length });
     },
 
     setStudentActive: function (studentId, active) {
@@ -886,6 +945,14 @@
       id: r.id, classId: r.class_id, unit: r.unit || '', title: r.title,
       youtubeUrl: r.youtube_url || '', publishAt: r.publish_at || r.created_at,
       description: r.description || '', resources: r.resources || []
+    };
+  }
+  /* v3.4: 선생님 출석부 — DB(snake_case) ↔ 앱(camelCase) */
+  function mapAttendance(r) {
+    return {
+      id: r.id, classId: r.class_id, studentId: r.student_id,
+      sessionDate: typeof r.session_date === 'string' ? r.session_date.slice(0, 10) : r.session_date,
+      status: r.status, memo: r.memo || '', updatedAt: r.updated_at || null
     };
   }
   /* v2.6: 강의 시청 진도 — DB(snake_case) · 데모(camelCase) 모두 같은 모양으로 변환 */
@@ -1440,7 +1507,8 @@
         var progP = sIds.length
           ? sb.rest('lesson_progress?student_id=in.(' + sIds.join(',') + ')&select=*')
           : Promise.resolve([]);
-        return Promise.all([qP, sP, attP, lesP, progP]).then(function (more) {
+        var attdayP = sb.rest('attendance?class_id=eq.' + classId + '&select=*');   /* v3.4: 선생님 출석부 */
+        return Promise.all([qP, sP, attP, lesP, progP, attdayP]).then(function (more) {
           return Promise.all((more[1] || []).map(hydrateSubmission)).then(function (subs) {
             return {
               'class': cRows[0] ? mapClass(cRows[0]) : { id: classId, name: '', textbook: 'guide', schedule: '' },
@@ -1451,11 +1519,46 @@
               submissions: subs,
               attempts: (more[2] || []).map(mapAttempt),
               lessons: (more[3] || []).map(mapLesson),
-              lessonProgress: (more[4] || []).map(mapProgress)
+              lessonProgress: (more[4] || []).map(mapProgress),
+              attendance: (more[5] || []).map(mapAttendance)
             };
           });
         });
       });
+    },
+
+    /* v3.4: 출석부 저장 — upsert (unique: class_id, student_id, session_date) · 선생님(authenticated · attendance_teacher_all) */
+    saveAttendance: function (classId, rows) {
+      var now = new Date().toISOString();
+      var list = (rows || []).filter(function (r) { return r && r.studentId && r.sessionDate && r.status; }).map(function (r) {
+        return {
+          class_id: classId, student_id: r.studentId, session_date: r.sessionDate,
+          status: r.status, memo: r.memo || '', updated_at: now
+        };
+      });
+      if (!list.length) return Promise.resolve([]);
+      return sb.rest('attendance?on_conflict=class_id,student_id,session_date', {
+        method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
+        body: list
+      }).then(function (out) { return (out || []).map(mapAttendance); })
+        .catch(function (e) { throw friendlyNetError(e); });
+    },
+
+    /* v3.4: 출석 한 줄 삭제 (체크 해제) */
+    deleteAttendance: function (classId, studentId, sessionDate) {
+      return sb.rest('attendance?class_id=eq.' + encodeURIComponent(classId) +
+        '&student_id=eq.' + encodeURIComponent(studentId) +
+        '&session_date=eq.' + encodeURIComponent(sessionDate), { method: 'DELETE' })
+        .then(function () { return { ok: true }; })
+        .catch(function (e) { throw friendlyNetError(e); });
+    },
+
+    /* v3.4: 그날 출석 전체 삭제 (초기화) */
+    clearAttendanceDay: function (classId, sessionDate) {
+      return sb.rest('attendance?class_id=eq.' + encodeURIComponent(classId) +
+        '&session_date=eq.' + encodeURIComponent(sessionDate), { method: 'DELETE' })
+        .then(function () { return { ok: true }; })
+        .catch(function (e) { throw friendlyNetError(e); });
     },
 
     setStudentActive: function (studentId, active) {
@@ -1708,6 +1811,9 @@
     setExamPublished: pick(supa.setExamPublished, demo.setExamPublished),
     updateExamQuestions: pick(supa.updateExamQuestions, demo.updateExamQuestions),
     setStudentActive: pick(supa.setStudentActive, demo.setStudentActive),
+    saveAttendance: pick(supa.saveAttendance, demo.saveAttendance),
+    deleteAttendance: pick(supa.deleteAttendance, demo.deleteAttendance),
+    clearAttendanceDay: pick(supa.clearAttendanceDay, demo.clearAttendanceDay),
     addStudent: pick(supa.addStudent, demo.addStudent),
     updateStudent: pick(supa.updateStudent, demo.updateStudent),
     setUnlockedUnit: pick(supa.setUnlockedUnit, demo.setUnlockedUnit),

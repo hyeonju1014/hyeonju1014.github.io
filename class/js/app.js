@@ -952,6 +952,8 @@
     if (state.annot) { closeAnnotCanvas(true); return; }
     if (state.lightbox) { state.lightbox = null; renderModal(); return; }
     if (state.report) { state.report = null; renderModal(); return; }
+    if (state.attReason) { state.attReason = null; renderModal(); return; }   /* v3.4 */
+    if (state.attSms) { state.attSms = null; renderModal(); return; }         /* v3.4 */
     if (state.examEdit) { state.examEdit = null; renderModal(); return; }
     if (state.studentEdit) { state.studentEdit = null; renderModal(); return; }
     if (state.modal === 'confirm' || state.modal === 'newItem') { state.modal = null; state.confirm = null; state.newItem = null; renderModal(); return; }
@@ -1045,6 +1047,11 @@
     examEdit: null,      /* v3.1: 선생님 시험 문항 미리보기·수정 { examId, title, dueAt, durationMin, isPublished, mode:'view'|'edit', questions, error, saving } */
     studentEdit: null,   /* v3.2: 선생님 학생 추가·수정 폼 { mode:'new'|'edit', id, name, parentPhone, parentPhone2, studentPhone, error, saving } */
     report: null,        /* v3.3: 선생님 학생 리포트 모달 { studentId } — 숙제 목록 + 시험 점수 추이 */
+    teacherTab: 'manage',   /* v3.4: 선생님 반 상세 탭 — 'manage'(수업 현황) | 'attendance'(출석부) */
+    attDate: null,          /* v3.4: 출석부에서 고른 날짜 'YYYY-MM-DD' (없으면 오늘) */
+    attView: 'day',         /* v3.4: 출석부 보기 — 'day'(오늘 체크) | 'table'(전체 표) */
+    attReason: null,        /* v3.4: 출석 사유 입력 모달 { studentId, date, text } */
+    attSms: null,           /* v3.4: 하원문자 확인 모달 { date, students, count, href, msg } */
     confirm: null,
     rosterBusy: false,
     smsTarget: 'parent',
@@ -3485,6 +3492,380 @@
     '</div>';
   }
 
+  /* ============================================================
+     v3.4: 선생님 출석부
+     — 상태 5종: 출석(present) · 결석(absent) · 지각(late) · 조퇴(early) · 보강(makeup)
+     — 한 탭 체크 → 즉시 저장(데모 localStorage · 온라인 Supabase upsert) + 저장 버튼
+     ============================================================ */
+  var ATT_STATUS = [
+    { key: 'present', label: '출석' },
+    { key: 'absent', label: '결석' },
+    { key: 'late', label: '지각' },
+    { key: 'early', label: '조퇴' },
+    { key: 'makeup', label: '보강' }
+  ];
+  function attStatusLabel(k) {
+    for (var i = 0; i < ATT_STATUS.length; i++) if (ATT_STATUS[i].key === k) return ATT_STATUS[i].label;
+    return '';
+  }
+  function attIsStatus(k) { return !!attStatusLabel(k); }
+  function attIsYmd(s) { return /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')); }
+  function attTodayStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function attParseYmd(ymd) {
+    var p = String(ymd || '').split('-');
+    if (p.length !== 3) return new Date();
+    return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  }
+  function attFmtYmd(ymd) {
+    var d = attParseYmd(ymd);
+    return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()) + ' (' + WEEK[d.getDay()] + ')';
+  }
+  function attShiftYmd(ymd, delta) {
+    var d = attParseYmd(ymd);
+    d.setDate(d.getDate() + delta);
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function attCurDate() {
+    if (!attIsYmd(state.attDate)) state.attDate = attTodayStr();
+    return state.attDate;
+  }
+  function attSortedStudents(d) {
+    return activeStudents(d).slice().sort(function (a, b) {
+      return String(a.name || '').localeCompare(String(b.name || ''), 'ko');
+    });
+  }
+  /* 동명이인 구분용 — 같은 이름이 2명 이상일 때만 번호 뒷 4자리(없으면 순번)를 붙인다 */
+  function attDupMap(studs) {
+    var cnt = {};
+    studs.forEach(function (s) { cnt[s.name] = (cnt[s.name] || 0) + 1; });
+    var idx = {}, map = {};
+    studs.forEach(function (s) {
+      if (cnt[s.name] > 1) {
+        idx[s.name] = (idx[s.name] || 0) + 1;
+        var ph = stParentPhones(s)[0] || digitsOnly(stStudentPhone(s));
+        map[s.id] = ph ? ph.slice(-4) : ('#' + idx[s.name]);
+      }
+    });
+    return map;
+  }
+  function attRowsOf(d) { return (d && Array.isArray(d.attendance)) ? d.attendance : []; }
+  function attRowOf(d, studentId, date) {
+    return attRowsOf(d).filter(function (a) { return a.studentId === studentId && a.sessionDate === date; })[0] || null;
+  }
+  /* 로컬 상태(state.teacherData.attendance) 갱신 — status 가 없으면 그 행 삭제 */
+  function attSetLocal(d, studentId, date, status, memo) {
+    if (!Array.isArray(d.attendance)) d.attendance = [];
+    var cur = attRowOf(d, studentId, date);
+    if (!status) {
+      d.attendance = d.attendance.filter(function (a) { return !(a.studentId === studentId && a.sessionDate === date); });
+      return null;
+    }
+    var now = new Date().toISOString();
+    if (cur) { cur.status = status; cur.memo = memo || ''; cur.updatedAt = now; return cur; }
+    var row = {
+      id: 'att-local-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+      classId: d['class'].id, studentId: studentId, sessionDate: date,
+      status: status, memo: memo || '', updatedAt: now
+    };
+    d.attendance.push(row);
+    return row;
+  }
+  function attDatesOf(d) {
+    var seen = {}, out = [];
+    attRowsOf(d).forEach(function (a) { if (a.sessionDate && !seen[a.sessionDate]) { seen[a.sessionDate] = true; out.push(a.sessionDate); } });
+    return out.sort();
+  }
+  function attCountOf(d, date) {
+    var c = { present: 0, absent: 0, late: 0, early: 0, makeup: 0 };
+    attSortedStudents(d).forEach(function (st) {
+      var r = attRowOf(d, st.id, date);
+      if (r && c[r.status] != null) c[r.status]++;
+    });
+    return c;
+  }
+  function attPresentStudents(d, date) {
+    return attSortedStudents(d).filter(function (st) {
+      var r = attRowOf(d, st.id, date);
+      return !!(r && r.status === 'present');
+    });
+  }
+  function attHomeSmsMessage(date) {
+    var dd = attParseYmd(date);
+    return '[노현주 선생님 자료실] 안녕하세요, 학부모님. 오늘(' + (dd.getMonth() + 1) + '월 ' + dd.getDate() + '일 ' + WEEK[dd.getDay()] + '요일) 수업이 끝나 하원합니다. 아이가 안전하게 귀가했는지 확인 부탁드립니다. 감사합니다.';
+  }
+  /* 하원문자 번호 — 출석 학생의 학부모 번호(parent_phone + parent_phone_2) · 중복 제거 */
+  function attHomeSmsPhones(studs) {
+    var seen = {}, out = [];
+    studs.forEach(function (st) {
+      stParentPhones(st).forEach(function (n) { if (n && !seen[n]) { seen[n] = true; out.push(n); } });
+    });
+    return out;
+  }
+  function rerenderAttendance() {
+    if (state.screen !== 'teacher') return;
+    var y = window.scrollY;
+    renderTeacher();
+    window.scrollTo(0, y);
+  }
+
+  function renderAttendance(d) {
+    var date = attCurDate();
+    var studs = attSortedStudents(d);
+    var cls = d['class'] || {};
+    var dups = attDupMap(studs);
+    var counts = attCountOf(d, date);
+    var view = state.attView === 'table' ? 'table' : 'day';
+    var dates = attDatesOf(d);
+    var presentList = attPresentStudents(d, date);
+
+    var dateRow = '<div class="att-date-row">' +
+        '<button type="button" class="att-arrow" data-action="att-prev-day" aria-label="이전 날짜" title="이전 날짜">‹</button>' +
+        '<div class="att-date-main"><b class="att-date-label" id="att-date-label">' + esc(attFmtYmd(date)) + '</b>' +
+          '<span class="att-class-name" id="att-class-name">' + esc(cls.name || '') + '</span></div>' +
+        '<button type="button" class="att-arrow" data-action="att-next-day" aria-label="다음 날짜" title="다음 날짜">›</button>' +
+        '<input type="date" id="att-date-input" class="input att-date-input" value="' + esc(date) + '" aria-label="날짜 추가·선택">' +
+      '</div>';
+
+    var countsHtml = '<div class="att-counts" role="group" aria-label="출석 집계">' + ATT_STATUS.map(function (s) {
+      return '<div class="att-count st-' + s.key + '" data-status="' + s.key + '"><span>' + s.label + '</span><b class="att-count-num" id="att-count-' + s.key + '" data-count="' + counts[s.key] + '">' + counts[s.key] + '</b></div>';
+    }).join('') + '</div>';
+
+    var actions = '<div class="att-actions">' +
+        '<div class="att-actions-main">' +
+          '<button type="button" class="btn att-act-all" id="att-all-present" data-action="att-all-present">전체출석</button>' +
+          '<button type="button" class="btn primary att-act-save" id="att-save" data-action="att-save">저장</button>' +
+          '<button type="button" class="btn ghost att-act-reset" data-action="att-reset" title="이 날짜의 출석 체크를 모두 지워요">초기화</button>' +
+        '</div>' +
+        '<button type="button" class="btn ghost att-view-toggle" id="att-view-toggle" data-action="att-toggle-view" aria-pressed="' + (view === 'table' ? 'true' : 'false') + '">' + (view === 'table' ? '오늘 체크' : '전체 표') + '</button>' +
+      '</div>';
+
+    var bodyHtml;
+    if (view === 'table') {
+      if (!dates.length) {
+        bodyHtml = '<div class="att-empty" id="att-table-empty"><span>🗓️</span><p>아직 저장된 출석 기록이 없어요.<br>날짜를 골라 출석을 체크하면 여기에 날짜별로 모여요.</p></div>';
+      } else {
+        var thead = '<thead><tr><th class="att-sticky-col att-th-name" scope="col">학생</th>' + dates.map(function (dt) {
+          var dd = attParseYmd(dt);
+          var curC = dt === date ? ' is-cur' : '';
+          return '<th scope="col" class="att-th-date' + curC + '" data-action="att-pick-date" data-date="' + esc(dt) + '" title="이 날짜 출석 체크로 이동">' + (dd.getMonth() + 1) + '/' + dd.getDate() + '<small>(' + WEEK[dd.getDay()] + ')</small></th>';
+        }).join('') + '</tr></thead>';
+        var tbody = '<tbody>' + studs.map(function (st) {
+          var cells = dates.map(function (dt) {
+            var r = attRowOf(d, st.id, dt);
+            if (!r) return '<td class="att-td-cell"><span class="att-cell-empty">–</span></td>';
+            var memo = String(r.memo || '').trim();
+            var hasMemo = !!memo;
+            return '<td class="att-td-cell"><button type="button" class="att-cell-btn st-' + r.status + (hasMemo ? ' has-memo' : '') + '" data-action="att-reason" data-id="' + esc(st.id) + '" data-date="' + esc(dt) + '" aria-label="' + esc(st.name + ' ' + attFmtYmd(dt) + ' ' + attStatusLabel(r.status) + (hasMemo ? ' · 사유: ' + memo : ' · 사유 입력')) + '" title="' + esc(attStatusLabel(r.status) + (hasMemo ? ' · ' + memo : ' · 눌러서 사유 입력')) + '">' + attStatusLabel(r.status) + (hasMemo ? '<i class="att-cell-dot" aria-hidden="true"></i>' : '') + '</button></td>';
+          }).join('');
+          var sfx = dups[st.id] ? '<small class="att-dup">' + esc(dups[st.id]) + '</small>' : '';
+          return '<tr><th scope="row" class="att-sticky-col att-row-name">' + esc(st.name) + sfx + '</th>' + cells + '</tr>';
+        }).join('') + '</tbody>';
+        bodyHtml = '<div class="att-table-wrap" id="att-table-wrap"><table class="att-table" id="att-table">' + thead + tbody + '</table></div>' +
+          '<p class="att-table-note">표의 칸을 누르면 그날 사유를 확인·수정할 수 있어요. · <b>' + dates.length + '일</b> 기록</p>';
+      }
+    } else if (!studs.length) {
+      bodyHtml = emptyBox('이 반에 재원 학생이 없어요. 학생을 먼저 등록해 주세요.');
+    } else {
+      bodyHtml = '<div class="att-list" id="att-list">' + studs.map(function (st) {
+        var r = attRowOf(d, st.id, date);
+        var cur = r ? r.status : '';
+        var memo = r ? String(r.memo || '').trim() : '';
+        var sfx = dups[st.id] ? '<small class="att-dup">' + esc(dups[st.id]) + '</small>' : '';
+        var pencil = r ? '<button type="button" class="att-pencil' + (memo ? ' has-memo' : '') + '" data-action="att-reason" data-id="' + esc(st.id) + '" data-date="' + esc(date) + '" aria-label="' + esc(st.name + ' 사유 입력' + (memo ? ' (저장됨)' : '')) + '" title="' + esc(memo ? ('사유: ' + memo) : '사유 입력') + '" aria-pressed="' + (memo ? 'true' : 'false') + '">✎</button>' : '';
+        var btns = ATT_STATUS.map(function (s) {
+          var on = cur === s.key;
+          return '<button type="button" class="att-btn st-' + s.key + (on ? ' on' : '') + '" data-action="att-set" data-id="' + esc(st.id) + '" data-status="' + s.key + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(st.name + ' ' + s.label + (on ? ' (선택됨 · 다시 누르면 해제)' : '')) + '">' + s.label + '</button>';
+        }).join('');
+        return '<div class="att-row' + (cur ? ' is-set' : '') + '" data-id="' + esc(st.id) + '" data-status="' + esc(cur) + '">' +
+          '<div class="att-who"><b>' + esc(st.name) + '</b>' + sfx + '</div>' + pencil +
+          '<div class="att-btns" role="group" aria-label="' + esc(st.name + ' 출결') + '">' + btns + '</div>' +
+        '</div>';
+      }).join('') + '</div>';
+    }
+
+    var dock = '<div class="att-dock" id="att-dock" role="region" aria-label="출석부 하단 바"><div class="att-dock-inner">' +
+        '<span class="att-total" id="att-total">총원 <b>' + studs.length + '</b>명</span>' +
+        '<button type="button" class="btn att-sms-btn" id="att-home-sms" data-action="att-home-sms" data-count="' + presentList.length + '">하원문자발송</button>' +
+      '</div></div>';
+
+    return '<div class="att-wrap" id="att-panel">' +
+      '<section class="att-card card" aria-label="출석부">' +
+        '<div class="att-head">' + dateRow + countsHtml + actions + '</div>' +
+        bodyHtml +
+      '</section>' + dock +
+    '</div>';
+  }
+
+  function renderAttReasonModal() {
+    var ar = state.attReason;
+    var d = state.teacherData || { students: [] };
+    var st = (d.students || []).filter(function (s) { return s.id === ar.studentId; })[0] || { name: '' };
+    var row = attRowOf(d, ar.studentId, ar.date);
+    var stKey = row ? row.status : '';
+    var stTxt = stKey ? attStatusLabel(stKey) : '';
+    return '<div class="overlay att-reason-overlay"><div class="modal-card att-reason-card" role="dialog" aria-modal="true" aria-labelledby="att-reason-title">' +
+      '<div class="att-reason-body">' +
+        '<h3 class="att-reason-title" id="att-reason-title">사유를 입력하세요</h3>' +
+        '<p class="att-reason-sub">' + esc(st.name) + (stTxt ? ' · <span class="att-chip-mini st-' + stKey + '">' + stTxt + '</span>' : '') + ' · ' + esc(attFmtYmd(ar.date)) + '</p>' +
+        '<input class="input att-reason-input" id="att-reason-input" type="text" maxlength="120" autocomplete="off" value="' + esc(ar.text || '') + '" placeholder="예: 병원 방문, 교통 지연, 개인 사정" aria-label="사유 입력">' +
+        '<div class="att-reason-actions">' +
+          '<button type="button" class="btn ghost" data-action="att-reason-cancel">취소</button>' +
+          '<button type="button" class="btn primary" data-action="att-reason-ok">확인</button>' +
+        '</div>' +
+      '</div>' +
+    '</div></div>';
+  }
+
+  function renderAttSmsModal() {
+    var sm = state.attSms;
+    return '<div class="overlay att-sms-overlay"><div class="modal-card att-sms-card" role="dialog" aria-modal="true" aria-labelledby="att-sms-title">' +
+      '<header class="modal-head"><div><p class="kicker">' + esc(attFmtYmd(sm.date)) + '</p><h2 id="att-sms-title">하원문자 보내기</h2></div>' +
+        '<button class="icon-btn" data-action="att-sms-cancel" aria-label="닫기">' + ICON.x + '</button></header>' +
+      '<div class="modal-body">' +
+        '<p class="att-sms-lead">출석 <b>' + sm.students.length + '명</b>의 학부모님 번호 <b>' + sm.count + '건</b>(보호자 2 포함 · 중복 제거)으로 문자 앱을 열어요.</p>' +
+        '<p class="att-sms-names">' + sm.students.map(function (s) { return esc(s.name); }).join(' · ') + '</p>' +
+        '<div class="att-sms-preview"><span>보낼 문구</span><p id="att-sms-preview-text">' + esc(sm.msg) + '</p></div>' +
+        '<p class="roster-dock-warn">⚠️ 전송 전 문자 앱에서 \'개별 발송\'(상대방 번호 비공개)인지 꼭 확인하세요!</p>' +
+      '</div>' +
+      '<div class="modal-foot"><button type="button" class="btn ghost" data-action="att-sms-cancel">취소</button>' +
+        '<a class="btn primary" id="att-sms-open" href="' + esc(sm.href) + '" data-action="att-sms-open" data-count="' + sm.count + '">📱 문자 앱 열기 (' + sm.count + '건)</a></div>' +
+    '</div></div>';
+  }
+
+  /* 한 학생 상태 칩 토글 — 선택된 걸 다시 누르면 해제 */
+  function attToggleStatus(studentId, status) {
+    var d = state.teacherData;
+    if (!d || !attIsStatus(status)) return;
+    var st = (d.students || []).filter(function (s) { return s.id === studentId; })[0];
+    if (!st) return;
+    var date = attCurDate();
+    var clsId = d['class'].id;
+    var cur = attRowOf(d, studentId, date);
+    if (cur && cur.status === status) {
+      attSetLocal(d, studentId, date, null, '');
+      rerenderAttendance();
+      LMS.deleteAttendance(clsId, studentId, date).catch(function (err) { toast(err.message || '출석 저장에 실패했어요.'); });
+      return;
+    }
+    var memo = cur ? (cur.memo || '') : '';
+    attSetLocal(d, studentId, date, status, memo);
+    rerenderAttendance();
+    LMS.saveAttendance(clsId, [{ studentId: studentId, sessionDate: date, status: status, memo: memo }])
+      .catch(function (err) { toast(err.message || '출석 저장에 실패했어요.'); });
+  }
+
+  function attAllPresent() {
+    var d = state.teacherData;
+    if (!d) return;
+    var date = attCurDate();
+    var studs = attSortedStudents(d);
+    if (!studs.length) { toast('이 반에 재원 학생이 없어요.'); return; }
+    var list = [];
+    studs.forEach(function (st) {
+      var cur = attRowOf(d, st.id, date);
+      var memo = cur ? (cur.memo || '') : '';
+      attSetLocal(d, st.id, date, 'present', memo);
+      list.push({ studentId: st.id, sessionDate: date, status: 'present', memo: memo });
+    });
+    rerenderAttendance();
+    LMS.saveAttendance(d['class'].id, list)
+      .then(function () { toast('전원 출석으로 체크했어요'); })
+      .catch(function (err) { toast(err.message || '출석 저장에 실패했어요.'); });
+  }
+
+  function attSaveDay() {
+    var d = state.teacherData;
+    if (!d) return;
+    var date = attCurDate();
+    var list = [];
+    attSortedStudents(d).forEach(function (st) {
+      var r = attRowOf(d, st.id, date);
+      if (r) list.push({ studentId: st.id, sessionDate: date, status: r.status, memo: r.memo || '' });
+    });
+    if (!list.length) { toast('먼저 출석을 체크해 주세요'); return; }
+    LMS.saveAttendance(d['class'].id, list)
+      .then(function () { toast('출석부가 저장됐어요'); })
+      .catch(function (err) { toast(err.message || '출석 저장에 실패했어요. 다시 시도해 주세요.'); });
+  }
+
+  function doAttReset() {
+    var d = state.teacherData;
+    if (!d) return;
+    var date = attCurDate();
+    var clsId = d['class'].id;
+    d.attendance = attRowsOf(d).filter(function (a) { return !(a.classId === clsId && a.sessionDate === date); });
+    rerenderAttendance();
+    LMS.clearAttendanceDay(clsId, date)
+      .then(function () { toast('이 날짜의 출석을 초기화했어요'); })
+      .catch(function (err) { toast(err.message || '초기화에 실패했어요.'); });
+  }
+
+  function openAttReason(studentId, date) {
+    var d = state.teacherData;
+    if (!d) return;
+    var st = (d.students || []).filter(function (s) { return s.id === studentId; })[0];
+    if (!st) return;
+    if (!attIsYmd(date)) date = attCurDate();
+    var r = attRowOf(d, studentId, date);
+    state.attReason = { studentId: studentId, date: date, text: r ? (r.memo || '') : '' };
+    navPush();
+    renderModal();
+  }
+
+  function closeAttReason() {
+    if (!state.attReason) return;
+    state.attReason = null;
+    renderModal();
+    navBack(1);
+  }
+
+  function doAttReasonSave() {
+    var ar = state.attReason;
+    if (!ar) return;
+    var d = state.teacherData;
+    var text = String(ar.text || '').trim();
+    state.attReason = null;
+    renderModal();
+    navBack(1);
+    if (!d) return;
+    var row = attRowOf(d, ar.studentId, ar.date);
+    if (!row) return;   /* 상태를 먼저 체크해야 사유가 저장돼요 */
+    if (String(row.memo || '') === text) return;
+    attSetLocal(d, ar.studentId, ar.date, row.status, text);
+    rerenderAttendance();
+    LMS.saveAttendance(d['class'].id, [{ studentId: ar.studentId, sessionDate: ar.date, status: row.status, memo: text }])
+      .then(function () { toast('사유를 저장했어요'); })
+      .catch(function (err) { toast(err.message || '사유 저장에 실패했어요.'); });
+  }
+
+  function attOpenHomeSms() {
+    var d = state.teacherData;
+    if (!d) return;
+    var date = attCurDate();
+    var present = attPresentStudents(d, date);
+    if (!present.length) { toast('먼저 출석 학생을 체크해 주세요'); return; }
+    var nums = attHomeSmsPhones(present);
+    if (!nums.length) { toast('출석 학생 중 학부모님 번호가 없어요. 학생 정보에서 번호를 확인해 주세요.'); return; }
+    var msg = attHomeSmsMessage(date);
+    state.attSms = {
+      date: date,
+      students: present.map(function (s) { return { id: s.id, name: s.name }; }),
+      count: nums.length, href: smsHref(nums, msg), msg: msg
+    };
+    navPush();
+    renderModal();
+  }
+
+  function closeAttSms() {
+    if (!state.attSms) return;
+    state.attSms = null;
+    renderModal();
+    navBack(1);
+  }
+
   function renderTeacher() {
     if (!state.teacherData) {
       app.innerHTML =
@@ -3501,6 +3882,7 @@
       return;
     }
     var d = state.teacherData, stats = computeStats(d);
+    var attOn = state.teacherTab === 'attendance'; /* v3.4: 선생님 반 상세 탭 — 수업 현황 | 출석부 */
     app.innerHTML =
       '<header class="app-header teacher">' +
         '<div class="header-inner wide">' +
@@ -3508,8 +3890,8 @@
           '<div class="who">' + modePillHtml() + '<span class="who-name">선생님</span><button class="btn ghost small" data-action="teacher-logout">나가기</button></div>' +
         '</div>' +
       '</header>' +
-      '<main class="teacher-main">' +
-        renderUnitControl(d) +
+      '<main class="teacher-main' + (attOn ? ' att-mode' : '') + '">' +
+        (attOn ? '' : renderUnitControl(d)) +
         '<div class="academy-tabs" role="tablist" aria-label="학원 선택">' + ['A', 'B'].map(function (ac) {
           var list = teacherClassesInAcademy(ac);
           var on = state.teacherAcademy === ac;
@@ -3519,11 +3901,17 @@
           '<div class="class-tabs" role="tablist">' + teacherClassesInAcademy(state.teacherAcademy).map(function (c) {
             return '<button class="class-tab book-' + c.textbook + ' ' + (c.id === state.teacherClassId ? 'on' : '') + '" data-action="teacher-class" data-id="' + c.id + '"><i></i><span>' + esc(c.name) + '</span></button>';
           }).join('') + '</div>' +
-          '<div class="teacher-actions">' +
+          (attOn ? '' : '<div class="teacher-actions">' +
             '<button class="btn primary" data-action="open-new">＋ 숙제·시험·강의 등록</button>' +
             '<button class="btn ghost" data-action="export-csv">⬇ CSV 내보내기</button>' +
-          '</div>' +
+          '</div>') +
         '</div>' +
+        /* v3.4: 반 상세 탭 — 수업 현황 | 출석부 */
+        '<div class="teacher-view-tabs" role="tablist" aria-label="반 상세 탭">' +
+          '<button type="button" role="tab" class="tv-tab ' + (attOn ? '' : 'on') + '" data-action="teacher-tab" data-tab="manage" aria-selected="' + (attOn ? 'false' : 'true') + '">수업 현황</button>' +
+          '<button type="button" role="tab" class="tv-tab ' + (attOn ? 'on' : '') + '" data-action="teacher-tab" data-tab="attendance" aria-selected="' + (attOn ? 'true' : 'false') + '">출석부</button>' +
+        '</div>' +
+        (attOn ? renderAttendance(d) : (
         smsTargetRow(d) +
         '<div class="sms-banner-row">' +
           '<p class="sms-notice"><span class="sms-ico">📱</span><span class="sms-text">폰 문자 버튼은 <b>소수 개별(5~10명) 발송용</b>이에요 · 단체 반복 발송은 스팸 차단 주의</span></p>' +
@@ -3537,10 +3925,11 @@
         '<div class="teacher-grid">' +
           '<div class="teacher-main-col">' + renderHwPanels(d) + renderExamPanels(d) + renderLecturesPanel(d) + '</div>' +
           '<aside class="teacher-aside">' + renderFocusPanel(stats, d) + renderMissingPanel(stats, d) + renderRosterPanel(d) + '</aside>' +
-        '</div>' +
+        '</div>'
+        )) +
       '</main>' +
       '<footer class="site-foot">노현주 선생님 · 물리·화학</footer>';
-    syncRosterCheckAll();
+    if (!attOn) syncRosterCheckAll();
   }
 
   /* v2: 반 탭 상단 「현재 진도 단원: [N단원 ▾] [−] [+]」 컨트롤 */
@@ -4033,6 +4422,10 @@
       html = renderStudentEditModal();
     } else if (state.report) {
       html = renderReportModal();
+    } else if (state.attReason) {
+      html = renderAttReasonModal();   /* v3.4: 출석 사유 입력 모달 */
+    } else if (state.attSms) {
+      html = renderAttSmsModal();      /* v3.4: 하원문자 확인 모달 */
     } else if (state.modal === 'newItem' && state.newItem) {
       html = renderNewItemModal();
     } else if (state.modal === 'confirm' && state.confirm) {
@@ -4045,6 +4438,10 @@
     }
     modalRoot.innerHTML = html;
     if (state.annot) bindAnnotCanvas();
+    if (state.attReason) {
+      var ari = modalRoot.querySelector('#att-reason-input');
+      if (ari) { ari.focus(); try { ari.setSelectionRange(ari.value.length, ari.value.length); } catch (e) {} }
+    }
     paintAllOverlays(modalRoot);
   }
 
@@ -4939,6 +5336,8 @@
       if (state.annot) return; /* 채점 캔버스는 버튼으로만 닫아요 (실수로 안 닫히게) */
       if (state.lightbox) { state.lightbox = null; renderModal(); navBack(1); return; }
       if (state.report) { state.report = null; renderModal(); navBack(1); return; }
+      if (state.attReason) { state.attReason = null; renderModal(); navBack(1); return; }   /* v3.4 */
+      if (state.attSms) { state.attSms = null; renderModal(); navBack(1); return; }         /* v3.4 */
       if (state.grade) { state.grade = null; renderModal(); navBack(1); return; }
       if (state.examEdit) { state.examEdit = null; renderModal(); navBack(1); return; }
       if (state.studentEdit) { state.studentEdit = null; renderModal(); navBack(1); return; }
@@ -5031,6 +5430,7 @@
         state.teacherClassId = null;
         state.selectedStudentIds.clear();
         state.grade = null; state.modal = null; state.newItem = null; state.examEdit = null; state.confirm = null; state.lightbox = null; state.report = null;
+        state.teacherTab = 'manage'; state.attDate = null; state.attView = 'day'; state.attReason = null; state.attSms = null;   /* v3.4 */
         state.cls = null; state.loginName = ''; state.loginMid4 = ''; state.loginLast4 = ''; state.loginNeedLast4 = false;
         renderModal();
         renderLogin();
@@ -5337,6 +5737,7 @@
         else if (cf.kind === 'hw-leave') { navBack(2); if (typeof cf.run === 'function') cf.run(); }
         else if (cf.kind === 'logout-exam') { doStudentLogout(); /* navBack(navDepth) 포함 */ }
         else if (cf.kind === 'exam-publish') { navBack(1); doSetExamPublished(cf.examId, true); }
+        else if (cf.kind === 'att-reset') { navBack(1); doAttReset(); }   /* v3.4 */
         break;
       }
 
@@ -5406,6 +5807,55 @@
       case 'annot-undo': addAnnotUndo(); break;
       case 'annot-clear': addAnnotClear(); break;
       case 'annot-done': applyAnnotCanvas(); break;
+
+      /* ---------- v3.4: 선생님 반 상세 탭 · 출석부 ---------- */
+      case 'teacher-tab': {
+        var ttab = t.dataset.tab === 'attendance' ? 'attendance' : 'manage';
+        if (ttab === state.teacherTab) break;
+        state.teacherTab = ttab;
+        if (ttab === 'attendance') { attCurDate(); renderTeacher(); window.scrollTo(0, 0); }
+        else { renderTeacher(); window.scrollTo(0, 0); }
+        break;
+      }
+      case 'att-prev-day':
+        state.attDate = attShiftYmd(attCurDate(), -1);
+        rerenderAttendance();
+        break;
+      case 'att-next-day':
+        state.attDate = attShiftYmd(attCurDate(), 1);
+        rerenderAttendance();
+        break;
+      case 'att-set':
+        attToggleStatus(t.dataset.id, t.dataset.status);
+        break;
+      case 'att-all-present': attAllPresent(); break;
+      case 'att-save': attSaveDay(); break;
+      case 'att-reset':
+        showConfirm({
+          kind: 'att-reset',
+          title: '출석을 초기화할까요?',
+          text: attFmtYmd(attCurDate()) + '의 출석 체크를 모두 지워요.\n이 날짜에 저장된 출석 기록도 함께 삭제돼요.',
+          okText: '초기화', cancelText: '취소'
+        });
+        break;
+      case 'att-toggle-view':
+        state.attView = state.attView === 'table' ? 'day' : 'table';
+        renderTeacher();
+        window.scrollTo(0, 0);
+        break;
+      case 'att-pick-date':
+        if (!attIsYmd(t.dataset.date)) break;
+        state.attDate = t.dataset.date;
+        state.attView = 'day';
+        renderTeacher();
+        window.scrollTo(0, 0);
+        break;
+      case 'att-reason': openAttReason(t.dataset.id, t.dataset.date); break;
+      case 'att-reason-cancel': closeAttReason(); break;
+      case 'att-reason-ok': doAttReasonSave(); break;
+      case 'att-home-sms': attOpenHomeSms(); break;
+      case 'att-sms-cancel': closeAttSms(); break;
+      case 'att-sms-open': state.attSms = null; renderModal(); navBack(1); break;   /* 기본 동작: sms: 앱 열기 */
 
       case 'unit-step': {
         if (!state.teacherData) break;
@@ -5703,6 +6153,7 @@
       if (state.screen === 'login' && (id === 'login-name' || id === 'login-mid4' || id === 'login-last4')) { e.preventDefault(); doStudentLogin(); return; }
       if (state.screen === 'teacher-login' && id === 'teacher-email') { e.preventDefault(); var pwEl0 = document.getElementById('teacher-pw'); if (pwEl0) pwEl0.focus(); return; }
       if (state.screen === 'teacher-login' && id === 'teacher-pw') { e.preventDefault(); doTeacherLogin(); return; }
+      if (state.attReason && id === 'att-reason-input') { e.preventDefault(); doAttReasonSave(); return; }   /* v3.4: 엔터로 사유 저장 */
       if (state.screen === 'student' && id === 'short-ans' && state.examSession) {
         /* 단답형 칸에서 Enter → 다음 문항(마지막 문항이면 제출 확인) */
         e.preventDefault();
@@ -5715,7 +6166,7 @@
       }
     }
     if (e.key === 'Escape') {
-      if (state.annot || state.lightbox || state.grade || state.examEdit || state.studentEdit || state.modal === 'newItem' || state.modal === 'confirm') {
+      if (state.annot || state.lightbox || state.grade || state.examEdit || state.studentEdit || state.attReason || state.attSms || state.modal === 'newItem' || state.modal === 'confirm') {
         var repushC = state.modal === 'confirm' && state.confirm && state.confirm.repush;
         if (state.annot) { closeAnnotCanvas(false); return; }
         closeTopLayerFromBack();
@@ -5786,6 +6237,7 @@
     if (t.id === 'teacher-email') { state.tEmail = t.value; var te = document.getElementById('t-error'); if (te && te.textContent) te.textContent = ''; }
     if (t.id === 'teacher-pw') { var te2 = document.getElementById('t-error'); if (te2 && te2.textContent) te2.textContent = ''; }
     if (t.id === 'hw-memo') { state.hwDraft.memo = t.value; var he = document.getElementById('hw-error'); if (he && he.textContent) he.textContent = ''; }
+    if (t.id === 'att-reason-input' && state.attReason) { state.attReason.text = t.value; }   /* v3.4: 출석 사유 입력 */
 
     if (t.id === 'short-ans' && state.examSession) {
       /* 숫자·소수점·마이너스만 남기고, - 는 항상 맨 앞으로 (2- → -2) */
@@ -5864,6 +6316,13 @@
   document.addEventListener('change', function (e) {
     var t = e.target;
     if (!t) return;
+    if (t.id === 'att-date-input') {   /* v3.4: 날짜 추가·선택 */
+      var attV = String(t.value || '');
+      if (!attIsYmd(attV)) return;
+      state.attDate = attV;
+      rerenderAttendance();
+      return;
+    }
     if (t.id === 'hw-file') { addPhotos(t.files); return; }
     if (t.id === 'tu-select' && state.teacherData) { applyUnlockedUnit(parseInt(t.value, 10)); return; }
     if (t.id === 'ni-paper-file') { attachExamPaperFile(t.files); return; }
