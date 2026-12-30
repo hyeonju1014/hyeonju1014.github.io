@@ -1084,6 +1084,7 @@
     teacherSmsMenu: null,   /* v3.6: 숙제·시험 단체 문자 종류 선택 모달 { kind:'hw'|'exam', id } */
     teacherCombo: null,     /* v3.7: 합본 문자 모달 { filter:'all'|'done'|'todo', msg:string } */
     examExtraBusy: null,    /* v3.8.1: 시험 추가 자료 PDF 올리는 중 { examId, name } */
+    classMatBusy: null,     /* v3.9: 강좌 추가자료·시험대비 자료함 PDF 올리는 중 { kind, name } */
     autoSms: null,          /* v3.8: 솔라피 자동 발송 확인/결과 모달 { source, phase:'loading'|'preview'|'sending'|'result'|'error', demo, groups, dry, previews, error, result } */
     confirm: null,
     rosterBusy: false,
@@ -1716,6 +1717,45 @@
     }
   }
 
+  /* ---------- v3.9: 강좌 추가자료 · 시험대비 자료함 (강의/자료 탭) ---------- */
+  function classMatsOf(kind) {
+    var d = state.studentData || {};
+    return (d.classMaterials || []).filter(function (m) { return (m.kind || 'extra') === kind; });
+  }
+  function classMatDlLink(m) {
+    var label = '📄 ' + examExtraLabel(m);
+    if (!m.url) {
+      return '<span class="btn tiny exam-extra-dl-btn is-off" data-path="' + esc(m.path) + '" title="다운로드 링크를 잠시 만들 수 없어요">' + esc(label) + '</span>';
+    }
+    return '<a class="btn tiny primary exam-extra-dl-btn" data-action="class-mat-download" data-path="' + esc(m.path) + '" href="' + esc(m.url) + '" target="_blank" rel="noopener" download="' + esc(m.name) + '">' + esc(label) + '</a>';
+  }
+  function classMatRow(m) {
+    return '<div class="classmat-item" data-id="' + esc(m.id) + '">' +
+      '<span class="classmat-ico" aria-hidden="true">📄</span>' +
+      '<div class="classmat-main"><b>' + esc(m.name) + '</b><small>' + (m.unit ? esc(m.unit) + ' · ' : '') + 'PDF' + (m.size ? ' · ' + fmtFileSize(m.size) : '') + '</small></div>' +
+      classMatDlLink(m) +
+    '</div>';
+  }
+  function renderClassMatsStudent() {
+    var extra = classMatsOf('extra'), prep = classMatsOf('prep');
+    var extraHtml = '<section class="classmat-card card book-' + state.cls.textbook + '" id="class-extra-materials" aria-label="강좌 추가자료">' +
+      '<div class="classmat-head"><span class="classmat-head-ico" aria-hidden="true">📚</span><div class="classmat-head-text"><h3>강좌 추가자료</h3><p>수업 전후 가볍게 복습하는 카드형 핵심 요약 &amp; 연습</p></div><span class="classmat-count">' + extra.length + '</span></div>' +
+      (extra.length
+        ? '<div class="classmat-list">' + extra.map(classMatRow).join('') + '</div>'
+        : '<p class="classmat-empty">아직 등록된 강좌 추가자료가 없어요.</p>') +
+    '</section>';
+    var prepHtml = '<details class="prep-shelf card book-' + state.cls.textbook + '" id="exam-prep-shelf">' +
+      '<summary class="prep-shelf-sum"><span class="prep-shelf-ico" aria-hidden="true">🗂</span><span class="prep-shelf-name">시험대비 자료함</span><span class="prep-shelf-count">' + prep.length + '개</span><span class="prep-shelf-arrow" aria-hidden="true">▾</span></summary>' +
+      '<div class="prep-shelf-body">' +
+        '<p class="prep-shelf-note">성취도평가·시험 대비 매칭 PDF 모음이에요. 인쇄해서 나눠 준 자료도 잃어버렸거나 결석했다면 여기서 언제든 다시 받아 가세요.</p>' +
+        (prep.length
+          ? '<div class="classmat-list">' + prep.map(classMatRow).join('') + '</div>'
+          : '<p class="classmat-empty">아직 등록된 시험대비 자료가 없어요.</p>') +
+      '</div>' +
+    '</details>';
+    return extraHtml + prepHtml;
+  }
+
   /* ---------- 온라인 시험 ---------- */
   function renderExamList() {
     var d = state.studentData, cls = state.cls;
@@ -2272,7 +2312,8 @@
             lessons.map(function (l, i) { return renderLessonRow(l, i + 1); }).join('') +
           '</div></div>'
         : emptyBox('아직 등록된 강의가 없어요. 선생님이 강의를 올리면 여기서 보여요.')) +
-      '<p class="hint center">강의 영상은 일부 공개 YouTube로 올라와요. 공개일이 되면 자동으로 열려요.<br>시청내역은 <b>실제로 본 구간</b> 기준이에요 — 90% 이상 보면 자동으로 1회 완료!</p>';
+      '<p class="hint center">강의 영상은 일부 공개 YouTube로 올라와요. 공개일이 되면 자동으로 열려요.<br>시청내역은 <b>실제로 본 구간</b> 기준이에요 — 90% 이상 보면 자동으로 1회 완료!</p>' +
+      renderClassMatsStudent();
   }
 
   /* v3.3: 강의 목차 한 줄 — 회차 · 제목 · 시청내역(진행 바 + % + 배지) · 동영상 · 수업자료 */
@@ -5457,6 +5498,80 @@
     return sum + details;
   }
 
+  /* v3.9: 선생님 — 강의·자료 탭의 강좌 추가자료(kind='extra') · 시험대비 자료함(kind='prep') 관리 */
+  function renderClassMatTeacher(kind) {
+    var d = state.teacherData || {};
+    var list = (d.classMaterials || []).filter(function (m) { return (m.kind || 'extra') === kind; });
+    var busy = state.classMatBusy && state.classMatBusy.kind === kind;
+    var isPrep = kind === 'prep';
+    var title = isPrep ? '🗂 시험대비 자료함' : '📚 강좌 추가자료';
+    var sub = isPrep ? '성취도평가 매칭 PDF · 학생 강의/자료 탭 접이식 섹션에 보여요' : '카드형 핵심 요약 & 연습 PDF · 학생 강의/자료 탭에 보여요';
+    var items = list.map(function (m) {
+      return '<li class="exam-extra-item" data-id="' + esc(m.id) + '" data-path="' + esc(m.path) + '">' +
+        '<span class="exam-extra-ico" aria-hidden="true">📄</span>' +
+        '<span class="exam-extra-name">' + esc(m.name) + '</span>' +
+        '<span class="exam-extra-size">' + esc(fmtFileSize(m.size)) + '</span>' +
+        '<button type="button" class="btn tiny ghost exam-extra-del" data-action="class-mat-delete" data-id="' + esc(m.id) + '" data-path="' + esc(m.path) + '" aria-label="' + esc(m.name + ' 삭제') + '">삭제</button>' +
+      '</li>';
+    }).join('');
+    var addHtml;
+    if (busy) {
+      addHtml = '<span class="btn tiny primary class-mat-upload is-busy" id="class-mat-busy-' + kind + '">올리는 중…</span>';
+    } else {
+      addHtml = '<label class="btn tiny primary class-mat-upload" for="class-mat-file-' + kind + '" id="class-mat-upload-' + kind + '">PDF 올리기</label>' +
+        '<input type="file" id="class-mat-file-' + kind + '" class="class-mat-input" data-kind="' + kind + '" accept="application/pdf,.pdf" multiple hidden>';
+    }
+    return '<div class="exam-extra class-mat-block" id="class-mat-' + kind + '" data-class-mat="' + kind + '">' +
+      '<div class="exam-extra-head">' +
+        '<span class="exam-extra-title">' + title + '</span>' +
+        '<span class="exam-extra-sub">' + sub + '</span>' +
+        addHtml +
+      '</div>' +
+      (list.length
+        ? '<ul class="exam-extra-list" id="class-mat-list-' + kind + '">' + items + '</ul>'
+        : '<p class="exam-extra-empty" id="class-mat-empty-' + kind + '">아직 등록된 자료가 없어요. PDF를 올리면 학생 강의/자료 탭에 바로 보여요.</p>') +
+    '</div>';
+  }
+  async function uploadClassMatFiles(kind, files) {
+    var d = state.teacherData;
+    if (!d || !files || !files.length) return;
+    var k = kind === 'prep' ? 'prep' : 'extra';
+    var list = (d.classMaterials || []).filter(function (m) { return (m.kind || 'extra') === k; });
+    for (var i = 0; i < files.length; i++) {
+      var f = files[i];
+      var isPdf = f.type === 'application/pdf' || /\.pdf$/i.test(f.name || '');
+      if (!isPdf) { toast('PDF 파일만 올릴 수 있어요 (' + (f.name || '파일') + ')'); continue; }
+      if (f.size > EXAM_EXTRA_MAX_BYTES) { toast('PDF는 20MB 이하만 올릴 수 있어요 (' + f.name + ')'); continue; }
+      if (!f.size) { toast('빈 파일은 올릴 수 없어요 (' + f.name + ')'); continue; }
+      state.classMatBusy = { kind: k, name: f.name };
+      rerender(renderTeacher);
+      try {
+        var res = await LMS.uploadClassMaterial({ classId: d['class'].id, kind: k, unit: '', name: f.name, size: f.size, sortOrder: list.length + 1, blob: f });
+        if (res && res.material) { d.classMaterials = (d.classMaterials || []).concat([res.material]); list = list.concat([res.material]); }
+        state.classMatBusy = null;
+        rerender(renderTeacher);
+        toast((k === 'prep' ? '시험대비 자료' : '강좌 추가자료') + ' 「' + f.name + '」를 올렸어요');
+      } catch (err) {
+        state.classMatBusy = null;
+        rerender(renderTeacher);
+        toast((err && err.message) || '자료를 올리지 못했어요');
+      }
+    }
+  }
+  async function doDeleteClassMat(id, path) {
+    var d = state.teacherData;
+    if (!d) return;
+    var item = (d.classMaterials || []).filter(function (m) { return m.id === id; })[0];
+    try {
+      await LMS.deleteClassMaterial({ id: id, path: path });
+      d.classMaterials = (d.classMaterials || []).filter(function (m) { return m.id !== id; });
+      rerender(renderTeacher);
+      toast((item && item.kind === 'prep' ? '시험대비 자료' : '강좌 추가자료') + '를 삭제했어요');
+    } catch (err) {
+      toast((err && err.message) || '자료를 삭제하지 못했어요');
+    }
+  }
+
   function renderLecturesPanel(d) {
     var lessons = (d.lessons || []).slice().sort(function (a, b) { return new Date(a.publishAt) - new Date(b.publishAt); });
     var head = '<div class="panel-head">' +
@@ -5467,7 +5582,7 @@
       '</div>' +
       '<div class="panel-stats"><button class="btn tiny primary" data-action="open-new-lesson">＋ 강의 추가</button></div>' +
     '</div>';
-    if (!lessons.length) return '<section class="panel card">' + head + emptyBox('등록된 강의가 없어요. [+ 강의 추가]로 첫 강의를 올려 보세요.') + '</section>';
+    if (!lessons.length) return '<section class="panel card">' + head + emptyBox('등록된 강의가 없어요. [+ 강의 추가]로 첫 강의를 올려 보세요.') + renderClassMatTeacher('extra') + renderClassMatTeacher('prep') + '</section>';
     return '<section class="panel card">' + head +
       '<div class="lecture-list">' + lessons.map(function (l) {
         var ok = isPublished(l);
@@ -5481,7 +5596,7 @@
             teacherLessonProgressBlock(l, d) +
           '</div>' +
         '</div>';
-      }).join('') + '</div></section>';
+      }).join('') + '</div>' + renderClassMatTeacher('extra') + renderClassMatTeacher('prep') + '</section>';
   }
 
   function renderFocusPanel(stats, d) {
@@ -7074,6 +7189,7 @@
         else if (cf.kind === 'exam-publish') { navBack(1); doSetExamPublished(cf.examId, true); }
         else if (cf.kind === 'att-reset') { navBack(1); doAttReset(); }   /* v3.4 */
         else if (cf.kind === 'exam-extra-delete') { navBack(1); doDeleteExamExtra(cf.examId, cf.path); }   /* v3.8.1 */
+        else if (cf.kind === 'class-mat-delete') { navBack(1); doDeleteClassMat(cf.id, cf.path); }   /* v3.9 */
         break;
       }
 
@@ -7289,6 +7405,24 @@
         break;
       }
       case 'exam-extra-download': break;   /* 기본 동작: 링크 열기/다운로드 */
+
+      /* v3.9: 강좌 추가자료 · 시험대비 자료함 삭제·다운로드 */
+      case 'class-mat-delete': {
+        var dCm = state.teacherData;
+        if (!dCm) break;
+        var cmId = t.dataset.id || '', cmPath = t.dataset.path || '';
+        var cmItem = (dCm.classMaterials || []).filter(function (m) { return m.id === cmId; })[0];
+        if (!cmItem) break;
+        var cmPrep = cmItem.kind === 'prep';
+        showConfirm({
+          kind: 'class-mat-delete', id: cmId, path: cmPath,
+          title: (cmPrep ? '시험대비 자료' : '강좌 추가자료') + '를 삭제할까요?',
+          text: '「' + cmItem.name + '」\n삭제하면 학생 강의/자료 탭에서도 바로 사라져요.',
+          okText: '삭제', cancelText: '취소'
+        });
+        break;
+      }
+      case 'class-mat-download': break;   /* 기본 동작: 링크 열기/다운로드 */
 
       /* v3.8: 솔라피 자동 발송 — 변수 칩 · dryRun 미리보기 · 확인 후 실제 발송 · 결과 */
       case 'auto-var-chip': {
@@ -7801,6 +7935,13 @@
       var xExamId = t.dataset ? t.dataset.examId : '';
       t.value = '';
       uploadExamExtraFiles(xExamId, xFiles);
+      return;
+    }
+    if (t.classList && t.classList.contains('class-mat-input')) {   /* v3.9: 강좌 추가자료·시험대비 자료함 PDF 올리기 */
+      var cmFiles = Array.prototype.slice.call(t.files || []);
+      var cmKind = (t.dataset && t.dataset.kind) || 'extra';
+      t.value = '';
+      uploadClassMatFiles(cmKind, cmFiles);
       return;
     }
     if (t.id === 'tu-select' && state.teacherData) { applyUnlockedUnit(parseInt(t.value, 10)); return; }

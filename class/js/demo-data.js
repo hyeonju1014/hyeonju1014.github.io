@@ -378,8 +378,14 @@ window.LMS_DEMO = (function () {
       { id: 'les-p-3', classId: 'cls-prime', unit: '2단원', title: '2-1. 물질의 상태 변화', youtubeUrl: '', publishAt: at(3, 10, 0), description: '2단원 첫 강의는 공개일에 열려요.', resources: [] }
     ];
 
+    /* ---------- v3.9: 강좌 추가자료 · 시험대비 자료함 (샘플) ---------- */
+    var classMaterials = [
+      { id: 'cm-g-extra-1', classId: 'cls-guide', kind: 'extra', unit: '1단원', name: '물리길라잡이 1단원 핵심요약연습 (카드형).pdf', path: 'demo/cls-guide/extra/u1-card.pdf', size: 518218, sortOrder: 1, uploadedAt: ago(22), url: './materials/guide-u1-sample-note.pdf' },
+      { id: 'cm-g-prep-1', classId: 'cls-guide', kind: 'prep', unit: '1단원', name: '물리길라잡이 1단원 성취도평가 시험대비자료.pdf', path: 'demo/cls-guide/prep/u1-prep.pdf', size: 446503, sortOrder: 1, uploadedAt: ago(21), url: './materials/guide-u1-sample-note.pdf' }
+    ];
+
     return {
-      version: 9,
+      version: 10,
       seededAt: new Date(t.getTime()).toISOString(),
       classes: classes,
       students: students,
@@ -389,6 +395,7 @@ window.LMS_DEMO = (function () {
       questions: questions,
       attempts: attempts,
       lessons: lessons,
+      classMaterials: classMaterials,  /* v3.9: 강좌 추가자료(kind='extra') · 시험대비 자료함(kind='prep') */
       lessonProgress: [],  /* v2.6: 강의 시청 진도 (학생이 재생·완료하면 여기에 쌓임) */
       examSessions: []     /* v3.0: 진행 중인 시험 응시 세션 — 시작 시각·답안 초안 (제출하면 지워짐) */
     };

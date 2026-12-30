@@ -16,7 +16,7 @@
   var IS_SUPABASE = !!(SUPABASE_URL && SUPABASE_KEY);
 
   var DEMO_KEY = 'hyeonju-lms-demo-v2';
-  var DEMO_VERSION = 15; /* v3.8.1: exams.extraMaterials(시험 추가 자료 PDF) · v3.4: attendance · v3.2: parentPhone2 · v3.1: isPublished · v3.0: examSessions */
+  var DEMO_VERSION = 16; /* v3.9: classMaterials(강좌 추가자료·시험대비 자료함) · v3.8.1: exams.extraMaterials · v3.4: attendance · v3.2: parentPhone2 · v3.1: isPublished · v3.0: examSessions */
   /* 교재별 전체 단원 수 (v2 진도 단원 스위치 · 복습카드 목록) */
   var UNIT_TOTAL = { guide: 8, didim: 14, elite: 15, prime: 12 };
   var DEMO_PASSWORD = 'teacher';
@@ -247,6 +247,18 @@
         }
         v = 15;
       }
+      if (v < 16) {
+        /* v3.9: 강좌 추가자료·시험대비 자료함(classMaterials) 배열 — 기존 데모 데이터는 두고, 샘플 반(cls-guide)에 예시 PDF 2개를 넣습니다 */
+        if (!Array.isArray(db.classMaterials)) db.classMaterials = [];
+        var hasCm = db.classMaterials.some(function (m) { return m && m.classId === 'cls-guide'; });
+        if (!hasCm) {
+          db.classMaterials.push(
+            { id: 'cm-g-extra-1', classId: 'cls-guide', kind: 'extra', unit: '1단원', name: '물리길라잡이 1단원 핵심요약연습 (카드형).pdf', path: 'demo/cls-guide/extra/u1-card.pdf', size: 518218, sortOrder: 1, uploadedAt: new Date().toISOString(), url: './materials/guide-u1-sample-note.pdf' },
+            { id: 'cm-g-prep-1', classId: 'cls-guide', kind: 'prep', unit: '1단원', name: '물리길라잡이 1단원 성취도평가 시험대비자료.pdf', path: 'demo/cls-guide/prep/u1-prep.pdf', size: 446503, sortOrder: 1, uploadedAt: new Date().toISOString(), url: './materials/guide-u1-sample-note.pdf' }
+          );
+        }
+        v = 16;
+      }
       if (v !== db.version) {
         db.version = v;
         this.persist();
@@ -276,6 +288,7 @@
         if (!Array.isArray(e.extraMaterials)) e.extraMaterials = [];
       });
       if (!Array.isArray(seed.attendance)) seed.attendance = []; /* v3.4: 출석부 */
+      if (!Array.isArray(seed.classMaterials)) seed.classMaterials = []; /* v3.9: 강좌 추가자료·시험대비 자료함 */
       seed.version = DEMO_VERSION;
       return seed;
     },
@@ -428,7 +441,10 @@
         .map(function (l) { return Object.assign({}, l, { resources: (l.resources || []).map(function (r) { return Object.assign({}, r); }) }); });
       var clsRow = db.classes.filter(function (c) { return c.id === classId; })[0];
       var progress = (db.lessonProgress || []).filter(function (p) { return p.studentId === studentId; }).map(mapProgress);
-      return Promise.resolve({ assignments: assignments, exams: exams, lessons: lessons, unlockedUnit: clsRow ? (Number(clsRow.unlockedUnit) || 1) : 1, lessonProgress: progress });
+      var classMats = (db.classMaterials || []).filter(function (m) { return m.classId === classId; })
+        .sort(function (a, b) { return (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0); })
+        .map(function (m) { return Object.assign({}, m); });
+      return Promise.resolve({ assignments: assignments, exams: exams, lessons: lessons, classMaterials: classMats, unlockedUnit: clsRow ? (Number(clsRow.unlockedUnit) || 1) : 1, lessonProgress: progress });
     },
 
     /* v2.6: 강의 시청 진도 저장 (데모) — Supabase set_lesson_progress RPC 와 같은 규칙 */
@@ -658,6 +674,9 @@
           .sort(function (a, b) { return new Date(a.publishAt) - new Date(b.publishAt); })
           .map(function (l) { return Object.assign({}, l, { resources: (l.resources || []).map(function (r) { return Object.assign({}, r); }) }); }),
         lessonProgress: (db.lessonProgress || []).filter(function (p) { return sIds.indexOf(p.studentId) !== -1; }).map(mapProgress),
+        classMaterials: (db.classMaterials || []).filter(function (m) { return m.classId === classId; })   /* v3.9: 강좌 추가자료·시험대비 자료함 */
+          .sort(function (a, b) { return (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0); })
+          .map(function (m) { return Object.assign({}, m); }),
         attendance: (db.attendance || []).filter(function (a) { return a.classId === classId; }).map(function (a) { return Object.assign({}, a); })   /* v3.4: 선생님 출석부 */
       });
     },
@@ -905,6 +924,34 @@
       ex.extraMaterials = (ex.extraMaterials || []).filter(function (m) { return m.path !== p.path; });
       this.persist();
       return Promise.resolve({ exam: Object.assign({}, ex), extraMaterials: ex.extraMaterials.slice() });
+    },
+
+    /* v3.9: 강좌 추가자료(kind='extra') · 시험대비 자료함(kind='prep') PDF 올리기 (데모) — 브라우저 안에서 data URL 로 저장 */
+    uploadClassMaterial: function (p) {
+      var self = this;
+      var db = this.load();
+      if (!Array.isArray(db.classMaterials)) db.classMaterials = [];
+      var kind = p.kind === 'prep' ? 'prep' : 'extra';
+      return blobToDataUrl(p.blob).then(function (dataUrl) {
+        if (String(dataUrl).length > 2200000) throw new Error('데모 모드에서는 1.5MB 이하 PDF로 시험해 주세요. (실서버에서는 20MB까지)');
+        var same = db.classMaterials.filter(function (m) { return m.classId === p.classId && m.kind === kind; });
+        var mat = {
+          id: 'cm-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          classId: p.classId, kind: kind, unit: p.unit || '', name: p.name || '자료.pdf',
+          path: 'demo/' + p.classId + '/' + kind + '/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5) + '.pdf',
+          size: Number(p.size) || 0, sortOrder: same.length + 1, uploadedAt: new Date().toISOString(), url: dataUrl
+        };
+        db.classMaterials.push(mat);
+        try { self.persist(); } catch (e) { db.classMaterials = db.classMaterials.filter(function (m) { return m.id !== mat.id; }); throw e; }
+        return { material: Object.assign({}, mat) };
+      });
+    },
+    deleteClassMaterial: function (p) {
+      var db = this.load();
+      if (!Array.isArray(db.classMaterials)) db.classMaterials = [];
+      db.classMaterials = db.classMaterials.filter(function (m) { return m.id !== p.id; });
+      this.persist();
+      return Promise.resolve({ ok: true, id: p.id });
     },
 
     /* 데모: LMS.teacherLogin(pw) 또는 LMS.teacherLogin(email, pw, keep) — keep 이면 이 브라우저에 로그인 유지 */
@@ -1339,6 +1386,20 @@
     return jobs.length ? Promise.all(jobs).then(function () { return list; }) : Promise.resolve(list);
   }
 
+  /* v3.9: 강좌 추가자료(kind='extra') · 시험대비 자료함(kind='prep') — class_materials 테이블 + class-materials 버킷 */
+  function mapClassMaterial(r) {
+    return { id: r.id, classId: r.class_id, kind: r.kind === 'prep' ? 'prep' : 'extra', unit: r.unit || '', name: r.name || '자료.pdf', path: r.path || '', size: Number(r.size) || 0, sortOrder: Number(r.sort_order) || 0, uploadedAt: r.created_at || '', url: r.url || '' };
+  }
+  function signClassMaterials(list) {
+    var jobs = [];
+    (list || []).forEach(function (m) {
+      if (!m.path) return;
+      jobs.push(sb.signBucketPath('class-materials', m.path).then(function (url) { m.url = url || ''; })
+        .catch(function () { m.url = ''; }));
+    });
+    return jobs.length ? Promise.all(jobs).then(function () { return list; }) : Promise.resolve(list);
+  }
+
   var supa = {
     getClasses: function () {
       return sb.rest('classes?select=id,name,textbook,schedule,unlocked_unit,academy,study_code&order=created_at.asc')
@@ -1435,7 +1496,8 @@
         sb.rest('lessons?class_id=eq.' + classId + '&select=*&order=publish_at.asc'),
         sb.rest('classes?id=eq.' + classId + '&select=unlocked_unit&limit=1'),
         sb.rpc('get_lesson_progress', { p_student_id: studentId }).catch(function () { return []; }),
-        sb.rpc('get_exam_sessions', { p_student_id: studentId }).catch(function () { return null; })
+        sb.rpc('get_exam_sessions', { p_student_id: studentId }).catch(function () { return null; }),
+        sb.rest('class_materials?class_id=eq.' + classId + '&select=*&order=sort_order.asc,created_at.asc').catch(function () { return []; })   /* v3.9 */
       ]).then(function (res) {
         var aRows = res[0] || [], eRows = res[1] || [], sRows = res[2] || [], attRows = res[3] || [], lRows = res[4] || [], cRows = res[5] || [];
         var pRows = res[6] || [];
@@ -1458,7 +1520,10 @@
               return e;
             });
             return signExamMaterials(exams).then(function (signedExams) {
-              return { assignments: assignments, exams: signedExams, lessons: lRows.map(mapLesson), unlockedUnit: cRows[0] ? (Number(cRows[0].unlocked_unit) || 1) : 1, lessonProgress: (Array.isArray(pRows) ? pRows : []).map(mapProgress) };
+              var cms = (Array.isArray(res[8]) ? res[8] : []).map(mapClassMaterial);
+              return signClassMaterials(cms).then(function (signedMats) {
+                return { assignments: assignments, exams: signedExams, lessons: lRows.map(mapLesson), classMaterials: signedMats, unlockedUnit: cRows[0] ? (Number(cRows[0].unlocked_unit) || 1) : 1, lessonProgress: (Array.isArray(pRows) ? pRows : []).map(mapProgress) };
+              });
             });
           });
         });
@@ -1630,22 +1695,27 @@
           ? sb.rest('lesson_progress?student_id=in.(' + sIds.join(',') + ')&select=*')
           : Promise.resolve([]);
         var attdayP = sb.rest('attendance?class_id=eq.' + classId + '&select=*');   /* v3.4: 선생님 출석부 */
-        return Promise.all([qP, sP, attP, lesP, progP, attdayP]).then(function (more) {
+        var cmP = sb.rest('class_materials?class_id=eq.' + classId + '&select=*&order=sort_order.asc,created_at.asc').catch(function () { return []; });   /* v3.9: 강좌 추가자료·시험대비 자료함 */
+        return Promise.all([qP, sP, attP, lesP, progP, attdayP, cmP]).then(function (more) {
           return Promise.all((more[1] || []).map(hydrateSubmission)).then(function (subs) {
             var tExams = eRows.map(mapExam);
+            var cmsT = (more[6] || []).map(mapClassMaterial);
             return signExamMaterials(tExams).then(function (signedExams) {
-              return {
-                'class': cRows[0] ? mapClass(cRows[0]) : { id: classId, name: '', textbook: 'guide', schedule: '' },
-                students: students,
-                assignments: aRows.map(mapAssignment),
-                exams: signedExams,
-                questions: (more[0] || []).map(mapQuestion),
-                submissions: subs,
-                attempts: (more[2] || []).map(mapAttempt),
-                lessons: (more[3] || []).map(mapLesson),
-                lessonProgress: (more[4] || []).map(mapProgress),
-                attendance: (more[5] || []).map(mapAttendance)
-              };
+              return signClassMaterials(cmsT).then(function (signedMats) {
+                return {
+                  'class': cRows[0] ? mapClass(cRows[0]) : { id: classId, name: '', textbook: 'guide', schedule: '' },
+                  students: students,
+                  assignments: aRows.map(mapAssignment),
+                  exams: signedExams,
+                  questions: (more[0] || []).map(mapQuestion),
+                  submissions: subs,
+                  attempts: (more[2] || []).map(mapAttempt),
+                  lessons: (more[3] || []).map(mapLesson),
+                  lessonProgress: (more[4] || []).map(mapProgress),
+                  classMaterials: signedMats,
+                  attendance: (more[5] || []).map(mapAttendance)
+                };
+              });
             });
           });
         });
@@ -1891,6 +1961,41 @@
       }).catch(function (err) { throw friendlyNetError(err); });
     },
 
+    /* v3.9: 강좌 추가자료 · 시험대비 자료함 PDF 올리기 — 비공개 버킷 class-materials 에 올리고 class_materials 행 추가 */
+    uploadClassMaterial: function (p) {
+      var kind = p.kind === 'prep' ? 'prep' : 'extra';
+      var path = p.classId + '/' + kind + '/' + newId() + '.pdf';
+      var uploaded = false;
+      return sb.uploadBlob('class-materials', path, p.blob, 'application/pdf').then(function () {
+        uploaded = true;
+        return sb.rest('class_materials', {
+          method: 'POST', headers: { Prefer: 'return=representation' },
+          body: { class_id: p.classId, kind: kind, unit: p.unit || '', name: p.name || '자료.pdf', path: path, size: Number(p.size) || 0, sort_order: Number(p.sortOrder) || 0 }
+        });
+      }).then(function (rows) {
+        var row = rows && rows[0];
+        if (!row) throw new Error('자료를 저장하지 못했어요.');
+        return { material: mapClassMaterial(row) };
+      }).catch(function (err) {
+        if (uploaded) sb.removeBucketObject('class-materials', path);
+        var msg = String((err && err.message) || '');
+        if (/class_materials|PGRST204|PGRST205|Could not find|does not exist/i.test(msg)) throw new Error('자료 저장소가 아직 연결되지 않았어요.');
+        if (/Bucket not found|bucket.*not found|class-materials/i.test(msg)) throw new Error('자료 저장소가 아직 연결되지 않았어요.');
+        throw friendlyNetError(err);
+      });
+    },
+
+    /* v3.9: 강좌 추가자료 · 시험대비 자료함 삭제 — class_materials 행과 버킷 객체를 지웁니다 */
+    deleteClassMaterial: function (p) {
+      return sb.rest('class_materials?id=eq.' + encodeURIComponent(p.id), { method: 'DELETE' })
+        .then(function () {
+          if (p.path) return sb.removeBucketObject('class-materials', p.path);
+          return true;
+        })
+        .then(function () { return { ok: true, id: p.id }; })
+        .catch(function (err) { throw friendlyNetError(err); });
+    },
+
     /* 선생님 로그인: 공개 config.js 에 이메일을 적어 두지 않고, 로그인 화면에서 입력한 이메일로 Supabase Auth 에 들어갑니다.
        (예전 설정 파일에 TEACHER_EMAIL 이 남아 있으면 이메일 칸이 비었을 때만 대신 씁니다.)
        v3.0: keep=true('이 기기에서 로그인 유지')면 localStorage, 아니면(기본) sessionStorage 에만 저장 */
@@ -1986,6 +2091,8 @@
     updateExamQuestions: pick(supa.updateExamQuestions, demo.updateExamQuestions),
     uploadExamMaterial: pick(supa.uploadExamMaterial, demo.uploadExamMaterial),   /* v3.8.1: 시험 추가 자료 PDF */
     deleteExamMaterial: pick(supa.deleteExamMaterial, demo.deleteExamMaterial),   /* v3.8.1: 시험 추가 자료 삭제 */
+    uploadClassMaterial: pick(supa.uploadClassMaterial, demo.uploadClassMaterial),   /* v3.9: 강좌 추가자료 · 시험대비 자료함 PDF */
+    deleteClassMaterial: pick(supa.deleteClassMaterial, demo.deleteClassMaterial),   /* v3.9: 강좌 추가자료 · 시험대비 자료함 삭제 */
     setStudentActive: pick(supa.setStudentActive, demo.setStudentActive),
     saveAttendance: pick(supa.saveAttendance, demo.saveAttendance),
     deleteAttendance: pick(supa.deleteAttendance, demo.deleteAttendance),
