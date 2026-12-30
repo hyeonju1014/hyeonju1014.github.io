@@ -82,18 +82,21 @@ window.LMS_DEMO = (function () {
 
     /* ---------- 학생 ---------- */
     const students = [];
-    function addStudents(classId, names, prefix, parentPhones, studentPhones) {
+    /* v3.2: parentPhones2(선택) — 어머님·아버님처럼 두 번째 학부모님 번호(parentPhone2) */
+    function addStudents(classId, names, prefix, parentPhones, studentPhones, parentPhones2) {
       names.forEach(function (name, i) {
         students.push({
           id: 'stu-' + prefix + '-' + (i + 1), classId: classId, name: name,
           parentPhone: (parentPhones && parentPhones[i]) || '', /* 데모 샘플 번호 · 빈 값은 “번호 미입력” */
+          parentPhone2: (parentPhones2 && parentPhones2[i]) || '', /* v3.2: 두 번째 학부모님 번호(선택) */
           studentPhone: (studentPhones && studentPhones[i]) || '',
           active: true, withdrawnAt: null, createdAt: ago(24 * 12)
         });
       });
     }
     /* v4.2: 학부모님 번호(parent_phone)의 '가운데 4자리'가 학생 로그인 코드가 됩니다.
-       예) 010-0001-0001 → 가운데 0001 · 010-1002-0002 → 가운데 1002 (학생 번호는 로그인에 쓰지 않음) */
+       예) 010-0001-0001 → 가운데 0001 · 010-1002-0002 → 가운데 1002 (학생 번호는 로그인에 쓰지 않음)
+       v3.2: 두 번째 번호(parentPhone2)가 있으면 그 번호의 가운데 4자리로도 로그인돼요. */
     addStudents('cls-guide', ['김민준', '이서연', '박도윤', '최지우', '정하은', '강시우', '조윤서', '한예린'], 'g',
       ['010-0001-0001', '010-1002-0002', '010-0003-0003', '010-1004-0004', '', '', '', ''],
       ['010-0000-1001', '010-0000-1002', '', '010-0000-1004', '', '', '', '']);
@@ -102,7 +105,9 @@ window.LMS_DEMO = (function () {
     addStudents('cls-guide-0102', ['서하준', '정유나', '임도현', '조아린', '김태윤'], 'g2',
       ['010-0501-0501', '010-0502-0502', '', '', ''], ['010-0000-1501', '', '010-0000-1503', '', '']);
     addStudents('cls-elite', ['신도현', '유나윤', '남지후', '백서아'], 'e', ['010-0201-0201', '', '', ''], ['010-0000-1201', '', '', '']);
-    addStudents('cls-didim', ['오은찬', '서지호', '임채원', '문가온', '배하윤'], 'd', ['010-0101-0101', '', '', '', ''], ['010-0000-1101', '', '', '', '']);
+    /* v3.2: 오은찬은 학부모님 번호가 두 개(010-0101-0101 · 010-2201-8801) — 두 번호 모두 로그인·문자에 함께 사용 */
+    addStudents('cls-didim', ['오은찬', '서지호', '임채원', '문가온', '배하윤'], 'd', ['010-0101-0101', '', '', '', ''], ['010-0000-1101', '', '', '', ''],
+      ['010-2201-8801', '', '', '', '']);
     addStudents('cls-elite-1108', ['이준서', '박서윤', '최지호', '강하은'], 'e3',
       ['010-0601-0601', '', '', ''], ['010-0000-1601', '', '', '']);
     addStudents('cls-prime', ['구민재', '양세진', '탁하린', '하은결'], 'p', ['010-1301-0301', '010-0302-0302', '', ''], ['010-0000-1301', '', '', '']);

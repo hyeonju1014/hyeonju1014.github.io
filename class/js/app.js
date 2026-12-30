@@ -949,6 +949,7 @@
     if (state.annot) { closeAnnotCanvas(true); return; }
     if (state.lightbox) { state.lightbox = null; renderModal(); return; }
     if (state.examEdit) { state.examEdit = null; renderModal(); return; }
+    if (state.studentEdit) { state.studentEdit = null; renderModal(); return; }
     if (state.modal === 'confirm' || state.modal === 'newItem') { state.modal = null; state.confirm = null; state.newItem = null; renderModal(); return; }
     if (state.grade) { state.grade = null; renderModal(); return; }
     if (state.screen === 'student') {
@@ -1039,6 +1040,7 @@
     modal: null,
     newItem: null,
     examEdit: null,      /* v3.1: 선생님 시험 문항 미리보기·수정 { examId, title, dueAt, durationMin, isPublished, mode:'view'|'edit', questions, error, saving } */
+    studentEdit: null,   /* v3.2: 선생님 학생 추가·수정 폼 { mode:'new'|'edit', id, name, parentPhone, parentPhone2, studentPhone, error, saving } */
     confirm: null,
     rosterBusy: false,
     smsTarget: 'parent',
@@ -2924,13 +2926,26 @@
   }
   function digitsOnly(v) { return String(v || '').replace(/[^0-9+]/g, ''); }
   function stParentPhone(st) { return String(st.parentPhone || st.phone || '').trim(); }
+  /* v3.2: 두 번째 학부모님 번호 (nullable · 없으면 '') */
+  function stParentPhone2(st) { return String(st.parentPhone2 || '').trim(); }
   function stStudentPhone(st) { return String(st.studentPhone || '').trim(); }
+  /* v3.2: 학부모님 번호 목록 — parent_phone → parent_phone_2 순 · 숫자만 · 같은 번호는 1번만 */
+  function stParentPhones(st) {
+    var out = [];
+    [stParentPhone(st), stParentPhone2(st)].forEach(function (p) {
+      var d = digitsOnly(p);
+      if (d && out.indexOf(d) === -1) out.push(d);
+    });
+    return out;
+  }
   function smsNumbers(st, target) {
     target = target || smsTarget();
-    var p = digitsOnly(stParentPhone(st)), s = digitsOnly(stStudentPhone(st));
-    if (target === 'parent') return p ? [p] : [];
+    var ps = stParentPhones(st), s = digitsOnly(stStudentPhone(st));
+    if (target === 'parent') return ps;
     if (target === 'student') return s ? [s] : [];
-    return [p, s].filter(function (n, i, a) { return n && a.indexOf(n) === i; });
+    var out = ps.slice();
+    if (s && out.indexOf(s) === -1) out.push(s);
+    return out;
   }
   function smsHref(phones, msg) {
     var arr = Array.isArray(phones) ? phones : [phones];
@@ -2940,11 +2955,18 @@
   }
   function smsPhoneTitle(st) {
     var target = smsTarget();
-    var p = stParentPhone(st), s = stStudentPhone(st);
-    if (target === 'parent') return p ? '학부모 ' + p : '학부모 번호 미입력 · 데모 샘플 번호(010-0000-0000)로 열려요';
+    /* v3.2: 학부모님 번호가 두 개면 둘 다 안내 (같은 번호는 1번만) */
+    var ps = [], seenP = {};
+    [stParentPhone(st), stParentPhone2(st)].forEach(function (x) {
+      var d = digitsOnly(x);
+      if (d && !seenP[d]) { seenP[d] = true; ps.push(x); }
+    });
+    var pTxt = ps.length > 1 ? ('학부모 ' + ps[0] + ' · 보호자2 ' + ps[1]) : (ps.length === 1 ? '학부모 ' + ps[0] : '');
+    var s = stStudentPhone(st);
+    if (target === 'parent') return pTxt || '학부모 번호 미입력 · 데모 샘플 번호(010-0000-0000)로 열려요';
     if (target === 'student') return s ? '학생 ' + s : '학생 번호 미입력 · 데모 샘플 번호(010-0000-0000)로 열려요';
-    if (p && s) return '학부모 ' + p + ' + 학생 ' + s;
-    if (p) return '학부모 ' + p + ' (학생 번호 미입력)';
+    if (pTxt && s) return pTxt + ' + 학생 ' + s;
+    if (pTxt) return pTxt + ' (학생 번호 미입력)';
     if (s) return '학생 ' + s + ' (학부모 번호 미입력)';
     return '번호 미입력 · 데모 샘플 번호(010-0000-0000)로 열려요';
   }
@@ -3066,9 +3088,10 @@
   }
   function smsTargetRow(d) {
     var target = smsTarget();
-    var hint = target === 'parent' ? '정중한 존댓말 · 학부모 번호로'
+    var hint = target === 'parent' ? '정중한 존댓말 · 학부모 번호로 (두 번호 있으면 둘 다)'
       : (target === 'student' ? '다정한 선생님 톤 · 학생 번호로' : '공용 톤 · 학부모·학생 번호 함께 연결');
     var nums = d ? rosterPhoneList(d, target) : [];
+    var act = d ? activeStudents(d).length : 0;
     var copyTitle = nums.length
       ? '이 반 재원생 ' + smsTargetLabel(target) + ' 번호 ' + nums.length + '건을 쉼표(,)로 이어 복사'
       : '복사할 ' + smsTargetLabel(target) + ' 번호가 없어요';
@@ -3081,7 +3104,9 @@
         }).join('') +
       '</div>' +
       '<span class="sms-target-hint">' + hint + '</span>' +
-      '<button type="button" class="btn tiny sms-copy-all' + (nums.length ? '' : ' is-empty') + '" id="sms-copy-all" data-action="copy-all-phones" data-count="' + nums.length + '" title="' + esc(copyTitle) + '">📋 이 반 번호 전체 복사</button>' +
+      '<button type="button" class="btn tiny sms-copy-all' + (nums.length ? '' : ' is-empty') + '" id="sms-copy-all" data-action="copy-all-phones" data-count="' + nums.length + '" data-students="' + act + '" title="' + esc(copyTitle) + '">📋 이 반 번호 전체 복사</button>' +
+      /* v3.2: 학생 수와 실제 발송 번호 수를 나란히 (학부모 번호 2개면 번호가 학생 수보다 많을 수 있음) */
+      '<span class="sms-count-note" id="sms-count-note">재원 ' + act + '명 · ' + smsTargetLabel(target) + ' 번호 ' + nums.length + '건</span>' +
     '</div>';
   }
 
@@ -3155,7 +3180,7 @@
       '<div class="roster-dock-inner">' +
         '<div class="roster-dock-head">' +
           '<span class="roster-dock-count" id="roster-dock-count">' + n + '명 선택</span>' +
-          '<span class="roster-dock-target">수신 대상: <b>' + label + '</b> · 번호 ' + nums.length + '건</span>' +
+          '<span class="roster-dock-target">수신 대상: <b>' + label + '</b> · ' + (nums.length === n ? ('번호 ' + nums.length + '건') : (n + '명 · 번호 ' + nums.length + '건')) + '</span>' +
           '<button type="button" class="roster-clear-btn" data-action="roster-select-clear">선택 해제</button>' +
         '</div>' +
         '<div class="roster-dock-actions">' + smsBtn +
@@ -3511,15 +3536,20 @@
       '<span class="roster-sel-count' + (nSel ? ' on' : '') + '" id="roster-sel-count">' + nSel + '명 선택</span>' +
     '</div>';
     return '<section class="roster-panel card">' +
-      '<div class="focus-head roster-head"><span class="roster-icon">' + ICON.people + '</span><div><h3>학생 명단 · 재원 관리</h3><p>재원 ' + act + '명 · 퇴원 ' + (d.students.length - act) + '명</p></div></div>' +
+      '<div class="focus-head roster-head"><span class="roster-icon">' + ICON.people + '</span><div><h3>학생 명단 · 재원 관리</h3><p>재원 ' + act + '명 · 퇴원 ' + (d.students.length - act) + '명</p></div>' +
+        '<button type="button" class="btn tiny ghost roster-add-btn" data-action="open-student-new" title="이 반에 학생 추가">＋ 학생 추가</button></div>' +
       selectRow +
       '<div class="roster-list">' + d.students.map(function (s) {
         var on = s.active !== false;
         var checked = on && state.selectedStudentIds.has(s.id);
         var stTxt = on ? '재원' : ('퇴원' + (s.withdrawnAt ? ' · ' + fmtDate(s.withdrawnAt) : ''));
-        /* v2.3: 번호는 번호 덩어리 단위로만 줄바꿈되게 감싼다 (010-0000-1001 중간에서 잘리지 않게) */
-        var phTxt = (stParentPhone(s) || stStudentPhone(s))
-          ? ' · <span class="ph">학부모 ' + esc(stParentPhone(s) || '미입력') + '</span> / <span class="ph">학생 ' + esc(stStudentPhone(s) || '미입력') + '</span>'
+        /* v2.3: 번호는 번호 덩어리 단위로만 줄바꿈되게 감싼다 (010-0000-1001 중간에서 잘리지 않게)
+           v3.2: 두 번째 학부모님 번호(parent_phone_2)가 있으면 「보호자 2」 배지와 함께 나란히 보여 준다 */
+        var p1Txt = stParentPhone(s), p2Txt = stParentPhone2(s), spTxt = stStudentPhone(s);
+        var phTxt = (p1Txt || p2Txt || spTxt)
+          ? ' · <span class="ph">학부모 ' + esc(p1Txt || '미입력') + '</span>' +
+            (p2Txt ? ' <span class="ph ph-p2"><i class="p2-badge">보호자 2</i> <span class="ph-num">' + esc(p2Txt) + '</span></span>' : '') +
+            ' / <span class="ph">학생 ' + esc(spTxt || '미입력') + '</span>'
           : ' · 번호 미입력';
         /* v2.4: 행 왼쪽 체크박스 — 퇴원생(is_active = false)은 전체 선택·단체 문자 대상에서 빠짐(1:1 📱 는 가능) */
         var checkBox = on
@@ -3528,14 +3558,102 @@
         return '<div class="roster-row ' + (on ? '' : 'off') + (checked ? ' is-selected' : '') + '">' +
           checkBox +
           '<span class="mini-avatar">' + esc(s.name.slice(0, 1)) + '</span>' +
-          '<div class="roster-main"><b>' + esc(s.name) + '</b><small><span class="ph">' + esc(stTxt) + '</span>' + phTxt + '</small></div>' +
+          '<div class="roster-main"><button type="button" class="roster-name-btn" data-action="open-student-edit" data-id="' + esc(s.id) + '" aria-label="' + esc(s.name + ' 학생 정보 수정') + '" title="학생 정보 수정 · 학부모 번호는 두 개까지"><b>' + esc(s.name) + '</b><span class="roster-edit-ico" aria-hidden="true">✎</span></button><small><span class="ph">' + esc(stTxt) + '</span>' + phTxt + '</small></div>' +
           rosterSmsButton(d, s) +
           '<button class="switch ' + (on ? 'on' : '') + '" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" data-action="toggle-student" data-id="' + s.id + '" data-active="' + (on ? '1' : '0') + '" title="' + (on ? '눌러서 퇴원 처리' : '눌러서 재원 복귀') + '"><i></i><span>' + (on ? '재원' : '퇴원') + '</span></button>' +
         '</div>';
       }).join('') + '</div>' +
-      '<p class="hint">스위치를 끄면 퇴원 처리돼 그 학생은 바로 로그인 · 제출 · 시험이 막혀요. (is_active = false)<br>📱 버튼은 위에서 고른 수신 대상(<b>' + smsTargetLabel(smsTarget()) + '</b>) 번호로 문자 앱을 열어요.<br>☑️ 체크한 학생은 아래 고정 바에서 <b>단체 문자</b> · <b>번호 복사</b>로 한 번에 보낼 수 있어요. 퇴원생은 전체 선택에서 빠져요.</p>' +
+      '<p class="hint">스위치를 끄면 퇴원 처리돼 그 학생은 바로 로그인 · 제출 · 시험이 막혀요. (is_active = false)<br>📱 버튼은 위에서 고른 수신 대상(<b>' + smsTargetLabel(smsTarget()) + '</b>) 번호로 문자 앱을 열어요. <b>학부모 번호가 두 개(보호자 2)면 두 번호로 함께</b> 열려요.<br>☑️ 체크한 학생은 아래 고정 바에서 <b>단체 문자</b> · <b>번호 복사</b>로 한 번에 보낼 수 있어요. 퇴원생은 전체 선택에서 빠져요.<br>✎ 이름을 누르면 학생 정보(학부모 번호 2 포함)를 고칠 수 있어요.</p>' +
     '</section>' +
     rosterDock(d);
+  }
+
+  /* ---------- v3.2: 선생님 학생 추가 · 정보 수정 폼 (학부모 번호 2 선택) ---------- */
+  /* 입력 번호를 010-1234-5678 꼴로 다듬는다 · 빈 값은 '' · 잘못된 번호는 null */
+  function normPhoneInput(v) {
+    var d = String(v || '').replace(/[^0-9]/g, '');
+    if (!d) return '';
+    if (!/^01[016789][0-9]{7,8}$/.test(d)) return null;
+    if (d.length === 11) return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+    return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+  }
+  function openStudentForm(mode, id) {
+    var d = state.teacherData;
+    if (!d) return;
+    if (mode === 'edit') {
+      var st = d.students.filter(function (x) { return x.id === id; })[0];
+      if (!st) return;
+      state.studentEdit = {
+        mode: 'edit', id: st.id, name: st.name,
+        parentPhone: stParentPhone(st), parentPhone2: stParentPhone2(st), studentPhone: stStudentPhone(st),
+        error: '', saving: false
+      };
+    } else {
+      state.studentEdit = { mode: 'new', id: '', name: '', parentPhone: '', parentPhone2: '', studentPhone: '', error: '', saving: false };
+    }
+    navPush();
+    renderModal();
+  }
+  function closeStudentForm(skipNav) {
+    state.studentEdit = null;
+    renderModal();
+    if (!skipNav) navBack(1);
+  }
+  function renderStudentEditModal() {
+    var f = state.studentEdit;
+    var isNew = f.mode === 'new';
+    return '<div class="overlay"><div class="modal-card student-edit-card" role="dialog" aria-modal="true" aria-label="' + (isNew ? '학생 추가' : '학생 정보 수정') + '">' +
+      '<header class="modal-head"><div><p class="kicker">학생 명단 · ' + (state.teacherData && state.teacherData['class'] ? esc(state.teacherData['class'].name) : '') + '</p>' +
+        '<h2>' + (isNew ? '학생 추가' : esc(f.name) + ' 학생 정보 수정') + '</h2></div>' +
+        '<button class="icon-btn" data-action="close-student-edit" aria-label="닫기">' + ICON.x + '</button></header>' +
+      '<div class="modal-body">' +
+        '<div class="form-grid">' +
+          '<label class="field"><span class="field-label">이름</span><input id="se-name" class="input" type="text" maxlength="30" placeholder="예: 홍길동" value="' + esc(f.name) + '"></label>' +
+          '<label class="field"><span class="field-label">학부모 번호 1 <small>로그인·문자에 사용</small></span><input id="se-parent1" class="input" type="tel" inputmode="tel" placeholder="예: 010-1234-5678" value="' + esc(f.parentPhone) + '"></label>' +
+          '<label class="field"><span class="field-label">학부모 번호 2 <small>(선택 · 어머님·아버님 등 두 번째 번호)</small></span><input id="se-parent2" class="input" type="tel" inputmode="tel" placeholder="예: 010-5678-1234" value="' + esc(f.parentPhone2) + '"></label>' +
+          '<p class="hint">학부모 번호를 두 개 넣으면 <b>두 번호 모두</b>로 로그인할 수 있고, 📱 문자·번호 복사에도 두 번호가 함께 들어가요. (같은 번호는 한 번만)</p>' +
+          '<label class="field"><span class="field-label">학생 번호 <small>(선택)</small></span><input id="se-student" class="input" type="tel" inputmode="tel" placeholder="예: 010-0000-1001" value="' + esc(f.studentPhone) + '"></label>' +
+        '</div>' +
+        '<p class="form-error" id="se-error">' + esc(f.error || '') + '</p>' +
+      '</div>' +
+      '<footer class="modal-foot"><button class="btn ghost" data-action="close-student-edit">취소</button>' +
+        '<button class="btn primary" data-action="save-student"' + (f.saving ? ' disabled' : '') + '>' + (f.saving ? '저장 중…' : (isNew ? '학생 추가' : '저장')) + '</button></footer>' +
+    '</div></div>';
+  }
+  async function doSaveStudentEdit() {
+    var f = state.studentEdit;
+    if (!f || f.saving) return;
+    var elN = document.getElementById('se-name'), elP1 = document.getElementById('se-parent1'),
+      elP2 = document.getElementById('se-parent2'), elS = document.getElementById('se-student');
+    var name = String(elN ? elN.value : '').trim();
+    var p1 = normPhoneInput(elP1 ? elP1.value : ''), p2 = normPhoneInput(elP2 ? elP2.value : ''), sp = normPhoneInput(elS ? elS.value : '');
+    f.error = '';
+    if (!name) f.error = '이름을 입력해 주세요.';
+    else if (name.length > 30) f.error = '이름은 30자 이하로 입력해 주세요.';
+    else if (p1 === null) f.error = '학부모 번호를 확인해 주세요. (예: 010-1234-5678)';
+    else if (p2 === null) f.error = '학부모 번호 2를 확인해 주세요. (예: 010-5678-1234)';
+    else if (sp === null) f.error = '학생 번호를 확인해 주세요. (예: 010-0000-1001)';
+    else if (!p1 && !p2) f.error = '학부모 번호를 하나 이상 입력해 주세요. (학생 로그인에 필요해요)';
+    if (f.error) { renderModal(); return; }
+    f.saving = true;
+    renderModal();
+    try {
+      if (f.mode === 'new') {
+        await LMS.addStudent(state.teacherClassId, { name: name, parentPhone: p1, parentPhone2: p2, studentPhone: sp });
+      } else {
+        await LMS.updateStudent(f.id, { name: name, parentPhone: p1, parentPhone2: p2, studentPhone: sp });
+      }
+      state.teacherData = await LMS.getTeacherClass(state.teacherClassId);
+      state.studentEdit = null;
+      renderModal();
+      navBack(1);
+      rerender(renderTeacher);
+      toast(f.mode === 'new' ? '학생을 추가했어요.' : '학생 정보를 저장했어요.');
+    } catch (err) {
+      f.saving = false;
+      f.error = err.message || '저장에 실패했어요. 다시 시도해 주세요.';
+      renderModal();
+    }
   }
 
   /* ---------- 모달 ---------- */
@@ -3566,6 +3684,8 @@
       html = renderGradeModal();
     } else if (state.examEdit) {
       html = renderExamEditModal();
+    } else if (state.studentEdit) {
+      html = renderStudentEditModal();
     } else if (state.modal === 'newItem' && state.newItem) {
       html = renderNewItemModal();
     } else if (state.modal === 'confirm' && state.confirm) {
@@ -4473,6 +4593,7 @@
       if (state.lightbox) { state.lightbox = null; renderModal(); navBack(1); return; }
       if (state.grade) { state.grade = null; renderModal(); navBack(1); return; }
       if (state.examEdit) { state.examEdit = null; renderModal(); navBack(1); return; }
+      if (state.studentEdit) { state.studentEdit = null; renderModal(); navBack(1); return; }
       if (state.modal === 'newItem') { state.modal = null; state.newItem = null; renderModal(); navBack(1); return; }
       if (state.modal === 'confirm') { var cfp = state.confirm && state.confirm.repush; state.modal = null; state.confirm = null; renderModal(); if (!cfp) navBack(1); return; }
       return;
@@ -4957,6 +5078,11 @@
         }).catch(function (err) { toast(err.message || '반 정보를 불러오지 못했어요'); });
         break;
 
+      case 'open-student-new': openStudentForm('new'); break;
+      case 'open-student-edit': openStudentForm('edit', t.dataset.id); break;
+      case 'close-student-edit': closeStudentForm(); break;
+      case 'save-student': doSaveStudentEdit(); break;
+
       case 'open-new': openNewItem(t.dataset.kind || 'homework'); break;
       case 'open-new-lesson': openNewItem('lesson'); break;
       case 'close-modal':
@@ -5102,8 +5228,10 @@
           toast(smsTargetLabel(ctgt) + ' 번호가 있는 재원생이 없어요.');
           break;
         }
+        var cAct = activeStudents(cad).length;
+        var cSuffix = cnums.length !== cAct ? ' (' + cAct + '명 · 번호 ' + cnums.length + '개)' : '';
         copyText(cnums.join(', ')).then(function (ok) {
-          toast(ok ? smsTargetLabel(ctgt) + ' 번호 ' + cnums.length + '건 복사했어요!' : '복사에 실패했어요. 다시 눌러 주세요.');
+          toast(ok ? smsTargetLabel(ctgt) + ' 번호 ' + cnums.length + '건 복사했어요!' + cSuffix : '복사에 실패했어요. 다시 눌러 주세요.');
         });
         break;
       }
@@ -5224,7 +5352,7 @@
       }
     }
     if (e.key === 'Escape') {
-      if (state.annot || state.lightbox || state.grade || state.examEdit || state.modal === 'newItem' || state.modal === 'confirm') {
+      if (state.annot || state.lightbox || state.grade || state.examEdit || state.studentEdit || state.modal === 'newItem' || state.modal === 'confirm') {
         var repushC = state.modal === 'confirm' && state.confirm && state.confirm.repush;
         if (state.annot) { closeAnnotCanvas(false); return; }
         closeTopLayerFromBack();

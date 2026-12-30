@@ -16,7 +16,7 @@
   var IS_SUPABASE = !!(SUPABASE_URL && SUPABASE_KEY);
 
   var DEMO_KEY = 'hyeonju-lms-demo-v2';
-  var DEMO_VERSION = 12; /* v3.1: exams.isPublished(비공개 초안) 추가 · v3.0: 진행 중 시험 세션 examSessions */
+  var DEMO_VERSION = 13; /* v3.2: students.parentPhone2(두 번째 학부모님 번호) 추가 · v3.1: exams.isPublished(비공개 초안) · v3.0: examSessions */
   /* 교재별 전체 단원 수 (v2 진도 단원 스위치 · 복습카드 목록) */
   var UNIT_TOTAL = { guide: 8, didim: 14, elite: 15, prime: 12 };
   var DEMO_PASSWORD = 'teacher';
@@ -55,6 +55,15 @@
   function phoneMid4(phone, mid4) {
     var d = digitOnly(phone);
     return d.length >= 8 && d.slice(-8, -4) === mid4;
+  }
+  /* v3.2: 학부모님 번호 두 개(parentPhone · parentPhone2) — 어느 번호든 로그인·문자에 함께 사용 */
+  function parentPhonesOf(st) {
+    var out = [];
+    [st && st.parentPhone, st && st.parentPhone2].forEach(function (p) {
+      var d = digitOnly(p);
+      if (d && out.indexOf(d) === -1) out.push(d);
+    });
+    return out;
   }
   function loginError(code, msg) {
     var e = new Error(msg);
@@ -209,6 +218,16 @@
         });
         v = 12;
       }
+      if (v < 13) {
+        /* v3.2: 두 번째 학부모님 번호(parentPhone2) 필드 추가 — 기존 학생 데이터는 그대로 두고
+           데모 시드 학생 오은찬(stu-d-1)만 두 번째 번호 샘플을 채워 둡니다. */
+        (db.students || []).forEach(function (s) {
+          if (s.parentPhone2 == null) s.parentPhone2 = '';
+        });
+        var ocDemo = (db.students || []).filter(function (s) { return s.id === 'stu-d-1'; })[0];
+        if (ocDemo && ocDemo.parentPhone === '010-0101-0101' && !ocDemo.parentPhone2) ocDemo.parentPhone2 = '010-2201-8801';
+        v = 13;
+      }
       if (v !== db.version) {
         db.version = v;
         this.persist();
@@ -310,12 +329,15 @@
       if (mid.length !== 4) return Promise.reject(new Error(MID4_MSG));
       if (last && last.length !== 4) return Promise.reject(loginError('INVALID_LAST4', LAST4_MSG));
       var hits = db.students.filter(function (s) {
-        return nameKey(s.name) === key && phoneMid4(s.parentPhone, mid);
+        return nameKey(s.name) === key && parentPhonesOf(s).some(function (p) { return phoneMid4(p, mid); });
       });
       if (!hits.length) return Promise.reject(new Error(LOGIN_MISMATCH_MSG));
       if (hits.length > 1) {
         if (!last) return Promise.reject(loginError('AMBIGUOUS', LOGIN_AMBIGUOUS_MSG));
-        hits = hits.filter(function (s) { return phoneEnds4(s.parentPhone, last); });
+        /* v3.2: 두 번호 중 같은 번호에서 가운데 4자리·뒷 4자리가 모두 맞아야 함 (서버 RPC 와 같은 규칙) */
+        hits = hits.filter(function (s) {
+          return parentPhonesOf(s).some(function (p) { return phoneMid4(p, mid) && phoneEnds4(p, last); });
+        });
         if (hits.length !== 1) return Promise.reject(loginError('AMBIGUOUS_LAST', NEED_TEACHER_MSG));
       }
       var st = hits[0];
@@ -628,6 +650,46 @@
       return Promise.resolve(Object.assign({}, st));
     },
 
+    /* v3.2: 학생 추가 — 이름·학부모 번호(1·2)·학생 번호 (같은 반에 같은 이름은 안 됨) */
+    addStudent: function (classId, p) {
+      var db = this.load();
+      var cls = db.classes.filter(function (c) { return c.id === classId; })[0];
+      if (!cls) return Promise.reject(new Error('반을 찾을 수 없어요.'));
+      var name = String((p && p.name) || '').trim();
+      if (!name) return Promise.reject(new Error('이름을 입력해 주세요.'));
+      if (db.students.some(function (s) { return s.classId === classId && s.name === name; })) {
+        return Promise.reject(new Error('같은 반에 같은 이름의 학생이 이미 있어요.'));
+      }
+      var st = {
+        id: 'stu-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        classId: classId, name: name,
+        parentPhone: (p && p.parentPhone) || '', parentPhone2: (p && p.parentPhone2) || '',
+        studentPhone: (p && p.studentPhone) || '',
+        active: true, withdrawnAt: null, createdAt: new Date().toISOString()
+      };
+      db.students.push(st);
+      this.persist();
+      return Promise.resolve(Object.assign({}, st));
+    },
+
+    /* v3.2: 학생 정보 수정 — 이름·학부모 번호(1·2)·학생 번호 */
+    updateStudent: function (studentId, p) {
+      var db = this.load();
+      var st = db.students.filter(function (s) { return s.id === studentId; })[0];
+      if (!st) return Promise.reject(new Error('학생을 찾을 수 없어요.'));
+      var name = String((p && p.name) || '').trim();
+      if (!name) return Promise.reject(new Error('이름을 입력해 주세요.'));
+      if (db.students.some(function (s) { return s.classId === st.classId && s.name === name && s.id !== st.id; })) {
+        return Promise.reject(new Error('같은 반에 같은 이름의 학생이 이미 있어요.'));
+      }
+      st.name = name;
+      if (p && p.parentPhone != null) st.parentPhone = p.parentPhone;
+      if (p && p.parentPhone2 != null) st.parentPhone2 = p.parentPhone2;
+      if (p && p.studentPhone != null) st.studentPhone = p.studentPhone;
+      this.persist();
+      return Promise.resolve(Object.assign({}, st));
+    },
+
     /* v2: 반별 현재 진도 단원 (1 ~ 교재 전체 단원 수) */
     setUnlockedUnit: function (classId, unit) {
       var db = this.load();
@@ -813,7 +875,8 @@
   function mapStudent(r) {
     return {
       id: r.id, classId: r.class_id, name: r.name,
-      parentPhone: r.parent_phone || r.phone || '', studentPhone: r.student_phone || '',
+      parentPhone: r.parent_phone || r.phone || '', parentPhone2: r.parent_phone_2 || '',
+      studentPhone: r.student_phone || '',
       phone: r.parent_phone || r.phone || '',
       active: r.is_active !== false, withdrawnAt: r.withdrawn_at || null
     };
@@ -1402,6 +1465,40 @@
       }).then(function (rows) { return mapStudent(rows[0]); });
     },
 
+    /* v3.2: 학생 추가 — students_teacher_all 정책(authenticated · 자기 반) */
+    addStudent: function (classId, p) {
+      return sb.rest('students', {
+        method: 'POST', headers: { Prefer: 'return=representation' },
+        body: {
+          class_id: classId, name: String((p && p.name) || '').trim(),
+          phone: (p && p.parentPhone) || '', parent_phone: (p && p.parentPhone) || '',
+          parent_phone_2: (p && p.parentPhone2) || null,
+          student_phone: (p && p.studentPhone) || '', is_active: true
+        }
+      }).then(function (rows) { return mapStudent(rows[0]); })
+        .catch(function (e) {
+          if (/duplicate key|unique/i.test(String((e && (e.detail || e.message)) || ''))) throw new Error('같은 반에 같은 이름의 학생이 이미 있어요.');
+          throw friendlyNetError(e);
+        });
+    },
+
+    /* v3.2: 학생 정보 수정 — 이름·학부모 번호(1·2)·학생 번호 */
+    updateStudent: function (studentId, p) {
+      return sb.rest('students?id=eq.' + studentId, {
+        method: 'PATCH', headers: { Prefer: 'return=representation' },
+        body: {
+          name: String((p && p.name) || '').trim(),
+          phone: (p && p.parentPhone) || '', parent_phone: (p && p.parentPhone) || '',
+          parent_phone_2: (p && p.parentPhone2) || null,
+          student_phone: (p && p.studentPhone) || ''
+        }
+      }).then(function (rows) { return mapStudent(rows[0]); })
+        .catch(function (e) {
+          if (/duplicate key|unique/i.test(String((e && (e.detail || e.message)) || ''))) throw new Error('같은 반에 같은 이름의 학생이 이미 있어요.');
+          throw friendlyNetError(e);
+        });
+    },
+
     /* v2: 반별 현재 진도 단원 (선생님 authenticated · classes_teacher_all 정책) */
     setUnlockedUnit: function (classId, unit) {
       return sb.rest('classes?id=eq.' + classId, {
@@ -1611,6 +1708,8 @@
     setExamPublished: pick(supa.setExamPublished, demo.setExamPublished),
     updateExamQuestions: pick(supa.updateExamQuestions, demo.updateExamQuestions),
     setStudentActive: pick(supa.setStudentActive, demo.setStudentActive),
+    addStudent: pick(supa.addStudent, demo.addStudent),
+    updateStudent: pick(supa.updateStudent, demo.updateStudent),
     setUnlockedUnit: pick(supa.setUnlockedUnit, demo.setUnlockedUnit),
     createLesson: pick(supa.createLesson, demo.createLesson),
     teacherLogin: pick(supa.teacherLogin, demo.teacherLogin),

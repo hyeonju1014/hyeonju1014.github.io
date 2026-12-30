@@ -1354,3 +1354,23 @@ body:has(#roster-dock) .site-foot { padding-bottom: 172px; }
 
 /* v3.1 — 문항 수정 모달: 이미 응시한 학생이 있을 때 안내 */
 .qe-attempt-note { background: #F6F8F7; border-color: #DDE6E2; color: var(--ink2); }
+
+/* ============================================================
+   v3.2 — 학부모 번호 2개(parent_phone_2) · 학생 추가·수정 폼
+   ============================================================ */
+/* 명단 행: 「보호자 2」 배지 + 두 번째 번호 (번호 덩어리는 잘리지 않고, 배지와 번호 사이에서 줄바꿈) */
+.roster-main small .ph.ph-p2 { white-space: normal; }
+.roster-main small .ph-p2 .ph-num { white-space: nowrap; }
+.p2-badge {
+  display: inline-block; font-style: normal; font-size: 9px; font-weight: 800; line-height: 1.35;
+  letter-spacing: -0.01em; padding: 1px 5px; margin-right: 2px; border-radius: 999px;
+  background: #EAF4FF; color: #2A6AB0; border: 1px solid #C9E0F8; vertical-align: 1px;
+}
+.roster-name-btn { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.roster-name-btn:active { opacity: .7; }
+.roster-edit-ico { font-size: 10px; color: var(--ink3); flex: none; }
+.roster-add-btn { flex: none; white-space: nowrap; padding: 5px 9px; font-size: 11.5px; font-weight: 800; background: #EAF7F2; border: 1.5px solid var(--mint-line); color: var(--mint-deep); }
+.roster-add-btn:hover { background: var(--mint-soft); }
+.sms-count-note { font-size: 11.5px; color: var(--ink3); white-space: nowrap; }
+.student-edit-card { max-width: 460px; }
+.student-edit-card .hint { margin: -2px 0 11px; }
