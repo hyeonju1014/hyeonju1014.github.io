@@ -258,7 +258,7 @@ window.LMS_DEMO = (function () {
 
     /* ---------- 온라인 시험 ---------- */
     const exams = [
-      { id: 'ex-g', classId: 'cls-guide', title: '물리길라잡이 1단원 온라인 시험', description: '1단원 속력·가속도 확인 · 5문항 · g = 10 m/s² 기준', durationMin: 15, dueAt: at(5, 22, 0), createdAt: ago(30),
+      { id: 'ex-g', classId: 'cls-guide', title: '물리길라잡이 1단원 온라인 시험', description: '1단원 속력·가속도 확인 · 5문항 · g = 10 m/s² 기준', durationMin: 15, dueAt: at(5, 22, 0), createdAt: ago(30), isPublished: true,
         paperUrl: examPaper('물리길라잡이 1단원 온라인 시험지', [
           '1. 10초 동안 200 m 이동한 자동차의 평균 속력은?',
           '2. 4 m/s에서 10 m/s가 될 때 평균 속력은?',
@@ -267,9 +267,9 @@ window.LMS_DEMO = (function () {
           '5. 3초 동안 15 m/s가 된 물체의 가속도는?',
           '※ 단답형은 숫자만 · g = 10 m/s² 기준'
         ], 1), paperName: '물리길라잡이 1단원 시험지.png', paperKind: 'image' },
-      { id: 'ex-d', classId: 'cls-didim', title: '디딤물리 1단원 온라인 시험', description: '1단원 등속도 운동 확인 · 3문항 · g = 10 m/s² 기준', durationMin: 12, dueAt: at(6, 22, 0), createdAt: ago(28), paperUrl: '', paperName: '', paperKind: '' },
-      { id: 'ex-e', classId: 'cls-elite', title: '엘리트물리학 1단원 온라인 시험', description: '1단원 속도·가속도 확인 · 3문항 · g = 10 m/s² 기준', durationMin: 15, dueAt: at(7, 22, 0), createdAt: ago(28), paperUrl: '', paperName: '', paperKind: '' },
-      { id: 'ex-p', classId: 'cls-prime', title: '프라임물화 1단원 온라인 시험', description: '1단원 원자·원소·분자·물질 확인 · 3문항', durationMin: 12, dueAt: at(5, 22, 0), createdAt: ago(26), paperUrl: '', paperName: '', paperKind: '' }
+      { id: 'ex-d', classId: 'cls-didim', title: '디딤물리 1단원 온라인 시험', description: '1단원 등속도 운동 확인 · 3문항 · g = 10 m/s² 기준', durationMin: 12, dueAt: at(6, 22, 0), createdAt: ago(28), isPublished: true, paperUrl: '', paperName: '', paperKind: '' },
+      { id: 'ex-e', classId: 'cls-elite', title: '엘리트물리학 1단원 온라인 시험', description: '1단원 속도·가속도 확인 · 3문항 · g = 10 m/s² 기준', durationMin: 15, dueAt: at(7, 22, 0), createdAt: ago(28), isPublished: true, paperUrl: '', paperName: '', paperKind: '' },
+      { id: 'ex-p', classId: 'cls-prime', title: '프라임물화 1단원 온라인 시험', description: '1단원 원자·원소·분자·물질 확인 · 3문항', durationMin: 12, dueAt: at(5, 22, 0), createdAt: ago(26), isPublished: true, paperUrl: '', paperName: '', paperKind: '' }
     ];
 
     const questions = [

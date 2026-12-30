@@ -1306,3 +1306,51 @@ body:has(#roster-dock) .site-foot { padding-bottom: 172px; }
   .exam-info .rules li { margin-bottom: 2px; break-inside: avoid; }
   .exam-info .btn.big { padding: 13px 18px; }
 }
+
+/* ============================================================
+   v3.1 — 시험 비공개 초안 / 공개 전환 · 문항 미리보기·수정
+   ============================================================ */
+.badge.exam-status.published { background: var(--mint-soft); color: var(--mint-deep); border-color: var(--mint-line); }
+.badge.exam-status.draft { background: #FFF1DD; color: #8A5A14; border-color: #F2D7AC; }
+.exam-panel-stats { flex-wrap: wrap; row-gap: 6px; justify-content: flex-end; white-space: normal; }
+.exam-pub-actions { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.exam-pub-toggle { min-height: 30px; }
+.exam-panel.is-draft { border-color: #F2D7AC; }
+.exam-panel.is-draft .panel-title h3 { color: #6B5222; }
+.draft-only { color: #8A5A14; font-weight: 800; }
+.exam-draft-note {
+  margin: 0 0 10px; padding: 9px 12px; border-radius: 12px; background: #FFF7E8;
+  border: 1px solid #F2D7AC; color: #7A5312; font-size: 12.5px; line-height: 1.55; word-break: keep-all;
+}
+.draft-save-field { padding: 9px 12px; border-radius: 12px; background: #FAFCFB; border: 1px solid #E7EEEA; }
+.draft-save-field .check-row { padding: 0; }
+.draft-save-field .check-row small { font-weight: 600; color: var(--ink3); font-size: 11.5px; }
+.draft-save-field .hint { margin: 2px 0 0 25px; }
+
+.exam-edit-card { max-width: 680px; }
+.qe-status { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.qe-status .muted { font-size: 12px; }
+.qe-note {
+  margin: 0 0 10px; padding: 9px 12px; border-radius: 12px; background: #FFF7E8;
+  border: 1px solid #F2D7AC; color: #7A5312; font-size: 12.5px; line-height: 1.55; word-break: keep-all;
+}
+.qe-preview { background: #FAFCFB; border: 1px solid #E7EEEA; border-radius: 14px; padding: 12px 13px; margin-bottom: 9px; }
+.qe-preview .q-head { margin-bottom: 6px; }
+.qe-preview .q-prompt { font-size: 14.5px; margin-bottom: 9px; }
+.qe-opts { list-style: none; margin: 0 0 4px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.qe-opts li { display: flex; align-items: baseline; gap: 6px; font-size: 13.5px; color: var(--ink2); padding: 5px 8px; border-radius: 10px; }
+.qe-opts li .opt-num { font-size: 14px; flex: none; }
+.qe-opts li .qe-opt-text { flex: 1; min-width: 0; word-break: keep-all; }
+.qe-opts li.is-answer { background: var(--mint-soft); color: var(--mint-deep); font-weight: 800; }
+.qe-correct { font-style: normal; font-size: 10.5px; font-weight: 800; background: var(--mint-deep); color: #fff; padding: 1px 6px; border-radius: 999px; flex: none; }
+.qe-ans { margin: 2px 0 0; padding: 7px 10px; border-radius: 10px; background: var(--mint-soft); color: var(--mint-deep); font-size: 13px; font-weight: 800; word-break: keep-all; }
+.qe-builder { border-top: none; padding-top: 0; margin-top: 0; }
+
+@media (max-width: 480px) {
+  .exam-panel-stats { justify-content: flex-start; }
+  .qe-preview { padding: 11px 11px; }
+  .qe-opts li { font-size: 13px; }
+}
+
+/* v3.1 — 문항 수정 모달: 이미 응시한 학생이 있을 때 안내 */
+.qe-attempt-note { background: #F6F8F7; border-color: #DDE6E2; color: var(--ink2); }

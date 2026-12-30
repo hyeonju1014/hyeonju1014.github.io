@@ -182,6 +182,10 @@
   function isPublished(l) {
     return new Date(l.publishAt).getTime() <= Date.now();
   }
+  /* v3.1: 시험 공개 상태 — 서버 exams.is_published · 데모 exam.isPublished (기본 공개) */
+  function isExamPublished(e) {
+    return !!e && e.isPublished !== false;
+  }
 
   /* ============================================================
      v2.6 — 강의 시청 진도 (배지 · 이어보기 · 실제 재생 구간/배속)
@@ -944,6 +948,7 @@
   function closeTopLayerFromBack() {
     if (state.annot) { closeAnnotCanvas(true); return; }
     if (state.lightbox) { state.lightbox = null; renderModal(); return; }
+    if (state.examEdit) { state.examEdit = null; renderModal(); return; }
     if (state.modal === 'confirm' || state.modal === 'newItem') { state.modal = null; state.confirm = null; state.newItem = null; renderModal(); return; }
     if (state.grade) { state.grade = null; renderModal(); return; }
     if (state.screen === 'student') {
@@ -1033,6 +1038,7 @@
     lightbox: null,
     modal: null,
     newItem: null,
+    examEdit: null,      /* v3.1: 선생님 시험 문항 미리보기·수정 { examId, title, dueAt, durationMin, isPublished, mode:'view'|'edit', questions, error, saving } */
     confirm: null,
     rosterBusy: false,
     smsTarget: 'parent',
@@ -2876,9 +2882,14 @@
   function computeStats(d) {
     var students = activeStudents(d);
     var idSet = activeIdSet(d);
-    var assignments = d.assignments, exams = d.exams;
+    var assignments = d.assignments;
+    var exams = d.exams.filter(isExamPublished);   /* v3.1: 비공개 초안은 응시율·미완료에서 제외 */
+    var examDrafts = d.exams.length - exams.length;
     var submissions = d.submissions.filter(function (s) { return idSet[s.studentId]; });
-    var attempts = d.attempts.filter(function (a) { return idSet[a.studentId]; });
+    /* v3.1: 응시율·평균·집중 보완은 공개 중인 시험의 응시만 집계 (비공개 초안은 제외) */
+    var attempts = d.attempts.filter(function (a) {
+      return idSet[a.studentId] && exams.some(function (e) { return e.id === a.examId; });
+    });
     var nS = students.length;
     var hwTotal = nS * assignments.length;
     var hwRate = hwTotal ? Math.round(submissions.length / hwTotal * 100) : 0;
@@ -2899,6 +2910,7 @@
     return {
       nS: nS, hwTotal: hwTotal, hwSubs: submissions.length, hwRate: hwRate, graded: graded,
       examTotal: examTotal, examRate: examRate, examStudents: Object.keys(examSeen).length,
+      examPublished: exams.length, examDrafts: examDrafts,
       avgAcc: avgAcc, focus: focus, missing: missing, attempts: attempts
     };
   }
@@ -2967,7 +2979,7 @@
       return fl.join('\n');
     }
     var missHw = d.assignments.filter(function (a) { return a.required && !d.submissions.some(function (s) { return s.assignmentId === a.id && s.studentId === st.id; }); });
-    var missEx = d.exams.filter(function (e) { return !d.attempts.some(function (a) { return a.examId === e.id && a.studentId === st.id; }); });
+    var missEx = d.exams.filter(function (e) { return isExamPublished(e) && !d.attempts.some(function (a) { return a.examId === e.id && a.studentId === st.id; }); });
     var hwLine, exLine;
     if (missHw.length || missEx.length) {
       if (missHw.length) hwLine = '· 못 낸 숙제: ' + missHw.map(function (a) { return a.title + ' (' + fmtDate(a.dueAt) + ' 마감)'; }).join(' / ');
@@ -2992,11 +3004,12 @@
       return lines.join('\n');
     }
     var hwSubs = d.assignments.filter(function (a) { return d.submissions.some(function (s) { return s.assignmentId === a.id && s.studentId === st.id; }); }).length;
-    var exSubs = d.exams.filter(function (e) { return d.attempts.some(function (a) { return a.examId === e.id && a.studentId === st.id; }); }).length;
+    var pubExams = d.exams.filter(isExamPublished);
+    var exSubs = pubExams.filter(function (e) { return d.attempts.some(function (a) { return a.examId === e.id && a.studentId === st.id; }); }).length;
     var atts = d.attempts.filter(function (a) { return a.studentId === st.id; })
       .sort(function (x, y) { return new Date(y.submittedAt) - new Date(x.submittedAt); });
     var sumLines = ['· 숙제 ' + hwSubs + ' / ' + d.assignments.length + '개 제출',
-      '· 시험 ' + exSubs + ' / ' + d.exams.length + '개 응시' + (atts.length ? ' (정답률 ' + atts[0].accuracy + '%)' : '')];
+      '· 시험 ' + exSubs + ' / ' + pubExams.length + '개 응시' + (atts.length ? ' (정답률 ' + atts[0].accuracy + '%)' : '')];
     var doneLines;
     if (target === 'parent') {
       doneLines = [head + '안녕하세요, ' + st.name + ' 어머님.', '이번 주 숙제·시험 현황을 알려드립니다.'].concat(sumLines);
@@ -3236,7 +3249,7 @@
     return '' +
       '<div class="sum-card c-mint"><span class="sum-ico">' + ICON.people + '</span><div class="sum-main"><b>' + stats.nS + '<small>명</small></b><span>재원 학생</span></div><em>' + esc(d['class'].schedule || '우리 반') + '</em></div>' +
       '<div class="sum-card c-sky"><span class="sum-ico">' + ICON.camera + '</span><div class="sum-main"><b>' + stats.hwRate + '<small>%</small></b><span>숙제 제출률</span></div><em>' + stats.hwSubs + ' / ' + stats.hwTotal + '건 · 채점 ' + stats.graded + '</em></div>' +
-      '<div class="sum-card c-gold"><span class="sum-ico">' + ICON.clip + '</span><div class="sum-main"><b>' + stats.examRate + '<small>%</small></b><span>시험 응시율</span></div><em>' + stats.examStudents + ' / ' + stats.nS + '명 · 시험 ' + d.exams.length + '개</em></div>' +
+      '<div class="sum-card c-gold"><span class="sum-ico">' + ICON.clip + '</span><div class="sum-main"><b>' + stats.examRate + '<small>%</small></b><span>시험 응시율</span></div><em>' + stats.examStudents + ' / ' + stats.nS + '명 · 시험 ' + stats.examPublished + '개' + (stats.examDrafts ? ' · 초안 ' + stats.examDrafts + '개' : '') + '</em></div>' +
       '<div class="sum-card c-lav"><span class="sum-ico">' + ICON.target + '</span><div class="sum-main"><b>' + (stats.avgAcc === null ? '–' : stats.avgAcc + '<small>%</small>') + '</b><span>평균 정답률</span></div><em>' + stats.attempts.length + '건 응시 기준</em></div>' +
       '<div class="sum-card c-rose ' + (stats.focus.length ? 'alert' : '') + '"><span class="sum-ico">' + ICON.alert + '</span><div class="sum-main"><b>' + stats.focus.length + '<small>명</small></b><span>집중 보완</span></div><em>정답률 30% 이하 자동 표시</em></div>';
   }
@@ -3305,15 +3318,28 @@
           '<td class="td-sms">' + smsActions(st, buildSmsMessage(d, st, low ? { focusAttempt: att } : {})) + '</td></tr>';
       }).join('');
       var due = dueLabel(e.dueAt);
-      return '<section class="panel card">' +
+      var pub = isExamPublished(e);   /* v3.1: 공개 중 ↔ 비공개 초안 */
+      return '<section class="panel card exam-panel ' + (pub ? 'is-pub' : 'is-draft') + '" data-exam-id="' + esc(e.id) + '">' +
         '<div class="panel-head">' +
           '<div class="panel-title">' +
-            '<div class="tag-row"><span class="tag kind-ex">온라인 시험</span>' + (e.paperUrl ? '<span class="tag paper">📎 시험지</span>' : '') + '<span class="tag neutral">' + qs.length + '문항 · ' + e.durationMin + '분</span></div>' +
+            '<div class="tag-row"><span class="tag kind-ex">온라인 시험</span>' +
+              (pub
+                ? '<span class="badge exam-status published" data-exam-status="published">공개 중</span>'
+                : '<span class="badge exam-status draft" data-exam-status="draft">비공개 초안</span>') +
+              (e.paperUrl ? '<span class="tag paper">📎 시험지</span>' : '') + '<span class="tag neutral">' + qs.length + '문항 · ' + e.durationMin + '분</span></div>' +
             '<h3>' + esc(e.title) + '</h3>' +
-            '<p class="muted">마감 ' + fmtDate(e.dueAt) + ' <span class="due-chip ' + due.cls + '">' + due.text + '</span></p>' +
+            '<p class="muted">마감 ' + fmtDate(e.dueAt) + ' <span class="due-chip ' + due.cls + '">' + due.text + '</span>' + (pub ? '' : ' · <b class="draft-only">학생 화면에 아직 안 보여요</b>') + '</p>' +
           '</div>' +
-          '<div class="panel-stats"><span><b>' + atts.length + '</b>/' + studs.length + ' 응시</span><span>평균 <b>' + (avg === null ? '–' : avg + '%') + '</b></span></div>' +
+          '<div class="panel-stats exam-panel-stats"><span><b>' + atts.length + '</b>/' + studs.length + ' 응시</span><span>평균 <b>' + (avg === null ? '–' : avg + '%') + '</b></span>' +
+            '<span class="exam-pub-actions">' +
+              '<button type="button" class="btn tiny ghost" data-action="open-exam-edit" data-id="' + esc(e.id) + '" title="시험 문항 미리보기 · 수정">문항 보기·수정</button>' +
+              (pub
+                ? '<button type="button" class="btn tiny ghost exam-pub-toggle" data-action="toggle-exam-publish" data-id="' + esc(e.id) + '" data-next="0" title="학생 화면에서 숨겨요">비공개로 전환</button>'
+                : '<button type="button" class="btn tiny primary exam-pub-toggle" data-action="toggle-exam-publish" data-id="' + esc(e.id) + '" data-next="1" title="지금 학생 화면에 공개해요">공개하기</button>') +
+            '</span>' +
+          '</div>' +
         '</div>' +
+        (pub ? '' : '<p class="exam-draft-note">🔒 <b>비공개 초안</b>이에요 — 학생 화면에 보이지 않고 응시할 수 없어요. 문항을 다듬은 뒤 <b>공개하기</b>를 누르면 학생에게 바로 열려요.</p>') +
         '<div class="table-wrap"><table class="data-table"><thead><tr><th>학생</th><th>응시</th><th>정답</th><th>정답률</th><th>환산(10점)</th><th>비고</th><th>문자</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
       '</section>';
     }).join('');
@@ -3538,6 +3564,8 @@
         '</div>';
     } else if (state.grade) {
       html = renderGradeModal();
+    } else if (state.examEdit) {
+      html = renderExamEditModal();
     } else if (state.modal === 'newItem' && state.newItem) {
       html = renderNewItemModal();
     } else if (state.modal === 'confirm' && state.confirm) {
@@ -3685,6 +3713,132 @@
     '</aside></div>';
   }
 
+  /* ---------- v3.1: 선생님 — 시험 문항 미리보기 · 수정 모달 ---------- */
+  function examQuestionView(q) {
+    return {
+      id: q.id || null,
+      kind: q.kind === 'short' ? 'short' : 'mc',
+      prompt: q.prompt || '',
+      options: (Array.isArray(q.options) && q.options.length ? q.options.slice() : ['', '', '', '']),
+      answer: q.kind === 'mc' ? (Number(q.answer) || 0) : 0,
+      explanation: q.explanation || '',
+      accepted: q.kind === 'short' ? (Array.isArray(q.answer) ? q.answer.join(', ') : String(q.answer == null ? '' : q.answer)) : ''
+    };
+  }
+  function examEditSnapshot(x) {
+    var d = state.teacherData;
+    var e = d ? d.exams.filter(function (y) { return y.id === x.examId; })[0] : null;
+    if (e) { x.title = e.title; x.dueAt = e.dueAt; x.durationMin = e.durationMin; x.isPublished = isExamPublished(e); }
+    x.questions = d ? d.questions.filter(function (q) { return q.examId === x.examId; })
+      .sort(function (a, b) { return (a.order || 0) - (b.order || 0); }).map(examQuestionView) : x.questions;
+    return x;
+  }
+  function openExamEdit(examId) {
+    var d = state.teacherData;
+    if (!d) return;
+    var e = d.exams.filter(function (x) { return x.id === examId; })[0];
+    if (!e) return;
+    state.examEdit = examEditSnapshot({ examId: examId, mode: 'view', error: '', saving: false, questions: [] });
+    navPush();
+    renderModal();
+  }
+  function closeExamEdit(skipNav) {
+    state.examEdit = null;
+    renderModal();
+    if (!skipNav) navBack(1);
+  }
+  function switchExamEditMode(mode) {
+    var x = state.examEdit;
+    if (!x) return;
+    if (mode === 'view') {
+      /* 수정 취소 — 저장된 문항 그대로 되돌림 */
+      examEditSnapshot(x);
+      x.error = '';
+      x.mode = 'view';
+    } else {
+      x.error = '';
+      x.mode = 'edit';
+    }
+    renderModal();
+  }
+  async function doSaveExamEdit() {
+    var x = state.examEdit;
+    if (!x || x.mode !== 'edit' || x.saving) return;
+    x.error = '';
+    var qs = buildExamQuestions(x.questions, function (msg) { x.error = msg; });
+    if (!qs) { renderModal(); return; }
+    x.saving = true;
+    renderModal();
+    try {
+      await LMS.updateExamQuestions(x.examId, qs);
+      state.teacherData = await LMS.getTeacherClass(state.teacherClassId);
+      examEditSnapshot(x);
+      x.saving = false;
+      x.mode = 'view';
+      x.error = '';
+      renderModal();
+      rerender(renderTeacher);
+      toast('문항 수정을 저장했어요 (' + qs.length + '문항)');
+    } catch (err) {
+      x.saving = false;
+      x.error = err.message || '문항을 저장하지 못했어요. 다시 시도해 주세요.';
+      renderModal();
+    }
+  }
+  function renderExamEditModal() {
+    var x = state.examEdit;
+    var editing = x.mode === 'edit';
+    var qs = x.questions;
+    var pub = x.isPublished !== false;
+    var head = '<header class="modal-head"><div><p class="kicker">온라인 시험 · ' + (editing ? '문항 수정' : '문항 미리보기') + '</p><h2>' + esc(x.title) + '</h2></div>' +
+      '<button class="icon-btn" data-action="close-exam-edit" aria-label="닫기">' + ICON.x + '</button></header>';
+    var attN = 0;
+    ((state.teacherData && state.teacherData.attempts) || []).forEach(function (a) { if (a.examId === x.examId) attN++; });
+    var meta = '<div class="qe-status">' +
+      (pub
+        ? '<span class="badge exam-status published" data-exam-status="published">공개 중</span>'
+        : '<span class="badge exam-status draft" data-exam-status="draft">비공개 초안</span>') +
+      '<span class="tag neutral">' + qs.length + '문항 · ' + esc(x.durationMin) + '분</span>' +
+      '<span class="muted">마감 ' + fmtDate(x.dueAt) + '</span></div>' +
+      (pub ? '' : '<p class="qe-note">지금은 <b>비공개 초안</b>이라 학생 화면에 보이지 않아요. 문항을 다듬은 뒤 「공개하기」를 누르면 학생에게 열려요.</p>') +
+      (attN ? '<p class="qe-note qe-attempt-note">이미 응시한 학생이 ' + attN + '명 있어요. 문항을 바꾸면 이미 제출된 응시 결과의 문항 수·정답률이 함께 바뀔 수 있어요.</p>' : '');
+    var body;
+    if (editing) {
+      body = '<div class="qb-wrap qe-builder">' +
+        '<div class="qb-title"><span class="field-label">시험 문항 수정</span><span class="muted">분수는 [[분자|분모]] 로 적으면 가로 분수선으로 보여요.</span></div>' +
+        qs.map(function (q, i) { return renderQuestionBlock(q, i, qs.length); }).join('') +
+        '<button type="button" class="btn ghost small wide" data-action="ni-add-q">＋ 문항 추가</button>' +
+      '</div>';
+    } else {
+      body = qs.length
+        ? '<div class="qe-list">' + qs.map(function (q, i) {
+            var ansIdx = Number(q.answer);
+            var opts = q.kind === 'mc'
+              ? '<ul class="qe-opts">' + q.options.map(function (o, oi) {
+                  var right = oi === ansIdx;
+                  return '<li class="' + (right ? 'is-answer' : '') + '"><span class="opt-num">' + CIRCLED[oi] + '</span><span class="qe-opt-text">' + fmt(o || '') + '</span>' + (right ? '<em class="qe-correct">정답</em>' : '') + '</li>';
+                }).join('') + '</ul>'
+              : '<p class="qe-ans">정답: ' + esc(String(q.accepted || '').split(',').map(function (t9) { return t9.trim(); }).filter(Boolean).join(' 또는 ') || '—') + '</p>';
+            return '<article class="qe-preview" data-qview="' + i + '">' +
+              '<div class="q-head"><span class="q-no">Q' + (i + 1) + '</span><span class="q-kind">' + (q.kind === 'mc' ? '객관식' : '단답형') + '</span></div>' +
+              '<p class="q-prompt">' + fmt(q.prompt) + '</p>' +
+              opts +
+              (q.explanation ? '<div class="explain"><span>해설</span><p>' + fmt(q.explanation) + '</p></div>' : '') +
+            '</article>';
+          }).join('') + '</div>'
+        : emptyBox('등록된 문항이 없어요. 「✎ 문항 수정」으로 첫 문항을 만들어 보세요.');
+    }
+    var foot = editing
+      ? '<button class="btn ghost" data-action="exam-edit-cancel">취소</button>' +
+        '<button class="btn primary" data-action="exam-edit-save"' + (x.saving ? ' disabled' : '') + '>' + (x.saving ? '저장 중…' : '문항 저장') + '</button>'
+      : '<button class="btn ghost" data-action="close-exam-edit">닫기</button>' +
+        '<button class="btn primary" data-action="exam-edit-start">✎ 문항 수정</button>';
+    return '<div class="overlay"><div class="modal-card exam-edit-card" role="dialog" aria-modal="true" aria-label="시험 문항 미리보기 · 수정">' +
+      head + '<div class="modal-body">' + meta + body +
+      '<p class="form-error" id="qe-error">' + esc(x.error || '') + '</p>' +
+      '</div><footer class="modal-foot">' + foot + '</footer></div></div>';
+  }
+
   function blankQuestion() {
     return { kind: 'mc', prompt: '', options: ['', '', '', ''], answer: 0, explanation: '', accepted: '' };
   }
@@ -3735,7 +3889,7 @@
             ? '<label class="field"><span class="field-label">제한 시간(분)</span><input id="ni-duration" class="input" type="number" min="1" max="120" value="' + esc(n.durationMin) + '"></label>'
             : '<label class="field"><span class="field-label">구분</span><span class="check-row"><input id="ni-required" type="checkbox" ' + (n.required ? 'checked' : '') + '><span>[필수] 숙제로 표시</span></span></label>') +
         '</div>' +
-        (isExam ? renderExamPaperField(n) : '');
+        (isExam ? renderExamPaperField(n) + renderExamDraftField(n) : '');
     }
 
     return '<div class="overlay"><div class="modal-card" role="dialog" aria-modal="true" aria-label="새 항목 등록">' +
@@ -3772,6 +3926,16 @@
       '</div>' +
       '<p class="hint">파일을 고르면 학생 <b>시험 안내</b> 화면에 시험지 미리보기·열기 버튼이 생겨요. (링크는 https:// 주소를 넣어도 돼요)</p>' +
     '</div>';
+  }
+
+  /* v3.1: 시험 등록 모달 — 비공개 초안으로 저장 (기본은 공개) */
+  function renderExamDraftField(n) {
+    var draft = n.isPublished === false;
+    return '<label class="field draft-save-field" for="ni-draft">' +
+      '<span class="check-row"><input id="ni-draft" type="checkbox" ' + (draft ? 'checked' : '') + '>' +
+      '<span>비공개 초안으로 저장 <small>나중에 시험 목록에서 「공개하기」</small></span></span>' +
+      '<p class="hint">체크하지 않으면 등록하자마자 학생 화면에 공개돼요.</p>' +
+    '</label>';
   }
 
   async function attachExamPaperFile(fileList) {
@@ -3816,6 +3980,34 @@
         : '<p class="hint">연결된 자료가 없어요. 필요하면 아래 [+ 자료 추가]를 눌러 주세요.</p>') +
       '<button class="btn ghost small wide" data-action="ni-add-res">＋ 자료 추가</button>' +
     '</div>';
+  }
+
+  /* v3.1: 문항 빌더의 대상 — 새 항목 등록(state.newItem) 또는 선생님 시험 문항 수정(state.examEdit, 수정 모드) */
+  function qOwner() {
+    if (state.examEdit && state.examEdit.mode === 'edit') return state.examEdit;
+    if (state.newItem) return state.newItem;
+    return null;
+  }
+  /* 문항 검증 · 정리 (새 시험 등록과 기존 시험 문항 수정이 같은 규칙을 씁니다) */
+  function buildExamQuestions(src, setError) {
+    var qs = [];
+    for (var i = 0; i < src.length; i++) {
+      var q = src[i];
+      var prompt = (q.prompt || '').trim();
+      if (!prompt) { setError('문항 ' + (i + 1) + '의 문제를 입력해 주세요.'); return null; }
+      if (q.kind === 'mc') {
+        var opts = q.options.map(function (o) { return (o || '').trim(); });
+        if (opts.filter(Boolean).length < 2) { setError('문항 ' + (i + 1) + '의 보기를 2개 이상 입력해 주세요.'); return null; }
+        if (!opts[q.answer]) { setError('문항 ' + (i + 1) + '의 정답 보기를 골라 주세요.'); return null; }
+        qs.push({ id: q.id || null, kind: 'mc', prompt: prompt, options: opts, answer: Number(q.answer), explanation: (q.explanation || '').trim() });
+      } else {
+        var acc = String(q.accepted || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+        if (!acc.length) { setError('문항 ' + (i + 1) + '의 정답을 입력해 주세요.'); return null; }
+        qs.push({ id: q.id || null, kind: 'short', prompt: prompt, options: [], answer: acc, explanation: (q.explanation || '').trim() });
+      }
+    }
+    if (!qs.length) { setError('문항을 1개 이상 추가해 주세요.'); return null; }
+    return qs;
   }
 
   function renderQuestionBuilder(n) {
@@ -4121,7 +4313,7 @@
       kind: kind || 'homework', classId: state.teacherClassId, title: '', description: '',
       due: defaultDueValue(), required: true, durationMin: 15, questions: [], error: '',
       unit: '1단원', youtubeUrl: '', publishAt: defaultPublishValue(), resources: [],
-      paperUrl: '', paperName: '', paperKind: ''
+      paperUrl: '', paperName: '', paperKind: '', isPublished: true   /* v3.1: 기본 공개 · 체크하면 비공개 초안 */
     };
     if (state.newItem.kind === 'exam') state.newItem.questions.push(blankQuestion());
     if (state.newItem.kind === 'lesson') state.newItem.resources.push(blankResource());
@@ -4203,29 +4395,14 @@
           dueAt: dueIso, required: !!n.required
         });
       } else if (n.kind === 'exam') {
-        var qs = [];
-        for (var i = 0; i < n.questions.length; i++) {
-          var q = n.questions[i];
-          var prompt = (q.prompt || '').trim();
-          if (!prompt) { n.error = '문항 ' + (i + 1) + '의 문제를 입력해 주세요.'; renderModal(); return; }
-          if (q.kind === 'mc') {
-            var opts = q.options.map(function (o) { return (o || '').trim(); });
-            if (opts.filter(Boolean).length < 2) { n.error = '문항 ' + (i + 1) + '의 보기를 2개 이상 입력해 주세요.'; renderModal(); return; }
-            if (!opts[q.answer]) { n.error = '문항 ' + (i + 1) + '의 정답 보기를 골라 주세요.'; renderModal(); return; }
-            qs.push({ kind: 'mc', prompt: prompt, options: opts, answer: Number(q.answer), explanation: (q.explanation || '').trim() });
-          } else {
-            var acc = String(q.accepted || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
-            if (!acc.length) { n.error = '문항 ' + (i + 1) + '의 정답을 입력해 주세요.'; renderModal(); return; }
-            qs.push({ kind: 'short', prompt: prompt, options: [], answer: acc, explanation: (q.explanation || '').trim() });
-          }
-        }
-        if (!qs.length) { n.error = '문항을 1개 이상 추가해 주세요.'; renderModal(); return; }
+        var qs = buildExamQuestions(n.questions, function (msg) { n.error = msg; });
+        if (!qs) { renderModal(); return; }
         var pUrl = (n.paperUrl || '').trim();
         if (pUrl && !/^(https:\/\/|data:)/i.test(pUrl)) { n.error = '시험지 첨부 링크는 https:// 로 시작해야 해요. (또는 아래 📎 파일 선택)'; renderModal(); return; }
         await LMS.createExam({
           classId: n.classId, title: title, description: (n.description || '').trim(),
           durationMin: Math.max(1, Math.min(120, parseInt(n.durationMin, 10) || 15)),
-          dueAt: dueIso, questions: qs,
+          dueAt: dueIso, questions: qs, isPublished: n.isPublished !== false,
           paperUrl: pUrl, paperName: pUrl ? ((n.paperName || '').trim() || (n.paperKind === 'pdf' ? '시험지.pdf' : (n.paperKind === 'image' ? '시험지 이미지' : '시험지'))) : '',
           paperKind: pUrl ? (n.paperKind || guessPaperKind(pUrl)) : ''
         });
@@ -4234,6 +4411,7 @@
       }
       var targetClass = n.classId;
       var doneKind = n.kind;
+      var savedDraft = doneKind === 'exam' && n.isPublished === false;
       state.modal = null;
       state.newItem = null;
       renderModal();
@@ -4244,7 +4422,7 @@
       state.teacherData = await LMS.getTeacherClass(targetClass);
       renderTeacher();
       window.scrollTo(0, 0);
-      toast(doneKind === 'lesson' ? '강의 · 자료를 등록했어요' : (doneKind === 'exam' ? '온라인 시험을 등록했어요' : '숙제를 등록했어요'));
+      toast(doneKind === 'lesson' ? '강의 · 자료를 등록했어요' : (doneKind === 'exam' ? (savedDraft ? '온라인 시험을 비공개 초안으로 저장했어요' : '온라인 시험을 등록했어요') : '숙제를 등록했어요'));
     } catch (err) {
       n.error = err.message || '등록에 실패했어요.';
       renderModal();
@@ -4273,12 +4451,28 @@
     }
   }
 
+  /* v3.1: 시험 공개 / 비공개 초안 전환 — LMS.setExamPublished(exams.is_published) */
+  async function doSetExamPublished(examId, publish) {
+    if (!state.teacherData) return;
+    var y = window.scrollY;
+    try {
+      await LMS.setExamPublished(examId, !!publish);
+      state.teacherData = await LMS.getTeacherClass(state.teacherClassId);
+      renderTeacher();
+      window.scrollTo(0, y);
+      toast(publish ? '시험을 공개했어요 — 학생 화면에 바로 보여요' : '비공개로 전환했어요 — 학생 화면에서 숨겨요');
+    } catch (err) {
+      toast(err.message || (publish ? '시험을 공개하지 못했어요.' : '비공개로 바꾸지 못했어요.'));
+    }
+  }
+
   /* ---------- 클릭 ---------- */
   document.addEventListener('click', function (e) {
     if (e.target && e.target.classList && e.target.classList.contains('overlay')) {
       if (state.annot) return; /* 채점 캔버스는 버튼으로만 닫아요 (실수로 안 닫히게) */
       if (state.lightbox) { state.lightbox = null; renderModal(); navBack(1); return; }
       if (state.grade) { state.grade = null; renderModal(); navBack(1); return; }
+      if (state.examEdit) { state.examEdit = null; renderModal(); navBack(1); return; }
       if (state.modal === 'newItem') { state.modal = null; state.newItem = null; renderModal(); navBack(1); return; }
       if (state.modal === 'confirm') { var cfp = state.confirm && state.confirm.repush; state.modal = null; state.confirm = null; renderModal(); if (!cfp) navBack(1); return; }
       return;
@@ -4367,7 +4561,7 @@
         state.teacherData = null;
         state.teacherClassId = null;
         state.selectedStudentIds.clear();
-        state.grade = null; state.modal = null; state.newItem = null; state.confirm = null; state.lightbox = null;
+        state.grade = null; state.modal = null; state.newItem = null; state.examEdit = null; state.confirm = null; state.lightbox = null;
         state.cls = null; state.loginName = ''; state.loginMid4 = ''; state.loginLast4 = ''; state.loginNeedLast4 = false;
         renderModal();
         renderLogin();
@@ -4383,7 +4577,7 @@
           showConfirm({
             kind: 'logout-exam',
             title: '진행 중인 시험이 있어요',
-            text: '로그아웃하면 저장된 답안과 남은 시간이 사라져요.' + (draftDirty ? '\n작성 중인 숙제도 저장되지 않아요.' : ''),
+            text: '로그아웃하면 이 기기에 저장된 화면은 닫히고, 진행 중인 시험 시간은 서버 기준으로 계속 흘러요. 다시 로그인하면 이어서 풀 수 있어요.' + (draftDirty ? '\n작성 중인 숙제도 저장되지 않아요.' : ''),
             okText: '로그아웃', cancelText: '계속 시험 보기'
           });
           break;
@@ -4674,6 +4868,7 @@
         else if (cf.kind === 'hw-submit') { navBack(1); doSubmitHw(); }
         else if (cf.kind === 'hw-leave') { navBack(2); if (typeof cf.run === 'function') cf.run(); }
         else if (cf.kind === 'logout-exam') { doStudentLogout(); /* navBack(navDepth) 포함 */ }
+        else if (cf.kind === 'exam-publish') { navBack(1); doSetExamPublished(cf.examId, true); }
         break;
       }
 
@@ -4779,20 +4974,24 @@
         renderModal();
         break;
       }
-      case 'ni-add-q':
-        if (state.newItem) {
-          state.newItem.questions.push(blankQuestion());
+      case 'ni-add-q': {
+        var qoAdd = qOwner();
+        if (qoAdd) {
+          qoAdd.questions.push(blankQuestion());
           renderModal();
           var body = modalRoot.querySelector('.modal-body');
           if (body) body.scrollTop = body.scrollHeight;
         }
         break;
-      case 'ni-remove-q':
-        if (state.newItem && state.newItem.questions.length > 1) {
-          state.newItem.questions.splice(parseInt(t.dataset.qi, 10), 1);
+      }
+      case 'ni-remove-q': {
+        var qoRm = qOwner();
+        if (qoRm && qoRm.questions.length > 1) {
+          qoRm.questions.splice(parseInt(t.dataset.qi, 10), 1);
           renderModal();
         }
         break;
+      }
       case 'ni-add-res':
         if (state.newItem) {
           state.newItem.resources.push(blankResource());
@@ -4814,6 +5013,31 @@
           renderModal();
         }
         break;
+
+      /* ---------- v3.1: 시험 비공개 초안 / 공개 전환 · 문항 보기·수정 ---------- */
+      case 'toggle-exam-publish': {
+        var ted = state.teacherData;
+        if (!ted) break;
+        var te = ted.exams.filter(function (x) { return x.id === t.dataset.id; })[0];
+        if (!te) break;
+        if (t.dataset.next === '1') {
+          /* 공개하기 — 실수로 학생 전체에게 열리지 않도록 한 번 확인 */
+          showConfirm({
+            kind: 'exam-publish', examId: te.id,
+            title: '시험을 공개할까요?',
+            text: te.title + '\n공개하면 학생 화면에 바로 보이고 지금부터 응시할 수 있어요. (마감 ' + fmtDate(te.dueAt) + ')',
+            okText: '공개하기', cancelText: '취소'
+          });
+        } else {
+          doSetExamPublished(te.id, false);
+        }
+        break;
+      }
+      case 'open-exam-edit': openExamEdit(t.dataset.id); break;
+      case 'close-exam-edit': closeExamEdit(false); break;
+      case 'exam-edit-start': switchExamEditMode('edit'); break;
+      case 'exam-edit-cancel': switchExamEditMode('view'); break;
+      case 'exam-edit-save': doSaveExamEdit(); break;
 
       case 'toggle-student': {
         if (state.rosterBusy) break;
@@ -5000,7 +5224,7 @@
       }
     }
     if (e.key === 'Escape') {
-      if (state.annot || state.lightbox || state.grade || state.modal === 'newItem' || state.modal === 'confirm') {
+      if (state.annot || state.lightbox || state.grade || state.examEdit || state.modal === 'newItem' || state.modal === 'confirm') {
         var repushC = state.modal === 'confirm' && state.confirm && state.confirm.repush;
         if (state.annot) { closeAnnotCanvas(false); return; }
         closeTopLayerFromBack();
@@ -5132,6 +5356,18 @@
         }
       }
     }
+
+    /* v3.1: 시험 문항 수정 모달 — 빌더 입력 */
+    if (state.examEdit && state.examEdit.mode === 'edit') {
+      var eni = t.dataset ? t.dataset.ni : null;
+      var exq = state.examEdit.questions[parseInt(t.dataset.qi, 10)];
+      if (eni && exq) {
+        if (eni === 'qprompt') exq.prompt = t.value;
+        if (eni === 'qexplain') exq.explanation = t.value;
+        if (eni === 'qoption') exq.options[parseInt(t.dataset.oi, 10)] = t.value;
+        if (eni === 'qans') exq.accepted = t.value;
+      }
+    }
   });
 
   document.addEventListener('change', function (e) {
@@ -5142,15 +5378,17 @@
     if (t.id === 'ni-paper-file') { attachExamPaperFile(t.files); return; }
     if (t.id === 'ni-required' && state.newItem) { state.newItem.required = t.checked; return; }
     if (t.id === 'ni-class' && state.newItem) { state.newItem.classId = t.value; return; }
+    if (t.id === 'ni-draft' && state.newItem) { state.newItem.isPublished = !t.checked; return; }   /* v3.1: 비공개 초안으로 저장 */
     var ni = t.dataset ? t.dataset.ni : null;
-    if (ni === 'qkind' && state.newItem) {
-      var q = state.newItem.questions[parseInt(t.dataset.qi, 10)];
+    if (ni === 'qkind') {
+      var qoKind = qOwner();
+      var q = qoKind ? qoKind.questions[parseInt(t.dataset.qi, 10)] : null;
       if (q) { q.kind = t.value; renderModal(); }
       return;
     }
-    if (ni === 'qanswer' && state.newItem) {
-      var qi = parseInt(t.dataset.qi, 10);
-      var qq = state.newItem.questions[qi];
+    if (ni === 'qanswer') {
+      var qoAns = qOwner();
+      var qq = qoAns ? qoAns.questions[parseInt(t.dataset.qi, 10)] : null;
       if (qq) {
         qq.answer = parseInt(t.dataset.oi, 10);
         var blk = t.closest('.q-build');

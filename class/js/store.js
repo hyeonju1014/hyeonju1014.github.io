@@ -16,7 +16,7 @@
   var IS_SUPABASE = !!(SUPABASE_URL && SUPABASE_KEY);
 
   var DEMO_KEY = 'hyeonju-lms-demo-v2';
-  var DEMO_VERSION = 11; /* v3.0: 진행 중 시험 세션 examSessions 추가 (서버 exam_sessions 와 같은 모양) */
+  var DEMO_VERSION = 12; /* v3.1: exams.isPublished(비공개 초안) 추가 · v3.0: 진행 중 시험 세션 examSessions */
   /* 교재별 전체 단원 수 (v2 진도 단원 스위치 · 복습카드 목록) */
   var UNIT_TOTAL = { guide: 8, didim: 14, elite: 15, prime: 12 };
   var DEMO_PASSWORD = 'teacher';
@@ -202,6 +202,13 @@
         if (!Array.isArray(db.examSessions)) db.examSessions = [];
         v = 11;
       }
+      if (v < 12) {
+        /* v3.1: 시험 비공개 초안 스위치 — 기존 데모 시험은 모두 공개 중(isPublished=true)으로 유지 */
+        (db.exams || []).forEach(function (e) {
+          if (e.isPublished == null) e.isPublished = true;
+        });
+        v = 12;
+      }
       if (v !== db.version) {
         db.version = v;
         this.persist();
@@ -225,6 +232,9 @@
           .sort(function (x, y) { return x.order - y.order; });
         var g = gradeAnswers(qs, a.answers);
         return Object.assign({}, a, g);
+      });
+      (seed.exams || []).forEach(function (e) {
+        if (e.isPublished == null) e.isPublished = true;
       });
       seed.version = DEMO_VERSION;
       return seed;
@@ -360,7 +370,7 @@
           var sub = db.submissions.filter(function (s) { return s.assignmentId === a.id && s.studentId === studentId; })[0];
           return Object.assign({}, a, { submission: sub ? self.decorateSub(sub) : null });
         });
-      var exams = db.exams.filter(function (e) { return e.classId === classId; })
+      var exams = db.exams.filter(function (e) { return e.classId === classId && e.isPublished !== false; })
         .sort(self.byDue)
         .map(function (e) {
           var questions = db.questions.filter(function (q) { return q.examId === e.id; })
@@ -497,7 +507,7 @@
       if (!st) return Promise.reject(sessionError('NOT_FOUND', '로그인 정보를 찾을 수 없어요.'));
       if (st.active === false) return Promise.reject(sessionError('WITHDRAWN', WITHDRAWN_MSG));
       var exam = db.exams.filter(function (e) { return e.id === p.examId; })[0];
-      if (!exam || exam.classId !== st.classId) return Promise.reject(sessionError('EXAM_NOT_FOUND', '시험을 찾을 수 없어요.'));
+      if (!exam || exam.classId !== st.classId || exam.isPublished === false) return Promise.reject(sessionError('EXAM_NOT_FOUND', '시험을 찾을 수 없어요.'));
       if (!Array.isArray(db.examSessions)) db.examSessions = [];
       var hasAtt = db.attempts.some(function (a) { return a.examId === p.examId && a.studentId === p.studentId; });
       var cur = db.examSessions.filter(function (x) { return x.examId === p.examId && x.studentId === p.studentId; })[0];
@@ -529,7 +539,7 @@
       if (!st) return Promise.reject(sessionError('NOT_FOUND', '로그인 정보를 찾을 수 없어요.'));
       if (st.active === false) return Promise.reject(sessionError('WITHDRAWN', WITHDRAWN_MSG));
       var exam = db.exams.filter(function (e) { return e.id === p.examId; })[0];
-      if (!exam || exam.classId !== st.classId) return Promise.reject(sessionError('EXAM_NOT_FOUND', '시험을 찾을 수 없어요.'));
+      if (!exam || exam.classId !== st.classId || exam.isPublished === false) return Promise.reject(sessionError('EXAM_NOT_FOUND', '시험을 찾을 수 없어요.'));
       if (!Array.isArray(db.examSessions)) db.examSessions = [];
       if (db.attempts.some(function (a) { return a.examId === p.examId && a.studentId === p.studentId; })) {
         db.examSessions = db.examSessions.filter(function (x) { return !(x.examId === p.examId && x.studentId === p.studentId); });
@@ -568,7 +578,7 @@
       var list = db.examSessions.filter(function (x) {
         if (x.studentId !== studentId) return false;
         var ex = db.exams.filter(function (e) { return e.id === x.examId; })[0];
-        return !!ex && ex.classId === st.classId;
+        return !!ex && ex.classId === st.classId && ex.isPublished !== false;
       }).map(function (x) { return demoSessionView(x, now); });
       return Promise.resolve({ serverNow: new Date(now).toISOString(), sessions: list });
     },
@@ -687,7 +697,8 @@
         id: 'ex-' + now + Math.random().toString(36).slice(2, 4),
         classId: p.classId, title: p.title, description: p.description || '',
         durationMin: p.durationMin, dueAt: p.dueAt, createdAt: new Date().toISOString(),
-        paperUrl: p.paperUrl || '', paperName: p.paperName || '', paperKind: p.paperKind || ''
+        paperUrl: p.paperUrl || '', paperName: p.paperName || '', paperKind: p.paperKind || '',
+        isPublished: p.isPublished !== false   /* v3.1: 기본 공개 · 비공개 초안으로 저장하면 false */
       };
       db.exams.push(exam);
       (p.questions || []).forEach(function (q, i) {
@@ -700,6 +711,35 @@
       });
       this.persist();
       return Promise.resolve(Object.assign({}, exam));
+    },
+
+    /* v3.1: 시험 공개 / 비공개 초안 전환 (데모) */
+    setExamPublished: function (examId, published) {
+      var db = this.load();
+      var ex = db.exams.filter(function (e) { return e.id === examId; })[0];
+      if (!ex) return Promise.reject(new Error('시험을 찾을 수 없어요.'));
+      ex.isPublished = !!published;
+      this.persist();
+      return Promise.resolve(Object.assign({}, ex));
+    },
+
+    /* v3.1: 선생님 시험 문항 수정 (데모) — 문항을 통째로 교체 (기존 id 는 유지) */
+    updateExamQuestions: function (examId, questions) {
+      var db = this.load();
+      var ex = db.exams.filter(function (e) { return e.id === examId; })[0];
+      if (!ex) return Promise.reject(new Error('시험을 찾을 수 없어요.'));
+      var stamp = Date.now().toString(36);
+      db.questions = db.questions.filter(function (q) { return q.examId !== examId; });
+      (questions || []).forEach(function (q, i) {
+        db.questions.push({
+          id: q.id || ('q-' + stamp + '-' + (i + 1) + Math.random().toString(36).slice(2, 4)),
+          examId: examId, order: i + 1, kind: q.kind, prompt: q.prompt,
+          options: q.kind === 'mc' ? (q.options || []).slice() : [],
+          answer: q.answer, explanation: q.explanation || ''
+        });
+      });
+      this.persist();
+      return Promise.resolve(db.questions.filter(function (q) { return q.examId === examId; }).map(function (q) { return Object.assign({}, q); }));
     },
 
     /* 데모: LMS.teacherLogin(pw) 또는 LMS.teacherLogin(email, pw, keep) — keep 이면 이 브라우저에 로그인 유지 */
@@ -750,7 +790,7 @@
     return { id: r.id, name: r.name, textbook: r.textbook, schedule: r.schedule || '', unlockedUnit: Number(r.unlocked_unit) || 1, academy: r.academy || 'A', studyCode: r.study_code || '' };
   }
   function mapAssignment(r) { return { id: r.id, classId: r.class_id, title: r.title, description: r.description || '', dueAt: r.due_at, required: !!r.required, createdAt: r.created_at }; }
-  function mapExam(r) { return { id: r.id, classId: r.class_id, title: r.title, description: r.description || '', durationMin: r.duration_min, dueAt: r.due_at, createdAt: r.created_at, paperUrl: r.paper_url || '', paperName: r.paper_name || '', paperKind: r.paper_kind || '' }; }
+  function mapExam(r) { return { id: r.id, classId: r.class_id, title: r.title, description: r.description || '', durationMin: r.duration_min, dueAt: r.due_at, createdAt: r.created_at, paperUrl: r.paper_url || '', paperName: r.paper_name || '', paperKind: r.paper_kind || '', isPublished: r.is_published !== false }; }
   function mapQuestion(r) { return { id: r.id, examId: r.exam_id, order: r.sort_order, kind: r.kind, prompt: r.prompt, options: r.options || [], answer: r.answer, explanation: r.explanation || '' }; }
   function mapFile(r, src) { return { id: r.id, name: r.file_name || '사진', src: src || '', storagePath: r.storage_path, mime: r.mime, size: r.size_bytes, annotations: Array.isArray(r.annotations) ? r.annotations : [] }; }
   function mapSubmission(r, files) {
@@ -1139,7 +1179,7 @@
     getStudentOverview: function (classId, studentId) {
       return Promise.all([
         sb.rest('assignments?class_id=eq.' + classId + '&select=*&order=due_at.asc'),
-        sb.rest('exams?class_id=eq.' + classId + '&select=*&order=due_at.asc'),
+        sb.rest('exams?class_id=eq.' + classId + '&is_published=eq.true&select=*&order=due_at.asc'),
         sb.rest('submissions?student_id=eq.' + studentId + '&select=*,submission_files(*)'),
         sb.rest('exam_attempts?student_id=eq.' + studentId + '&select=*'),
         sb.rest('lessons?class_id=eq.' + classId + '&select=*&order=publish_at.asc'),
@@ -1421,7 +1461,8 @@
         method: 'POST', headers: { Prefer: 'return=representation' },
         body: {
           class_id: p.classId, title: p.title, description: p.description || '', duration_min: p.durationMin, due_at: p.dueAt,
-          paper_url: p.paperUrl || '', paper_name: p.paperName || '', paper_kind: p.paperKind || ''
+          paper_url: p.paperUrl || '', paper_name: p.paperName || '', paper_kind: p.paperKind || '',
+          is_published: p.isPublished !== false   /* v3.1: 기본 공개 · 비공개 초안이면 false */
         }
       }).then(function (rows) {
         var ex = mapExam(rows[0]);
@@ -1433,6 +1474,53 @@
         });
         if (!qRows.length) return ex;
         return sb.rest('exam_questions', { method: 'POST', body: qRows }).then(function () { return ex; });
+      });
+    },
+
+    /* v3.1: 시험 공개 / 비공개 초안 전환 — exams.is_published PATCH (선생님 authenticated · exams_teacher_all) */
+    setExamPublished: function (examId, published) {
+      return sb.rest('exams?id=eq.' + encodeURIComponent(examId), {
+        method: 'PATCH', headers: { Prefer: 'return=representation' },
+        body: { is_published: !!published }
+      }).then(function (rows) {
+        if (!rows || !rows[0]) throw new Error('시험을 찾을 수 없어요.');
+        return mapExam(rows[0]);
+      });
+    },
+
+    /* v3.1: 선생님 시험 문항 수정 — 기존 문항은 PATCH(점수 points 유지) · 새 문항은 POST · 빠진 문항은 DELETE */
+    updateExamQuestions: function (examId, questions) {
+      var list = questions || [];
+      return sb.rest('exam_questions?exam_id=eq.' + encodeURIComponent(examId) + '&select=id').then(function (rows) {
+        var have = (rows || []).map(function (r) { return r.id; });
+        var keep = [];
+        list.forEach(function (q) { if (q.id && have.indexOf(q.id) !== -1) keep.push(q.id); });
+        var dropIds = have.filter(function (id) { return keep.indexOf(id) === -1; });
+        var chain = Promise.resolve();
+        if (dropIds.length) {
+          chain = chain.then(function () {
+            return sb.rest('exam_questions?exam_id=eq.' + encodeURIComponent(examId) + '&id=in.(' + dropIds.map(encodeURIComponent).join(',') + ')', { method: 'DELETE' });
+          });
+        }
+        list.forEach(function (q, i) {
+          var row = {
+            sort_order: i + 1, kind: q.kind, prompt: q.prompt,
+            options: q.kind === 'mc' ? (q.options || []) : [],
+            answer: q.answer, explanation: q.explanation || ''
+          };
+          if (q.id && have.indexOf(q.id) !== -1) {
+            chain = chain.then(function () {
+              return sb.rest('exam_questions?id=eq.' + encodeURIComponent(q.id), { method: 'PATCH', body: row });
+            });
+          } else {
+            chain = chain.then(function () {
+              return sb.rest('exam_questions', { method: 'POST', body: Object.assign({ exam_id: examId }, row) });
+            });
+          }
+        });
+        return chain.then(function () {
+          return sb.rest('exam_questions?exam_id=eq.' + encodeURIComponent(examId) + '&select=*&order=sort_order.asc');
+        }).then(function (out) { return (out || []).map(mapQuestion); });
       });
     },
 
@@ -1520,6 +1608,8 @@
     gradeSubmission: pick(supa.gradeSubmission, demo.gradeSubmission),
     createAssignment: pick(supa.createAssignment, demo.createAssignment),
     createExam: pick(supa.createExam, demo.createExam),
+    setExamPublished: pick(supa.setExamPublished, demo.setExamPublished),
+    updateExamQuestions: pick(supa.updateExamQuestions, demo.updateExamQuestions),
     setStudentActive: pick(supa.setStudentActive, demo.setStudentActive),
     setUnlockedUnit: pick(supa.setUnlockedUnit, demo.setUnlockedUnit),
     createLesson: pick(supa.createLesson, demo.createLesson),
