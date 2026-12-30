@@ -1013,14 +1013,16 @@
     completionUndo: {},      /* v2.6: 방금 완료한 [✓ 시청 완료] 되돌리기 스냅샷 (lessonId 별) */
     examStage: null,
     examSession: null,
+    examStarting: false,   /* v3.0: 시험 시작 서버 요청 중복 방지 */
     onlyWrong: false,
     hwDraft: { photos: [], memo: '' },
     hwBusy: false,
     filter: 'all',
     loginName: '',
-    loginPhone4: '',
-    loginMid: '',          /* v4.1: 동명이인+뒷4자리 충돌 시 2차 확인 — 휴대폰 가운데 4자리 */
-    loginNeedMid: false,   /* v4.1: 가운데 4자리 입력칸 표시 여부 */
+    loginMid4: '',         /* v4.2: 학부모님 휴대폰 가운데 4자리 — 학생 로그인 1차 기준 */
+    loginLast4: '',        /* v4.2: 동명이인+가운데 4자리 충돌 시 2차 확인 — 학부모님 휴대폰 뒷 4자리 */
+    loginNeedLast4: false, /* v4.2: 뒷 4자리 확인칸 표시 여부 */
+    tKeep: false,          /* v3.0: 선생님 로그인 '이 기기에서 로그인 유지' 체크박스 */
     tError: '',
     tEmail: '',
     teacherClasses: [],
@@ -1129,14 +1131,14 @@
   /* ============================================================
      로그인 화면
      ============================================================ */
-  /* v4.1: 동명이인 + 뒷4자리까지 같은 초희귀 충돌(AMBIGUOUS) — 가운데 4자리 2차 확인 문구 */
-  var LOGIN_AMBIGUOUS_MSG = '같은 이름·뒷자리 학생이 있어요. 본인(또는 학부모님) 휴대폰 가운데 4자리를 한 번 더 입력해 주세요.';
-  var LOGIN_BTN_MID = '가운데 4자리로 확인';
+  /* v4.2: 동명이인 + 학부모님 번호 가운데 4자리까지 같은 충돌(AMBIGUOUS) — 학부모님 번호 뒷 4자리 2차 확인 문구 */
+  var LOGIN_AMBIGUOUS_MSG = '같은 이름·가운데 4자리 학생이 있어요. 학부모님 휴대폰 뒷 4자리를 한 번 더 입력해 주세요.';
+  var LOGIN_BTN_LAST = '뒷 4자리로 확인';
 
-  function resetMidStep() {
-    state.loginNeedMid = false;
-    state.loginMid = '';
-    var w = document.getElementById('login-mid-wrap');
+  function resetLastStep() {
+    state.loginNeedLast4 = false;
+    state.loginLast4 = '';
+    var w = document.getElementById('login-last4-wrap');
     if (w && w.parentNode) w.parentNode.removeChild(w);
     var btn = document.getElementById('login-btn');
     if (btn) btn.textContent = '입장하기';
@@ -1145,33 +1147,34 @@
   function renderLogin() {
     var demoHint = LMS.mode === 'demo'
       ? '<div class="login-demo" id="login-demo">' +
-          '<b>체험용 예시</b>' +
-          '<span>김민준 · <b>0001</b> (학부모님 번호)</span>' +
-          '<span>이서연 · <b>1002</b> (학생 본인 번호)</span>' +
+          '<b>체험용 예시 · 학부모님 번호 가운데 4자리</b>' +
+          '<span>김민준 · <b>0001</b> (010-<b>0001</b>-0001)</span>' +
+          '<span>이서연 · <b>1002</b> (010-<b>1002</b>-0002)</span>' +
         '</div>'
       : '';
-    /* v4.1: 이름+뒷4자리가 같은 학생이 2명 이상일 때만 나타나는 가운데 4자리 확인 칸 */
-    var midBlock = state.loginNeedMid
-      ? '<div class="mid-verify" id="login-mid-wrap">' +
-          '<p class="mid-lead" id="login-mid-msg">' + LOGIN_AMBIGUOUS_MSG + '</p>' +
-          '<label class="field-label" for="login-mid">휴대폰 가운데 4자리</label>' +
-          '<input id="login-mid" class="input phone4-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4" placeholder="숫자 4자리" aria-describedby="login-error" value="' + esc(state.loginMid) + '">' +
-          '<p class="hint">예: 010-<b>1234</b>-5678 이면 가운데 <b>1234</b> 를 입력해 주세요.</p>' +
+    /* v4.2: 이름+학부모님 번호 가운데 4자리가 같은 학생이 2명 이상일 때만 나타나는 뒷 4자리 확인 칸 */
+    var lastBlock = state.loginNeedLast4
+      ? '<div class="mid-verify" id="login-last4-wrap">' +
+          '<p class="mid-lead" id="login-last4-msg">' + LOGIN_AMBIGUOUS_MSG + '</p>' +
+          '<label class="field-label" for="login-last4">학부모님 휴대폰 뒷 4자리</label>' +
+          '<input id="login-last4" class="input phone4-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4" placeholder="숫자 4자리" aria-describedby="login-error" value="' + esc(state.loginLast4) + '">' +
+          '<p class="hint">예: 010-1234-<b>5678</b> 이면 뒷자리 <b>5678</b> 을 입력해 주세요.</p>' +
         '</div>'
       : '';
     var cardBody =
       '<h2 class="card-title">학생 입장</h2>' +
-      '<p class="login-lead">이름과 <b>휴대폰 뒷 4자리</b>를 입력하면 내 반이 바로 열려요.</p>' +
+      '<p class="login-lead">이름과 <b>학부모님 휴대폰 가운데 4자리</b>를 입력하면 내 반이 바로 열려요.</p>' +
       '<div class="field"><label class="field-label" for="login-name">이름</label>' +
         '<input id="login-name" class="input" type="text" autocomplete="name" placeholder="예: 김민준" aria-describedby="login-error" value="' + esc(state.loginName) + '"></div>' +
-      '<div class="field"><label class="field-label" for="login-phone4">휴대폰 뒷 4자리</label>' +
-        '<input id="login-phone4" class="input phone4-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4" placeholder="숫자 4자리" aria-describedby="login-error" value="' + esc(state.loginPhone4) + '"></div>' +
-      '<p class="hint">학생 본인 번호 또는 학부모님 번호 뒷 4자리를 입력하세요.</p>' +
-      '<p class="hint">이름과 휴대폰 번호는 본인 확인 용도로만 사용해요.</p>' +
+      '<div class="field"><label class="field-label" for="login-mid4">학부모님 휴대폰 가운데 4자리</label>' +
+        '<input id="login-mid4" class="input phone4-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4" placeholder="숫자 4자리" aria-describedby="login-error" value="' + esc(state.loginMid4) + '"></div>' +
+      '<p class="hint">예: 010-<b>1234</b>-5678 이면 가운데 <b>1234</b> 를 입력해 주세요.</p>' +
+      '<p class="hint">친구·본인 번호 대신 학부모님 번호로 안전하게 확인해요.</p>' +
+      '<p class="hint">이름과 학부모님 번호는 본인 확인 용도로만 사용해요.</p>' +
       demoHint +
-      midBlock +
+      lastBlock +
       '<p class="form-error" id="login-error" role="alert" aria-live="assertive"></p>' +
-      '<button class="btn primary wide" id="login-btn" data-action="student-login">' + (state.loginNeedMid ? LOGIN_BTN_MID : '입장하기') + '</button>';
+      '<button class="btn primary wide" id="login-btn" data-action="student-login">' + (state.loginNeedLast4 ? LOGIN_BTN_LAST : '입장하기') + '</button>';
     app.innerHTML =
       '<div class="login-wrap">' +
         '<header class="brand-hero">' +
@@ -1210,6 +1213,8 @@
           emailBlock +
           '<label class="field-label" for="teacher-pw">비밀번호</label>' +
           '<input id="teacher-pw" class="input" type="password" autocomplete="current-password" placeholder="비밀번호를 입력하세요" aria-describedby="t-error">' +
+          '<label class="keep-login" for="teacher-keep"><input type="checkbox" id="teacher-keep"' + (state.tKeep ? ' checked' : '') + '><span>이 기기에서 로그인 유지</span></label>' +
+          '<p class="hint keep-note">체크하면 브라우저를 껐다 켜도 선생님 화면이 유지돼요. 공용 기기에서는 체크하지 마세요.</p>' +
           '<p class="form-error" id="t-error" role="alert" aria-live="assertive">' + esc(state.tError || '') + '</p>' +
           '<button class="btn primary wide" data-action="teacher-login">들어가기</button>' +
           '<button class="back-link center" data-action="goto-login">← 학생 화면으로</button>' +
@@ -1219,20 +1224,20 @@
 
   async function doStudentLogin() {
     var nameEl = document.getElementById('login-name');
-    var p4El = document.getElementById('login-phone4');
-    var midEl = document.getElementById('login-mid');
+    var midEl = document.getElementById('login-mid4');
+    var lastEl = document.getElementById('login-last4');
     var name = (nameEl ? nameEl.value : state.loginName || '').trim();
-    var p4 = String(p4El ? p4El.value : state.loginPhone4 || '').replace(/[^0-9]/g, '');
-    var needMid = !!state.loginNeedMid;
-    var mid = needMid ? String(midEl ? midEl.value : state.loginMid || '').replace(/[^0-9]/g, '') : '';
+    var mid = String(midEl ? midEl.value : state.loginMid4 || '').replace(/[^0-9]/g, '');
+    var needLast = !!state.loginNeedLast4;
+    var last = needLast ? String(lastEl ? lastEl.value : state.loginLast4 || '').replace(/[^0-9]/g, '') : '';
     if (!name) { setText('#login-error', '이름을 입력해 주세요.'); if (nameEl) { nameEl.setAttribute('aria-invalid', 'true'); nameEl.focus(); } return; }
-    if (p4.length !== 4) { setText('#login-error', '휴대폰 뒷 4자리 숫자를 입력해 주세요.'); if (p4El) { p4El.setAttribute('aria-invalid', 'true'); p4El.focus(); } return; }
-    if (needMid && mid.length !== 4) { setText('#login-error', '휴대폰 가운데 4자리 숫자를 입력해 주세요.'); if (midEl) { midEl.setAttribute('aria-invalid', 'true'); midEl.focus(); } return; }
-    state.loginName = name; state.loginPhone4 = p4; state.loginMid = mid;
+    if (mid.length !== 4) { setText('#login-error', '학부모님 휴대폰 가운데 4자리 숫자를 입력해 주세요.'); if (midEl) { midEl.setAttribute('aria-invalid', 'true'); midEl.focus(); } return; }
+    if (needLast && last.length !== 4) { setText('#login-error', '학부모님 휴대폰 뒷 4자리 숫자를 입력해 주세요.'); if (lastEl) { lastEl.setAttribute('aria-invalid', 'true'); lastEl.focus(); } return; }
+    state.loginName = name; state.loginMid4 = mid; state.loginLast4 = last;
     var btn = document.getElementById('login-btn');
     if (btn) { btn.disabled = true; btn.textContent = '확인 중…'; }
     try {
-      var st = await LMS.studentLoginByPhone4(name, p4, needMid ? mid : null);
+      var st = await LMS.studentLoginByParent4(name, mid, needLast ? last : null);
       state.cls = st.cls || state.classes.filter(function (c) { return c.id === st.classId; })[0] || null;
       state.student = { id: st.id, classId: st.classId, name: st.name };
       state.studentData = await LMS.getStudentOverview(st.classId, st.id);
@@ -1242,7 +1247,7 @@
       state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = savedLessonSpeed(); state.lessonStartAt = 0; state.resumeChoice = null;
       state.hwDraft = { photos: [], memo: '' };
       state.hwBusy = false;
-      state.loginName = ''; state.loginPhone4 = ''; state.loginMid = ''; state.loginNeedMid = false;
+      state.loginName = ''; state.loginMid4 = ''; state.loginLast4 = ''; state.loginNeedLast4 = false;
       netState.checked = true; netState.ok = true;
       try { localStorage.setItem(SESSION_KEY, JSON.stringify({ studentId: st.id, classId: st.classId, name: st.name })); } catch (e) {}
       state.screen = 'student';
@@ -1250,22 +1255,22 @@
       renderStudent();
       window.scrollTo(0, 0);
     } catch (err) {
-      if (btn) { btn.disabled = false; btn.textContent = state.loginNeedMid ? LOGIN_BTN_MID : '입장하기'; }
+      if (btn) { btn.disabled = false; btn.textContent = state.loginNeedLast4 ? LOGIN_BTN_LAST : '입장하기'; }
       noteNetworkError(err);
-      if (err && err.code === 'AMBIGUOUS' && !state.loginNeedMid) {
-        /* v4.1: 같은 이름·뒤4자리 학생이 2명 이상 → 그 자리에서 가운데 4자리 2차 확인 칸 표시 */
-        state.loginNeedMid = true;
-        state.loginMid = '';
+      if (err && err.code === 'AMBIGUOUS' && !state.loginNeedLast4) {
+        /* v4.2: 같은 이름·가운데 4자리 학생이 2명 이상 → 그 자리에서 학부모님 번호 뒷 4자리 2차 확인 칸 표시 */
+        state.loginNeedLast4 = true;
+        state.loginLast4 = '';
         renderLogin();
-        var mel = document.getElementById('login-mid');
-        if (mel) mel.focus();
+        var lel = document.getElementById('login-last4');
+        if (lel) lel.focus();
         return;
       }
       setText('#login-error', err.message || '입장에 실패했어요.');
-      try { if (nameEl) nameEl.setAttribute('aria-invalid', 'true'); if (p4El) p4El.setAttribute('aria-invalid', 'true'); } catch (e) {}
-      if (state.loginNeedMid) {
-        var mel2 = document.getElementById('login-mid');
-        if (mel2) mel2.focus();
+      try { if (nameEl) nameEl.setAttribute('aria-invalid', 'true'); if (midEl) midEl.setAttribute('aria-invalid', 'true'); } catch (e) {}
+      if (state.loginNeedLast4) {
+        var lel2 = document.getElementById('login-last4');
+        if (lel2) lel2.focus();
       }
     }
   }
@@ -1281,8 +1286,7 @@
     if (!pw) { if (errEl) errEl.textContent = '비밀번호를 입력해 주세요.'; if (pwEl) pwEl.focus(); return; }
     state.tEmail = email;
     try {
-      if (LMS.mode === 'supabase') await LMS.teacherLogin(email, pw);
-      else await LMS.teacherLogin(pw);
+      await LMS.teacherLogin(email, pw, !!state.tKeep); /* 데모는 email='' · supabase 는 이메일+비번+유지 여부 */
       state.tError = '';
       netState.checked = true; netState.ok = true;
       await enterTeacher();
@@ -1546,7 +1550,8 @@
       '<div class="page-head"><h2 class="page-title">온라인 시험</h2><p class="page-sub">' + esc(cls.name) + ' · 시험 ' + d.exams.length + '개</p></div>' +
       (d.exams.length ? '<div class="card-list">' + d.exams.map(function (e) {
         var att = e.attempt, due = dueLabel(e.dueAt);
-        var resuming = !att && !!savedExamFor(e.id);
+        /* v3.0: 이 기기에 저장된 답안이 있거나, 서버에 진행 중 세션이 있으면 '응시 중' (다른 기기에서 시작한 시험 포함) */
+        var resuming = !att && (!!savedExamFor(e.id) || !!e.session);
         return '<button class="exam-card card" data-action="open-exam" data-id="' + e.id + '">' +
           '<div class="hw-card-top">' +
             '<span class="tag-row tight"><span class="tag kind-ex">온라인 시험</span>' + (e.paperUrl ? '<span class="tag paper">📎 시험지</span>' : '') + '</span>' +
@@ -1634,10 +1639,15 @@
       '</div>';
   }
 
+  /* v3.0: 서버 기준 시계 — 응시 세션을 서버에서 받을 때 server_now 와 기기 시계의 차이를 재 둡니다.
+     기기 시계가 틀려 있어도 남은 시간 = 서버 expires_at - (지금 + offset) 로 서버 기준으로 계산. */
+  function examNowMs(s) {
+    return Date.now() + ((s && Number(s.clockOffsetMs)) || 0);
+  }
   function examLeftSec() {
     var s = state.examSession;
     if (!s) return 0;
-    return Math.max(0, Math.round((s.endsAt - Date.now()) / 1000));
+    return Math.max(0, Math.round((s.endsAt - examNowMs(s)) / 1000));
   }
   function applyExamTimerText() {
     var el = document.getElementById('exam-timer');
@@ -1650,6 +1660,7 @@
   function stopTimer() {
     var s = state.examSession;
     if (s && s.timerId) { clearInterval(s.timerId); s.timerId = null; }
+    if (s && s.syncTimer) { clearTimeout(s.syncTimer); s.syncTimer = null; }
   }
   function startTimer() {
     stopTimer();
@@ -1658,6 +1669,7 @@
     s.timerId = setInterval(function () {
       if (!state.examSession || state.examSession !== s) { clearInterval(s.timerId); return; }
       applyExamTimerText();
+      if (s.dirty && !s.finished && !s.submitting && !s.syncing && !s.syncTimer) scheduleExamSync();
       if (examLeftSec() <= 0 && !s.finished) {
         s.finished = true;
         if (state.modal === 'confirm') { var repT = state.confirm && state.confirm.repush; state.modal = null; state.confirm = null; renderModal(); if (!repT) navBack(1); }
@@ -1666,7 +1678,13 @@
     }, 500);
   }
 
-  /* ---------- 진행 중인 시험 저장 · 복구 (새로고침·탭 전환 뒤에도 답안·타이머 유지) ---------- */
+  /* ---------- 진행 중인 시험 저장 · 복구 (새로고침·탭 전환 뒤에도 답안·타이머 유지) ----------
+     v3.0: 같은 내용을 서버(exam_sessions)에도 저장합니다.
+       · 시작 시각(started_at)은 서버가 고정 → 다른 기기·시크릿 창·캐시 삭제 뒤에도 남은 시간이 이어져요.
+       · 답안 초안(answers)과 보던 문항(index)도 서버에 함께 저장 → 기기를 바꿔도 이어서 풀 수 있어요.
+       · 아래 함수 이름은 기기(localStorage) 저장을 뜻하고, 서버 동기화는 examSync* 함수들이 맡습니다. */
+  var EXAM_SYNC_DEBOUNCE_MS = 700;   /* 답을 고친 뒤 서버로 보내기까지 잠깐 모았다가 */
+  var EXAM_SYNC_PERIOD_MS = 12000;   /* 조용히 놓친 변경이 있어도 이 간격마다 한 번 */
   function answerIsBlank(v) {
     if (v === null || v === undefined) return true;
     var s = String(v).trim();
@@ -1678,9 +1696,14 @@
     try {
       localStorage.setItem(EXAM_SESSION_KEY, JSON.stringify({
         v: 1, studentId: state.student.id, examId: s.examId, examTitle: s.examTitle,
-        answers: s.answers, index: s.index, startedAt: s.startedAt, endsAt: s.endsAt
+        answers: s.answers, index: s.index, startedAt: s.startedAt, endsAt: s.endsAt,
+        clockOffsetMs: s.clockOffsetMs || 0, serverSynced: !!s.serverSynced
       }));
     } catch (e) {}
+    s.dirty = true;
+    if (s.finished || s.submitting) return;
+    if (s.syncTimer) clearTimeout(s.syncTimer);
+    s.syncTimer = setTimeout(function () { s.syncTimer = null; syncExamDraftToServer(); }, EXAM_SYNC_DEBOUNCE_MS);
   }
   function clearSavedExamSession() {
     try { localStorage.removeItem(EXAM_SESSION_KEY); } catch (e) {}
@@ -1698,24 +1721,181 @@
     var d = readSavedExamSession();
     return (d && d.examId === examId) ? d : null;
   }
-  function buildExamSession(e, saved) {
-    var answers = new Array(e.questions.length).fill(null);
+  function examDraftPayload(s) {
+    return s.questions.map(function (q, i) { return s.answers[i] == null ? '' : s.answers[i]; });
+  }
+  function examDraftKey(s) {
+    return JSON.stringify(examDraftPayload(s)) + '#' + s.index;
+  }
+  function buildExamSession(e, saved, serverSess) {
+    var n = e.questions.length;
+    var answers = new Array(n).fill(null);
+    /* 1) 서버에 저장된 초안(다른 기기에서 풀던 답안) 먼저 채우고
+          — 서버는 답을 문자열로 보관하므로 객관식 보기 번호는 숫자로 되돌립니다 */
+    if (serverSess && Array.isArray(serverSess.answers)) {
+      for (var i = 0; i < n; i++) {
+        var sv = serverSess.answers[i];
+        if (sv === undefined || sv === null || sv === '') continue;
+        var qq = e.questions[i];
+        answers[i] = (qq && qq.kind === 'mc' && /^\d+$/.test(String(sv))) ? Number(sv) : sv;
+      }
+    }
+    /* 2) 이 기기에 저장된 답안이 있으면 그대로 덮어씁니다 (이 기기에서 고친 답이 우선) */
     if (saved && Array.isArray(saved.answers)) {
-      for (var i = 0; i < e.questions.length; i++) {
-        if (saved.answers[i] !== undefined && saved.answers[i] !== null) answers[i] = saved.answers[i];
+      for (var j = 0; j < n; j++) {
+        if (saved.answers[j] !== undefined && saved.answers[j] !== null) answers[j] = saved.answers[j];
       }
     }
     var now = Date.now();
-    var idx = saved ? (parseInt(saved.index, 10) || 0) : 0;
-    return {
+    var startedAt = now, endsAt = now + e.durationMin * 60000, clockOffsetMs = 0, idx = 0;
+    var fromServer = !!(serverSess && serverSess.startedAt && serverSess.expiresAt);
+    if (fromServer) {
+      /* 서버가 고정한 시작·종료 시각이 기준 (기기 시계와 무관) */
+      startedAt = new Date(serverSess.startedAt).getTime();
+      endsAt = new Date(serverSess.expiresAt).getTime();
+      if (serverSess.serverNow) clockOffsetMs = new Date(serverSess.serverNow).getTime() - now;
+      idx = (saved && saved.index != null) ? (parseInt(saved.index, 10) || 0) : (parseInt(serverSess.index, 10) || 0);
+    } else if (saved) {
+      startedAt = saved.startedAt || now;
+      endsAt = saved.endsAt || (startedAt + e.durationMin * 60000);
+      clockOffsetMs = Number(saved.clockOffsetMs) || 0;
+      idx = parseInt(saved.index, 10) || 0;
+    }
+    var sess = {
       examId: e.id, examTitle: e.title, questions: e.questions,
       answers: answers,
-      index: Math.max(0, Math.min(e.questions.length - 1, idx)),
-      startedAt: (saved && saved.startedAt) ? saved.startedAt : now,
-      endsAt: (saved && saved.endsAt) ? saved.endsAt : now + e.durationMin * 60000,
-      timerId: null, finished: false, submitting: false, restored: !!saved
+      index: Math.max(0, Math.min(n - 1, idx)),
+      startedAt: startedAt,
+      endsAt: endsAt,
+      clockOffsetMs: clockOffsetMs,
+      serverSynced: fromServer,
+      timerId: null, syncTimer: null, dirty: false, syncing: false, lastSyncedKey: null, lastSyncAt: 0,
+      finished: false, submitting: false, restored: !!(saved || fromServer)
     };
+    if (fromServer) sess.lastSyncedKey = examDraftKey(sess);
+    return sess;
   }
+
+  /* ---------- v3.0: 답안 초안을 서버(exam_sessions)로 조용히 동기화 ---------- */
+  function examSyncErrorMessage(err) {
+    return (err && err.message) || '';
+  }
+  async function syncExamDraftToServer() {
+    var s = state.examSession;
+    if (!s || !state.student || s.finished || s.submitting || s.syncing) return;
+    var key = examDraftKey(s);
+    if (key === s.lastSyncedKey) { s.dirty = false; return; }
+    s.syncing = true;
+    var sentAt = Date.now();
+    try {
+      var r = await LMS.saveExamSession({ examId: s.examId, studentId: state.student.id, answers: examDraftPayload(s), index: s.index });
+      if (state.examSession !== s) return;
+      if (r && (r.expiresAt || r.serverNow)) {
+        /* 서버 시계로 종료 시각·시계 오차를 다시 맞춥니다 */
+        if (r.expiresAt) s.endsAt = new Date(r.expiresAt).getTime();
+        if (r.serverNow) s.clockOffsetMs = new Date(r.serverNow).getTime() - Date.now();
+        applyExamTimerText();
+      }
+      s.lastSyncedKey = key; s.dirty = false; s.syncFailed = false; s.serverSynced = true; s.lastSyncAt = sentAt;
+      if (r && r.status === 'expired') {
+        /* 서버 기준으로 시간이 다 됐어요 → 자동 제출 */
+        if (!s.finished) {
+          s.finished = true;
+          if (state.modal === 'confirm') { var repT = state.confirm && state.confirm.repush; state.modal = null; state.confirm = null; renderModal(); if (!repT) navBack(1); }
+          submitExam(true);
+        }
+        return;
+      }
+    } catch (err) {
+      if (state.examSession !== s) return;
+      if (err && err.code === 'ALREADY_SUBMITTED') { handleAlreadySubmitted(s.examId); return; }
+      if (err && err.code === 'NO_SESSION') {
+        /* 서버 세션이 사라졌으면 같은 시험을 다시 시작(서버가 있으면 기존 시각 그대로 반환) */
+        try { await LMS.startExamSession({ examId: s.examId, studentId: state.student.id }); } catch (e2) {}
+        s.syncFailed = true;
+        return;
+      }
+      s.syncFailed = true;   /* 네트워크 오류 등 — 학생 화면을 방해하지 않고 다음 기회에 다시 시도 */
+      return;
+    } finally {
+      if (state.examSession === s) s.syncing = false;
+    }
+    /* 보내는 사이 답이 또 바뀌었으면 한 번 더 */
+    if (state.examSession === s && s.dirty && examDraftKey(s) !== s.lastSyncedKey) scheduleExamSync();
+  }
+  function scheduleExamSync() {
+    var s = state.examSession;
+    if (!s || s.finished || s.submitting) return;
+    if (s.syncTimer) return;
+    var wait = (s.lastSyncAt && (Date.now() - s.lastSyncAt) < EXAM_SYNC_DEBOUNCE_MS) ? EXAM_SYNC_DEBOUNCE_MS : 30;
+    if (s.dirty && s.lastSyncAt && (Date.now() - s.lastSyncAt) >= EXAM_SYNC_PERIOD_MS) wait = 0;
+    s.syncTimer = setTimeout(function () { s.syncTimer = null; syncExamDraftToServer(); }, wait);
+  }
+  function flushExamSync() {
+    var s = state.examSession;
+    if (!s) return;
+    if (s.syncTimer) { clearTimeout(s.syncTimer); s.syncTimer = null; }
+    syncExamDraftToServer();
+  }
+
+  /* 이미 제출된 시험(다른 기기에서 제출 등) → 최신 결과로 결과 화면 */
+  async function handleAlreadySubmitted(examId) {
+    stopTimer();
+    clearSavedExamSession();
+    try { state.studentData = await LMS.getStudentOverview(state.cls.id, state.student.id); } catch (e) {}
+    var done = state.studentData ? state.studentData.exams.filter(function (x) { return x.id === examId; })[0] : null;
+    state.examSession = null;
+    if (done && done.attempt) {
+      state.examStage = 'result';
+      renderStudent(); window.scrollTo(0, 0);
+      toast('이미 제출한 시험이에요. 결과를 보여 드릴게요.');
+    } else {
+      state.examStage = 'intro';
+      renderStudent(); window.scrollTo(0, 0);
+    }
+  }
+
+  /* 응시 화면에 들어간 뒤 서버 세션과 맞추기 — 시작 시각·종료 시각은 서버가 기준, 다른 기기 답안은 합치기 */
+  async function reconcileExamSessionWithServer(e) {
+    var s = state.examSession;
+    if (!s || s.examId !== e.id || !state.student) return;
+    var ss = null;
+    try {
+      ss = await LMS.startExamSession({ examId: e.id, studentId: state.student.id });
+    } catch (err) {
+      if (state.examSession !== s) return;
+      if (err && err.code === 'ALREADY_SUBMITTED') { handleAlreadySubmitted(e.id); return; }
+      return;   /* 마감·네트워크 오류 — 이 기기에 저장된 세션으로 계속 (다음 동기화에서 다시 시도) */
+    }
+    if (state.examSession !== s) return;
+    e.session = ss;
+    if (ss && ss.startedAt && ss.expiresAt) {
+      s.startedAt = new Date(ss.startedAt).getTime();
+      s.endsAt = new Date(ss.expiresAt).getTime();
+      s.clockOffsetMs = ss.serverNow ? (new Date(ss.serverNow).getTime() - Date.now()) : 0;
+      s.serverSynced = true;
+      saveExamSession();
+      applyExamTimerText();
+      if (state.examStage === 'taking') renderStudent();
+    }
+    /* 서버 초안에 이 기기에 없는 답이 있으면 합쳐요 (다른 기기에서 푼 답안) */
+    if (ss && Array.isArray(ss.answers) && ss.answers.length) {
+      var merged = false;
+      for (var i = 0; i < s.questions.length; i++) {
+        var sv = ss.answers[i];
+        if (answerIsBlank(s.answers[i]) && sv !== undefined && sv !== null && !answerIsBlank(sv)) { s.answers[i] = sv; merged = true; }
+      }
+      if (merged) { saveExamSession(); if (state.examStage === 'taking') renderStudent(); }
+    }
+    if (ss && ss.status === 'expired' && !s.finished) {
+      s.finished = true;
+      if (state.modal === 'confirm') { var repT = state.confirm && state.confirm.repush; state.modal = null; state.confirm = null; renderModal(); if (!repT) navBack(1); }
+      submitExam(true);
+      return;
+    }
+    scheduleExamSync();
+  }
+
   /* 저장된 시험이 있으면 (로그인 직후·새로고침 뒤) 시험 응시 화면으로 바로 이어 줍니다. */
   function resumeSavedExam() {
     var saved = readSavedExamSession();
@@ -1726,25 +1906,52 @@
     state.hwId = null; state.lessonId = null; state.studyView = null;
     state.examId = e.id;
     state.examStage = 'taking';
-    state.examSession = buildExamSession(e, saved);
+    state.examSession = buildExamSession(e, saved, e.session || null);
     startTimer();
+    reconcileExamSessionWithServer(e);
     return true;
   }
-  function beginExam() {
+  async function beginExam() {
     var e = state.studentData.exams.filter(function (x) { return x.id === state.examId; })[0];
     if (!e) return;
     if (dueLabel(e.dueAt).cls === 'over') { toast('마감된 시험입니다'); return; }
-    state.examSession = buildExamSession(e, null);
+    if (state.examStarting) return;
+    state.examStarting = true;
+    var ss = null;
+    try {
+      /* v3.0: 시험 시작은 서버가 시작 시각을 고정합니다. 이미 시작한 시험이면 서버가 그 시각을 그대로 돌려줘요. */
+      ss = await LMS.startExamSession({ examId: e.id, studentId: state.student.id });
+    } catch (err) {
+      state.examStarting = false;
+      if (err && err.code === 'ALREADY_SUBMITTED') { handleAlreadySubmitted(e.id); return; }
+      if (err && err.code === 'EXAM_CLOSED') { toast('마감된 시험입니다'); return; }
+      noteNetworkError(err);
+      toast((err && err.message) || '시험을 시작하지 못했어요. 다시 시도해 주세요.');
+      return;
+    }
+    state.examStarting = false;
+    if (state.screen !== 'student' || state.examId !== e.id) return;
+    e.session = ss;
+    var localSaved = savedExamFor(e.id);
+    state.examSession = buildExamSession(e, localSaved, ss);
     state.examStage = 'taking';
     saveExamSession();
-    startTimer();
     renderStudent();
     window.scrollTo(0, 0);
+    if (ss && ss.status === 'expired') {
+      /* 서버 기준 제한 시간이 이미 지났어요 → 초안 그대로 자동 제출 안내 */
+      state.examSession.finished = true;
+      submitExam(true);
+      return;
+    }
+    startTimer();
+    scheduleExamSync();
   }
   /* 잠시 나가기 — 지금까지 답안은 저장되고, 타이머는 계속 흘러요. 시험 목록에서 '이어서 풀기'로 돌아옵니다. */
   function leaveExam() {
     if (!state.examSession) return;
     saveExamSession();
+    flushExamSync();      /* 초안을 서버에도 바로 보내 두고 */
     stopTimer();
     state.examSession = null;
     state.examStage = null;
@@ -3737,20 +3944,36 @@
     state.hwId = null; state.lessonId = null; state.lessonPlaying = false; state.lessonSpeed = savedLessonSpeed(); state.lessonStartAt = 0; state.resumeChoice = null;
     state.onlyWrong = false;
     var e = state.studentData.exams.filter(function (x) { return x.id === id; })[0];
-    var saved = e && !e.attempt ? savedExamFor(id) : null;
-    if (saved && e) {
-      /* 저장된 시험이 있으면 안내 화면을 건너뛰고 그 자리에서 이어 풉니다 */
-      state.examStage = 'taking';
-      state.examSession = buildExamSession(e, saved);
-      startTimer();
+    if (e && e.attempt) {
+      state.examSession = null;
+      state.examStage = 'result';
       navPush();
       renderStudent();
       window.scrollTo(0, 0);
-      toast('저장된 답안으로 이어서 풀어요.');
+      return;
+    }
+    var saved = e ? savedExamFor(id) : null;
+    var serverSess = (e && e.session) ? e.session : null;
+    if (e && (saved || serverSess)) {
+      /* 저장된 시험이 있으면 안내 화면을 건너뛰고 그 자리에서 이어 풉니다.
+         · 이 기기에 저장본이 있으면 바로 / 없으면(다른 기기·시크릿 창·캐시 삭제) 서버 세션의 시작 시각·답안으로 이어서 */
+      state.examStage = 'taking';
+      state.examSession = buildExamSession(e, saved, serverSess);
+      navPush();
+      renderStudent();
+      window.scrollTo(0, 0);
+      if (serverSess && serverSess.status === 'expired' && !state.examSession.finished) {
+        state.examSession.finished = true;
+        submitExam(true);   /* 서버 기준 시간이 이미 지났어요 → 초안 그대로 자동 제출 */
+        return;
+      }
+      toast(saved ? '저장된 답안으로 이어서 풀어요.' : '다른 기기에서 풀던 시험을 이어서 풀어요. 남은 시간이 그대로 흘러가요.');
+      startTimer();
+      reconcileExamSessionWithServer(e);
       return;
     }
     state.examSession = null;
-    state.examStage = e && e.attempt ? 'result' : 'intro';
+    state.examStage = 'intro';
     navPush();
     renderStudent();
     window.scrollTo(0, 0);
@@ -3789,7 +4012,7 @@
     state.studyView = null; state.annot = null; state.lightbox = null; state.modal = null; state.confirm = null; state.grade = null;
     state.studentTab = 'today'; state.filter = 'all'; state.onlyWrong = false;
     state.hwDraft = { photos: [], memo: '' };
-    state.loginName = ''; state.loginPhone4 = ''; state.loginMid = ''; state.loginNeedMid = false;
+    state.loginName = ''; state.loginMid4 = ''; state.loginLast4 = ''; state.loginNeedLast4 = false;
     renderModal();
     renderLogin();
     window.scrollTo(0, 0);
@@ -3855,6 +4078,8 @@
     if (!s) return;
     if (s.submitting) return;
     s.submitting = true;
+    s.finished = true;
+    if (s.syncTimer) { clearTimeout(s.syncTimer); s.syncTimer = null; }
     stopTimer();
     var answers = s.questions.map(function (q, i) { return s.answers[i] == null ? '' : s.answers[i]; });
     try {
@@ -3863,10 +4088,12 @@
         startedAt: new Date(s.startedAt).toISOString(), autoSubmitted: !!auto
       });
       clearSavedExamSession();
+      /* v3.0: 제출이 끝났으니 서버의 진행 중 세션 정리 (제출 행이 있을 때만 지워짐) */
+      try { LMS.finishExamSession({ examId: s.examId, studentId: state.student.id }).catch(function () {}); } catch (e0) {}
       state.examSession = null;
       state.examStage = 'result';
       state.onlyWrong = false;
-      state.studentData.exams.forEach(function (e) { if (e.id === att.examId) e.attempt = att; });
+      state.studentData.exams.forEach(function (e) { if (e.id === att.examId) { e.attempt = att; e.session = null; } });
       renderStudent();
       window.scrollTo(0, 0);
       toast(auto ? '시간이 다 되어 자동으로 제출했어요' : '제출 완료! 자동 채점이 끝났어요');
@@ -3882,7 +4109,7 @@
         } catch (e2) {}
       }
       noteNetworkError(err);
-      s.submitting = false;
+      s.submitting = false; s.finished = false;
       toast((err && err.message) || '제출에 실패했어요. 다시 시도해 주세요.');
       if (!auto && state.examStage === 'taking' && state.examSession) { startTimer(); renderStudent(); }
     }
@@ -4120,7 +4347,7 @@
 
       case 'goto-login':
         state.screen = 'login';
-        state.cls = null; state.loginName = ''; state.loginPhone4 = ''; state.loginMid = ''; state.loginNeedMid = false;
+        state.cls = null; state.loginName = ''; state.loginMid4 = ''; state.loginLast4 = ''; state.loginNeedLast4 = false;
         renderLogin();
         window.scrollTo(0, 0);
         break;
@@ -4141,7 +4368,7 @@
         state.teacherClassId = null;
         state.selectedStudentIds.clear();
         state.grade = null; state.modal = null; state.newItem = null; state.confirm = null; state.lightbox = null;
-        state.cls = null; state.loginName = ''; state.loginPhone4 = ''; state.loginMid = ''; state.loginNeedMid = false;
+        state.cls = null; state.loginName = ''; state.loginMid4 = ''; state.loginLast4 = ''; state.loginNeedLast4 = false;
         renderModal();
         renderLogin();
         window.scrollTo(0, 0);
@@ -4758,7 +4985,7 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Enter') {
       var id = e.target && e.target.id;
-      if (state.screen === 'login' && (id === 'login-name' || id === 'login-phone4' || id === 'login-mid')) { e.preventDefault(); doStudentLogin(); return; }
+      if (state.screen === 'login' && (id === 'login-name' || id === 'login-mid4' || id === 'login-last4')) { e.preventDefault(); doStudentLogin(); return; }
       if (state.screen === 'teacher-login' && id === 'teacher-email') { e.preventDefault(); var pwEl0 = document.getElementById('teacher-pw'); if (pwEl0) pwEl0.focus(); return; }
       if (state.screen === 'teacher-login' && id === 'teacher-pw') { e.preventDefault(); doTeacherLogin(); return; }
       if (state.screen === 'student' && id === 'short-ans' && state.examSession) {
@@ -4793,7 +5020,7 @@
   });
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'hidden') {
-      if (state.examStage === 'taking' && state.examSession) saveExamSession();
+      if (state.examStage === 'taking' && state.examSession) { saveExamSession(); flushExamSync(); }
       if (state.screen === 'student' && lessonRt && !lessonRt.destroyed) {
         if (lessonRt.mode === 'yt') sampleYtNow(lessonRt);
         periodicSave(true);
@@ -4801,6 +5028,7 @@
     }
   });
   window.addEventListener('pagehide', function () {
+    if (state.screen === 'student' && state.examStage === 'taking' && state.examSession) { saveExamSession(); flushExamSync(); }
     if (state.screen === 'student' && lessonRt && !lessonRt.destroyed) flushLessonProgress(lessonRt, true);
   });
   window.addEventListener('resize', function () {
@@ -4822,23 +5050,24 @@
     if (t.id === 'login-name') {
       state.loginName = t.value;
       clearLoginError(t);
-      if (state.loginNeedMid) resetMidStep(); /* v4.1: 이름을 고치면 가운데 4자리 확인 칸은 닫음 */
+      if (state.loginNeedLast4) resetLastStep(); /* v4.2: 이름을 고치면 뒷 4자리 확인 칸은 닫음 */
     }
-    if (t.id === 'login-phone4') {
-      /* 숫자만, 최대 4자리 */
-      var p4 = t.value.replace(/[^0-9]/g, '').slice(0, 4);
-      if (t.value !== p4) t.value = p4;
-      state.loginPhone4 = p4;
+    if (t.id === 'login-mid4') {
+      /* v4.2: 학부모님 휴대폰 가운데 4자리 — 숫자만, 최대 4자리 */
+      var md4 = t.value.replace(/[^0-9]/g, '').slice(0, 4);
+      if (t.value !== md4) t.value = md4;
+      state.loginMid4 = md4;
       clearLoginError(t);
-      if (state.loginNeedMid) resetMidStep(); /* v4.1: 뒷4자리를 고치면 가운데 4자리 확인 칸은 닫음 */
+      if (state.loginNeedLast4) resetLastStep(); /* 가운데 4자리를 고치면 뒷 4자리 확인 칸은 닫음 */
     }
-    if (t.id === 'login-mid') {
-      /* v4.1: 가운데 4자리 — 숫자만, 최대 4자리 */
-      var md = t.value.replace(/[^0-9]/g, '').slice(0, 4);
-      if (t.value !== md) t.value = md;
-      state.loginMid = md;
+    if (t.id === 'login-last4') {
+      /* v4.2: 학부모님 휴대폰 뒷 4자리 (2차 확인) — 숫자만, 최대 4자리 */
+      var l4 = t.value.replace(/[^0-9]/g, '').slice(0, 4);
+      if (t.value !== l4) t.value = l4;
+      state.loginLast4 = l4;
       clearLoginError(t);
     }
+    if (t.id === 'teacher-keep') { state.tKeep = !!t.checked; }
     if (t.id === 'teacher-email') { state.tEmail = t.value; var te = document.getElementById('t-error'); if (te && te.textContent) te.textContent = ''; }
     if (t.id === 'teacher-pw') { var te2 = document.getElementById('t-error'); if (te2 && te2.textContent) te2.textContent = ''; }
     if (t.id === 'hw-memo') { state.hwDraft.memo = t.value; var he = document.getElementById('hw-error'); if (he && he.textContent) he.textContent = ''; }

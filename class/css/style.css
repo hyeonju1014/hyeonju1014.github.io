@@ -988,6 +988,12 @@ a.unit-card:hover { border-color: var(--book-line); transform: translateY(-1px);
 .mid-verify .hint b { color: #5B3F99; }
 .mid-verify ~ .btn.wide { margin-top: 12px; }
 
+/* v3.0: 선생님 로그인 '이 기기에서 로그인 유지' 체크박스 */
+.keep-login { display: flex; align-items: center; gap: 9px; margin: 12px 0 2px; padding: 11px 12px; border-radius: 13px; background: var(--mint-soft); border: 1.5px solid var(--mint-line); font-size: 13px; font-weight: 700; color: var(--ink2); cursor: pointer; touch-action: manipulation; }
+.keep-login input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: var(--mint-deep, #1E8A72); flex: none; }
+.keep-login span { line-height: 1.35; word-break: keep-all; }
+.keep-login + .keep-note { margin: 6px 2px 4px; font-size: 11.5px; }
+
 .academy-tabs {display: inline-flex; gap: 6px; padding: 4px; margin: 0 0 10px; border-radius: 999px; background: #FFFFFF; border: 1.5px solid var(--line); box-shadow: var(--shadow-sm); max-width: 100%; }
 .academy-tab { border: 0; background: transparent; padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--ink2); white-space: nowrap; cursor: pointer; }
 .academy-tab b { font-weight: 800; }

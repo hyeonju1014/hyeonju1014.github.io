@@ -16,18 +16,19 @@
   var IS_SUPABASE = !!(SUPABASE_URL && SUPABASE_KEY);
 
   var DEMO_KEY = 'hyeonju-lms-demo-v2';
-  var DEMO_VERSION = 10; /* v2.7: submission_files.annotations 추가 */
+  var DEMO_VERSION = 11; /* v3.0: 진행 중 시험 세션 examSessions 추가 (서버 exam_sessions 와 같은 모양) */
   /* 교재별 전체 단원 수 (v2 진도 단원 스위치 · 복습카드 목록) */
   var UNIT_TOTAL = { guide: 8, didim: 14, elite: 15, prime: 12 };
   var DEMO_PASSWORD = 'teacher';
   var TEACHER_FLAG = 'hyeonju-lms-teacher';
   var SB_SESSION_KEY = 'hyeonju-lms-sb-session';
   var WITHDRAWN_MSG = '수강이 종료되어 입장할 수 없어요. 선생님께 문의해 주세요.';
-  var LOGIN_MISMATCH_MSG = '이름과 휴대폰 뒷 4자리를 확인해 주세요.';
-  /* v4.1: 동명이인 + 뒷4자리까지 같은 초희귀 충돌(AMBIGUOUS) 시 가운데 4자리 2차 확인 */
-  var LOGIN_AMBIGUOUS_MSG = '같은 이름·뒷자리 학생이 있어요. 본인(또는 학부모님) 휴대폰 가운데 4자리를 한 번 더 입력해 주세요.';
+  var LOGIN_MISMATCH_MSG = '이름과 학부모님 휴대폰 가운데 4자리를 확인해 주세요.';
+  /* v4.2: 동명이인 + 학부모님 번호 가운데 4자리까지 같은 충돌(AMBIGUOUS) 시 뒷 4자리 2차 확인 */
+  var LOGIN_AMBIGUOUS_MSG = '같은 이름·가운데 4자리 학생이 있어요. 학부모님 휴대폰 뒷 4자리를 한 번 더 입력해 주세요.';
   var NEED_TEACHER_MSG = '선생님께 문의해 주세요.';
-  var MID4_MSG = '휴대폰 가운데 4자리 숫자를 입력해 주세요.';
+  var MID4_MSG = '학부모님 휴대폰 가운데 4자리 숫자를 입력해 주세요.';
+  var LAST4_MSG = '학부모님 휴대폰 뒷 4자리 숫자를 입력해 주세요.';
 
   /* 네트워크 오류(TypeError: Failed to fetch 등)를 학생·학부모가 읽는 한국어 문장으로 바꿉니다. */
   function friendlyNetError(e) {
@@ -196,6 +197,11 @@
         });
         v = 10;
       }
+      if (v < 11) {
+        /* v3.0: 진행 중인 시험 응시 세션(examSessions) 배열 추가 — 기존 데모 데이터는 그대로 */
+        if (!Array.isArray(db.examSessions)) db.examSessions = [];
+        v = 11;
+      }
       if (v !== db.version) {
         db.version = v;
         this.persist();
@@ -282,28 +288,25 @@
       });
     },
 
-    /* v4: 이름 + 휴대폰 뒷 4자리 로그인 — 이름이 같고, 학생 번호 또는 학부모 번호의 끝 4자리가
-       일치하는 그 학생의 반 딱 1개만 돌려줍니다. 번호는 밖으로 내보내지 않습니다.
-       v4.1: 동명이인 + 뒷4자리까지 같은 충돌(AMBIGUOUS)이면 선택 인자 mid4(가운데 4자리)로
-       학생/학부모 번호 가운데 4자리를 한 번 더 대조해 딱 1명만 남깁니다. */
-    studentLoginByPhone4: function (name, last4, mid4) {
+    /* v4.2: 이름 + 학부모님 휴대폰 가운데 4자리 로그인 — 학부모 번호(parentPhone)의 가운데 4자리
+       (끝 4자리 바로 앞 4자리)가 일치하는 그 학생의 반 딱 1개만 돌려줍니다. 번호는 밖으로 내보내지 않습니다.
+       같은 이름 + 같은 가운데 4자리 충돌(AMBIGUOUS)이면 선택 인자 last4(학부모님 번호 뒷 4자리)로 한 번 더 대조. */
+    studentLoginByParent4: function (name, mid4, last4) {
       var db = this.load();
       var key = nameKey(name);
-      var p4 = digitOnly(last4);
-      var mid = digitOnly(mid4 || '');
+      var mid = digitOnly(mid4);
+      var last = digitOnly(last4 || '');
       if (!key) return Promise.reject(new Error('이름을 입력해 주세요.'));
-      if (p4.length !== 4) return Promise.reject(new Error('휴대폰 뒷 4자리 숫자를 입력해 주세요.'));
-      if (mid && mid.length !== 4) return Promise.reject(loginError('INVALID_MID4', MID4_MSG));
+      if (mid.length !== 4) return Promise.reject(new Error(MID4_MSG));
+      if (last && last.length !== 4) return Promise.reject(loginError('INVALID_LAST4', LAST4_MSG));
       var hits = db.students.filter(function (s) {
-        return nameKey(s.name) === key && (phoneEnds4(s.studentPhone, p4) || phoneEnds4(s.parentPhone, p4));
+        return nameKey(s.name) === key && phoneMid4(s.parentPhone, mid);
       });
       if (!hits.length) return Promise.reject(new Error(LOGIN_MISMATCH_MSG));
       if (hits.length > 1) {
-        if (!mid) return Promise.reject(loginError('AMBIGUOUS', LOGIN_AMBIGUOUS_MSG));
-        hits = hits.filter(function (s) {
-          return phoneMid4(s.studentPhone, mid) || phoneMid4(s.parentPhone, mid);
-        });
-        if (hits.length !== 1) return Promise.reject(loginError('AMBIGUOUS_MID', NEED_TEACHER_MSG));
+        if (!last) return Promise.reject(loginError('AMBIGUOUS', LOGIN_AMBIGUOUS_MSG));
+        hits = hits.filter(function (s) { return phoneEnds4(s.parentPhone, last); });
+        if (hits.length !== 1) return Promise.reject(loginError('AMBIGUOUS_LAST', NEED_TEACHER_MSG));
       }
       var st = hits[0];
       if (st.active === false) return Promise.reject(new Error(WITHDRAWN_MSG));
@@ -364,7 +367,8 @@
             .sort(function (x, y) { return x.order - y.order; })
             .map(function (q) { return Object.assign({}, q); });
           var att = db.attempts.filter(function (a) { return a.examId === e.id && a.studentId === studentId; })[0];
-          return Object.assign({}, e, { questions: questions, attempt: att ? Object.assign({}, att) : null });
+          var sess = att ? null : (db.examSessions || []).filter(function (x) { return x.examId === e.id && x.studentId === studentId; })[0];
+          return Object.assign({}, e, { questions: questions, attempt: att ? Object.assign({}, att) : null, session: sess ? demoSessionView(sess, Date.now()) : null });
         });
       var lessons = (db.lessons || []).filter(function (l) { return l.classId === classId; })
         .sort(function (a, b) { return new Date(a.publishAt) - new Date(b.publishAt); })
@@ -478,8 +482,107 @@
         submittedAt: now.toISOString()
       }, graded);
       db.attempts.push(att);
+      if (Array.isArray(db.examSessions)) {
+        db.examSessions = db.examSessions.filter(function (x) { return !(x.examId === p.examId && x.studentId === p.studentId); });
+      }
       this.persist();
       return Promise.resolve(Object.assign({}, att));
+    },
+
+    /* v3.0: 데모 — 서버 exam_sessions RPC와 같은 규칙(시작 시각 고정 · 마감 전까지 초안 저장)
+       데모는 한 브라우저의 localStorage 가 곧 서버라서 기기 간 동기화는 Supabase 모드에서 동작합니다. */
+    startExamSession: function (p) {
+      var db = this.load();
+      var st = db.students.filter(function (s) { return s.id === p.studentId; })[0];
+      if (!st) return Promise.reject(sessionError('NOT_FOUND', '로그인 정보를 찾을 수 없어요.'));
+      if (st.active === false) return Promise.reject(sessionError('WITHDRAWN', WITHDRAWN_MSG));
+      var exam = db.exams.filter(function (e) { return e.id === p.examId; })[0];
+      if (!exam || exam.classId !== st.classId) return Promise.reject(sessionError('EXAM_NOT_FOUND', '시험을 찾을 수 없어요.'));
+      if (!Array.isArray(db.examSessions)) db.examSessions = [];
+      var hasAtt = db.attempts.some(function (a) { return a.examId === p.examId && a.studentId === p.studentId; });
+      var cur = db.examSessions.filter(function (x) { return x.examId === p.examId && x.studentId === p.studentId; })[0];
+      if (cur && hasAtt) {
+        db.examSessions = db.examSessions.filter(function (x) { return !(x.examId === p.examId && x.studentId === p.studentId); });
+        this.persist();
+        return Promise.reject(sessionError('ALREADY_SUBMITTED', '이미 제출한 시험입니다.'));
+      }
+      /* 이미 시작한 시험 — 시작 시각을 절대 다시 만들지 않습니다 */
+      if (cur) return Promise.resolve(demoSessionView(cur, Date.now()));
+      if (hasAtt) return Promise.reject(sessionError('ALREADY_SUBMITTED', '이미 제출한 시험입니다.'));
+      var now = Date.now();
+      if (new Date(exam.dueAt).getTime() <= now) return Promise.reject(sessionError('EXAM_CLOSED', '마감된 시험입니다.'));
+      cur = {
+        id: 'es-' + now.toString(36) + Math.random().toString(36).slice(2, 5),
+        examId: p.examId, studentId: p.studentId,
+        startedAt: new Date(now).toISOString(),
+        expiresAt: new Date(now + (Number(exam.durationMin) || 0) * 60000).toISOString(),
+        answers: [], index: 0, updatedAt: new Date(now).toISOString()
+      };
+      db.examSessions.push(cur);
+      this.persist();
+      return Promise.resolve(demoSessionView(cur, now));
+    },
+
+    saveExamSession: function (p) {
+      var db = this.load();
+      var st = db.students.filter(function (s) { return s.id === p.studentId; })[0];
+      if (!st) return Promise.reject(sessionError('NOT_FOUND', '로그인 정보를 찾을 수 없어요.'));
+      if (st.active === false) return Promise.reject(sessionError('WITHDRAWN', WITHDRAWN_MSG));
+      var exam = db.exams.filter(function (e) { return e.id === p.examId; })[0];
+      if (!exam || exam.classId !== st.classId) return Promise.reject(sessionError('EXAM_NOT_FOUND', '시험을 찾을 수 없어요.'));
+      if (!Array.isArray(db.examSessions)) db.examSessions = [];
+      if (db.attempts.some(function (a) { return a.examId === p.examId && a.studentId === p.studentId; })) {
+        db.examSessions = db.examSessions.filter(function (x) { return !(x.examId === p.examId && x.studentId === p.studentId); });
+        this.persist();
+        return Promise.reject(sessionError('ALREADY_SUBMITTED', '이미 제출한 시험입니다.'));
+      }
+      var cur = db.examSessions.filter(function (x) { return x.examId === p.examId && x.studentId === p.studentId; })[0];
+      if (!cur) return Promise.reject(sessionError('NO_SESSION', '시험 응시 정보를 찾을 수 없어요.'));
+      var now = Date.now();
+      /* 만료 뒤에는 답안을 더 받지 않습니다 (기존 초안 그대로 · status=expired) */
+      if (new Date(cur.expiresAt).getTime() <= now) return Promise.resolve(demoSessionView(cur, now));
+      var nq = db.questions.filter(function (q) { return q.examId === p.examId; }).length;
+      cur.answers = normExamAnswers(p.answers, nq);
+      var idx = p.index != null ? parseInt(p.index, 10) : cur.index;
+      if (!isFinite(idx) || idx < 0) idx = 0;
+      if (nq > 0 && idx > nq - 1) idx = nq - 1;
+      cur.index = idx;
+      cur.updatedAt = new Date(now).toISOString();
+      this.persist();
+      return Promise.resolve(demoSessionView(cur, now));
+    },
+
+    getExamSessions: function (studentId) {
+      var db = this.load();
+      var st = db.students.filter(function (s) { return s.id === studentId; })[0];
+      if (!st) return Promise.reject(sessionError('NOT_FOUND', '로그인 정보를 찾을 수 없어요.'));
+      if (st.active === false) return Promise.reject(sessionError('WITHDRAWN', WITHDRAWN_MSG));
+      if (!Array.isArray(db.examSessions)) db.examSessions = [];
+      var before = db.examSessions.length;
+      db.examSessions = db.examSessions.filter(function (x) {
+        if (x.studentId !== studentId) return true;
+        return !db.attempts.some(function (a) { return a.examId === x.examId && a.studentId === studentId; });
+      });
+      if (db.examSessions.length !== before) this.persist();
+      var now = Date.now();
+      var list = db.examSessions.filter(function (x) {
+        if (x.studentId !== studentId) return false;
+        var ex = db.exams.filter(function (e) { return e.id === x.examId; })[0];
+        return !!ex && ex.classId === st.classId;
+      }).map(function (x) { return demoSessionView(x, now); });
+      return Promise.resolve({ serverNow: new Date(now).toISOString(), sessions: list });
+    },
+
+    finishExamSession: function (p) {
+      var db = this.load();
+      if (!Array.isArray(db.examSessions)) db.examSessions = [];
+      var before = db.examSessions.length;
+      db.examSessions = db.examSessions.filter(function (x) {
+        if (x.examId !== p.examId || x.studentId !== p.studentId) return true;
+        return !db.attempts.some(function (a) { return a.examId === p.examId && a.studentId === p.studentId; });
+      });
+      if (db.examSessions.length !== before) this.persist();
+      return Promise.resolve({ ok: true, deleted: before - db.examSessions.length });
     },
 
     getTeacherClass: function (classId) {
@@ -599,19 +702,23 @@
       return Promise.resolve(Object.assign({}, exam));
     },
 
-    /* 데모: LMS.teacherLogin(pw) 또는 LMS.teacherLogin(email, pw) 둘 다 받습니다. */
-    teacherLogin: function (emailOrPassword, maybePassword) {
+    /* 데모: LMS.teacherLogin(pw) 또는 LMS.teacherLogin(email, pw, keep) — keep 이면 이 브라우저에 로그인 유지 */
+    teacherLogin: function (emailOrPassword, maybePassword, keep) {
       var password = maybePassword !== undefined ? maybePassword : emailOrPassword;
+      var keepMsg = (maybePassword !== undefined) ? !!keep : false;
       if (String(password || '') !== DEMO_PASSWORD) return Promise.reject(new Error('비밀번호가 맞지 않습니다.'));
-      try { sessionStorage.setItem(TEACHER_FLAG, '1'); } catch (e) {}
+      try { sessionStorage.removeItem(TEACHER_FLAG); } catch (e) {}
+      try { localStorage.removeItem(TEACHER_FLAG); } catch (e) {}
+      try { (keepMsg ? localStorage : sessionStorage).setItem(TEACHER_FLAG, '1'); } catch (e) {}
       return Promise.resolve({ email: 'teacher (데모)' });
     },
     teacherLogout: function () {
       try { sessionStorage.removeItem(TEACHER_FLAG); } catch (e) {}
+      try { localStorage.removeItem(TEACHER_FLAG); } catch (e) {}
       return Promise.resolve();
     },
     isTeacherAuthed: function () {
-      try { return sessionStorage.getItem(TEACHER_FLAG) === '1'; } catch (e) { return false; }
+      try { return sessionStorage.getItem(TEACHER_FLAG) === '1' || localStorage.getItem(TEACHER_FLAG) === '1'; } catch (e) { return false; }
     },
     resetDemo: function () {
       try { localStorage.removeItem(DEMO_KEY); } catch (e) {}
@@ -717,6 +824,56 @@
     });
     return Math.round(s);
   }
+  /* v3.0: 시험 응시 세션(진행 중) — 서버 exam_sessions(jsonb)과 데모 저장본을 같은 모양으로 변환 */
+  function sessionError(code, msg) { var e = new Error(msg); e.code = code; return e; }
+  function normExamAnswers(list, n) {
+    var out = [];
+    var src = Array.isArray(list) ? list : [];
+    for (var i = 0; i < Math.max(n, 0); i++) {
+      var v = src[i];
+      if (v === undefined || v === null) out.push(null);
+      else out.push(String(v).slice(0, 200));
+    }
+    return out;
+  }
+  function mapExamSession(r) {
+    if (!r) return null;
+    var exp = r.expires_at || r.expiresAt || null;
+    var nowIso = r.server_now || r.serverNow || null;
+    var remain = r.remaining_sec != null ? r.remaining_sec : r.remainingSec;
+    var nowMs = nowIso ? new Date(nowIso).getTime() : Date.now();
+    if (remain == null && exp) remain = Math.max(0, Math.round((new Date(exp).getTime() - nowMs) / 1000));
+    var st = r.status;
+    if (!st) st = (exp && new Date(exp).getTime() <= nowMs) ? 'expired' : 'in_progress';
+    var idxRaw = r.index_no != null ? r.index_no : (r.index != null ? r.index : r.indexNo);
+    return {
+      examId: r.exam_id || r.examId || '',
+      studentId: r.student_id || r.studentId || '',
+      startedAt: r.started_at || r.startedAt || null,
+      expiresAt: exp,
+      answers: Array.isArray(r.answers) ? r.answers : [],
+      index: Math.max(0, parseInt(idxRaw, 10) || 0),
+      remainingSec: Math.max(0, Math.round(Number(remain) || 0)),
+      status: st === 'expired' ? 'expired' : 'in_progress',
+      serverNow: nowIso
+    };
+  }
+  function demoSessionView(cur, nowMs) {
+    return mapExamSession({
+      exam_id: cur.examId, student_id: cur.studentId, started_at: cur.startedAt, expires_at: cur.expiresAt,
+      answers: cur.answers, index_no: cur.index, server_now: new Date(nowMs).toISOString()
+    });
+  }
+  function examSessionError(e) {
+    var msg = String((e && e.message) || '');
+    if (/ALREADY_SUBMITTED/.test(msg)) return sessionError('ALREADY_SUBMITTED', '이미 제출한 시험입니다.');
+    if (/EXAM_CLOSED/.test(msg)) return sessionError('EXAM_CLOSED', '마감된 시험입니다.');
+    if (/EXAM_NOT_FOUND/.test(msg)) return sessionError('EXAM_NOT_FOUND', '시험을 찾을 수 없어요.');
+    if (/NO_SESSION/.test(msg)) return sessionError('NO_SESSION', '시험 응시 정보를 찾을 수 없어요.');
+    if (/WITHDRAWN/.test(msg)) return sessionError('WITHDRAWN', WITHDRAWN_MSG);
+    if (/NOT_FOUND/.test(msg)) return sessionError('NOT_FOUND', '로그인 정보를 찾을 수 없어요.');
+    return friendlyNetError(e);
+  }
   function mapProgress(r) {
     var ranges = Array.isArray(r.watched_ranges) ? r.watched_ranges : (Array.isArray(r.watchedRanges) ? r.watchedRanges : []);
     var dur = r.duration_sec != null ? r.duration_sec : r.durationSec;
@@ -749,11 +906,65 @@
 
   var sb = {
     session: null,
+    storage: 'session',   /* v3.0: 선생님 '이 기기에서 로그인 유지' — 'session'(기본) | 'local' */
     init: function () {
+      /* 부팅 시 sessionStorage → localStorage 순서로 세션 확인 */
+      this.session = null; this.storage = 'session';
       try {
         var raw = sessionStorage.getItem(SB_SESSION_KEY);
-        if (raw) this.session = JSON.parse(raw);
+        if (raw) { this.session = JSON.parse(raw); this.storage = 'session'; return; }
       } catch (e) {}
+      try {
+        var rawL = localStorage.getItem(SB_SESSION_KEY);
+        if (rawL) { this.session = JSON.parse(rawL); this.storage = 'local'; }
+      } catch (e) {}
+    },
+    /* 리프레시 토큰 갱신 등 세션 변경은 처음 저장된 곳(같은 저장소)에 기록 */
+    saveSession: function () {
+      try {
+        var target = this.storage === 'local' ? localStorage : sessionStorage;
+        var other = this.storage === 'local' ? sessionStorage : localStorage;
+        other.removeItem(SB_SESSION_KEY);
+        if (this.session) target.setItem(SB_SESSION_KEY, JSON.stringify(this.session));
+        else target.removeItem(SB_SESSION_KEY);
+      } catch (e) {}
+    },
+    clearSession: function () {
+      this.session = null;
+      try { sessionStorage.removeItem(SB_SESSION_KEY); } catch (e) {}
+      try { localStorage.removeItem(SB_SESSION_KEY); } catch (e) {}
+    },
+    expired: function () {
+      var s = this.session;
+      if (!s || !s.access_token) return true;
+      if (!s.expires_at) return false;
+      return (Number(s.expires_at) * 1000) <= Date.now() + 30000;
+    },
+    /* 액세스 토큰이 만료됐으면 refresh_token 으로 갱신 — 갱신본도 같은 저장소에 기록 */
+    refresh: function () {
+      var self = this;
+      var s = this.session;
+      if (!s || !s.refresh_token) return Promise.resolve(false);
+      return fetch(SUPABASE_URL + '/auth/v1/token?grant_type=refresh_token', {
+        method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh_token: s.refresh_token })
+      }).then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (j) {
+          if (!res.ok || !j.access_token) { self.clearSession(); return false; }
+          self.session = {
+            access_token: j.access_token, refresh_token: j.refresh_token || s.refresh_token,
+            expires_at: j.expires_at || (j.expires_in ? Math.floor(Date.now() / 1000) + Number(j.expires_in) : null),
+            user: j.user || s.user
+          };
+          self.saveSession();
+          return true;
+        });
+      }).catch(function () { return false; });
+    },
+    ensureFresh: function () {
+      if (!this.session || !this.session.access_token) return Promise.resolve(false);
+      if (!this.expired()) return Promise.resolve(true);
+      return this.refresh();
     },
     token: function () {
       return this.session && this.session.access_token ? this.session.access_token : SUPABASE_KEY;
@@ -866,14 +1077,15 @@
         });
     },
 
-    /* v4: 이름 + 휴대폰 뒷 4자리 로그인 — student_login_phone4 RPC(서버에서 번호는 반환하지 않음)
-       v4.1: 선택 인자 mid4(가운데 4자리) → RPC p_mid4. AMBIGUOUS(동명이인+뒷4자리 충돌)면
-       가운데 4자리 입력칸을 띄우고, mid4 로도 특정 못 하면 "선생님께 문의해 주세요." 안내 */
-    studentLoginByPhone4: function (name, last4, mid4) {
-      var params = { p_name: String(name || '').trim(), p_last4: digitOnly(last4) };
-      var mid = digitOnly(mid4 || '');
-      if (mid) params.p_mid4 = mid;
-      return sb.rpc('student_login_phone4', params)
+    /* v4.2: 이름 + 학부모님 휴대폰 가운데 4자리 로그인 — student_login_parent4 RPC(서버에서 번호는 반환하지 않음)
+       1차 기준: 학부모 번호(parent_phone)의 가운데 4자리 → RPC p_mid4
+       AMBIGUOUS(동명이인 + 가운데 4자리 충돌)면 뒷 4자리 입력칸을 띄우고(last4 → RPC p_last4),
+       뒷 4자리로도 특정 못 하면 "선생님께 문의해 주세요." 안내 */
+    studentLoginByParent4: function (name, mid4, last4) {
+      var params = { p_name: String(name || '').trim(), p_mid4: digitOnly(mid4) };
+      var last = digitOnly(last4 || '');
+      if (last) params.p_last4 = last;
+      return sb.rpc('student_login_parent4', params)
         .then(function (r) {
           var row = Array.isArray(r) ? r[0] : r;
           if (!row || !row.id) throw new Error(LOGIN_MISMATCH_MSG);
@@ -881,11 +1093,12 @@
         })
         .catch(function (e) {
           if (/INVALID_NAME/.test(e.message)) throw new Error('이름을 입력해 주세요.');
-          if (/INVALID_PHONE4/.test(e.message)) throw new Error('휴대폰 뒷 4자리 숫자를 입력해 주세요.');
           if (/INVALID_MID4/.test(e.message)) throw new Error(MID4_MSG);
+          if (/INVALID_LAST4/.test(e.message)) throw new Error(LAST4_MSG);
           if (/WITHDRAWN/.test(e.message)) throw new Error(WITHDRAWN_MSG);
+          if (/AMBIGUOUS_LAST/.test(e.message)) throw loginError('AMBIGUOUS_LAST', NEED_TEACHER_MSG);
           if (/AMBIGUOUS/.test(e.message)) {
-            if (mid) throw new Error(NEED_TEACHER_MSG);
+            if (last) throw loginError('AMBIGUOUS_LAST', NEED_TEACHER_MSG);
             throw loginError('AMBIGUOUS', LOGIN_AMBIGUOUS_MSG);
           }
           if (/NOT_FOUND/.test(e.message)) throw new Error(LOGIN_MISMATCH_MSG);
@@ -931,10 +1144,12 @@
         sb.rest('exam_attempts?student_id=eq.' + studentId + '&select=*'),
         sb.rest('lessons?class_id=eq.' + classId + '&select=*&order=publish_at.asc'),
         sb.rest('classes?id=eq.' + classId + '&select=unlocked_unit&limit=1'),
-        sb.rpc('get_lesson_progress', { p_student_id: studentId }).catch(function () { return []; })
+        sb.rpc('get_lesson_progress', { p_student_id: studentId }).catch(function () { return []; }),
+        sb.rpc('get_exam_sessions', { p_student_id: studentId }).catch(function () { return null; })
       ]).then(function (res) {
         var aRows = res[0] || [], eRows = res[1] || [], sRows = res[2] || [], attRows = res[3] || [], lRows = res[4] || [], cRows = res[5] || [];
         var pRows = res[6] || [];
+        var sessRows = (res[7] && Array.isArray(res[7].sessions)) ? res[7].sessions : [];
         var examIds = eRows.map(function (e) { return e.id; });
         var qP = examIds.length
           ? sb.rest('exam_questions?exam_id=in.(' + examIds.join(',') + ')&select=*&order=sort_order.asc')
@@ -948,6 +1163,8 @@
             var exams = eRows.map(mapExam).map(function (e) {
               e.questions = (qRows || []).filter(function (q) { return q.exam_id === e.id; }).map(mapQuestion);
               e.attempt = (attRows || []).filter(function (a) { return a.exam_id === e.id; }).map(mapAttempt)[0] || null;
+              var ss = sessRows.filter(function (x) { return x.exam_id === e.id; })[0] || null;
+              e.session = (!e.attempt && ss) ? mapExamSession(ss) : null;
               return e;
             });
             return { assignments: assignments, exams: exams, lessons: lRows.map(mapLesson), unlockedUnit: cRows[0] ? (Number(cRows[0].unlocked_unit) || 1) : 1, lessonProgress: (Array.isArray(pRows) ? pRows : []).map(mapProgress) };
@@ -1063,6 +1280,37 @@
             throw e;
           }).then(function (rows) { return mapAttempt(rows[0]); });
         });
+    },
+
+    /* v3.0: 서버 기준 시험 응시 세션 — 시작 시각 고정 · 답안 초안 · 기기 간 타이머 동기화 (security definer RPC) */
+    startExamSession: function (p) {
+      return sb.rpc('start_exam_session', { p_exam_id: p.examId, p_student_id: p.studentId })
+        .then(function (r) { return mapExamSession(Array.isArray(r) ? r[0] : r); })
+        .catch(function (e) { throw examSessionError(e); });
+    },
+
+    saveExamSession: function (p) {
+      var body = { p_exam_id: p.examId, p_student_id: p.studentId, p_answers: p.answers || [] };
+      if (p.index != null) body.p_index = Math.max(0, parseInt(p.index, 10) || 0);
+      return sb.rpc('save_exam_session', body)
+        .then(function (r) { return mapExamSession(Array.isArray(r) ? r[0] : r); })
+        .catch(function (e) { throw examSessionError(e); });
+    },
+
+    getExamSessions: function (studentId) {
+      return sb.rpc('get_exam_sessions', { p_student_id: studentId })
+        .then(function (r) {
+          var row = Array.isArray(r) ? r[0] : r;
+          var list = (row && Array.isArray(row.sessions)) ? row.sessions : [];
+          return { serverNow: (row && row.server_now) || null, sessions: list.map(function (x) { return mapExamSession(x); }) };
+        })
+        .catch(function (e) { throw examSessionError(e); });
+    },
+
+    finishExamSession: function (p) {
+      return sb.rpc('finish_exam_session', { p_exam_id: p.examId, p_student_id: p.studentId })
+        .then(function (r) { return Array.isArray(r) ? r[0] : r; })
+        .catch(function (e) { throw examSessionError(e); });
     },
 
     getTeacherClass: function (classId) {
@@ -1189,8 +1437,9 @@
     },
 
     /* 선생님 로그인: 공개 config.js 에 이메일을 적어 두지 않고, 로그인 화면에서 입력한 이메일로 Supabase Auth 에 들어갑니다.
-       (예전 설정 파일에 TEACHER_EMAIL 이 남아 있으면 이메일 칸이 비었을 때만 대신 씁니다.) */
-    teacherLogin: function (email, password) {
+       (예전 설정 파일에 TEACHER_EMAIL 이 남아 있으면 이메일 칸이 비었을 때만 대신 씁니다.)
+       v3.0: keep=true('이 기기에서 로그인 유지')면 localStorage, 아니면(기본) sessionStorage 에만 저장 */
+    teacherLogin: function (email, password, keep) {
       var mail = String(email || '').trim() || String(CFG.TEACHER_EMAIL || '').trim();
       if (!mail) return Promise.reject(new Error('이메일을 입력해 주세요.'));
       return fetch(SUPABASE_URL + '/auth/v1/token?grant_type=password', {
@@ -1206,16 +1455,20 @@
             if (res.status === 429) throw new Error('로그인 시도가 너무 많아요. 잠시 후 다시 시도해 주세요.');
             throw new Error('선생님 로그인에 실패했어요. 잠시 후 다시 시도해 주세요.');
           }
-          sb.session = { access_token: j.access_token, refresh_token: j.refresh_token, user: j.user };
-          try { sessionStorage.setItem(SB_SESSION_KEY, JSON.stringify(sb.session)); } catch (e) {}
+          sb.storage = keep ? 'local' : 'session';
+          sb.session = {
+            access_token: j.access_token, refresh_token: j.refresh_token,
+            expires_at: j.expires_at || (j.expires_in ? Math.floor(Date.now() / 1000) + Number(j.expires_in) : null),
+            user: j.user
+          };
+          sb.saveSession();
           return { email: (j.user && j.user.email) || mail };
         });
       });
     },
 
     teacherLogout: function () {
-      sb.session = null;
-      try { sessionStorage.removeItem(SB_SESSION_KEY); } catch (e) {}
+      sb.clearSession();   /* sessionStorage · localStorage 둘 다 삭제 */
       return Promise.resolve();
     },
 
@@ -1248,17 +1501,21 @@
     DEMO_PASSWORD: DEMO_PASSWORD,
     gradeAnswers: gradeAnswers,
     totalScore: totalScore,
-    ready: pick(function () { sb.init(); return Promise.resolve(); }, function () { demo.load(); return Promise.resolve(); }),
+    ready: pick(function () { sb.init(); return sb.ensureFresh(); }, function () { demo.load(); return Promise.resolve(); }),
     getClasses: pick(supa.getClasses, demo.getClasses),
     studentLogin: pick(supa.studentLogin, demo.studentLogin),
     findClassesByCode: pick(supa.findClassesByCode, demo.findClassesByCode),
     studentLoginByCode: pick(supa.studentLoginByCode, demo.studentLoginByCode),
-    studentLoginByPhone4: pick(supa.studentLoginByPhone4, demo.studentLoginByPhone4),
+    studentLoginByParent4: pick(supa.studentLoginByParent4, demo.studentLoginByParent4),
     refreshStudentSession: pick(supa.refreshStudentSession, demo.refreshStudentSession),
     getStudentOverview: pick(supa.getStudentOverview, demo.getStudentOverview),
     setLessonProgress: pick(supa.setLessonProgress, demo.setLessonProgress),
     submitHomework: pick(supa.submitHomework, demo.submitHomework),
     saveExamAttempt: pick(supa.saveExamAttempt, demo.saveExamAttempt),
+    startExamSession: pick(supa.startExamSession, demo.startExamSession),
+    saveExamSession: pick(supa.saveExamSession, demo.saveExamSession),
+    getExamSessions: pick(supa.getExamSessions, demo.getExamSessions),
+    finishExamSession: pick(supa.finishExamSession, demo.finishExamSession),
     getTeacherClass: pick(supa.getTeacherClass, demo.getTeacherClass),
     gradeSubmission: pick(supa.gradeSubmission, demo.gradeSubmission),
     createAssignment: pick(supa.createAssignment, demo.createAssignment),
