@@ -1694,3 +1694,110 @@ body:has(#roster-dock) .site-foot { padding-bottom: 172px; }
   .att-actions .btn { padding: 7px 10px; font-size: 12px; }
   .att-actions-main { gap: 4px; }
 }
+
+/* ============================================================
+   v3.5 — 오늘 탭 「최근 강의」 시청 현황 요약 · 출결문자(등원 안내 · 등원 확인)
+   ============================================================ */
+/* 최근 강의 카드: 썸네일·본문·보기 한 줄 + 아래 시청 현황 한 줄(전체 폭) */
+.lesson-card.is-recent {
+  display: grid; grid-template-columns: 78px minmax(0, 1fr) auto;
+  grid-template-areas: "thumb main go" "watch watch watch";
+  align-items: center; gap: 9px 12px;
+}
+.lesson-card.is-recent .lesson-thumb { grid-area: thumb; }
+.lesson-card.is-recent .lesson-main { grid-area: main; }
+.lesson-card.is-recent .go, .lesson-card.is-recent > .badge { grid-area: go; align-self: center; }
+.lesson-card.is-recent .lp-recent { grid-area: watch; }
+
+.lp-recent {
+  display: flex; flex-direction: column; gap: 6px; min-width: 0;
+  padding-top: 8px; border-top: 1px dashed #E6EEEA; text-align: left;
+}
+.lp-recent-top { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 6px; min-width: 0; }
+.lp-recent-chip {
+  display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px;
+  font-size: 11px; font-weight: 800; line-height: 1.5; letter-spacing: -0.01em;
+  border: 1px solid transparent; max-width: 100%; word-break: keep-all;
+}
+.lp-recent-chip.lp-rs-none { background: #F1F5F3; color: #7B8A84; border-color: #E3E9E6; }
+.lp-recent-chip.lp-rs-watch { background: #E3F1FC; color: #236FA5; border-color: #B4D8F2; }
+.lp-recent-chip.lp-rs-done { background: var(--mint-soft); color: var(--mint-deep); border-color: var(--mint-line); }
+.lp-recent-chip.lp-rs-skip { background: #FFF1DD; color: #8A5410; border-color: #F2D7AC; }
+.lp-recent-chip.lp-rs-manual { background: #FBF3DC; color: #7A5E12; border-color: #EAD596; }
+.lp-recent-rate {
+  display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+  font-size: 10.5px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums;
+  background: #F3F1FA; color: #56468F; border: 1px solid #DDD6F0;
+}
+.lp-recent-bar-row { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.lp-recent-bar { position: relative; flex: 1 1 auto; min-width: 0; height: 6px; border-radius: 999px; background: #E9F0ED; overflow: hidden; }
+.lp-recent-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #7FD8C2, #3E9BC4); transition: width .3s ease; }
+.lp-recent-bar.is-watching i { background: linear-gradient(90deg, #8FD3F0, #3E9BC4); }
+.lp-recent-bar.is-done i { background: linear-gradient(90deg, #8FE0CB, #1E8A72); }
+.lp-recent-bar.is-skip i { background: linear-gradient(90deg, #F7D991, #E0A43C); }
+.lp-recent-bar.is-manual i { background: linear-gradient(90deg, #F6E3A8, #CFA73F); }
+.lp-recent-bar.is-none i { background: transparent; }
+.lp-recent-pct { flex: none; min-width: 30px; text-align: right; font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lp-recent-pct.pct-none { color: #9AA7A2; }
+.lp-recent-pct.pct-watch { color: #236FA5; }
+.lp-recent-pct.pct-done { color: #1E8A72; }
+.lp-recent-pct.pct-skip { color: #8A5410; }
+.lp-recent-pct.pct-manual { color: #7A5E12; }
+
+@media (max-width: 360px) {
+  .lesson-card.is-recent { grid-template-columns: 64px minmax(0, 1fr) auto; gap: 8px 10px; }
+  .lesson-card.is-recent .lesson-thumb { width: 64px; height: 50px; }
+  .lp-recent-chip { font-size: 10.5px; padding: 2px 8px; }
+  .lp-recent-rate { font-size: 10px; padding: 2px 7px; }
+}
+
+/* 출결문자 — 종류 선택 모달 */
+.att-sms-menu-card { max-width: 440px; }
+.att-sms-opts { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.att-sms-opt {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 11px 12px;
+  border-radius: 16px; border: 1.5px solid var(--line); background: #fff; transition: .15s; min-height: 56px;
+}
+.att-sms-opt:hover { transform: translateY(-1px); }
+.att-sms-opt.opt-arrive { background: linear-gradient(140deg, #ECFBF4, #fff 88%); border-color: #C4EEDD; }
+.att-sms-opt.opt-check { background: linear-gradient(140deg, #FFF5E4, #fff 88%); border-color: #F3DFB7; }
+.att-sms-opt-ico {
+  flex: none; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+  font-size: 19px; background: #fff; box-shadow: var(--shadow-sm);
+}
+.att-sms-opt-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.att-sms-opt-main b { font-size: 14.5px; font-weight: 800; color: var(--ink); }
+.att-sms-opt-main small { font-size: 11.5px; color: var(--ink2); word-break: keep-all; line-height: 1.4; }
+.att-sms-opt-main small b { font-size: inherit; font-weight: 800; }
+.att-sms-opt.opt-arrive .att-sms-opt-main small b { color: #146C49; }
+.att-sms-opt.opt-check .att-sms-opt-main small b { color: #8A5410; }
+.att-sms-opt-go { flex: none; font-size: 16px; font-weight: 800; color: var(--ink3); }
+.att-sms-opt.opt-arrive .att-sms-opt-go { color: #1B7C66; }
+.att-sms-opt.opt-check .att-sms-opt-go { color: #A56A14; }
+.att-sms-menu-note { margin-top: 10px; font-size: 11.5px; color: var(--ink3); line-height: 1.45; word-break: keep-all; }
+.att-sms-menu-note b { color: var(--ink2); }
+
+/* 출결문자 — 확인 모달 (복사 · 대상 학생 리스트) */
+.att-sms-tools { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.att-sms-tools .btn { background: #fff; border-color: #DCE7E2; color: var(--ink2); min-height: 34px; padding: 6px 11px; font-size: 11.5px; }
+.att-sms-tools .btn:disabled { opacity: .45; }
+.att-sms-zero {
+  margin-top: 8px; font-size: 12px; font-weight: 700; color: #8A5410; background: #FFF6E6;
+  border: 1px dashed #F0D998; border-radius: 10px; padding: 7px 10px; word-break: keep-all;
+}
+.att-sms-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 220px; overflow-y: auto; }
+.att-sms-stu { display: flex; align-items: center; gap: 8px; padding: 6px 9px; border-radius: 11px; background: #F8FBF9; border: 1px solid #E7EFEB; }
+.att-sms-stu.no-phone { background: #FBFCFB; }
+.att-sms-stu-name { flex: none; font-size: 13px; font-weight: 800; color: var(--ink); }
+.att-sms-stu-phones { flex: 1; min-width: 0; font-size: 11px; color: var(--ink3); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.att-sms-stu-btn { flex: none; }
+.att-sms-stu-none { flex: none; font-size: 11px; font-weight: 700; color: #9AA7A2; }
+.att-sms-card .modal-foot { flex-wrap: wrap; }
+.att-sms-card .modal-foot .btn { white-space: normal; text-align: center; }
+@media (max-width: 480px) {
+  .att-sms-card .modal-foot { flex-direction: column-reverse; align-items: stretch; gap: 6px; }
+  .att-sms-card .modal-foot .btn { width: 100%; min-height: 44px; }
+}
+@media (hover: none) {
+  .att-sms-opt:hover { transform: none; }
+}

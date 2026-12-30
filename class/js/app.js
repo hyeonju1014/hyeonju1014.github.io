@@ -340,16 +340,26 @@
   }
   /* 상세 화면의 배지·버튼만 부분 업서트 (재생 중 화면 전체를 다시 그리지 않음) */
   function refreshProgressDom(lessonId) {
-    if (state.screen !== 'student' || state.lessonId !== lessonId) return;
+    if (state.screen !== 'student') return;
     var p = getProgress(lessonId);
-    var slot = document.getElementById('detail-lp-badge');
-    if (slot) slot.innerHTML = progressBadgeHtml(p);
-    var ctl = document.getElementById('watch-ctl');
     var les = (state.studentData && state.studentData.lessons || []).filter(function (x) { return x.id === lessonId; })[0];
-    if (ctl && les) {
-      var tmp = document.createElement('div');
-      tmp.innerHTML = renderWatchControl(les, isPublished(les), p);
-      if (tmp.firstChild) ctl.parentNode.replaceChild(tmp.firstChild, ctl);
+    if (state.lessonId === lessonId) {
+      var slot = document.getElementById('detail-lp-badge');
+      if (slot) slot.innerHTML = progressBadgeHtml(p);
+      var ctl = document.getElementById('watch-ctl');
+      if (ctl && les) {
+        var tmp = document.createElement('div');
+        tmp.innerHTML = renderWatchControl(les, isPublished(les), p);
+        if (tmp.firstChild) ctl.parentNode.replaceChild(tmp.firstChild, ctl);
+      }
+    }
+    /* v3.5: 오늘 탭 「최근 강의」 카드도 저장 결과와 즉시 동기화 — 상세에서 돌아오거나 저장이 늦게 끝나도 현황이 바로 맞춰집니다 */
+    if (!state.lessonId && state.studentTab === 'today') {
+      var todaySlot = document.getElementById('today-lesson-slot');
+      if (todaySlot && les) {
+        var curCard = todaySlot.querySelector('.lesson-card');
+        if (curCard && curCard.getAttribute('data-id') === lessonId) todaySlot.innerHTML = renderLessonCard(les);
+      }
     }
   }
   function totalUnits(cls) {
@@ -953,6 +963,7 @@
     if (state.lightbox) { state.lightbox = null; renderModal(); return; }
     if (state.report) { state.report = null; renderModal(); return; }
     if (state.attReason) { state.attReason = null; renderModal(); return; }   /* v3.4 */
+    if (state.attSmsMenu) { state.attSmsMenu = null; renderModal(); return; } /* v3.5 */
     if (state.attSms) { state.attSms = null; renderModal(); return; }         /* v3.4 */
     if (state.examEdit) { state.examEdit = null; renderModal(); return; }
     if (state.studentEdit) { state.studentEdit = null; renderModal(); return; }
@@ -1051,7 +1062,8 @@
     attDate: null,          /* v3.4: 출석부에서 고른 날짜 'YYYY-MM-DD' (없으면 오늘) */
     attView: 'day',         /* v3.4: 출석부 보기 — 'day'(오늘 체크) | 'table'(전체 표) */
     attReason: null,        /* v3.4: 출석 사유 입력 모달 { studentId, date, text } */
-    attSms: null,           /* v3.4: 하원문자 확인 모달 { date, students, count, href, msg } */
+    attSmsMenu: null,       /* v3.5: 출결문자 종류 선택 모달 { date } — 등원 안내 | 등원 확인 */
+    attSms: null,           /* v3.4/3.5: 출결문자 확인 모달 { date, kind, title, className, students:[{id,name,phones,msg,href}], phones, count, href, msg } */
     confirm: null,
     rosterBusy: false,
     smsTarget: 'parent',
@@ -1418,7 +1430,7 @@
         ? '<div class="todo-list">' + items.map(renderTodoItem).join('') + '</div>'
         : emptyBox('아직 이번 주 숙제·시험이 없어요.<br>선생님이 숙제나 시험을 올리면 여기에 보여요.')) +
       (latestLesson
-        ? '<section class="sec-head"><h3 class="sec-title">최근 강의</h3><button class="link-btn" data-action="student-tab" data-tab="lessons">전체 보기 →</button></section>' + renderLessonCard(latestLesson)
+        ? '<section class="sec-head"><h3 class="sec-title">최근 강의</h3><button class="link-btn" data-action="student-tab" data-tab="lessons">전체 보기 →</button></section>' + '<div id="today-lesson-slot">' + renderLessonCard(latestLesson) + '</div>'
         : '');
   }
 
@@ -2158,12 +2170,71 @@
     '</div>';
   }
 
+  /* v3.5: 오늘 탭 「최근 강의」 — 시청 현황 요약
+     강의·자료 목차에서 쓰는 헬퍼(formatWatchCount · watchCoveragePct · isRewatching · fmtRateVal · mmss)를 그대로 재사용 */
+  function recentWatchMaxRate(p) {
+    if (!p) return 0;
+    var max = Number(p.maxPlaybackRate) || 1;
+    var wall = Number(p.wallWatchedSec) || 0;
+    var rw = Number(p.rateWeightedSec) || 0;
+    if (wall > 0 && rw > 0) {
+      var avg = rw / wall;
+      if (isFinite(avg) && avg > max) max = avg;
+    }
+    return max > 1.02 ? max : 0;
+  }
+  function recentWatchInfo(p) {
+    var count = p ? (Number(p.completedCount) || 0) : 0;
+    var pos = p ? Math.max(0, Math.round(Number(p.lastPositionSec) || 0)) : 0;
+    var dur = p ? (Number(p.durationSec) || 0) : 0;
+    var pct = p ? watchCoveragePct(p) : 0;
+    var maxRate = recentWatchMaxRate(p);
+    var rateText = maxRate ? '최고 ' + fmtRateVal(maxRate) : '';
+    if (!p || (count === 0 && pos === 0 && p.status !== 'watching')) {
+      return { kind: 'none', chip: '미시청', chipCls: 'lp-rs-none', barCls: 'is-none', pctCls: 'pct-none', barPct: 0, pct: 0, rateText: '' };
+    }
+    if (count === 0) {
+      return {
+        kind: 'watching',
+        chip: '시청 중 · ' + mmss(pos) + (dur > 0 ? ' (' + pct + '%)' : ''),
+        chipCls: 'lp-rs-watch', barCls: 'is-watching', pctCls: 'pct-watch',
+        barPct: pct, pct: pct, rateText: rateText
+      };
+    }
+    /* 1회 이상 완료 (재시청 1회+0.5회 포함) — 진행 바 가득 채움(100%) + 실재생·풀타임/건너뜀·최고 배속 */
+    if (!(dur > 0)) {
+      return { kind: 'manual', chip: '수동 완료 · 재생 기록 없음', chipCls: 'lp-rs-manual', barCls: 'is-manual', pctCls: 'pct-manual', barPct: 100, pct: 100, rateText: rateText };
+    }
+    var full = !!(p.isFullWatch || pct >= FULL_WATCH_PCT);
+    return {
+      kind: isRewatching(p) ? 'rewatch' : 'done',
+      chip: '실재생 ' + pct + '% · ' + (full ? '풀타임 ✓' : '건너뜀'),
+      chipCls: full ? 'lp-rs-done' : 'lp-rs-skip',
+      barCls: full ? 'is-done' : 'is-skip',
+      pctCls: full ? 'pct-done' : 'pct-skip',
+      barPct: 100, pct: 100, rateText: rateText
+    };
+  }
+  function recentWatchHtml(p) {
+    var w = recentWatchInfo(p);
+    return '<span class="lp-recent" data-lp-recent="' + w.kind + '" aria-label="시청 현황">' +
+      '<span class="lp-recent-top">' +
+        '<span class="lp-recent-chip ' + w.chipCls + '" data-lp-recent-chip>' + esc(w.chip) + '</span>' +
+        (w.rateText ? '<span class="lp-recent-rate" data-lp-recent-rate>' + esc(w.rateText) + '</span>' : '') +
+      '</span>' +
+      '<span class="lp-recent-bar-row">' +
+        '<span class="lp-recent-bar ' + w.barCls + '" role="progressbar" aria-label="시청 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + w.barPct + '"><i style="width:' + w.barPct + '%"></i></span>' +
+        '<b class="lp-recent-pct ' + w.pctCls + '">' + w.pct + '%</b>' +
+      '</span>' +
+    '</span>';
+  }
+
   function renderLessonCard(l) {
     var ok = isPublished(l);
     var dateTxt = fmtDate(l.publishAt);
     var resCount = (l.resources || []).length;
     var p = ok ? getProgress(l.id) : null;
-    return '<button class="lesson-card card ' + (ok ? '' : 'locked') + '" data-action="open-lesson" data-id="' + l.id + '">' +
+    return '<button class="lesson-card card is-recent ' + (ok ? '' : 'locked') + '" data-action="open-lesson" data-id="' + l.id + '">' +
       '<span class="lesson-thumb ' + (ok ? '' : 'locked') + '">' + (ok ? ICON.play : ICON.lock) + '</span>' +
       '<span class="lesson-main">' +
         '<span class="todo-tags">' + (l.unit ? '<span class="tag unit">' + esc(l.unit) + '</span>' : '') + (ok ? '<span class="tag kind-lecture">강의</span>' : '<span class="tag neutral">공개 예정</span>') + (p ? progressBadgeHtml(p) : '') + '</span>' +
@@ -2171,6 +2242,7 @@
         '<span class="lesson-meta">' + (ok ? '공개 ' + dateTxt : dateTxt + ' 공개 예정') + (resCount ? ' · 자료 ' + resCount + '개' : '') + '</span>' +
       '</span>' +
       (ok ? '<span class="go">보기 →</span>' : '<span class="badge todo">잠금</span>') +
+      (ok ? recentWatchHtml(p) : '') +
     '</button>';
   }
 
@@ -3592,12 +3664,34 @@
       return !!(r && r.status === 'present');
     });
   }
-  function attHomeSmsMessage(date) {
+  /* ---------- v3.5: 출결문자 (등원 안내 · 등원 확인) ---------- */
+  function attDateShort(date) {
     var dd = attParseYmd(date);
-    return '[노현주 선생님 자료실] 안녕하세요, 학부모님. 오늘(' + (dd.getMonth() + 1) + '월 ' + dd.getDate() + '일 ' + WEEK[dd.getDay()] + '요일) 수업이 끝나 하원합니다. 아이가 안전하게 귀가했는지 확인 부탁드립니다. 감사합니다.';
+    return (dd.getMonth() + 1) + '/' + dd.getDate() + '(' + WEEK[dd.getDay()] + ')';
   }
-  /* 하원문자 번호 — 출석 학생의 학부모 번호(parent_phone + parent_phone_2) · 중복 제거 */
-  function attHomeSmsPhones(studs) {
+  /* 등원 안내 대상 — 출석 체크 학생 */
+  function attArriveStudents(d, date) { return attPresentStudents(d, date); }
+  /* 등원 확인 대상 — 미체크(상태 없음) · 결석 · 지각 학생 */
+  function attPendingStudents(d, date) {
+    return attSortedStudents(d).filter(function (st) {
+      var r = attRowOf(d, st.id, date);
+      return !r || r.status === 'absent' || r.status === 'late';
+    });
+  }
+  /* v3.5: 출결문자 기본 문구 — 단체 발송용 공통 문구 / studentName 을 주면 개별 학생용 이름 포함
+     등원 안내: [노현주 선생님 자료실] 안녕하세요, {반명} {M/D(요일)} 수업 정상 등원했습니다.
+     등원 확인: [노현주 선생님 자료실] 안녕하세요, {반명} {M/D(요일)} 수업 아직 등원 확인되지 않아 연락드립니다. 확인 부탁드립니다. */
+  function attSmsMessage(kind, clsName, date, studentName) {
+    var head = '[노현주 선생님 자료실] 안녕하세요, ' + clsName + ' ' + attDateShort(date) + ' 수업';
+    if (kind === 'arrive') {
+      if (studentName) return head + '에 ' + studentName + ' 학생이 정상 등원했습니다.';
+      return head + ' 정상 등원했습니다.';
+    }
+    if (studentName) return head + '에 ' + studentName + ' 학생이 아직 등원 확인되지 않아 연락드립니다. 확인 부탁드립니다.';
+    return head + ' 아직 등원 확인되지 않아 연락드립니다. 확인 부탁드립니다.';
+  }
+  /* 출결문자 번호 — 대상 학생의 학부모 번호(parent_phone + parent_phone_2) · 중복 제거 */
+  function attSmsPhones(studs) {
     var seen = {}, out = [];
     studs.forEach(function (st) {
       stParentPhones(st).forEach(function (n) { if (n && !seen[n]) { seen[n] = true; out.push(n); } });
@@ -3688,7 +3782,7 @@
 
     var dock = '<div class="att-dock" id="att-dock" role="region" aria-label="출석부 하단 바"><div class="att-dock-inner">' +
         '<span class="att-total" id="att-total">총원 <b>' + studs.length + '</b>명</span>' +
-        '<button type="button" class="btn att-sms-btn" id="att-home-sms" data-action="att-home-sms" data-count="' + presentList.length + '">하원문자발송</button>' +
+        '<button type="button" class="btn att-sms-btn" id="att-home-sms" data-action="att-home-sms" data-count="' + presentList.length + '">출결문자발송</button>' +
       '</div></div>';
 
     return '<div class="att-wrap" id="att-panel">' +
@@ -3719,19 +3813,73 @@
     '</div></div>';
   }
 
-  function renderAttSmsModal() {
-    var sm = state.attSms;
-    return '<div class="overlay att-sms-overlay"><div class="modal-card att-sms-card" role="dialog" aria-modal="true" aria-labelledby="att-sms-title">' +
-      '<header class="modal-head"><div><p class="kicker">' + esc(attFmtYmd(sm.date)) + '</p><h2 id="att-sms-title">하원문자 보내기</h2></div>' +
+  /* v3.5: 출결문자 종류 선택 모달 — 등원 안내(출석) | 등원 확인(미체크·결석·지각) */
+  function renderAttSmsMenuModal() {
+    var mn = state.attSmsMenu;
+    var d = state.teacherData || { students: [] };
+    var cls = d['class'] || {};
+    var date = mn.date;
+    var arrive = attArriveStudents(d, date);
+    var pending = attPendingStudents(d, date);
+    return '<div class="overlay att-sms-overlay"><div class="modal-card att-sms-menu-card" id="att-sms-menu" role="dialog" aria-modal="true" aria-labelledby="att-sms-menu-title">' +
+      '<header class="modal-head"><div><p class="kicker">' + esc(attFmtYmd(date)) + ' · ' + esc(cls.name || '') + '</p><h2 id="att-sms-menu-title">출결문자 보내기</h2></div>' +
         '<button class="icon-btn" data-action="att-sms-cancel" aria-label="닫기">' + ICON.x + '</button></header>' +
       '<div class="modal-body">' +
-        '<p class="att-sms-lead">출석 <b>' + sm.students.length + '명</b>의 학부모님 번호 <b>' + sm.count + '건</b>(보호자 2 포함 · 중복 제거)으로 문자 앱을 열어요.</p>' +
-        '<p class="att-sms-names">' + sm.students.map(function (s) { return esc(s.name); }).join(' · ') + '</p>' +
+        '<p class="att-sms-lead">보낼 문자를 골라 주세요. 학부모님 번호(<b>보호자 2 포함</b> · 중복 제거)로 문자 앱을 열어요.</p>' +
+        '<div class="att-sms-opts">' +
+          '<button type="button" class="att-sms-opt opt-arrive" id="att-sms-opt-arrive" data-action="att-sms-pick" data-kind="arrive">' +
+            '<span class="att-sms-opt-ico" aria-hidden="true">🟢</span>' +
+            '<span class="att-sms-opt-main"><b>등원 안내 문자</b><small>출석 체크 <b>' + arrive.length + '명</b>에게 · 정상 등원 안내</small></span>' +
+            '<span class="att-sms-opt-go" aria-hidden="true">→</span>' +
+          '</button>' +
+          '<button type="button" class="att-sms-opt opt-check" id="att-sms-opt-check" data-action="att-sms-pick" data-kind="check">' +
+            '<span class="att-sms-opt-ico" aria-hidden="true">🟠</span>' +
+            '<span class="att-sms-opt-main"><b>등원 확인 문자</b><small>미체크 · 결석 · 지각 <b>' + pending.length + '명</b>에게 · 등원 확인 안내</small></span>' +
+            '<span class="att-sms-opt-go" aria-hidden="true">→</span>' +
+          '</button>' +
+        '</div>' +
+        '<p class="att-sms-menu-note">문자 앱에서 <b>개별 발송</b>(상대방 번호 비공개)인지 꼭 확인하세요.</p>' +
+      '</div>' +
+      '<div class="modal-foot"><button type="button" class="btn ghost" data-action="att-sms-cancel">닫기</button></div>' +
+    '</div></div>';
+  }
+
+  /* v3.5: 출결문자 확인 모달 — 보낼 문구 미리보기 · 번호/문구 복사 · 대상 학생 리스트(개별 문자) · 한 번에 문자 앱 열기 */
+  function renderAttSmsModal() {
+    var sm = state.attSms;
+    var arrive = sm.kind === 'arrive';
+    var listHtml = sm.students.map(function (s) {
+      var labels = s.labels && s.labels.length ? s.labels : s.phones;
+      var ph = labels.length ? labels.join(', ') : '번호 없음';
+      var btn = s.phones.length
+        ? '<a class="btn tiny sms att-sms-stu-btn" href="' + esc(s.href) + '" aria-label="' + esc(s.name + ' 학부모님께 문자') + '" title="' + esc(s.name + ' · ' + ph) + '">📱 문자</a>'
+        : '<span class="att-sms-stu-none">번호 없음</span>';
+      return '<li class="att-sms-stu' + (s.phones.length ? '' : ' no-phone') + '" data-id="' + esc(s.id) + '">' +
+        '<span class="att-sms-stu-name">' + esc(s.name) + '</span>' +
+        (s.phones.length ? '<span class="att-sms-stu-phones">' + esc(ph) + '</span>' : '') +
+        btn +
+      '</li>';
+    }).join('');
+    var zeroPhone = sm.count === 0;
+    return '<div class="overlay att-sms-overlay"><div class="modal-card att-sms-card" role="dialog" aria-modal="true" aria-labelledby="att-sms-title">' +
+      '<header class="modal-head"><div><p class="kicker">' + esc(attFmtYmd(sm.date)) + (sm.className ? ' · ' + esc(sm.className) : '') + '</p><h2 id="att-sms-title">' + esc(sm.title) + '</h2></div>' +
+        '<button class="icon-btn" data-action="att-sms-cancel" aria-label="닫기">' + ICON.x + '</button></header>' +
+      '<div class="modal-body">' +
+        '<p class="att-sms-lead">' + (arrive ? '출석 체크' : '미체크·결석·지각') + ' <b>' + sm.students.length + '명</b> · 학부모님 번호 <b>' + sm.count + '건</b>(보호자 2 포함 · 중복 제거)</p>' +
         '<div class="att-sms-preview"><span>보낼 문구</span><p id="att-sms-preview-text">' + esc(sm.msg) + '</p></div>' +
+        '<div class="att-sms-tools">' +
+          '<button type="button" class="btn tiny ghost" id="att-sms-copy-phones" data-action="att-sms-copy-phones"' + (zeroPhone ? ' disabled' : '') + '>📋 번호 전체 복사</button>' +
+          '<button type="button" class="btn tiny ghost" id="att-sms-copy-msg" data-action="att-sms-copy-msg">📄 문구 복사</button>' +
+        '</div>' +
+        (zeroPhone ? '<p class="att-sms-zero">학부모님 번호가 등록된 학생이 없어요. 학생 명단에서 번호를 확인해 주세요.</p>' : '') +
+        '<ul class="att-sms-list" id="att-sms-list" aria-label="대상 학생">' + listHtml + '</ul>' +
         '<p class="roster-dock-warn">⚠️ 전송 전 문자 앱에서 \'개별 발송\'(상대방 번호 비공개)인지 꼭 확인하세요!</p>' +
       '</div>' +
       '<div class="modal-foot"><button type="button" class="btn ghost" data-action="att-sms-cancel">취소</button>' +
-        '<a class="btn primary" id="att-sms-open" href="' + esc(sm.href) + '" data-action="att-sms-open" data-count="' + sm.count + '">📱 문자 앱 열기 (' + sm.count + '건)</a></div>' +
+        (zeroPhone
+          ? '<button type="button" class="btn primary" id="att-sms-open" disabled>한 번에 문자 앱 열기 (학생 ' + sm.students.length + '명 · 번호 0개)</button>'
+          : '<a class="btn primary" id="att-sms-open" href="' + esc(sm.href) + '" data-action="att-sms-open" data-count="' + sm.count + '" data-students="' + sm.students.length + '">한 번에 문자 앱 열기 (학생 ' + sm.students.length + '명 · 번호 ' + sm.count + '개)</a>') +
+      '</div>' +
     '</div></div>';
   }
 
@@ -3841,27 +3989,51 @@
       .catch(function (err) { toast(err.message || '사유 저장에 실패했어요.'); });
   }
 
-  function attOpenHomeSms() {
+  /* v3.5: 출결문자발송 → 종류 선택 모달(등원 안내 | 등원 확인) */
+  function attOpenSmsMenu() {
     var d = state.teacherData;
     if (!d) return;
-    var date = attCurDate();
-    var present = attPresentStudents(d, date);
-    if (!present.length) { toast('먼저 출석 학생을 체크해 주세요'); return; }
-    var nums = attHomeSmsPhones(present);
-    if (!nums.length) { toast('출석 학생 중 학부모님 번호가 없어요. 학생 정보에서 번호를 확인해 주세요.'); return; }
-    var msg = attHomeSmsMessage(date);
-    state.attSms = {
-      date: date,
-      students: present.map(function (s) { return { id: s.id, name: s.name }; }),
-      count: nums.length, href: smsHref(nums, msg), msg: msg
-    };
+    state.attSms = null;
+    state.attSmsMenu = { date: attCurDate() };
     navPush();
     renderModal();
   }
 
+  /* v3.5: 선택한 종류의 대상 학생·번호·문구로 확인 모달 열기 (대상 0명이면 토스트) */
+  function attPickSmsKind(kind) {
+    var d = state.teacherData;
+    if (!d || (kind !== 'arrive' && kind !== 'check')) return;
+    var date = attCurDate();
+    var cls = d['class'] || {};
+    var clsName = cls.name || '';
+    var studs = kind === 'arrive' ? attArriveStudents(d, date) : attPendingStudents(d, date);
+    if (!studs.length) {
+      toast(kind === 'arrive' ? '등원(출석) 체크된 학생이 없어요' : '확인할 미출석 학생이 없어요');
+      return;
+    }
+    var phones = attSmsPhones(studs);
+    var msg = attSmsMessage(kind, clsName, date);
+    state.attSmsMenu = null;
+    state.attSms = {
+      date: date, kind: kind,
+      title: kind === 'arrive' ? '등원 안내 문자' : '등원 확인 문자',
+      className: clsName,
+      students: studs.map(function (st) {
+        var seen = {}, ps = [];
+        stParentPhones(st).forEach(function (n) { if (n && !seen[n]) { seen[n] = true; ps.push(n); } });
+        var pmsg = attSmsMessage(kind, clsName, date, st.name);
+        var labels = ps.map(function (n) { return normPhoneInput(n) || n; });
+        return { id: st.id, name: st.name, phones: ps, labels: labels, msg: pmsg, href: ps.length ? smsHref(ps, pmsg) : '' };
+      }),
+      phones: phones, count: phones.length, href: smsHref(phones, msg), msg: msg
+    };
+    renderModal();
+  }
+
   function closeAttSms() {
-    if (!state.attSms) return;
+    if (!state.attSms && !state.attSmsMenu) return;
     state.attSms = null;
+    state.attSmsMenu = null;
     renderModal();
     navBack(1);
   }
@@ -4424,8 +4596,10 @@
       html = renderReportModal();
     } else if (state.attReason) {
       html = renderAttReasonModal();   /* v3.4: 출석 사유 입력 모달 */
+    } else if (state.attSmsMenu) {
+      html = renderAttSmsMenuModal();  /* v3.5: 출결문자 종류 선택 모달 */
     } else if (state.attSms) {
-      html = renderAttSmsModal();      /* v3.4: 하원문자 확인 모달 */
+      html = renderAttSmsModal();      /* v3.4/3.5: 출결문자 확인 모달 */
     } else if (state.modal === 'newItem' && state.newItem) {
       html = renderNewItemModal();
     } else if (state.modal === 'confirm' && state.confirm) {
@@ -5337,6 +5511,7 @@
       if (state.lightbox) { state.lightbox = null; renderModal(); navBack(1); return; }
       if (state.report) { state.report = null; renderModal(); navBack(1); return; }
       if (state.attReason) { state.attReason = null; renderModal(); navBack(1); return; }   /* v3.4 */
+      if (state.attSmsMenu) { state.attSmsMenu = null; renderModal(); navBack(1); return; } /* v3.5 */
       if (state.attSms) { state.attSms = null; renderModal(); navBack(1); return; }         /* v3.4 */
       if (state.grade) { state.grade = null; renderModal(); navBack(1); return; }
       if (state.examEdit) { state.examEdit = null; renderModal(); navBack(1); return; }
@@ -5430,7 +5605,7 @@
         state.teacherClassId = null;
         state.selectedStudentIds.clear();
         state.grade = null; state.modal = null; state.newItem = null; state.examEdit = null; state.confirm = null; state.lightbox = null; state.report = null;
-        state.teacherTab = 'manage'; state.attDate = null; state.attView = 'day'; state.attReason = null; state.attSms = null;   /* v3.4 */
+        state.teacherTab = 'manage'; state.attDate = null; state.attView = 'day'; state.attReason = null; state.attSmsMenu = null; state.attSms = null;   /* v3.4/3.5 */
         state.cls = null; state.loginName = ''; state.loginMid4 = ''; state.loginLast4 = ''; state.loginNeedLast4 = false;
         renderModal();
         renderLogin();
@@ -5853,9 +6028,26 @@
       case 'att-reason': openAttReason(t.dataset.id, t.dataset.date); break;
       case 'att-reason-cancel': closeAttReason(); break;
       case 'att-reason-ok': doAttReasonSave(); break;
-      case 'att-home-sms': attOpenHomeSms(); break;
+      case 'att-home-sms': attOpenSmsMenu(); break;
+      case 'att-sms-pick': attPickSmsKind(t.dataset.kind); break;
       case 'att-sms-cancel': closeAttSms(); break;
-      case 'att-sms-open': state.attSms = null; renderModal(); navBack(1); break;   /* 기본 동작: sms: 앱 열기 */
+      case 'att-sms-open': state.attSms = null; state.attSmsMenu = null; renderModal(); navBack(1); break;   /* 기본 동작: sms: 앱 열기 */
+      case 'att-sms-copy-phones': {
+        var csm = state.attSms;
+        if (!csm || !csm.phones.length) { toast('복사할 학부모님 번호가 없어요'); break; }
+        copyText(csm.phones.join(', ')).then(function (ok) {
+          toast(ok ? '학부모님 번호 ' + csm.phones.length + '건을 복사했어요! (학생 ' + csm.students.length + '명)' : '복사에 실패했어요. 다시 눌러 주세요.');
+        });
+        break;
+      }
+      case 'att-sms-copy-msg': {
+        var msm = state.attSms;
+        if (!msm || !msm.msg) break;
+        copyText(msm.msg).then(function (ok) {
+          toast(ok ? '문자 문구를 복사했어요. 문자 앱에 붙여넣어 주세요.' : '복사에 실패했어요. 폰 문자 버튼으로 열어 주세요.');
+        });
+        break;
+      }
 
       case 'unit-step': {
         if (!state.teacherData) break;
@@ -6166,7 +6358,7 @@
       }
     }
     if (e.key === 'Escape') {
-      if (state.annot || state.lightbox || state.grade || state.examEdit || state.studentEdit || state.attReason || state.attSms || state.modal === 'newItem' || state.modal === 'confirm') {
+      if (state.annot || state.lightbox || state.grade || state.examEdit || state.studentEdit || state.attReason || state.attSmsMenu || state.attSms || state.modal === 'newItem' || state.modal === 'confirm') {
         var repushC = state.modal === 'confirm' && state.confirm && state.confirm.repush;
         if (state.annot) { closeAnnotCanvas(false); return; }
         closeTopLayerFromBack();
