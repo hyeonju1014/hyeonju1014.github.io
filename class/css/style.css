@@ -1826,3 +1826,73 @@ body:has(#roster-dock) .site-foot { padding-bottom: 172px; }
 @media (max-width: 360px) {
   .hwx-chip { padding: 4px 6px; font-size: 11px; letter-spacing: -0.03em; }
 }
+
+/* ============================================================
+   v3.7 — 합본 문자 (숙제 + 시험 한 통) · 학생별 4조합 (숙제 O/X · 시험 O/X)
+   ============================================================ */
+.combo-entry-row { margin: 0 0 12px; }
+.combo-entry-btn {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  padding: 10px 12px; border-radius: 16px; cursor: pointer; min-height: 52px;
+  background: linear-gradient(135deg, #F3EEFC, #fff 72%);
+  border: 1.5px solid #DCCFF3; box-shadow: var(--shadow-sm); color: var(--ink);
+}
+.combo-entry-btn:hover { border-color: #C7B3EC; }
+.combo-entry-ico { flex: none; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-size: 19px; background: #fff; box-shadow: var(--shadow-sm); }
+.combo-entry-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.combo-entry-main b { font-size: 14px; font-weight: 800; color: #5B3AA0; word-break: keep-all; }
+.combo-entry-main small { font-size: 11.5px; color: var(--ink2); word-break: keep-all; line-height: 1.4; }
+.combo-entry-badge { flex: none; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.combo-entry-badge.has { background: #FFF1DD; color: #8A5410; border: 1px solid #F2D7AC; }
+.combo-entry-badge.is-clear { background: var(--mint-soft); color: var(--mint-deep); border: 1px solid var(--mint-line); }
+
+.combo-sms-card { max-width: 460px; }
+.combo-chips { display: flex; gap: 4px; padding: 3px; margin-bottom: 8px; border-radius: 999px; background: #F3F7F5; border: 1px solid var(--line); }
+.combo-chip { flex: 1 1 0; border: 1.5px solid transparent; background: transparent; border-radius: 999px; padding: 6px 4px; font-size: 12px; font-weight: 800; color: var(--ink2); white-space: nowrap; min-height: 34px; cursor: pointer; font-variant-numeric: tabular-nums; }
+.combo-chip.on { background: #fff; box-shadow: var(--shadow-sm); }
+.combo-chip[data-filter="all"].on { color: var(--mint-deep); border-color: var(--mint-line); }
+.combo-chip[data-filter="done"].on { background: #ECFBF4; color: #146C49; border-color: #C4EEDD; }
+.combo-chip[data-filter="todo"].on { background: #FFF5E4; color: #8A5410; border-color: #F3DFB7; }
+
+.combo-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.combo-stu { padding: 9px 10px 8px; border-radius: 14px; background: #FBFCFB; border: 1.5px solid #E7EFEB; }
+.combo-stu.state-OO { background: linear-gradient(150deg, #F2FCF7, #fff 70%); border-color: #CDEFDF; }
+.combo-stu.state-OX, .combo-stu.state-XO { background: #FFFDF9; border-color: #EEEAE0; }
+.combo-stu.state-XX { background: linear-gradient(150deg, #FFF9EF, #fff 70%); border-color: #F2DFBC; }
+.combo-stu-top { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 6px; }
+.combo-stu-name { font-size: 14px; font-weight: 800; color: var(--ink); }
+.combo-badges { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.combo-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 800; line-height: 1.5; white-space: nowrap; border: 1px solid transparent; }
+.combo-badge.b-o { background: #E4F7EE; color: #146C49; border-color: #BDE9D5; }
+.combo-badge.b-x { background: #FFF0DB; color: #8A5410; border-color: #F2D3A0; }
+.combo-stu-act { margin-left: auto; flex: none; }
+.combo-stu-btn { padding: 6px 10px; font-size: 12px; white-space: nowrap; }
+.combo-stu-none { font-size: 11px; font-weight: 700; color: #9AA7A2; }
+.combo-stu-phones { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; margin-top: 4px; }
+.combo-ph { font-size: 11px; color: var(--ink3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.combo-ph.none { color: #9AA7A2; font-weight: 700; }
+.combo-ph-tag { display: inline-flex; padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 800; color: #236FA5; background: #E7F3FD; border: 1px solid #C4DDF5; white-space: nowrap; }
+.combo-stu-msg-text { margin: 7px 0 0; padding: 7px 9px; border-radius: 10px; background: #fff; border: 1px dashed #DDE7E2; font-size: 11.5px; line-height: 1.5; color: var(--ink); white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
+.combo-empty { padding: 24px 10px; text-align: center; color: var(--ink3); font-size: 13px; line-height: 1.6; font-weight: 700; }
+.combo-empty span { display: block; font-size: 26px; margin-bottom: 6px; }
+.combo-draft-note { margin: 9px 0 0; font-size: 11.5px; font-weight: 700; color: #7A6220; background: #FFF8E8; border: 1px dashed #F0D998; border-radius: 10px; padding: 6px 10px; word-break: keep-all; }
+.combo-bulk { margin-top: 11px; }
+.combo-bulk-label { display: flex; align-items: baseline; gap: 6px; font-size: 11.5px; font-weight: 800; color: var(--ink2); }
+.combo-bulk-label small { font-size: 10.5px; font-weight: 700; color: var(--ink3); }
+.combo-msg-input { width: 100%; margin-top: 4px; padding: 9px 10px; border-radius: 12px; border: 1.5px solid var(--line); background: #F7FAF9; font: inherit; font-size: 12px; line-height: 1.5; color: var(--ink); resize: vertical; min-height: 84px; word-break: keep-all; }
+.combo-msg-input:focus { outline: none; border-color: #B7DCCF; background: #fff; }
+.combo-tools { margin-top: 7px; }
+.combo-hint { margin-top: 6px; font-size: 10.5px; color: var(--ink3); line-height: 1.45; word-break: keep-all; }
+.combo-sms-card .roster-dock-warn { margin-top: 10px; }
+.combo-sms-card .modal-foot { flex-wrap: wrap; }
+.combo-sms-card .modal-foot .btn { white-space: normal; text-align: center; }
+@media (max-width: 480px) {
+  .combo-sms-card .modal-foot { flex-direction: column-reverse; align-items: stretch; gap: 6px; }
+  .combo-sms-card .modal-foot .btn { width: 100%; min-height: 44px; }
+  .combo-entry-btn { padding: 9px 10px; gap: 8px; }
+}
+@media (max-width: 360px) {
+  .combo-chip { font-size: 11px; padding: 5px 3px; letter-spacing: -0.03em; }
+  .combo-entry-main b { font-size: 13px; }
+  .combo-entry-badge { font-size: 11px; padding: 3px 8px; }
+}

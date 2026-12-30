@@ -963,6 +963,7 @@
     if (state.lightbox) { state.lightbox = null; renderModal(); return; }
     if (state.report) { state.report = null; renderModal(); return; }
     if (state.attReason) { state.attReason = null; renderModal(); return; }   /* v3.4 */
+    if (state.teacherCombo) { state.teacherCombo = null; renderModal(); return; } /* v3.7 */
     if (state.teacherSmsMenu) { state.teacherSmsMenu = null; renderModal(); return; } /* v3.6 */
     if (state.attSmsMenu) { state.attSmsMenu = null; renderModal(); return; } /* v3.5 */
     if (state.attSms) { state.attSms = null; renderModal(); return; }         /* v3.4 */
@@ -1068,6 +1069,7 @@
     teacherHwFilter: {},    /* v3.6: 숙제 패널 상태 필터 { [assignmentId]: 'all'|'sub'|'not' } */
     teacherExamFilter: {},  /* v3.6: 시험 패널 상태 필터 { [examId]: 'all'|'att'|'not' } */
     teacherSmsMenu: null,   /* v3.6: 숙제·시험 단체 문자 종류 선택 모달 { kind:'hw'|'exam', id } */
+    teacherCombo: null,     /* v3.7: 합본 문자 모달 { filter:'all'|'done'|'todo', msg:string } */
     confirm: null,
     rosterBusy: false,
     smsTarget: 'parent',
@@ -4266,6 +4268,210 @@
     '</div></div>';
   }
 
+  /* ---------- v3.7: 합본 문자 (숙제 + 시험 한 통) ----------
+     학생별 상태 4조합 — 숙제 O · 시험 O / 숙제 O · 시험 X / 숙제 X · 시험 O / 숙제 X · 시험 X
+     · 재원 학생(is_active !== false)만 · 공개된 시험(isExamPublished)만 · 숙제는 필수([필수])만 미제출로 셈
+     · 학생별 자동 맞춤 문구 + 학부모 번호(parent_phone + parent_phone_2 · 중복 제거) sms: 링크
+     · 공통 문구(편집 가능) · 번호 전체 복사 · 문구 전체 복사 · 한 번에 문자 앱 열기 */
+  function comboItemTxt(it) {
+    var due = dueDateShort(it.dueAt);
+    return "'" + it.title + "'" + (due ? ' (~' + due + ')' : '');
+  }
+  function comboRowOf(d, st) {
+    var subs = d.submissions || [], atts = d.attempts || [];
+    var allHws = d.assignments || [];
+    var reqHws = allHws.filter(function (a) { return a.required; });
+    var pubExams = (d.exams || []).filter(isExamPublished);
+    var missHw = reqHws.filter(function (a) {
+      return !subs.some(function (s) { return s.assignmentId === a.id && s.studentId === st.id; });
+    });
+    var missEx = pubExams.filter(function (e) {
+      return !atts.some(function (a) { return a.examId === e.id && a.studentId === st.id; });
+    });
+    var hwO = missHw.length === 0, exO = missEx.length === 0;
+    return {
+      st: st, missHw: missHw, missEx: missEx, hwO: hwO, exO: exO,
+      state: (hwO ? 'O' : 'X') + (exO ? 'O' : 'X'),
+      hwTotal: allHws.length, exTotal: pubExams.length
+    };
+  }
+  function comboRows(d) {
+    return activeStudents(d).map(function (st) { return comboRowOf(d, st); });
+  }
+  function comboFilterOf(v) { return v === 'done' || v === 'todo' ? v : 'all'; }
+  function comboFilterLabel(f) { return f === 'done' ? '모두 완료' : (f === 'todo' ? '미완료' : '전체'); }
+  function comboRowsFor(d, filter) {
+    var rows = comboRows(d);
+    if (filter === 'done') return rows.filter(function (r) { return r.hwO && r.exO; });
+    if (filter === 'todo') return rows.filter(function (r) { return !(r.hwO && r.exO); });
+    return rows;
+  }
+  /* 학생별 맞춤 문구 — 숙제 O/X · 시험 O/X 4조합 (수업명은 반별 말머리 [노현주 선생님의 {수업명}]) */
+  function comboPersonalMessage(cls, row) {
+    var head = smsPrefixForClass(cls) + ' 안녕하세요, ' + row.st.name + ' 학생 ';
+    if (row.hwO && row.exO) {
+      if (row.hwTotal === 0 && row.exTotal === 0) return head + '현재 진행 중인 숙제·시험이 없습니다. 감사합니다!';
+      return head + '숙제·시험 모두 완료 확인됐습니다. 감사합니다!';
+    }
+    var hwLine = row.hwTotal === 0 ? '· 숙제: 진행 중 없음'
+      : (row.hwO ? '· 숙제: 완료 (O)' : '· 숙제: ' + row.missHw.map(comboItemTxt).join(', ') + ' 미제출 (X)');
+    var exLine = row.exTotal === 0 ? '· 시험: 진행 중 없음'
+      : (row.exO ? '· 시험: 완료 (O)' : '· 시험: ' + row.missEx.map(comboItemTxt).join(', ') + ' 미응시 (X)');
+    var lines = [head + '현황 안내드립니다.', hwLine, exLine];
+    if (!row.hwO && !row.exO) lines.push('마감 전 확인 부탁드립니다.');
+    else if (!row.exO) lines.push('마감 전 응시 부탁드립니다.');
+    else lines.push('마감 전 제출 부탁드립니다.');
+    return lines.join('\n');
+  }
+  /* 한 번에 보낼 공통 문구 — 필터별 기본값 (전체 = 진행 중 숙제·시험 안내 · 미완료 = 독려 · 모두 완료 = 감사) */
+  function comboBulkMessage(d, filter) {
+    var cls = d['class'] || {};
+    var head = smsPrefixForClass(cls) + ' 안녕하세요, ';
+    if (filter === 'todo') return head + '숙제·온라인 시험 제출 현황 확인 부탁드립니다. 미완료 항목이 있으면 마감 전 완료 부탁드립니다.';
+    if (filter === 'done') return head + '숙제·온라인 시험 모두 완료 확인됐습니다. 감사합니다!';
+    var hws = d.assignments || [];
+    var exs = (d.exams || []).filter(isExamPublished);
+    if (!hws.length && !exs.length) return head + '현재 진행 중인 숙제·시험이 없습니다. 감사합니다!';
+    var lines = [head + '현재 진행 중인 숙제·시험 안내드립니다.'];
+    if (hws.length) lines.push('· 숙제: ' + hws.map(comboItemTxt).join(', '));
+    if (exs.length) lines.push('· 온라인 시험: ' + exs.map(comboItemTxt).join(', '));
+    lines.push('마감 전 확인 부탁드립니다.');
+    return lines.join('\n');
+  }
+  /* 문구 전체 복사 — 지금 보이는 학생들의 상태 + 맞춤 문구를 정리 */
+  function comboPersonalSummary(d, filter) {
+    var cls = d['class'] || {};
+    var rows = comboRowsFor(d, filter);
+    var out = [smsPrefixForClass(cls) + ' 숙제·시험 현황 (' + comboFilterLabel(filter) + ' · ' + rows.length + '명)'];
+    rows.forEach(function (r, i) {
+      out.push('');
+      out.push((i + 1) + '. ' + r.st.name + ' — 숙제 ' + (r.hwO ? 'O' : 'X') + ' · 시험 ' + (r.exO ? 'O' : 'X'));
+      out.push(comboPersonalMessage(cls, r));
+    });
+    return out.join('\n');
+  }
+  function comboData(d, filter) {
+    filter = comboFilterOf(filter);
+    var rows = comboRowsFor(d, filter);
+    var allRows = comboRows(d);
+    var phones = attSmsPhones(rows.map(function (r) { return r.st; }));
+    var drafts = (d.exams || []).filter(function (e) { return !isExamPublished(e); }).length;
+    return {
+      filter: filter, rows: rows, phones: phones, drafts: drafts,
+      counts: {
+        all: allRows.length,
+        done: allRows.filter(function (r) { return r.hwO && r.exO; }).length,
+        todo: allRows.filter(function (r) { return !(r.hwO && r.exO); }).length
+      }
+    };
+  }
+  function comboStudentCard(cls, r) {
+    var st = r.st;
+    var ps = stParentPhones(st);
+    var labels = ps.map(function (n) { return normPhoneInput(n) || n; });
+    var pmsg = comboPersonalMessage(cls, r);
+    var hwTxt = r.hwO ? 'O' : 'X', exTxt = r.exO ? 'O' : 'X';
+    var badges = '<span class="combo-badges">' +
+      '<span class="combo-badge ' + (r.hwO ? 'b-o' : 'b-x') + '" data-hw="' + hwTxt + '">숙제 ' + hwTxt + '</span>' +
+      '<span class="combo-badge ' + (r.exO ? 'b-o' : 'b-x') + '" data-ex="' + exTxt + '">시험 ' + exTxt + '</span>' +
+    '</span>';
+    var act = ps.length
+      ? '<a class="btn tiny sms combo-stu-btn" href="' + esc(smsHref(ps, pmsg)) + '" aria-label="' + esc(st.name + ' 학부모님께 문자') + '" title="' + esc(st.name + ' · ' + labels.join(', ')) + '">📱 문자</a>'
+      : '<span class="combo-stu-none">번호 없음</span>';
+    var phHtml = !labels.length
+      ? '<span class="combo-ph none">학부모 번호 없음</span>'
+      : '<span class="combo-ph">학부모 ' + esc(labels[0]) + '</span>' +
+        (labels.length > 1 ? '<span class="combo-ph-tag">보호자 2</span><span class="combo-ph">' + esc(labels[1]) + '</span>' : '');
+    return '<li class="combo-stu state-' + r.state + '" data-id="' + esc(st.id) + '" data-state="' + r.state + '" data-hw="' + hwTxt + '" data-ex="' + exTxt + '">' +
+      '<div class="combo-stu-top">' +
+        '<span class="combo-stu-name">' + esc(st.name) + '</span>' +
+        badges +
+        '<span class="combo-stu-act">' + act + '</span>' +
+      '</div>' +
+      '<div class="combo-stu-phones">' + phHtml + '</div>' +
+      '<p class="combo-stu-msg-text" data-combo-msg="' + esc(st.id) + '">' + esc(pmsg) + '</p>' +
+    '</li>';
+  }
+  function renderComboSmsModal() {
+    var cb = state.teacherCombo;
+    var d = state.teacherData;
+    if (!cb || !d) return '';
+    var cls = d['class'] || {};
+    var data = comboData(d, cb.filter);
+    var filter = data.filter, rows = data.rows, phones = data.phones;
+    var msg = cb.msg != null ? cb.msg : comboBulkMessage(d, filter);
+    var zeroPhone = phones.length === 0;
+    var chip = function (key, label) {
+      var on = filter === key;
+      return '<button type="button" role="tab" class="combo-chip' + (on ? ' on' : '') + '" id="combo-filter-' + key + '" data-action="combo-filter" data-filter="' + key + '" aria-selected="' + (on ? 'true' : 'false') + '">' + label + ' (' + data.counts[key] + ')</button>';
+    };
+    var listHtml;
+    if (!rows.length) {
+      var emptyTxt = filter === 'todo' ? '모든 학생이 숙제와 시험을 완료했어요! 🎉'
+        : (filter === 'done' ? '아직 모두 완료한 학생이 없어요.' : '이 반에 재원 학생이 없어요.');
+      listHtml = '<div class="combo-empty" id="combo-empty"><span aria-hidden="true">' + (filter === 'todo' ? '🎉' : '📭') + '</span><p>' + emptyTxt + '</p></div>';
+    } else {
+      listHtml = '<ul class="combo-list" id="combo-list" aria-label="학생별 합본 문자">' + rows.map(function (r) {
+        return comboStudentCard(cls, r);
+      }).join('') + '</ul>';
+    }
+    var bulkHtml = '';
+    if (rows.length) {
+      bulkHtml = '<div class="combo-bulk" id="combo-bulk">' +
+        '<label class="combo-bulk-label" for="combo-msg-input">한 번에 보낼 공통 문구 <small>직접 수정할 수 있어요</small></label>' +
+        '<textarea class="combo-msg-input" id="combo-msg-input" rows="4" aria-label="한 번에 보낼 공통 문구">' + esc(msg) + '</textarea>' +
+        '<div class="att-sms-tools combo-tools">' +
+          '<button type="button" class="btn tiny ghost" id="combo-copy-phones" data-action="combo-copy-phones"' + (zeroPhone ? ' disabled' : '') + '>📋 번호 전체 복사</button>' +
+          '<button type="button" class="btn tiny ghost" id="combo-copy-msg" data-action="combo-copy-msg">📄 문구 전체 복사</button>' +
+          '<button type="button" class="btn tiny ghost" id="combo-copy-common" data-action="combo-copy-common">📋 공통 문구 복사</button>' +
+        '</div>' +
+        '<p class="combo-hint">「문구 전체 복사」는 지금 보이는 학생별 맞춤 문구를 이름·상태(숙제 O/X · 시험 O/X)와 함께 모두 복사해요.</p>' +
+        (zeroPhone ? '<p class="att-sms-zero">학부모님 번호가 등록된 학생이 없어요. 학생 명단에서 번호를 확인해 주세요.</p>' : '') +
+      '</div>';
+    }
+    return '<div class="overlay combo-sms-overlay"><div class="modal-card combo-sms-card" id="combo-sms-modal" role="dialog" aria-modal="true" aria-labelledby="combo-sms-title">' +
+      '<header class="modal-head"><div><p class="kicker">' + esc(cls.name || '') + ' · 합본 문자</p><h2 id="combo-sms-title">합본 문자 (숙제 + 시험)</h2></div>' +
+        '<button class="icon-btn" data-action="combo-cancel" aria-label="닫기">' + ICON.x + '</button></header>' +
+      '<div class="modal-body">' +
+        '<div class="combo-chips" role="tablist" aria-label="학생 상태 필터">' + chip('all', '전체') + chip('done', '모두 완료') + chip('todo', '미완료') + '</div>' +
+        '<p class="att-sms-lead" id="combo-lead">' + comboFilterLabel(filter) + ' <b>' + rows.length + '명</b> · 학부모님 번호 <b>' + phones.length + '건</b>(보호자 2 포함 · 중복 제거)</p>' +
+        listHtml +
+        (data.drafts ? '<p class="combo-draft-note" id="combo-draft-note">🔒 비공개 초안 시험 <b>' + data.drafts + '건</b>은 자동 제외됨</p>' : '') +
+        bulkHtml +
+        '<p class="roster-dock-warn">⚠️ 전송 전 문자 앱에서 \'개별 발송\'(상대방 번호 비공개)인지 꼭 확인하세요!</p>' +
+      '</div>' +
+      '<div class="modal-foot"><button type="button" class="btn ghost" data-action="combo-cancel">닫기</button>' +
+        ((zeroPhone || !rows.length)
+          ? '<button type="button" class="btn primary" id="combo-sms-open" disabled>한 번에 문자 앱 열기 (학생 ' + rows.length + '명 · 번호 ' + phones.length + '개)</button>'
+          : '<a class="btn primary" id="combo-sms-open" href="' + esc(smsHref(phones, msg)) + '" data-action="combo-sms-open" data-count="' + phones.length + '" data-students="' + rows.length + '">한 번에 문자 앱 열기 (학생 ' + rows.length + '명 · 번호 ' + phones.length + '개)</a>') +
+      '</div>' +
+    '</div></div>';
+  }
+  /* v3.7: 수업 현황 탭 상단 「합본 문자 (숙제·시험)」 진입 버튼 — 미완료(숙제 X 또는 시험 X) 학생 수 배지 */
+  function comboSmsEntry(d, stats) {
+    var n = stats && stats.missing ? stats.missing.length : 0;
+    return '<div class="combo-entry-row">' +
+      '<button type="button" class="combo-entry-btn" id="combo-sms-entry" data-action="combo-open">' +
+        '<span class="combo-entry-ico" aria-hidden="true">💌</span>' +
+        '<span class="combo-entry-main"><b>합본 문자 (숙제·시험)</b><small>학생별 숙제·시험 현황을 한 통으로 · 맞춤 문구 자동</small></span>' +
+        '<span class="combo-entry-badge' + (n ? ' has' : ' is-clear') + '" id="combo-entry-badge">미완료 ' + n + '명</span>' +
+      '</button>' +
+    '</div>';
+  }
+  function openComboSms() {
+    var d = state.teacherData;
+    if (!d) return;
+    state.teacherCombo = { filter: 'all', msg: comboBulkMessage(d, 'all') };
+    navPush();
+    renderModal();
+  }
+  function closeComboSms() {
+    if (!state.teacherCombo) return;
+    state.teacherCombo = null;
+    renderModal();
+    navBack(1);
+  }
+
   function renderTeacher() {
     if (!state.teacherData) {
       app.innerHTML =
@@ -4312,6 +4518,7 @@
           '<button type="button" role="tab" class="tv-tab ' + (attOn ? 'on' : '') + '" data-action="teacher-tab" data-tab="attendance" aria-selected="' + (attOn ? 'true' : 'false') + '">출석부</button>' +
         '</div>' +
         (attOn ? renderAttendance(d) : (
+        comboSmsEntry(d, stats) +
         smsTargetRow(d) +
         '<div class="sms-banner-row">' +
           '<p class="sms-notice"><span class="sms-ico">📱</span><span class="sms-text">폰 문자 버튼은 <b>소수 개별(5~10명) 발송용</b>이에요 · 단체 반복 발송은 스팸 차단 주의</span></p>' +
@@ -4842,6 +5049,8 @@
       html = renderReportModal();
     } else if (state.attReason) {
       html = renderAttReasonModal();   /* v3.4: 출석 사유 입력 모달 */
+    } else if (state.teacherCombo) {
+      html = renderComboSmsModal();    /* v3.7: 합본 문자 (숙제 + 시험) */
     } else if (state.teacherSmsMenu) {
       html = renderTeacherSmsMenuModal(); /* v3.6: 숙제·시험 단체 문자 종류 선택 모달 */
     } else if (state.attSmsMenu) {
@@ -5759,6 +5968,7 @@
       if (state.lightbox) { state.lightbox = null; renderModal(); navBack(1); return; }
       if (state.report) { state.report = null; renderModal(); navBack(1); return; }
       if (state.attReason) { state.attReason = null; renderModal(); navBack(1); return; }   /* v3.4 */
+      if (state.teacherCombo) { state.teacherCombo = null; renderModal(); navBack(1); return; } /* v3.7 */
       if (state.teacherSmsMenu) { state.teacherSmsMenu = null; renderModal(); navBack(1); return; } /* v3.6 */
       if (state.attSmsMenu) { state.attSmsMenu = null; renderModal(); navBack(1); return; } /* v3.5 */
       if (state.attSms) { state.attSms = null; renderModal(); navBack(1); return; }         /* v3.4 */
@@ -5854,7 +6064,7 @@
         state.teacherClassId = null;
         state.selectedStudentIds.clear();
         state.grade = null; state.modal = null; state.newItem = null; state.examEdit = null; state.confirm = null; state.lightbox = null; state.report = null;
-        state.teacherTab = 'manage'; state.attDate = null; state.attView = 'day'; state.attReason = null; state.attSmsMenu = null; state.attSms = null;   /* v3.4/3.5 */
+        state.teacherTab = 'manage'; state.attDate = null; state.attView = 'day'; state.attReason = null; state.attSmsMenu = null; state.attSms = null; state.teacherSmsMenu = null; state.teacherCombo = null;   /* v3.4/3.5/3.6/3.7 */
         state.cls = null; state.loginName = ''; state.loginMid4 = ''; state.loginLast4 = ''; state.loginNeedLast4 = false;
         renderModal();
         renderLogin();
@@ -6318,6 +6528,48 @@
       case 'teacher-sms-pick': teacherPickSmsGroup(t.dataset.kind, t.dataset.id, t.dataset.group); break;
       case 'teacher-sms-cancel': closeTeacherSms(); break;
 
+      /* v3.7: 합본 문자 (숙제 + 시험 한 통 · 학생별 4조합 맞춤 문구) */
+      case 'combo-open': openComboSms(); break;
+      case 'combo-cancel': closeComboSms(); break;
+      case 'combo-filter': {
+        var dCf = state.teacherData;
+        if (!dCf || !state.teacherCombo) break;
+        var fCf = comboFilterOf(t.dataset.filter);
+        state.teacherCombo.filter = fCf;
+        state.teacherCombo.msg = comboBulkMessage(dCf, fCf);
+        renderModal();
+        break;
+      }
+      case 'combo-copy-phones': {
+        var dCp = state.teacherData;
+        if (!dCp || !state.teacherCombo) break;
+        var cdP = comboData(dCp, state.teacherCombo.filter);
+        if (!cdP.phones.length) { toast('복사할 학부모님 번호가 없어요'); break; }
+        copyText(cdP.phones.join(', ')).then(function (ok) {
+          toast(ok ? '학부모님 번호 ' + cdP.phones.length + '건을 복사했어요! (학생 ' + cdP.rows.length + '명)' : '복사에 실패했어요. 다시 눌러 주세요.');
+        });
+        break;
+      }
+      case 'combo-copy-msg': {
+        var dCm = state.teacherData;
+        if (!dCm || !state.teacherCombo) break;
+        var cdM = comboData(dCm, state.teacherCombo.filter);
+        var txtM = comboPersonalSummary(dCm, state.teacherCombo.filter);
+        copyText(txtM).then(function (ok) {
+          toast(ok ? '학생별 맞춤 문구 ' + cdM.rows.length + '명분을 복사했어요.' : '복사에 실패했어요. 다시 눌러 주세요.');
+        });
+        break;
+      }
+      case 'combo-copy-common': {
+        var cmsg = state.teacherCombo ? state.teacherCombo.msg : '';
+        if (!cmsg) break;
+        copyText(cmsg).then(function (ok) {
+          toast(ok ? '공통 문구를 복사했어요. 문자 앱에 붙여넣어 주세요.' : '복사에 실패했어요. 다시 눌러 주세요.');
+        });
+        break;
+      }
+      case 'combo-sms-open': state.teacherCombo = null; renderModal(); navBack(1); break;   /* 기본 동작: sms: 앱 열기 */
+
       case 'unit-step': {
         if (!state.teacherData) break;
         var curU = Number(state.teacherData['class'].unlockedUnit) || 1;
@@ -6629,7 +6881,7 @@
       }
     }
     if (e.key === 'Escape') {
-      if (state.annot || state.lightbox || state.grade || state.examEdit || state.studentEdit || state.attReason || state.attSmsMenu || state.attSms || state.teacherSmsMenu || state.modal === 'newItem' || state.modal === 'confirm') {
+      if (state.annot || state.lightbox || state.grade || state.examEdit || state.studentEdit || state.attReason || state.attSmsMenu || state.attSms || state.teacherSmsMenu || state.teacherCombo || state.modal === 'newItem' || state.modal === 'confirm') {
         var repushC = state.modal === 'confirm' && state.confirm && state.confirm.repush;
         if (state.annot) { closeAnnotCanvas(false); return; }
         closeTopLayerFromBack();
@@ -6701,6 +6953,15 @@
     if (t.id === 'teacher-pw') { var te2 = document.getElementById('t-error'); if (te2 && te2.textContent) te2.textContent = ''; }
     if (t.id === 'hw-memo') { state.hwDraft.memo = t.value; var he = document.getElementById('hw-error'); if (he && he.textContent) he.textContent = ''; }
     if (t.id === 'att-reason-input' && state.attReason) { state.attReason.text = t.value; }   /* v3.4: 출석 사유 입력 */
+    if (t.id === 'combo-msg-input' && state.teacherCombo) {   /* v3.7: 합본 문자 공통 문구 수정 — 주 버튼 sms: 링크도 바로 갱신 */
+      state.teacherCombo.msg = t.value;
+      var dCmIn = state.teacherData;
+      var openCm = document.getElementById('combo-sms-open');
+      if (dCmIn && openCm && openCm.tagName === 'A') {
+        var cdIn = comboData(dCmIn, state.teacherCombo.filter);
+        if (cdIn.phones.length) openCm.setAttribute('href', smsHref(cdIn.phones, t.value));
+      }
+    }
 
     if (t.id === 'short-ans' && state.examSession) {
       /* 숫자·소수점·마이너스만 남기고, - 는 항상 맨 앞으로 (2- → -2) */
