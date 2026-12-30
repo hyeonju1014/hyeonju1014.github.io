@@ -1250,8 +1250,13 @@ body:has(#roster-dock) .site-foot { padding-bottom: 172px; }
   border-radius: 999px; border: 1.5px solid var(--line); background: #fff;
   font-size: 12.5px; font-weight: 800; color: var(--ink2); white-space: nowrap;
 }
-.tool-btn .tool-ico { font-style: normal; font-family: "Jua", sans-serif; font-size: 17px; line-height: 1; }
+.tool-btn .tool-ico { font-style: normal; font-family: "Jua", sans-serif; font-size: 17px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
+.tool-btn .tool-ico svg { width: 19px; height: 19px; display: block; }
+/* v2.8: O · / 도구 버튼은 손글씨 빨간펜 느낌 (빨간 잉크 아이콘 · 살짝 기울임 · 선택 시 붉은 종이빛) */
+.tool-btn[data-tool="o"] .tool-ico, .tool-btn[data-tool="slash"] .tool-ico { color: #E03E3E; transform: rotate(-5deg); }
 .tool-btn.on { border-color: var(--mint-deep); background: var(--mint-soft); color: var(--mint-deep); }
+.tool-btn[data-tool="o"].on, .tool-btn[data-tool="slash"].on { border-color: #EFB6BC; background: var(--rose-soft); color: var(--rose-deep); }
+.tool-btn[data-tool="o"].on .tool-ico, .tool-btn[data-tool="slash"].on .tool-ico { color: #D83232; }
 .color-dot { width: 32px; height: 32px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1.5px var(--line); flex: none; }
 .color-dot.red { background: #E03E3E; }
 .color-dot.mint { background: #1E7F66; }
@@ -1280,6 +1285,7 @@ body:has(#roster-dock) .site-foot { padding-bottom: 172px; }
 @media (hover: none) {
   .tool-btn:hover { border-color: var(--line); }
   .tool-btn.on:hover { border-color: var(--mint-deep); background: var(--mint-soft); }
+  .tool-btn[data-tool="o"].on:hover, .tool-btn[data-tool="slash"].on:hover { border-color: #EFB6BC; background: var(--rose-soft); }
 }
 
 /* v2.7 — 시험 안내: 첨부 시험지 이미지 썸네일을 줄여 「시험 시작하기」가 첫 화면에 보이게 */

@@ -511,9 +511,10 @@
   /* ============================================================
      v2.7 — 사진 위 O·/·펜 채점 (벡터 오버레이)
      · 저장 모양(파일별 annotations 배열):
-       {type:'stamp', mark:'o'|'slash', x, y, size, color}   — 좌표·크기 모두 사진 너비 기준 0..1
-       {type:'pen', color, width, points:[[x,y],...]}         — 좌표 0..1
+       {type:'stamp', mark:'o'|'slash', x, y, size, color, seed?}   — 좌표·크기 모두 사진 너비 기준 0..1
+       {type:'pen', color, width, points:[[x,y],...]}               — 좌표 0..1
      · 원본 사진은 건드리지 않고, 화면 위에 SVG 로만 그립니다.
+     · v2.8: O·/ 도장은 손글씨 빨간펜 모양(같은 x,y·seed → 언제나 같은 모양). seed 가 없는 예전 데이터는 x,y 로 결정.
      ============================================================ */
   var ANNOT_RED = '#E03E3E';
   var ANNOT_MINT = '#1E7F66';
@@ -537,12 +538,18 @@
       if (it.type === 'stamp') {
         var mark = (it.mark === 'slash' || it.mark === '/') ? 'slash' : ((it.mark === 'o' || it.mark === 'O') ? 'o' : '');
         if (!mark) return;
-        out.push({
+        var st = {
           type: 'stamp', mark: mark,
           x: clamp01(anNum(it.x, 0.5)), y: clamp01(anNum(it.y, 0.5)),
           size: Math.max(0.04, Math.min(0.5, anNum(it.size, ANNOT_STAMP_SIZE))),
           color: it.color === ANNOT_MINT ? ANNOT_MINT : ANNOT_RED
-        });
+        };
+        /* v2.8: 도장 손글씨 모양 씨앗 — 없으면 x,y 로 결정 (예전 저장 데이터 그대로 호환) */
+        if (it.seed != null && isFinite(Number(it.seed))) {
+          var sd = Math.round(Number(it.seed)) % 2147483647;
+          st.seed = sd < 0 ? sd + 2147483647 : sd;
+        }
+        out.push(st);
       } else if (it.type === 'pen') {
         var pts = [];
         (Array.isArray(it.points) ? it.points : []).forEach(function (p) {
@@ -574,8 +581,132 @@
     return el;
   }
 
+  /* ---------- v2.8 — 손글씨 빨간펜 도장 (O · /) ----------
+     실제 선생님 빨간펜 채점처럼: 살짝 기울고 삐뚤빼뚤한, 시작과 끝이 겹치는 열린 고리(O)와
+     살짝 휘며 끝이 가늘게 빠지는 빗금(/). 한 붓(채워진 리본 path)으로 그립니다.
+     모양은 탭한 자리(x,y) + seed 로만 결정 → 선생님 캔버스·드로어 썸네일·학생 썸네일·라이트박스가 100% 같습니다. */
+  function annotSeedHash(x, y, seed) {
+    var ix = Math.round(clamp01(anNum(x, 0.5)) * 100000) | 0;
+    var iy = Math.round(clamp01(anNum(y, 0.5)) * 100000) | 0;
+    var s = Math.round(anNum(seed, 0)) | 0;
+    var h = (Math.imul(ix, 374761393) + Math.imul(iy, 668265263) + Math.imul(s, 2246822519)) | 0;
+    h = Math.imul(h ^ (h >>> 16), 2246822507);
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    return (h ^ (h >>> 16)) >>> 0;
+  }
+  function annotRand(seed) {
+    var a = (seed >>> 0) || 1;
+    return function () {
+      a = (a + 1831565813) | 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  /* 중심선 [{x, y, w}] → 양쪽 가장자리 + 둥근 펜촉 캡을 가진 채워진 리본 path */
+  function annotRibbon(pts) {
+    var n = pts.length;
+    if (n < 2) return '';
+    function xy(p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }
+    var L = [], R = [], i;
+    for (i = 0; i < n; i++) {
+      var a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
+      var tx = b[0] - a[0], ty = b[1] - a[1];
+      var tl = Math.sqrt(tx * tx + ty * ty) || 1;
+      var nx = -ty / tl, ny = tx / tl;
+      var hw = pts[i][2] / 2;
+      L.push([pts[i][0] + nx * hw, pts[i][1] + ny * hw]);
+      R.push([pts[i][0] - nx * hw, pts[i][1] - ny * hw]);
+    }
+    var s = pts[0], e = pts[n - 1];
+    var stx = pts[1][0] - s[0], sty = pts[1][1] - s[1];
+    var sl = Math.sqrt(stx * stx + sty * sty) || 1; stx /= sl; sty /= sl;
+    var snx = -sty, sny = stx;
+    var etx = e[0] - pts[n - 2][0], ety = e[1] - pts[n - 2][1];
+    var el = Math.sqrt(etx * etx + ety * ety) || 1; etx /= el; ety /= el;
+    var enx = -ety, eny = etx;
+    var out = 'M' + xy(L[0]);
+    for (i = 1; i < n; i++) out += 'L' + xy(L[i]);
+    var ehw = e[2] / 2, k, ca;
+    for (k = 1; k < 4; k++) {
+      ca = Math.PI * k / 4;
+      out += 'L' + xy([e[0] + enx * ehw * Math.cos(ca) + etx * ehw * Math.sin(ca),
+                       e[1] + eny * ehw * Math.cos(ca) + ety * ehw * Math.sin(ca)]);
+    }
+    for (i = n - 1; i >= 0; i--) out += 'L' + xy(R[i]);
+    var shw = s[2] / 2;
+    for (k = 1; k < 4; k++) {
+      ca = Math.PI * k / 4;
+      out += 'L' + xy([s[0] - snx * shw * Math.cos(ca) - stx * shw * Math.sin(ca),
+                       s[1] - sny * shw * Math.cos(ca) - sty * shw * Math.sin(ca)]);
+    }
+    return out + 'Z';
+  }
+  /* O — 살짝 기울고 삐뚤빼뚤한, 시작과 끝이 살짝 겹치는 열린 고리 */
+  function annotRingPath(cx, cy, S, seed) {
+    var rnd = annotRand(seed);
+    var R = S * 0.47;
+    var tilt = (rnd() * 2 - 1) * 6 * Math.PI / 180;
+    var rx = R * (0.94 + rnd() * 0.08);
+    var ry = R * (0.93 + rnd() * 0.08);
+    var dir = rnd() < 0.5 ? 1 : -1;
+    var th0 = (-90 + (rnd() * 2 - 1) * 32) * Math.PI / 180;
+    var sweep = dir * (372 + rnd() * 58) * Math.PI / 180;
+    var p1 = rnd() * Math.PI * 2, p2 = rnd() * Math.PI * 2, p3 = rnd() * Math.PI * 2;
+    var a1 = 0.014 + rnd() * 0.016, a2 = 0.008 + rnd() * 0.010, a3 = 0.004 + rnd() * 0.006;
+    var drift = 0.025 + rnd() * 0.032;   /* 한 바퀴 돌수록 살짝 바깥으로 → 시작과 끝이 겹치는 꼬리 */
+    var wBase = S * (0.075 + rnd() * 0.018);
+    var wPh = rnd() * Math.PI * 2;
+    var N = 56;
+    var ct = Math.cos(tilt), st = Math.sin(tilt);
+    var pts = [];
+    for (var i = 0; i <= N; i++) {
+      var t = i / N;
+      var th = th0 + sweep * t;
+      var wob = 1 + a1 * Math.sin(th + p1) + a2 * Math.sin(2 * th + p2) + a3 * Math.sin(3 * th + p3);
+      var grow = 1 + drift * Math.pow(t, 2.4);
+      var lx = Math.cos(th) * rx * wob * grow, ly = Math.sin(th) * ry * wob * grow;
+      var x = cx + lx * ct - ly * st, y = cy + lx * st + ly * ct;
+      var env = 0.74 + 0.34 * Math.sin(Math.PI * Math.pow(t, 0.82));
+      env *= 1 + 0.05 * Math.sin(t * 9 + wPh);
+      env *= 1 - 0.10 * Math.pow(t, 5);
+      pts.push([x, y, wBase * env]);
+    }
+    return annotRibbon(pts);
+  }
+  /* / — 위 오른쪽에서 아래 왼쪽으로 힘 있게 긋는 빗금 (살짝 휘고 끝이 가늘게 빠짐, 49°~55°) */
+  function annotSlashPath(cx, cy, S, seed) {
+    var rnd = annotRand(seed);
+    var ang = (52 + (rnd() * 2 - 1) * 3) * Math.PI / 180;
+    var L = S * (1.12 + rnd() * 0.12);
+    var bow = L * (rnd() * 2 - 1) * 0.036;
+    var bow2 = L * (rnd() * 2 - 1) * 0.010;
+    var dx = -Math.cos(ang), dy = Math.sin(ang);
+    var nx = -dy, ny = dx;
+    var wBase = S * (0.100 + rnd() * 0.018);
+    var wPh = rnd() * Math.PI * 2;
+    var N = 22;
+    var pts = [];
+    for (var i = 0; i <= N; i++) {
+      var t = i / N;
+      var along = L * (t - 0.5);
+      var off = bow * Math.sin(Math.PI * t) + bow2 * Math.sin(2 * Math.PI * t);
+      var x = cx + dx * along + nx * off, y = cy + dy * along + ny * off;
+      var env = (0.86 + 0.22 * Math.sin(Math.PI * Math.min(1, t * 0.88))) * (1 - 0.40 * Math.pow(t, 2.2));
+      env *= 1 + 0.035 * Math.sin(t * 7 + wPh);
+      pts.push([x, y, wBase * env]);
+    }
+    return annotRibbon(pts);
+  }
+  /* 도장 한 개의 path d — mark·자리·seed 만으로 결정 (모든 화면 공용) */
+  function annotStampD(mark, cx, cy, S, x, y, seed) {
+    var h = annotSeedHash(x, y, seed);
+    return mark === 'slash' ? annotSlashPath(cx, cy, S, h) : annotRingPath(cx, cy, S, h);
+  }
+
   /* 정규화 좌표(0..1) → SVG viewBox(세로는 사진 비율에 맞춘 단위) 로 그립니다.
-     viewBox 단위가 가로·세로 같은 크기라 원은 원, / 는 45° 로 보입니다. */
+     viewBox 단위가 가로·세로 같은 크기라 도장 모양이 사진 비율과 무관하게 늘어나지 않습니다. */
   function paintAnnotSvg(svg, img, items) {
     if (!svg) return;
     var nw = img && img.naturalWidth ? img.naturalWidth : 0;
@@ -588,17 +719,16 @@
     (items || []).forEach(function (it) {
       if (!it) return;
       if (it.type === 'stamp') {
+        var mark = it.mark === 'slash' ? 'slash' : 'o';
         var cx = clamp01(anNum(it.x, 0.5)) * vbW;
         var cy = clamp01(anNum(it.y, 0.5)) * vbH;
         var S = Math.max(0.04, Math.min(0.5, anNum(it.size, ANNOT_STAMP_SIZE))) * vbW;
         var color = it.color === ANNOT_MINT ? ANNOT_MINT : ANNOT_RED;
-        var sw = S * 0.11;
-        if (it.mark === 'slash') {
-          var dd = S * 0.5;
-          svg.appendChild(svgEl('line', { x1: cx - dd, y1: cy + dd, x2: cx + dd, y2: cy - dd, stroke: color, 'stroke-width': sw, 'stroke-linecap': 'round' }));
-        } else {
-          svg.appendChild(svgEl('circle', { cx: cx, cy: cy, r: S / 2, fill: 'none', stroke: color, 'stroke-width': sw }));
-        }
+        svg.appendChild(svgEl('path', {
+          d: annotStampD(mark, cx, cy, S, it.x, it.y, it.seed),
+          fill: color, stroke: 'none', 'fill-rule': 'nonzero',
+          'class': 'annot-stamp annot-stamp-' + mark
+        }));
       } else if (it.type === 'pen' && it.points && it.points.length) {
         var pts = it.points;
         var pcolor = it.color === ANNOT_MINT ? ANNOT_MINT : ANNOT_RED;
@@ -640,6 +770,11 @@
   }
 
   /* ---------- v2.7: 사진에 직접 채점 캔버스 (O · / 도장 + 펜) ---------- */
+  /* 도구 버튼 아이콘 — 캔버스에 찍히는 것과 같은 손글씨 빨간펜 모양을 작게 그립니다. */
+  function annotToolIcon(mark) {
+    var d = annotStampD(mark, 12, 12, 19, 0.5, 0.5, mark === 'slash' ? 7 : 3);
+    return '<svg class="stamp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '" fill="currentColor"/></svg>';
+  }
   function annotHint(tool) {
     if (tool === 'pen') return '펜 — 사진 위에 손가락·마우스로 그대로 그려요.';
     if (tool === 'slash') return '/ 도장 — 틀린 문제나 부분을 탭하면 그 자리에 찍혀요.';
@@ -652,7 +787,7 @@
     var d = state.teacherData;
     var sub = d ? d.submissions.filter(function (s) { return s.id === an.subId; })[0] : null;
     var st = sub ? (d.students.filter(function (s) { return s.id === sub.studentId; })[0] || { name: '학생' }) : { name: '학생' };
-    var tools = [['o', 'O', 'O 도장'], ['slash', '/', '/ 도장'], ['pen', '✎', '펜']];
+    var tools = [['o', annotToolIcon('o'), 'O 도장'], ['slash', annotToolIcon('slash'), '/ 도장'], ['pen', '✎', '펜']];
     var hasItems = an.items.length > 0;
     return '<div class="overlay annot-overlay"><div class="annot-modal" role="dialog" aria-modal="true" aria-label="사진에 직접 채점">' +
       '<header class="annot-head">' +
@@ -745,7 +880,8 @@
         return;
       }
       var tool = state.annot.tool === 'slash' ? 'slash' : 'o';
-      state.annot.items.push({ type: 'stamp', mark: tool, x: p[0], y: p[1], size: ANNOT_STAMP_SIZE, color: state.annot.color });
+      /* seed: 한 번 찍을 때마다 조금씩 다른 손글씨 모양 — 저장되면 학생 화면에서도 똑같이 그려집니다. */
+      state.annot.items.push({ type: 'stamp', mark: tool, x: p[0], y: p[1], size: ANNOT_STAMP_SIZE, color: state.annot.color, seed: 1 + Math.floor(Math.random() * 999999) });
       repaint();
       syncAnnotToolbar();
     });
