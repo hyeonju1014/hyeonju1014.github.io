@@ -581,10 +581,14 @@
     return el;
   }
 
-  /* ---------- v2.8 — 손글씨 빨간펜 도장 (O · /) ----------
-     실제 선생님 빨간펜 채점처럼: 살짝 기울고 삐뚤빼뚤한, 시작과 끝이 겹치는 열린 고리(O)와
-     살짝 휘며 끝이 가늘게 빠지는 빗금(/). 한 붓(채워진 리본 path)으로 그립니다.
-     모양은 탭한 자리(x,y) + seed 로만 결정 → 선생님 캔버스·드로어 썸네일·학생 썸네일·라이트박스가 100% 같습니다. */
+  /* ---------- v2.9 — 손글씨 빨간펜 도장 (O · /) ----------
+     실제 선생님 사인펜 채점처럼 가는 붉은 한 획:
+     · O — 11~1시 사이에서 반시계로 빠르게 한 바퀴. 한쪽이 살짝 납작한 계란형(-12°~+10° 기울기)이,
+       시작점과 살짝 어긋나 겹치거나 진행 방향으로 톡 튀는 가는 꼬리로 끝나는 열린 고리
+     · 필압 — 시작은 살짝 눌러 딛고, 아래쪽에서 조금 굵어졌다가, 끝 꼬리는 가늘게 빠짐
+     · / — O 와 같은 사인펜 굵기로, 위 오른쪽에서 아래 왼쪽으로 살짝 휘며 끝이 가늘게 빠지는 빗금
+     한 붓(채워진 리본 path)으로 그립니다. 모양은 탭한 자리(x,y) + seed 로만 결정 →
+     선생님 캔버스·드로어 썸네일·학생 썸네일·라이트박스가 100% 같습니다. */
   function annotSeedHash(x, y, seed) {
     var ix = Math.round(clamp01(anNum(x, 0.5)) * 100000) | 0;
     var iy = Math.round(clamp01(anNum(y, 0.5)) * 100000) | 0;
@@ -643,20 +647,23 @@
     }
     return out + 'Z';
   }
-  /* O — 살짝 기울고 삐뚤빼뚤한, 시작과 끝이 살짝 겹치는 열린 고리 */
+  /* O — 11~1시 사이에서 반시계로 빠르게 한 바퀴:
+     한쪽이 살짝 납작한 계란형 타원이 -12°~+10° 기울고, 끝은 시작과 살짝 어긋난 채 겹치거나 톡 튀는 꼬리.
+     굵기는 가는 사인펜 — 시작은 살짝 눌러 딛고, 바닥 부근에서 조금 굵어졌다가 끝 꼬리는 가늘게 빠집니다. */
   function annotRingPath(cx, cy, S, seed) {
     var rnd = annotRand(seed);
-    var R = S * 0.47;
-    var tilt = (rnd() * 2 - 1) * 6 * Math.PI / 180;
-    var rx = R * (0.94 + rnd() * 0.08);
-    var ry = R * (0.93 + rnd() * 0.08);
-    var dir = rnd() < 0.5 ? 1 : -1;
-    var th0 = (-90 + (rnd() * 2 - 1) * 32) * Math.PI / 180;
-    var sweep = dir * (372 + rnd() * 58) * Math.PI / 180;
-    var p1 = rnd() * Math.PI * 2, p2 = rnd() * Math.PI * 2, p3 = rnd() * Math.PI * 2;
-    var a1 = 0.014 + rnd() * 0.016, a2 = 0.008 + rnd() * 0.010, a3 = 0.004 + rnd() * 0.006;
-    var drift = 0.025 + rnd() * 0.032;   /* 한 바퀴 돌수록 살짝 바깥으로 → 시작과 끝이 겹치는 꼬리 */
-    var wBase = S * (0.075 + rnd() * 0.018);
+    var R = S * 0.455;
+    var tilt = (-12 + rnd() * 22) * Math.PI / 180;          /* -12° ~ +10° */
+    var rx = R * (1.00 + rnd() * 0.10);                     /* 가로로 살짝 긴 타원 */
+    var ry = R * (0.86 + rnd() * 0.11);
+    var th0 = (-90 + (rnd() * 2 - 1) * 28) * Math.PI / 180; /* 11 ~ 1시 사이에서 시작 */
+    var sweep = -(345 + rnd() * 62) * Math.PI / 180;        /* 반시계 · 살짝 못 미쳐 열리거나 47° 겹쳐 지나감 */
+    var p1 = rnd() * Math.PI * 2, p2 = rnd() * Math.PI * 2, p3 = rnd() * Math.PI * 2, pe = rnd() * Math.PI * 2;
+    var a1 = 0.016 + rnd() * 0.018, a2 = 0.008 + rnd() * 0.010, a3 = 0.003 + rnd() * 0.006;
+    var egg = (rnd() * 2 - 1) * 0.070;                      /* 한쪽만 살짝 납작한 계란형 */
+    var tail = (rnd() < 0.5 ? -1 : 1) * (0.07 + rnd() * 0.075);  /* 끝이 시작보다 바깥/안쪽으로 어긋남 */
+    var flick = R * (0.05 + rnd() * 0.11);                  /* 끝 꼬리가 진행 방향으로 톡 튀는 정도 */
+    var wBase = S * (0.050 + rnd() * 0.010);                /* 가는 사인펜 — v2.8 의 ~65% */
     var wPh = rnd() * Math.PI * 2;
     var N = 56;
     var ct = Math.cos(tilt), st = Math.sin(tilt);
@@ -665,26 +672,37 @@
       var t = i / N;
       var th = th0 + sweep * t;
       var wob = 1 + a1 * Math.sin(th + p1) + a2 * Math.sin(2 * th + p2) + a3 * Math.sin(3 * th + p3);
-      var grow = 1 + drift * Math.pow(t, 2.4);
-      var lx = Math.cos(th) * rx * wob * grow, ly = Math.sin(th) * ry * wob * grow;
+      var eggf = 1 + egg * Math.cos(th - pe);
+      var grow = 1 + tail * Math.pow(t, 2.4);
+      var lx = Math.cos(th) * rx * wob * eggf * grow;
+      var ly = Math.sin(th) * ry * wob * eggf * grow;
+      if (t > 0.88) {
+        /* 끝 12%: 궤도를 살짝 벗어나 진행 방향으로 빠르게 빠지는 꼬리 */
+        var u = (t - 0.88) / 0.12;
+        var tx = Math.sin(th) * rx, ty = -Math.cos(th) * ry;   /* 반시계 진행 접선 */
+        var tl = Math.sqrt(tx * tx + ty * ty) || 1;
+        lx += tx / tl * flick * Math.pow(u, 2.2);
+        ly += ty / tl * flick * Math.pow(u, 2.2);
+      }
       var x = cx + lx * ct - ly * st, y = cy + lx * st + ly * ct;
-      var env = 0.74 + 0.34 * Math.sin(Math.PI * Math.pow(t, 0.82));
-      env *= 1 + 0.05 * Math.sin(t * 9 + wPh);
-      env *= 1 - 0.10 * Math.pow(t, 5);
+      var firm = 0.94 + 0.06 * Math.min(1, t / 0.05);                        /* 시작은 또렷하게 눌러 딛고 */
+      var swell = 1 + 0.12 * Math.exp(-Math.pow((t - 0.46) / 0.28, 2));      /* 아래쪽을 지날 때 살짝 더 힘 */
+      var taper = 1 - 0.68 * Math.pow(Math.max(0, (t - 0.78) / 0.22), 1.4);  /* 끝 꼬리는 가늘게 */
+      var env = firm * swell * taper * (1 + 0.045 * Math.sin(t * 8 + wPh));
       pts.push([x, y, wBase * env]);
     }
     return annotRibbon(pts);
   }
-  /* / — 위 오른쪽에서 아래 왼쪽으로 힘 있게 긋는 빗금 (살짝 휘고 끝이 가늘게 빠짐, 49°~55°) */
+  /* / — 위 오른쪽에서 아래 왼쪽으로 힘 있게 긋는 빗금 (살짝 휘고 끝이 가늘게 빠짐, 50.5°~55.5°) — O 와 같은 사인펜 굵기 */
   function annotSlashPath(cx, cy, S, seed) {
     var rnd = annotRand(seed);
-    var ang = (52 + (rnd() * 2 - 1) * 3) * Math.PI / 180;
-    var L = S * (1.12 + rnd() * 0.12);
-    var bow = L * (rnd() * 2 - 1) * 0.036;
+    var ang = (53 + (rnd() * 2 - 1) * 2.5) * Math.PI / 180;
+    var L = S * (1.10 + rnd() * 0.10);
+    var bow = L * (rnd() * 2 - 1) * 0.040;
     var bow2 = L * (rnd() * 2 - 1) * 0.010;
     var dx = -Math.cos(ang), dy = Math.sin(ang);
     var nx = -dy, ny = dx;
-    var wBase = S * (0.100 + rnd() * 0.018);
+    var wBase = S * (0.056 + rnd() * 0.010);                /* O 와 같은 사인펜 굵기 — v2.8 의 ~62% */
     var wPh = rnd() * Math.PI * 2;
     var N = 22;
     var pts = [];
@@ -693,8 +711,10 @@
       var along = L * (t - 0.5);
       var off = bow * Math.sin(Math.PI * t) + bow2 * Math.sin(2 * Math.PI * t);
       var x = cx + dx * along + nx * off, y = cy + dy * along + ny * off;
-      var env = (0.86 + 0.22 * Math.sin(Math.PI * Math.min(1, t * 0.88))) * (1 - 0.40 * Math.pow(t, 2.2));
-      env *= 1 + 0.035 * Math.sin(t * 7 + wPh);
+      var firm = 0.94 + 0.06 * Math.min(1, t / 0.06);                        /* 위 오른쪽 시작은 또렷하게 눌러 딛고 */
+      var swell = 1 + 0.08 * Math.exp(-Math.pow((t - 0.38) / 0.28, 2));      /* 내려오는 동안 살짝 힘 */
+      var taper = 1 - 0.64 * Math.pow(Math.max(0, (t - 0.70) / 0.30), 1.45); /* 아래 끝은 가늘게 빠짐 */
+      var env = firm * swell * taper * (1 + 0.04 * Math.sin(t * 7 + wPh));
       pts.push([x, y, wBase * env]);
     }
     return annotRibbon(pts);
