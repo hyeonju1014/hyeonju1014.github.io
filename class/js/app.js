@@ -1071,6 +1071,7 @@
     teacherExamFilter: {},  /* v3.6: 시험 패널 상태 필터 { [examId]: 'all'|'att'|'not' } */
     teacherSmsMenu: null,   /* v3.6: 숙제·시험 단체 문자 종류 선택 모달 { kind:'hw'|'exam', id } */
     teacherCombo: null,     /* v3.7: 합본 문자 모달 { filter:'all'|'done'|'todo', msg:string } */
+    examExtraBusy: null,    /* v3.8.1: 시험 추가 자료 PDF 올리는 중 { examId, name } */
     autoSms: null,          /* v3.8: 솔라피 자동 발송 확인/결과 모달 { source, phase:'loading'|'preview'|'sending'|'result'|'error', demo, groups, dry, previews, error, result } */
     confirm: null,
     rosterBusy: false,
@@ -1584,6 +1585,125 @@
       '<p class="hint center">제출 ' + fmtDate(sub.submittedAt) + (sub.gradedAt ? ' · 채점 ' + fmtDate(sub.gradedAt) : '') + '</p>';
   }
 
+  /* ---------- v3.8.1: 시험 추가 자료 (PDF) — 선생님 올리기·삭제 / 학생 다운로드 ---------- */
+  var EXAM_EXTRA_MAX_BYTES = 20 * 1024 * 1024;
+  function examExtraOf(e) { return (e && Array.isArray(e.extraMaterials)) ? e.extraMaterials : []; }
+  function examExtraSupported(e) { return !(e && e.extraSupported === false); }
+  function fmtFileSize(n) {
+    n = Number(n) || 0;
+    if (n <= 0) return '';
+    if (n < 1024) return n + 'B';
+    if (n < 1024 * 1024) return Math.max(1, Math.round(n / 1024)) + 'KB';
+    return (n / (1024 * 1024)).toFixed(1) + 'MB';
+  }
+  function examExtraLabel(m) {
+    return m.name + (m.size ? ' · ' + fmtFileSize(m.size) : '');
+  }
+  function examExtraDlLink(m) {
+    var label = '📄 ' + examExtraLabel(m);
+    if (!m.url) {
+      return '<span class="btn tiny exam-extra-dl-btn is-off" data-path="' + esc(m.path) + '" title="다운로드 링크를 잠시 만들 수 없어요">' + esc(label) + '</span>';
+    }
+    return '<a class="btn tiny primary exam-extra-dl-btn" data-action="exam-extra-download" data-path="' + esc(m.path) + '" href="' + esc(m.url) + '" target="_blank" rel="noopener" download="' + esc(m.name) + '">' + esc(label) + '</a>';
+  }
+  function examExtraDlBlock(e, idPrefix) {
+    var list = examExtraOf(e);
+    if (!list.length) return '';
+    return '<div class="exam-extra-dl" id="' + esc(idPrefix) + esc(e.id) + '" data-exam-dl="' + esc(e.id) + '">' +
+      '<span class="exam-extra-dl-title">📥 추가 자료 다운로드</span>' +
+      '<div class="exam-extra-dl-list">' + list.map(examExtraDlLink).join('') + '</div>' +
+    '</div>';
+  }
+  function renderExamExtraStudent(e) {
+    var list = examExtraOf(e);
+    if (!list.length) return '';
+    return '<section class="exam-extra-card card" id="exam-extra-intro-' + esc(e.id) + '">' +
+      '<div class="exam-extra-dl">' +
+        '<span class="exam-extra-dl-title">📥 추가 자료 다운로드</span>' +
+        '<div class="exam-extra-dl-list">' + list.map(examExtraDlLink).join('') + '</div>' +
+      '</div>' +
+      '<p class="exam-extra-card-note">선생님이 올려 주신 추가 자료예요. 필요할 때 언제든 다시 받아 가세요.</p>' +
+    '</section>';
+  }
+  function renderExamExtraTeacher(e) {
+    var list = examExtraOf(e);
+    var ok = examExtraSupported(e);
+    var busy = state.examExtraBusy && state.examExtraBusy.examId === e.id;
+    var items = list.map(function (m) {
+      return '<li class="exam-extra-item" data-path="' + esc(m.path) + '">' +
+        '<span class="exam-extra-ico" aria-hidden="true">📄</span>' +
+        '<span class="exam-extra-name">' + esc(m.name) + '</span>' +
+        '<span class="exam-extra-size">' + esc(fmtFileSize(m.size)) + '</span>' +
+        '<button type="button" class="btn tiny ghost exam-extra-del" data-action="exam-extra-delete" data-id="' + esc(e.id) + '" data-path="' + esc(m.path) + '" aria-label="' + esc(m.name + ' 삭제') + '">삭제</button>' +
+      '</li>';
+    }).join('');
+    var addHtml;
+    if (!ok) {
+      addHtml = '<span class="exam-extra-off" id="exam-extra-off-' + esc(e.id) + '">저장소 준비 중</span>';
+    } else if (busy) {
+      addHtml = '<span class="btn tiny primary exam-extra-upload is-busy" id="exam-extra-busy-' + esc(e.id) + '">올리는 중…</span>';
+    } else {
+      addHtml = '<label class="btn tiny primary exam-extra-upload" for="exam-extra-file-' + esc(e.id) + '" id="exam-extra-upload-' + esc(e.id) + '">PDF 올리기</label>' +
+        '<input type="file" id="exam-extra-file-' + esc(e.id) + '" class="exam-extra-input" data-exam-id="' + esc(e.id) + '" accept="application/pdf,.pdf" multiple hidden>';
+    }
+    return '<div class="exam-extra" id="exam-extra-' + esc(e.id) + '" data-exam-extra="' + esc(e.id) + '">' +
+      '<div class="exam-extra-head">' +
+        '<span class="exam-extra-title">📎 추가 자료</span>' +
+        '<span class="exam-extra-sub">PDF · 최대 20MB · 학생 [시험] 탭에 보여요</span>' +
+        addHtml +
+      '</div>' +
+      (list.length
+        ? '<ul class="exam-extra-list" id="exam-extra-list-' + esc(e.id) + '">' + items + '</ul>'
+        : '<p class="exam-extra-empty" id="exam-extra-empty-' + esc(e.id) + '">아직 추가 자료가 없어요. PDF를 올리면 학생 시험 카드에 다운로드 버튼이 생겨요.</p>') +
+      (ok ? '' : '<p class="exam-extra-note" id="exam-extra-note-' + esc(e.id) + '">추가 자료 저장소가 아직 연결되지 않았어요. 설정이 끝나면 PDF 올리기를 쓸 수 있어요.</p>') +
+    '</div>';
+  }
+  async function uploadExamExtraFiles(examId, files) {
+    var d = state.teacherData;
+    if (!d || !files || !files.length) return;
+    var e = (d.exams || []).filter(function (x) { return x.id === examId; })[0];
+    if (!e) return;
+    if (!examExtraSupported(e)) { toast('추가 자료 저장소가 아직 연결되지 않았어요'); return; }
+    var list = examExtraOf(e).slice();
+    for (var i = 0; i < files.length; i++) {
+      var f = files[i];
+      var isPdf = f.type === 'application/pdf' || /\.pdf$/i.test(f.name || '');
+      if (!isPdf) { toast('PDF 파일만 올릴 수 있어요 (' + (f.name || '파일') + ')'); continue; }
+      if (f.size > EXAM_EXTRA_MAX_BYTES) { toast('PDF는 20MB 이하만 올릴 수 있어요 (' + f.name + ')'); continue; }
+      if (!f.size) { toast('빈 파일은 올릴 수 없어요 (' + f.name + ')'); continue; }
+      state.examExtraBusy = { examId: examId, name: f.name };
+      rerender(renderTeacher);
+      try {
+        var res = await LMS.uploadExamMaterial({ classId: d['class'].id, examId: examId, name: f.name, size: f.size, blob: f, existing: list });
+        list = (res && res.extraMaterials) ? res.extraMaterials : list;
+        e.extraMaterials = list;
+        e.extraSupported = true;
+        state.examExtraBusy = null;
+        rerender(renderTeacher);
+        toast('추가 자료 「' + f.name + '」를 올렸어요');
+      } catch (err) {
+        state.examExtraBusy = null;
+        rerender(renderTeacher);
+        toast((err && err.message) || '추가 자료를 올리지 못했어요');
+      }
+    }
+  }
+  async function doDeleteExamExtra(examId, path) {
+    var d = state.teacherData;
+    if (!d) return;
+    var e = (d.exams || []).filter(function (x) { return x.id === examId; })[0];
+    if (!e) return;
+    var list = examExtraOf(e);
+    try {
+      var res = await LMS.deleteExamMaterial({ examId: examId, path: path, existing: list });
+      e.extraMaterials = (res && res.extraMaterials) ? res.extraMaterials : list.filter(function (m) { return m.path !== path; });
+      rerender(renderTeacher);
+      toast('추가 자료를 삭제했어요');
+    } catch (err) {
+      toast((err && err.message) || '추가 자료를 삭제하지 못했어요');
+    }
+  }
+
   /* ---------- 온라인 시험 ---------- */
   function renderExamList() {
     var d = state.studentData, cls = state.cls;
@@ -1593,9 +1713,9 @@
         var att = e.attempt, due = dueLabel(e.dueAt);
         /* v3.0: 이 기기에 저장된 답안이 있거나, 서버에 진행 중 세션이 있으면 '응시 중' (다른 기기에서 시작한 시험 포함) */
         var resuming = !att && (!!savedExamFor(e.id) || !!e.session);
-        return '<button class="exam-card card" data-action="open-exam" data-id="' + e.id + '">' +
+        var cardHtml = '<button class="exam-card card" data-action="open-exam" data-id="' + e.id + '">' +
           '<div class="hw-card-top">' +
-            '<span class="tag-row tight"><span class="tag kind-ex">온라인 시험</span>' + (e.paperUrl ? '<span class="tag paper">📎 시험지</span>' : '') + '</span>' +
+            '<span class="tag-row tight"><span class="tag kind-ex">온라인 시험</span>' + (e.paperUrl ? '<span class="tag paper">📎 시험지</span>' : '') + (examExtraOf(e).length ? '<span class="tag extra">📎 추가 자료</span>' : '') + '</span>' +
             (att ? '<span class="badge done">응시 완료</span>' : (resuming ? '<span class="badge submitted">응시 중</span>' : '<span class="badge todo">미응시</span>')) +
           '</div>' +
           '<h3>' + esc(e.title) + '</h3>' +
@@ -1606,6 +1726,8 @@
               : '<span class="muted clamp1">' + esc(e.description || '') + '</span><span class="go">' + (resuming ? '이어서 풀기' : (due.cls === 'over' ? '마감' : '시험 보기')) + ' →</span>') +
           '</div>' +
         '</button>';
+        var dl = examExtraDlBlock(e, 'exam-extra-dl-');
+        return dl ? '<div class="exam-card-wrap" data-exam-wrap="' + esc(e.id) + '">' + cardHtml + dl + '</div>' : cardHtml;
       }).join('') + '</div>' : emptyBox('아직 등록된 시험이 없어요.'));
   }
 
@@ -1658,7 +1780,7 @@
     return '' +
       '<div class="detail-head">' +
         '<button class="back-link" data-action="back-exams">← 시험 목록</button>' +
-        '<div class="tag-row"><span class="tag kind-ex">온라인 시험</span>' + (e.paperUrl ? '<span class="tag paper">📎 시험지</span>' : '') + '<span class="book-badge book-' + state.cls.textbook + '">' + esc(BOOK[state.cls.textbook].name) + '</span><span class="badge todo">미응시</span></div>' +
+        '<div class="tag-row"><span class="tag kind-ex">온라인 시험</span>' + (e.paperUrl ? '<span class="tag paper">📎 시험지</span>' : '') + (examExtraOf(e).length ? '<span class="tag extra">📎 추가 자료</span>' : '') + '<span class="book-badge book-' + state.cls.textbook + '">' + esc(BOOK[state.cls.textbook].name) + '</span><span class="badge todo">미응시</span></div>' +
         '<h2 class="detail-title">' + esc(e.title) + '</h2>' +
         '<p class="detail-meta">' + esc(e.description || '') + '</p>' +
       '</div>' +
@@ -1677,7 +1799,8 @@
           '<li>계산은 모두 <b>g = 10 m/s²</b> 기준이에요.</li>' +
         '</ul>' +
         '<button class="btn primary wide big" data-action="start-exam" ' + (over ? 'disabled' : '') + '>' + (over ? '마감된 시험입니다' : '시험 시작하기 →') + '</button>' +
-      '</div>';
+      '</div>' +
+      renderExamExtraStudent(e);
   }
 
   /* v3.0: 서버 기준 시계 — 응시 세션을 서버에서 받을 때 server_now 와 기기 시계의 차이를 재 둡니다.
@@ -4048,7 +4171,8 @@
       return;
     }
     var phones = attSmsPhones(studs);
-    var msg = attSmsMessage(kind, cls, date);
+    /* v3.8.1: 「한 번에 문자 앱 열기」 대상이 딱 1명(보호자 2번호 포함)이면 그 학생 이름이 들어간 맞춤 문구로 */
+    var msg = studs.length === 1 ? attSmsMessage(kind, cls, date, studs[0].name) : attSmsMessage(kind, cls, date);
     state.attSmsMenu = null;
     state.attSms = {
       date: date, kind: kind,
@@ -4096,33 +4220,34 @@
   }
   /* v3.6: 숙제·시험 단체 문자 기본 문구 — group: 'todo'(미제출·미응시 독려) | 'done'(제출·응시 완료)
      studentName 을 주면 개별 학생 이름이 들어간 문구 · 말머리는 반별 [노현주 선생님의 {수업명}]
-     숙제 미제출: [노현주 선생님의 {수업명}] 안녕하세요, '{숙제명}' 아직 제출 전입니다. 마감({마감일}) 전 제출 부탁드립니다.
-     숙제 제출 완료: [노현주 선생님의 {수업명}] 안녕하세요, '{숙제명}' 제출 확인됐습니다.
-     시험 미응시: [노현주 선생님의 {수업명}] 안녕하세요, '{시험명}' 아직 응시 전입니다. 마감({마감일}) 전 응시 부탁드립니다.
-     시험 응시 완료: [노현주 선생님의 {수업명}] 안녕하세요, '{시험명}' 응시 완료 확인됐습니다. */
+     v3.8.1 새 기본 문구 (선생님 톤 통일 + 시험은 추가 자료 위치 안내)
+     숙제 미제출: [노현주 선생님의 {수업명}] 안녕하세요, {이름} 학생의 '{숙제명}' 아직 제출 전입니다. 마감({마감일}) 전 제출 부탁드리며, 궁금한 점은 언제든 이 번호로 질문해 주세요!
+     숙제 제출 완료: [노현주 선생님의 {수업명}] 안녕하세요, {이름} 학생의 '{숙제명}' 제출이 완료됐습니다. 선생님 코멘트 확인 부탁드리며, 궁금한 점은 언제든 이 번호로 질문해 주세요!
+     시험 미응시: [노현주 선생님의 {수업명}] 안녕하세요, {이름} 학생의 '{시험명}' 아직 응시 전입니다. 마감({마감일}) 전 응시 부탁드리며, 추가 자료가 필요하시면 사이트 [시험] 탭에 첨부해 두었으니 편하게 받아 가시면 됩니다. 궁금한 점은 언제든 이 번호로 질문해 주세요!
+     시험 응시 완료: [노현주 선생님의 {수업명}] 안녕하세요, {이름} 학생의 '{시험명}' 응시가 완료됐습니다. 오답 확인 부탁드리며, 추가 자료가 필요하시면 사이트 [시험] 탭에 첨부해 두었으니 편하게 받아 가시면 됩니다. 궁금한 점은 언제든 이 번호로 질문해 주세요! */
+  var SMS_ASK_TAIL = ' 궁금한 점은 언제든 이 번호로 질문해 주세요!';
+  var EXAM_EXTRA_GUIDE = ' 추가 자료가 필요하시면 사이트 [시험] 탭에 첨부해 두었으니 편하게 받아 가시면 됩니다.';
   function hwSmsMessage(a, cls, group, studentName) {
     var head = smsPrefixForClass(cls) + ' 안녕하세요,';
-    var title = "'" + a.title + "'";
+    var who = studentName ? ' ' + studentName + ' 학생의' : '';
+    var title = " '" + a.title + "'";
     if (group === 'done') {
-      if (studentName) return head + ' ' + studentName + ' 학생의 ' + title + ' 제출 확인됐습니다.';
-      return head + ' ' + title + ' 제출 확인됐습니다.';
+      return head + who + title + ' 제출이 완료됐습니다. 선생님 코멘트 확인 부탁드리며,' + SMS_ASK_TAIL;
     }
     var due = dueDateShort(a.dueAt);
-    var tail = ' 아직 제출 전입니다.' + (due ? ' 마감(' + due + ') 전' : ' 마감 전') + ' 제출 부탁드립니다.';
-    if (studentName) return head + ' ' + studentName + ' 학생의 ' + title + tail;
-    return head + ' ' + title + tail;
+    var dueTxt = due ? '마감(' + due + ') 전' : '마감 전';
+    return head + who + title + ' 아직 제출 전입니다. ' + dueTxt + ' 제출 부탁드리며,' + SMS_ASK_TAIL;
   }
   function examSmsMessage(e, cls, group, studentName) {
     var head = smsPrefixForClass(cls) + ' 안녕하세요,';
-    var title = "'" + e.title + "'";
+    var who = studentName ? ' ' + studentName + ' 학생의' : '';
+    var title = " '" + e.title + "'";
     if (group === 'done') {
-      if (studentName) return head + ' ' + studentName + ' 학생의 ' + title + ' 응시 완료 확인됐습니다.';
-      return head + ' ' + title + ' 응시 완료 확인됐습니다.';
+      return head + who + title + ' 응시가 완료됐습니다. 오답 확인 부탁드리며,' + EXAM_EXTRA_GUIDE + SMS_ASK_TAIL;
     }
     var due = dueDateShort(e.dueAt);
-    var tail = ' 아직 응시 전입니다.' + (due ? ' 마감(' + due + ') 전' : ' 마감 전') + ' 응시 부탁드립니다.';
-    if (studentName) return head + ' ' + studentName + ' 학생의 ' + title + tail;
-    return head + ' ' + title + tail;
+    var dueTxt = due ? '마감(' + due + ') 전' : '마감 전';
+    return head + who + title + ' 아직 응시 전입니다. ' + dueTxt + ' 응시 부탁드리며,' + EXAM_EXTRA_GUIDE + SMS_ASK_TAIL;
   }
   /* v3.6: 숙제별 학생·제출 현황 (재원 학생만 · d.students 순서) */
   function hwPanelEntries(d, a) {
@@ -4194,7 +4319,8 @@
     }
     var msgOf = function (name) { return isHw ? hwSmsMessage(item, cls, group, name) : examSmsMessage(item, cls, group, name); };
     var phones = attSmsPhones(studs);
-    var msg = msgOf('');
+    /* v3.8.1: 「한 번에 문자 앱 열기」 대상이 딱 1명(보호자 2번호 포함)이면 그 학생 이름이 들어간 맞춤 문구로 */
+    var msg = studs.length === 1 ? msgOf(studs[0].name) : msgOf('');
     var statusTxt = isHw ? (done ? '제출 완료' : '미제출') : (done ? '응시 완료' : '미응시');
     state.teacherSmsMenu = null;
     state.attSms = {
@@ -4286,21 +4412,26 @@
     var due = dueDateShort(it.dueAt);
     return "'" + it.title + "'" + (due ? ' (~' + due + ')' : '');
   }
+  /* v3.8.1: 공개된 숙제도 공개된 시험도 없는 반 — 학생을 「모두 완료 / 숙제 O · 시험 O」로 분류하지 않는다 */
+  function comboIsZeroItem(d) {
+    return (d.assignments || []).length === 0 && (d.exams || []).filter(isExamPublished).length === 0;
+  }
   function comboRowOf(d, st) {
     var subs = d.submissions || [], atts = d.attempts || [];
     var allHws = d.assignments || [];
     var reqHws = allHws.filter(function (a) { return a.required; });
     var pubExams = (d.exams || []).filter(isExamPublished);
+    var zero = allHws.length === 0 && pubExams.length === 0;
     var missHw = reqHws.filter(function (a) {
       return !subs.some(function (s) { return s.assignmentId === a.id && s.studentId === st.id; });
     });
     var missEx = pubExams.filter(function (e) {
       return !atts.some(function (a) { return a.examId === e.id && a.studentId === st.id; });
     });
-    var hwO = missHw.length === 0, exO = missEx.length === 0;
+    var hwO = !zero && missHw.length === 0, exO = !zero && missEx.length === 0;
     return {
-      st: st, missHw: missHw, missEx: missEx, hwO: hwO, exO: exO,
-      state: (hwO ? 'O' : 'X') + (exO ? 'O' : 'X'),
+      st: st, missHw: missHw, missEx: missEx, hwO: hwO, exO: exO, zero: zero,
+      state: zero ? 'NONE' : ((hwO ? 'O' : 'X') + (exO ? 'O' : 'X')),
       hwTotal: allHws.length, exTotal: pubExams.length
     };
   }
@@ -4311,25 +4442,33 @@
   function comboFilterLabel(f) { return f === 'done' ? '모두 완료' : (f === 'todo' ? '미완료' : '전체'); }
   function comboRowsFor(d, filter) {
     var rows = comboRows(d);
+    if (comboIsZeroItem(d)) return filter === 'all' ? rows : [];
     if (filter === 'done') return rows.filter(function (r) { return r.hwO && r.exO; });
     if (filter === 'todo') return rows.filter(function (r) { return !(r.hwO && r.exO); });
     return rows;
   }
-  /* 학생별 맞춤 문구 — 숙제 O/X · 시험 O/X 4조합 (수업명은 반별 말머리 [노현주 선생님의 {수업명}]) */
+  /* v3.8.1: 학생별 맞춤 문구 — 숙제 O/X · 시험 O/X 4조합 (수업명은 반별 말머리 [노현주 선생님의 {수업명}])
+     · 공개 시험(exTotal > 0)이 있을 때만 「추가 자료가 필요하시면 사이트 [시험] 탭에 첨부해 두었으니 …」 안내
+     · 숙제만 / 시험만 있는 반은 없는 항목의 줄을 빼고 자연스럽게 이어 씁니다 */
+  var COMBO_EXTRA_TXT = '추가 자료가 필요하시면 사이트 [시험] 탭에 첨부해 두었으니 편하게 받아 가시면 됩니다.';
+  var COMBO_ASK_TXT = '궁금한 점은 언제든 이 번호로 질문해 주세요!';
   function comboPersonalMessage(cls, row) {
     var head = smsPrefixForClass(cls) + ' 안녕하세요, ' + row.st.name + ' 학생 ';
+    var hasHw = row.hwTotal > 0, hasEx = row.exTotal > 0;
     if (row.hwO && row.exO) {
-      if (row.hwTotal === 0 && row.exTotal === 0) return head + '현재 진행 중인 숙제·시험이 없습니다. 감사합니다!';
-      return head + '숙제·시험 모두 완료 확인됐습니다. 감사합니다!';
+      var oo = [head + '숙제·시험 모두 완료 확인됐습니다. 감사합니다!'];
+      if (hasHw) oo.push('· 숙제: 완료 (O) — 선생님 코멘트 확인 부탁드립니다.');
+      if (hasEx) oo.push('· 시험: 완료 (O) — 오답 확인 부탁드립니다.');
+      oo.push((hasEx ? COMBO_EXTRA_TXT + ' ' : '') + COMBO_ASK_TXT);
+      return oo.join('\n');
     }
-    var hwLine = row.hwTotal === 0 ? '· 숙제: 진행 중 없음'
-      : (row.hwO ? '· 숙제: 완료 (O)' : '· 숙제: ' + row.missHw.map(comboItemTxt).join(', ') + ' 미제출 (X)');
-    var exLine = row.exTotal === 0 ? '· 시험: 진행 중 없음'
-      : (row.exO ? '· 시험: 완료 (O)' : '· 시험: ' + row.missEx.map(comboItemTxt).join(', ') + ' 미응시 (X)');
-    var lines = [head + '현황 안내드립니다.', hwLine, exLine];
-    if (!row.hwO && !row.exO) lines.push('마감 전 확인 부탁드립니다.');
-    else if (!row.exO) lines.push('마감 전 응시 부탁드립니다.');
-    else lines.push('마감 전 제출 부탁드립니다.');
+    var lines = [head + '현황 안내드립니다.'];
+    if (hasHw) lines.push(row.hwO ? '· 숙제: 완료 (O) — 선생님 코멘트 확인 부탁드립니다.'
+      : '· 숙제: ' + row.missHw.map(comboItemTxt).join(', ') + ' 미제출 (X)');
+    if (hasEx) lines.push(row.exO ? '· 시험: 완료 (O) — 오답 확인 부탁드립니다.'
+      : '· 시험: ' + row.missEx.map(comboItemTxt).join(', ') + ' 미응시 (X)');
+    var tail = (!row.hwO && !row.exO) ? '마감 전 확인 부탁드리며,' : (!row.exO ? '마감 전 응시 부탁드리며,' : '마감 전 제출 부탁드리며,');
+    lines.push(tail + (hasEx ? ' ' + COMBO_EXTRA_TXT : '') + ' ' + COMBO_ASK_TXT);
     return lines.join('\n');
   }
   /* 한 번에 보낼 공통 문구 — 필터별 기본값 (전체 = 진행 중 숙제·시험 안내 · 미완료 = 독려 · 모두 완료 = 감사) */
@@ -4347,6 +4486,13 @@
     lines.push('마감 전 확인 부탁드립니다.');
     return lines.join('\n');
   }
+  /* v3.8.1: 합본 문자 기본 문구 — 대상 학생이 딱 1명이면 그 학생의 이름·상태 맞춤 문구, 2명 이상이면 공통(이름 없는) 문구 */
+  function comboDefaultMsg(d, filter) {
+    if (comboIsZeroItem(d)) return comboBulkMessage(d, filter);
+    var rows = comboRowsFor(d, filter);
+    if (rows.length === 1) return comboPersonalMessage(d['class'] || {}, rows[0]);
+    return comboBulkMessage(d, filter);
+  }
   /* 문구 전체 복사 — 지금 보이는 학생들의 상태 + 맞춤 문구를 정리 */
   function comboPersonalSummary(d, filter) {
     var cls = d['class'] || {};
@@ -4354,23 +4500,24 @@
     var out = [smsPrefixForClass(cls) + ' 숙제·시험 현황 (' + comboFilterLabel(filter) + ' · ' + rows.length + '명)'];
     rows.forEach(function (r, i) {
       out.push('');
-      out.push((i + 1) + '. ' + r.st.name + ' — 숙제 ' + (r.hwO ? 'O' : 'X') + ' · 시험 ' + (r.exO ? 'O' : 'X'));
+      out.push((i + 1) + '. ' + r.st.name + ' — 숙제 ' + (r.hwTotal === 0 ? '—' : (r.hwO ? 'O' : 'X')) + ' · 시험 ' + (r.exTotal === 0 ? '—' : (r.exO ? 'O' : 'X')));
       out.push(comboPersonalMessage(cls, r));
     });
     return out.join('\n');
   }
   function comboData(d, filter) {
     filter = comboFilterOf(filter);
+    var zeroItem = comboIsZeroItem(d);
     var rows = comboRowsFor(d, filter);
     var allRows = comboRows(d);
     var phones = attSmsPhones(rows.map(function (r) { return r.st; }));
     var drafts = (d.exams || []).filter(function (e) { return !isExamPublished(e); }).length;
     return {
-      filter: filter, rows: rows, phones: phones, drafts: drafts,
+      filter: filter, rows: rows, phones: phones, drafts: drafts, zeroItem: zeroItem,
       counts: {
         all: allRows.length,
-        done: allRows.filter(function (r) { return r.hwO && r.exO; }).length,
-        todo: allRows.filter(function (r) { return !(r.hwO && r.exO); }).length
+        done: zeroItem ? 0 : allRows.filter(function (r) { return r.hwO && r.exO; }).length,
+        todo: zeroItem ? 0 : allRows.filter(function (r) { return !(r.hwO && r.exO); }).length
       }
     };
   }
@@ -4378,19 +4525,34 @@
     var st = r.st;
     var ps = stParentPhones(st);
     var labels = ps.map(function (n) { return normPhoneInput(n) || n; });
-    var pmsg = comboPersonalMessage(cls, r);
-    var hwTxt = r.hwO ? 'O' : 'X', exTxt = r.exO ? 'O' : 'X';
-    var badges = '<span class="combo-badges">' +
-      '<span class="combo-badge ' + (r.hwO ? 'b-o' : 'b-x') + '" data-hw="' + hwTxt + '">숙제 ' + hwTxt + '</span>' +
-      '<span class="combo-badge ' + (r.exO ? 'b-o' : 'b-x') + '" data-ex="' + exTxt + '">시험 ' + exTxt + '</span>' +
-    '</span>';
-    var act = ps.length
-      ? '<a class="btn tiny sms combo-stu-btn" href="' + esc(smsHref(ps, pmsg)) + '" aria-label="' + esc(st.name + ' 학부모님께 문자') + '" title="' + esc(st.name + ' · ' + labels.join(', ')) + '">📱 문자</a>'
-      : '<span class="combo-stu-none">번호 없음</span>';
     var phHtml = !labels.length
       ? '<span class="combo-ph none">학부모 번호 없음</span>'
       : '<span class="combo-ph">학부모 ' + esc(labels[0]) + '</span>' +
         (labels.length > 1 ? '<span class="combo-ph-tag">보호자 2</span><span class="combo-ph">' + esc(labels[1]) + '</span>' : '');
+    /* v3.8.1: 공개된 숙제·시험이 0건인 반 — 「예정 없음」 회색 배지 + 안내, 개별 📱 문자 숨김 */
+    if (r.zero) {
+      return '<li class="combo-stu state-NONE is-zero" data-id="' + esc(st.id) + '" data-state="NONE" data-zero="1">' +
+        '<div class="combo-stu-top">' +
+          '<span class="combo-stu-name">' + esc(st.name) + '</span>' +
+          '<span class="combo-badges"><span class="combo-badge b-none" data-zero="1">예정 없음</span></span>' +
+        '</div>' +
+        '<div class="combo-stu-phones">' + phHtml + '</div>' +
+        '<p class="combo-stu-zero-note" data-combo-zero-note="' + esc(st.id) + '">아직 공개된 숙제·시험이 없어요.</p>' +
+      '</li>';
+    }
+    var pmsg = comboPersonalMessage(cls, r);
+    /* v3.8.1: 숙제만 / 시험만 있는 반은 없는 쪽을 「—」 (회색)로 — O 로 잘못 보이지 않게 */
+    var hwTxt = r.hwTotal === 0 ? '—' : (r.hwO ? 'O' : 'X');
+    var exTxt = r.exTotal === 0 ? '—' : (r.exO ? 'O' : 'X');
+    var hwCls = hwTxt === 'O' ? 'b-o' : (hwTxt === 'X' ? 'b-x' : 'b-none');
+    var exCls = exTxt === 'O' ? 'b-o' : (exTxt === 'X' ? 'b-x' : 'b-none');
+    var badges = '<span class="combo-badges">' +
+      '<span class="combo-badge ' + hwCls + '" data-hw="' + hwTxt + '">숙제 ' + hwTxt + '</span>' +
+      '<span class="combo-badge ' + exCls + '" data-ex="' + exTxt + '">시험 ' + exTxt + '</span>' +
+    '</span>';
+    var act = ps.length
+      ? '<a class="btn tiny sms combo-stu-btn" href="' + esc(smsHref(ps, pmsg)) + '" aria-label="' + esc(st.name + ' 학부모님께 문자') + '" title="' + esc(st.name + ' · ' + labels.join(', ')) + '">📱 문자</a>'
+      : '<span class="combo-stu-none">번호 없음</span>';
     return '<li class="combo-stu state-' + r.state + '" data-id="' + esc(st.id) + '" data-state="' + r.state + '" data-hw="' + hwTxt + '" data-ex="' + exTxt + '">' +
       '<div class="combo-stu-top">' +
         '<span class="combo-stu-name">' + esc(st.name) + '</span>' +
@@ -4408,7 +4570,8 @@
     var cls = d['class'] || {};
     var data = comboData(d, cb.filter);
     var filter = data.filter, rows = data.rows, phones = data.phones;
-    var msg = cb.msg != null ? cb.msg : comboBulkMessage(d, filter);
+    var zeroItem = data.zeroItem;
+    var msg = cb.msg != null ? cb.msg : comboDefaultMsg(d, filter);
     var zeroPhone = phones.length === 0;
     var chip = function (key, label) {
       var on = filter === key;
@@ -4416,16 +4579,20 @@
     };
     var listHtml;
     if (!rows.length) {
-      var emptyTxt = filter === 'todo' ? '모든 학생이 숙제와 시험을 완료했어요! 🎉'
-        : (filter === 'done' ? '아직 모두 완료한 학생이 없어요.' : '이 반에 재원 학생이 없어요.');
-      listHtml = '<div class="combo-empty" id="combo-empty"><span aria-hidden="true">' + (filter === 'todo' ? '🎉' : '📭') + '</span><p>' + emptyTxt + '</p></div>';
+      var emptyTxt;
+      if (!activeStudents(d).length) emptyTxt = '이 반에 재원 학생이 없어요.';
+      else if (zeroItem) emptyTxt = '아직 공개된 숙제·시험이 없어요.';
+      else if (filter === 'todo') emptyTxt = '모든 학생이 숙제와 시험을 완료했어요! 🎉';
+      else if (filter === 'done') emptyTxt = '아직 모두 완료한 학생이 없어요.';
+      else emptyTxt = '이 반에 재원 학생이 없어요.';
+      listHtml = '<div class="combo-empty" id="combo-empty"><span aria-hidden="true">' + (!zeroItem && filter === 'todo' ? '🎉' : '📭') + '</span><p>' + emptyTxt + '</p></div>';
     } else {
       listHtml = '<ul class="combo-list" id="combo-list" aria-label="학생별 합본 문자">' + rows.map(function (r) {
         return comboStudentCard(cls, r);
       }).join('') + '</ul>';
     }
     var bulkHtml = '';
-    if (rows.length) {
+    if (rows.length && !zeroItem) {
       bulkHtml = '<div class="combo-bulk" id="combo-bulk">' +
         '<label class="combo-bulk-label" for="combo-msg-input">한 번에 보낼 공통 문구 <small>직접 수정할 수 있어요</small></label>' +
         '<textarea class="combo-msg-input" id="combo-msg-input" rows="4" aria-label="한 번에 보낼 공통 문구">' + esc(msg) + '</textarea>' +
@@ -4438,20 +4605,24 @@
         (zeroPhone ? '<p class="att-sms-zero">학부모님 번호가 등록된 학생이 없어요. 학생 명단에서 번호를 확인해 주세요.</p>' : '') +
       '</div>';
     }
+    var zeroBanner = zeroItem
+      ? '<div class="combo-zero-banner" id="combo-zero-banner" role="status">공개된 숙제나 시험이 등록되면 합본 문자를 보낼 수 있어요.</div>'
+      : '';
     return '<div class="overlay combo-sms-overlay"><div class="modal-card combo-sms-card" id="combo-sms-modal" role="dialog" aria-modal="true" aria-labelledby="combo-sms-title">' +
       '<header class="modal-head"><div><p class="kicker">' + esc(cls.name || '') + ' · 합본 문자</p><h2 id="combo-sms-title">합본 문자 (숙제 + 시험)</h2></div>' +
         '<button class="icon-btn" data-action="combo-cancel" aria-label="닫기">' + ICON.x + '</button></header>' +
       '<div class="modal-body">' +
         '<div class="combo-chips" role="tablist" aria-label="학생 상태 필터">' + chip('all', '전체') + chip('done', '모두 완료') + chip('todo', '미완료') + '</div>' +
         '<p class="att-sms-lead" id="combo-lead">' + comboFilterLabel(filter) + ' <b>' + rows.length + '명</b> · 학부모님 번호 <b>' + phones.length + '건</b>(보호자 2 포함 · 중복 제거)</p>' +
-        comboAutoBoxHtml(rows.length, phones.length) +
+        zeroBanner +
+        comboAutoBoxHtml(rows.length, phones.length, zeroItem) +
         listHtml +
         (data.drafts ? '<p class="combo-draft-note" id="combo-draft-note">🔒 비공개 초안 시험 <b>' + data.drafts + '건</b>은 자동 제외됨</p>' : '') +
         bulkHtml +
         '<p class="roster-dock-warn">⚠️ 전송 전 문자 앱에서 \'개별 발송\'(상대방 번호 비공개)인지 꼭 확인하세요!</p>' +
       '</div>' +
       '<div class="modal-foot"><button type="button" class="btn ghost" data-action="combo-cancel">닫기</button>' +
-        ((zeroPhone || !rows.length)
+        ((zeroItem || zeroPhone || !rows.length)
           ? '<button type="button" class="btn primary" id="combo-sms-open" disabled>한 번에 문자 앱 열기 (학생 ' + rows.length + '명 · 번호 ' + phones.length + '개)</button>'
           : '<a class="btn primary" id="combo-sms-open" href="' + esc(smsHref(phones, msg)) + '" data-action="combo-sms-open" data-count="' + phones.length + '" data-students="' + rows.length + '">한 번에 문자 앱 열기 (학생 ' + rows.length + '명 · 번호 ' + phones.length + '개)</a>') +
       '</div>' +
@@ -4471,7 +4642,7 @@
   function openComboSms() {
     var d = state.teacherData;
     if (!d) return;
-    state.teacherCombo = { filter: 'all', msg: comboBulkMessage(d, 'all') };
+    state.teacherCombo = { filter: 'all', msg: comboDefaultMsg(d, 'all') };
     navPush();
     renderModal();
   }
@@ -4629,16 +4800,31 @@
   /* ---------- 합본 문자 4조합 맞춤 문구 → 상태별 template ---------- */
   function comboAutoTemplateFor(stateKey, hwTotal, exTotal) {
     var head = '[노현주 선생님의 {수업명}] 안녕하세요, {이름} 학생 ';
-    if (stateKey === 'OO') return head + ((hwTotal === 0 && exTotal === 0) ? '현재 진행 중인 숙제·시험이 없습니다. 감사합니다!' : '숙제·시험 모두 완료 확인됐습니다. 감사합니다!');
+    var hasHw = hwTotal > 0, hasEx = exTotal > 0;
+    if (stateKey === 'OO') {
+      var oo = [head + '숙제·시험 모두 완료 확인됐습니다. 감사합니다!'];
+      if (hasHw) oo.push('· 숙제: 완료 (O) — 선생님 코멘트 확인 부탁드립니다.');
+      if (hasEx) oo.push('· 시험: 완료 (O) — 오답 확인 부탁드립니다.');
+      oo.push((hasEx ? COMBO_EXTRA_TXT + ' ' : '') + COMBO_ASK_TXT);
+      return oo.join('\n');
+    }
+    var lines = [head + '현황 안내드립니다.'];
     if (stateKey === 'OX') {
-      return head + '현황 안내드립니다.\n· 숙제: ' + (hwTotal === 0 ? '진행 중 없음' : '완료 (O)')
-        + '\n· 시험: {시험내역} 미응시 (X)\n마감 전 응시 부탁드립니다.';
+      if (hasHw) lines.push('· 숙제: 완료 (O) — 선생님 코멘트 확인 부탁드립니다.');
+      lines.push('· 시험: {시험내역} 미응시 (X)');
+      lines.push('마감 전 응시 부탁드리며, ' + (hasEx ? COMBO_EXTRA_TXT + ' ' : '') + COMBO_ASK_TXT);
+      return lines.join('\n');
     }
     if (stateKey === 'XO') {
-      return head + '현황 안내드립니다.\n· 숙제: {숙제내역} 미제출 (X)\n· 시험: ' + (exTotal === 0 ? '진행 중 없음' : '완료 (O)')
-        + '\n마감 전 제출 부탁드립니다.';
+      lines.push('· 숙제: {숙제내역} 미제출 (X)');
+      if (hasEx) lines.push('· 시험: 완료 (O) — 오답 확인 부탁드립니다.');
+      lines.push('마감 전 제출 부탁드리며, ' + (hasEx ? COMBO_EXTRA_TXT + ' ' : '') + COMBO_ASK_TXT);
+      return lines.join('\n');
     }
-    return head + '현황 안내드립니다.\n· 숙제: {숙제내역} 미제출 (X)\n· 시험: {시험내역} 미응시 (X)\n마감 전 확인 부탁드립니다.';
+    lines.push('· 숙제: {숙제내역} 미제출 (X)');
+    lines.push('· 시험: {시험내역} 미응시 (X)');
+    lines.push('마감 전 확인 부탁드리며, ' + (hasEx ? COMBO_EXTRA_TXT + ' ' : '') + COMBO_ASK_TXT);
+    return lines.join('\n');
   }
   /* 학생 목록 → 번호 중복 제거한 recipients (같은 번호가 여러 학생이면 이름을 '이채운·이채은' 처럼 합침) */
   function solapiGroupFromStudents(template, students, classLabel, extraOf) {
@@ -4735,6 +4921,10 @@
   }
 
   async function startAutoSms(source) {
+    if (source === 'combo' && state.teacherData && comboIsZeroItem(state.teacherData)) {
+      toast('공개된 숙제나 시험이 등록되면 합본 문자를 보낼 수 있어요');
+      return;
+    }
     if (source !== 'combo') {
       var taEl = document.getElementById('att-auto-template');
       if (taEl && state.attSms) state.attSms.autoTemplate = taEl.value;
@@ -4901,11 +5091,12 @@
       '<button type="button" class="btn primary auto-sms-go" id="att-auto-send" data-action="auto-sms-start" data-source="att"' + (hasPhone ? '' : ' disabled title="학부모님 번호가 등록된 학생이 없어요"') + '>⚡ 자동 발송 (솔라피)</button>' +
     '</div>';
   }
-  function comboAutoBoxHtml(rowCount, phoneCount) {
-    var off = !rowCount || !phoneCount;
-    return '<div class="auto-sms-box combo-auto-box" id="combo-auto-box">' +
+  function comboAutoBoxHtml(rowCount, phoneCount, zeroItem) {
+    var off = zeroItem || !rowCount || !phoneCount;
+    var offTitle = zeroItem ? '공개된 숙제나 시험이 등록되면 보낼 수 있어요' : '발송할 학부모님 번호가 없어요';
+    return '<div class="auto-sms-box combo-auto-box' + (zeroItem ? ' is-zero' : '') + '" id="combo-auto-box">' +
       '<p class="auto-sms-hint" id="combo-auto-hint">⚡ 자동 발송은 학생마다 자기 상태(숙제 O/X · 시험 O/X)에 맞는 맞춤 문구로 나가요 — {이름} · {수업명}이 1:1 치환돼요!</p>' +
-      '<button type="button" class="btn primary auto-sms-go" id="combo-auto-send" data-action="auto-sms-start" data-source="combo"' + (off ? ' disabled title="발송할 학부모님 번호가 없어요"' : '') + '>⚡ 자동 발송 (솔라피)</button>' +
+      '<button type="button" class="btn primary auto-sms-go" id="combo-auto-send" data-action="auto-sms-start" data-source="combo"' + (off ? ' disabled title="' + esc(offTitle) + '"' : '') + '>⚡ 자동 발송 (솔라피)</button>' +
     '</div>';
   }
 
@@ -5168,6 +5359,7 @@
           '</div>' +
         '</div>' +
         (pub ? '' : '<p class="exam-draft-note">🔒 <b>비공개 초안</b>이에요 — 학생 화면에 보이지 않고 응시할 수 없어요. 문항을 다듬은 뒤 <b>공개하기</b>를 누르면 학생에게 바로 열려요.</p>') +
+        renderExamExtraTeacher(e) +
         examFilterBar(e, studs.length, attCount, eflt) +
         '<div class="table-wrap"><table class="data-table"><thead><tr><th>학생</th><th>응시</th><th>정답</th><th>정답률</th><th>환산(10점)</th><th>비고</th><th>문자</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
       '</section>';
@@ -6870,6 +7062,7 @@
         else if (cf.kind === 'logout-exam') { doStudentLogout(); /* navBack(navDepth) 포함 */ }
         else if (cf.kind === 'exam-publish') { navBack(1); doSetExamPublished(cf.examId, true); }
         else if (cf.kind === 'att-reset') { navBack(1); doAttReset(); }   /* v3.4 */
+        else if (cf.kind === 'exam-extra-delete') { navBack(1); doDeleteExamExtra(cf.examId, cf.path); }   /* v3.8.1 */
         break;
       }
 
@@ -7034,7 +7227,7 @@
         if (!dCf || !state.teacherCombo) break;
         var fCf = comboFilterOf(t.dataset.filter);
         state.teacherCombo.filter = fCf;
-        state.teacherCombo.msg = comboBulkMessage(dCf, fCf);
+        state.teacherCombo.msg = comboDefaultMsg(dCf, fCf);
         renderModal();
         break;
       }
@@ -7067,6 +7260,24 @@
         break;
       }
       case 'combo-sms-open': state.teacherCombo = null; renderModal(); navBack(1); break;   /* 기본 동작: sms: 앱 열기 */
+
+      /* v3.8.1: 시험 추가 자료 PDF 삭제·다운로드 */
+      case 'exam-extra-delete': {
+        var dXe = state.teacherData;
+        if (!dXe) break;
+        var xeId = t.dataset.id || '', xePath = t.dataset.path || '';
+        var xe = (dXe.exams || []).filter(function (x) { return x.id === xeId; })[0];
+        if (!xe) break;
+        var xeItem = examExtraOf(xe).filter(function (m) { return m.path === xePath; })[0];
+        showConfirm({
+          kind: 'exam-extra-delete', examId: xeId, path: xePath,
+          title: '추가 자료를 삭제할까요?',
+          text: (xeItem ? '「' + xeItem.name + '」\n' : '') + '삭제하면 학생 시험 카드에서도 바로 사라져요.',
+          okText: '삭제', cancelText: '취소'
+        });
+        break;
+      }
+      case 'exam-extra-download': break;   /* 기본 동작: 링크 열기/다운로드 */
 
       /* v3.8: 솔라피 자동 발송 — 변수 칩 · dryRun 미리보기 · 확인 후 실제 발송 · 결과 */
       case 'auto-var-chip': {
@@ -7574,6 +7785,13 @@
       return;
     }
     if (t.id === 'hw-file') { addPhotos(t.files); return; }
+    if (t.classList && t.classList.contains('exam-extra-input')) {   /* v3.8.1: 시험 추가 자료 PDF 올리기 */
+      var xFiles = Array.prototype.slice.call(t.files || []);
+      var xExamId = t.dataset ? t.dataset.examId : '';
+      t.value = '';
+      uploadExamExtraFiles(xExamId, xFiles);
+      return;
+    }
     if (t.id === 'tu-select' && state.teacherData) { applyUnlockedUnit(parseInt(t.value, 10)); return; }
     if (t.id === 'ni-paper-file') { attachExamPaperFile(t.files); return; }
     if (t.id === 'ni-required' && state.newItem) { state.newItem.required = t.checked; return; }

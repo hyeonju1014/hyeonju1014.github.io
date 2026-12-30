@@ -271,7 +271,10 @@ window.LMS_DEMO = (function () {
           '4. 5초 동안 20 m/s가 된 물체의 가속도는?',
           '5. 3초 동안 15 m/s가 된 물체의 가속도는?',
           '※ 단답형은 숫자만 · g = 10 m/s² 기준'
-        ], 1), paperName: '물리길라잡이 1단원 시험지.png', paperKind: 'image' },
+        ], 1), paperName: '물리길라잡이 1단원 시험지.png', paperKind: 'image',
+        extraMaterials: [
+          { name: '1단원 추가 문제 (정답 포함).pdf', path: 'demo/cls-guide/ex-g/u1-extra.pdf', size: 528143, uploadedAt: ago(20), url: './materials/guide-u1-sample-note.pdf' }
+        ] },
       { id: 'ex-d', classId: 'cls-didim', title: '디딤물리 1단원 온라인 시험', description: '1단원 등속도 운동 확인 · 3문항 · g = 10 m/s² 기준', durationMin: 12, dueAt: at(6, 22, 0), createdAt: ago(28), isPublished: true, paperUrl: '', paperName: '', paperKind: '' },
       { id: 'ex-e', classId: 'cls-elite', title: '엘리트물리학 1단원 온라인 시험', description: '1단원 속도·가속도 확인 · 3문항 · g = 10 m/s² 기준', durationMin: 15, dueAt: at(7, 22, 0), createdAt: ago(28), isPublished: true, paperUrl: '', paperName: '', paperKind: '' },
       { id: 'ex-p', classId: 'cls-prime', title: '프라임물화 1단원 온라인 시험', description: '1단원 원자·원소·분자·물질 확인 · 3문항', durationMin: 12, dueAt: at(5, 22, 0), createdAt: ago(26), isPublished: true, paperUrl: '', paperName: '', paperKind: '' }

@@ -1964,3 +1964,52 @@ body:has(#roster-dock) .site-foot { padding-bottom: 172px; }
   .auto-sms-card .modal-foot .btn { width: 100%; min-height: 44px; }
   .auto-sms-label { font-size: 11.5px; }
 }
+
+/* ============================================================
+   v3.8.1 — 합본 문자 0건 잠금(예정 없음) · 시험 추가 자료 PDF
+   ============================================================ */
+.combo-badge.b-none { background: #EEF1F0; color: #6B7772; border-color: #DCE3E0; }
+.combo-stu.state-NONE { background: #FAFBFB; border-color: #E3EAE7; }
+.combo-stu.is-zero .combo-stu-name { color: var(--ink2); }
+.combo-stu-zero-note { margin: 7px 0 0; padding: 6px 9px; border-radius: 10px; background: #F6F8F7; border: 1px dashed #DCE3E0; font-size: 11.5px; line-height: 1.45; color: var(--ink3); font-weight: 700; word-break: keep-all; }
+.combo-zero-banner { margin: 0 0 8px; padding: 9px 12px; border-radius: 12px; background: #F4F6F5; border: 1px solid #DCE3E0; color: #586661; font-size: 12.5px; font-weight: 700; line-height: 1.5; word-break: keep-all; }
+.combo-auto-box.is-zero { background: #F7F8F8; border-color: #E1E7E4; }
+.combo-auto-box.is-zero .auto-sms-hint { color: #98A29C; }
+
+/* 시험 추가 자료 — 학생 다운로드 */
+.exam-card-wrap { display: flex; flex-direction: column; }
+.exam-card-wrap .exam-card { border-radius: var(--r) var(--r) 10px 10px; }
+.exam-card-wrap .exam-card:hover { transform: none; }
+.tag.extra { background: #EAF6F1; color: #1E6B57; border: 1px solid #C9E7DC; }
+.exam-extra-dl { display: flex; flex-direction: column; gap: 6px; margin-top: -4px; padding: 9px 12px 10px; border: 1px solid #D7EAE2; border-top: 1px dashed #D7EAE2; border-radius: 0 0 var(--r) var(--r); background: #F4FAF7; }
+.exam-extra-dl-title { font-size: 12px; font-weight: 800; color: #1E6B57; }
+.exam-extra-dl-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.exam-extra-dl-btn { max-width: 100%; white-space: normal; text-align: left; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.35; padding: 6px 10px; text-decoration: none; }
+.exam-extra-dl-btn.is-off { background: #F1F4F3; color: #8A9691; border-color: #DCE3E0; }
+.exam-extra-card { padding: 11px 12px 9px; margin-bottom: 12px; background: #fff; }
+.exam-extra-card .exam-extra-dl { margin-top: 0; border: none; padding: 0; background: transparent; }
+.exam-extra-card-note { margin: 7px 0 0; font-size: 11.5px; color: var(--ink3); line-height: 1.45; word-break: keep-all; }
+
+/* 시험 추가 자료 — 선생님 시험 카드 */
+.exam-extra { margin: 0 0 10px; padding: 9px 11px 9px; border-radius: 14px; background: #F6FBF9; border: 1px solid #D7EAE2; }
+.exam-extra-head { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 8px; }
+.exam-extra-title { font-size: 12.5px; font-weight: 800; color: #1E6B57; }
+.exam-extra-sub { font-size: 10.5px; font-weight: 600; color: var(--ink3); flex: 1 1 auto; min-width: 0; word-break: keep-all; }
+.exam-extra-upload { cursor: pointer; flex: none; min-height: 30px; display: inline-flex; align-items: center; }
+.exam-extra-upload.is-busy { opacity: .7; cursor: default; }
+.exam-extra-off { flex: none; padding: 3px 9px; border-radius: 999px; background: #EEF1F0; color: #6B7772; border: 1px solid #DCE3E0; font-size: 11px; font-weight: 800; white-space: nowrap; }
+.exam-extra-list { list-style: none; margin: 7px 0 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+.exam-extra-item { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 10px; background: #fff; border: 1px solid #E3EEEA; min-width: 0; }
+.exam-extra-ico { flex: none; font-size: 13px; }
+.exam-extra-name { flex: 1 1 auto; min-width: 0; font-size: 12px; font-weight: 700; color: var(--ink); word-break: break-all; line-height: 1.35; }
+.exam-extra-size { flex: none; font-size: 11px; font-weight: 700; color: var(--ink3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.exam-extra-del { flex: none; padding: 4px 9px; font-size: 11.5px; }
+.exam-extra-empty { margin: 7px 0 0; font-size: 11.5px; color: var(--ink3); line-height: 1.45; word-break: keep-all; }
+.exam-extra-note { margin: 6px 0 0; font-size: 11px; color: #7A6220; background: #FFF8E8; border: 1px dashed #F0D998; border-radius: 9px; padding: 5px 8px; line-height: 1.45; word-break: keep-all; }
+@media (max-width: 480px) {
+  .exam-extra-upload { min-height: 34px; }
+  .exam-extra-dl-btn { width: 100%; justify-content: flex-start; }
+}
+@media (max-width: 360px) {
+  .exam-extra-sub { display: none; }
+}
