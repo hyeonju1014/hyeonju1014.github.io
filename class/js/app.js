@@ -28,9 +28,8 @@
   var RESUME_MIN_SEC = 15;
   var RANGE_MAX_GAP = 15;
   var MIN_SAVE_POS_SEC = 3;         /* 재생이 3초 이상 진행되기 전에는 저장된 위치를 0/1초로 덮지 않음 */
-  var FULL_WATCH_PCT = 90;
+  var FULL_WATCH_PCT = 90;          /* v3.3: 실제 시청 구간이 영상의 90% 이상이면 자동으로 1회 완료 */
   var DEMO_DURATION_SEC = 600;      /* 데모 플레이어 영상 길이(10:00) */
-  var UNDO_COMPLETE_MS = 30000;     /* 방금 누른 [✓ 시청 완료] 를 바로 다시 누르면 되돌리기(감소) 허용 */
   var RANGE_CAP = 500;
   var CARDS_BASE = 'https://hyeonju1014.github.io/cards/';
   /* v2: 내 폰 문자 테스트 — 번호는 화면의 인라인 입력란에서 받습니다(기본 010-0000-0000) · 실제 전송은 문자 앱에서 한 번 더 확인 */
@@ -55,6 +54,8 @@
     alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.1" r="0.6" fill="currentColor"/></svg>',
     video: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10.2 9.2 4.6 2.8-4.6 2.8z" fill="currentColor" stroke="none"/></svg>',
     flask: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v5.2L4.9 17.3A2.2 2.2 0 0 0 6.9 20.6h10.2a2.2 2.2 0 0 0 2-3.3L14 8.2V3"/><path d="M7.3 14.5h9.4"/></svg>',
+    more: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>',
+    eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.6 12S6.2 5.6 12 5.6 21.4 12 21.4 12 17.8 18.4 12 18.4 2.6 12 2.6 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>',
     play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>'
   };
 
@@ -243,19 +244,21 @@
     if (!state.studentData || !Array.isArray(state.studentData.lessonProgress)) return;
     state.studentData.lessonProgress = state.studentData.lessonProgress.filter(function (p) { return p.lessonId !== lessonId; });
   }
-  /* 재시청 중? 완료 이력이 있고 다시 앞부분부터 보고 있는 상태 (진행률 95% 미만, 15초 이상) */
+  /* 재시청 중? 완료 이력이 있고 다시 앞부분부터 보고 있는 상태 (진행률 90% 미만, 15초 이상) — v3.3: 90% 이상은 '1회 완료' */
   function isRewatching(p) {
     return !!(p && (Number(p.completedCount) || 0) >= 1 && (Number(p.durationSec) || 0) > 0
       && (Number(p.lastPositionSec) || 0) >= RESUME_MIN_SEC
-      && (Number(p.lastPositionSec) / Number(p.durationSec)) < 0.95);
+      && (Number(p.lastPositionSec) / Number(p.durationSec)) < ((FULL_WATCH_PCT - 0.5) / 100));
   }
-  /* 이어보기 안내를 띄울지: 아직 완료 전(시청 중) 이거나 재시청 중일 때, 15초 이상 봤으면 */
+  /* 이어보기 안내를 띄울지: 아직 완료 전(시청 중) 이거나, 완료했어도 15초 이상 보고 95% 전에 멈췄을 때 */
   function shouldOfferResume(p) {
     if (!p) return false;
     var pos = Number(p.lastPositionSec) || 0;
     if (pos < RESUME_MIN_SEC) return false;
     var count = Number(p.completedCount) || 0;
-    return count === 0 || isRewatching(p);
+    if (count === 0) return true;
+    var dur = Number(p.durationSec) || 0;
+    return dur > 0 && (pos / dur) < 0.95;
   }
   /* 시청 표기법 (formatWatchCount)
      · 완료 0회 · 위치 0      → (진행 없음) / status watching 이면 '시청 중'
@@ -948,6 +951,7 @@
   function closeTopLayerFromBack() {
     if (state.annot) { closeAnnotCanvas(true); return; }
     if (state.lightbox) { state.lightbox = null; renderModal(); return; }
+    if (state.report) { state.report = null; renderModal(); return; }
     if (state.examEdit) { state.examEdit = null; renderModal(); return; }
     if (state.studentEdit) { state.studentEdit = null; renderModal(); return; }
     if (state.modal === 'confirm' || state.modal === 'newItem') { state.modal = null; state.confirm = null; state.newItem = null; renderModal(); return; }
@@ -1016,7 +1020,6 @@
     lessonSpeed: savedLessonSpeed(),
     lessonStartAt: 0,        /* v2.6: 이어 보기/처음부터 시작 위치(초) */
     resumeChoice: null,      /* v2.6: null(안내 표시) | 'resume' | 'start' */
-    completionUndo: {},      /* v2.6: 방금 완료한 [✓ 시청 완료] 되돌리기 스냅샷 (lessonId 별) */
     examStage: null,
     examSession: null,
     examStarting: false,   /* v3.0: 시험 시작 서버 요청 중복 방지 */
@@ -1041,6 +1044,7 @@
     newItem: null,
     examEdit: null,      /* v3.1: 선생님 시험 문항 미리보기·수정 { examId, title, dueAt, durationMin, isPublished, mode:'view'|'edit', questions, error, saving } */
     studentEdit: null,   /* v3.2: 선생님 학생 추가·수정 폼 { mode:'new'|'edit', id, name, parentPhone, parentPhone2, studentPhone, error, saving } */
+    report: null,        /* v3.3: 선생님 학생 리포트 모달 { studentId } — 숙제 목록 + 시험 점수 추이 */
     confirm: null,
     rosterBusy: false,
     smsTarget: 'parent',
@@ -1320,6 +1324,7 @@
     else if (state.studentTab === 'lessons') body = renderLessonList();
     else if (state.studentTab === 'homework') body = renderHwList();
     else if (state.studentTab === 'exams') body = renderExamList();
+    else if (state.studentTab === 'overview') body = renderOverview();
     else if (state.studentTab === 'study') body = renderStudy();
     else body = renderResults();
 
@@ -1331,6 +1336,7 @@
       ['lessons', '강의·자료', ICON.video],
       ['homework', '숙제', ICON.book],
       ['exams', '시험', ICON.quiz],
+      ['overview', '모두보기', ICON.more],
       ['results', '내 결과', ICON.chart],
       ['study', '학습실', ICON.flask]
     ];
@@ -1346,7 +1352,7 @@
           '</div>' +
         '</div>' +
       '</header>' +
-      '<main class="student-main ' + (taking ? 'is-exam' : '') + (studyViewer ? ' is-study-viewer' : '') + '">' + body + '</main>' +
+      '<main class="student-main ' + (taking ? 'is-exam' : '') + (studyViewer ? ' is-study-viewer' : '') + (!taking && !studyViewer && state.studentTab === 'overview' && !state.hwId && !state.examId && !state.lessonId ? ' is-wide' : '') + '">' + body + '</main>' +
       (taking || studyViewer ? '' :
         '<nav class="bottom-nav" aria-label="학생 메뉴">' +
           tabs.map(function (t) {
@@ -2085,16 +2091,64 @@
   }
 
   /* ---------- 강의 · 자료 ---------- */
+  /* v3.3: 강의 목차 — PC(≥768px)는 표(회차 | 제목 | 시청내역 | 동영상 | 수업자료), 모바일은 압축 카드형 행 */
   function renderLessonList() {
     var d = state.studentData, cls = state.cls;
     var lessons = (d.lessons || []).slice().sort(function (a, b) { return new Date(a.publishAt) - new Date(b.publishAt); });
     var pub = lessons.filter(isPublished).length;
     return '' +
-      '<div class="page-head"><h2 class="page-title">강의 · 자료</h2><p class="page-sub">' + esc(cls.name) + ' · 공개된 강의 ' + pub + '개</p></div>' +
+      '<div class="page-head"><h2 class="page-title">강의 · 자료</h2><p class="page-sub">' + esc(cls.name) + ' · 전체 ' + lessons.length + '회차 · 공개 ' + pub + '개</p></div>' +
       (lessons.length
-        ? '<div class="card-list">' + lessons.slice().reverse().map(renderLessonCard).join('') + '</div>'
+        ? '<div class="lesson-table-wrap"><div class="lesson-table" role="table" aria-label="강의 목차">' +
+            '<div class="lesson-thead" role="row">' +
+              '<span class="lt-c lt-no" role="columnheader">회차</span>' +
+              '<span class="lt-c lt-title" role="columnheader">제목</span>' +
+              '<span class="lt-c lt-watch" role="columnheader">시청내역</span>' +
+              '<span class="lt-c lt-video" role="columnheader">동영상</span>' +
+              '<span class="lt-c lt-res" role="columnheader">수업자료</span>' +
+            '</div>' +
+            lessons.map(function (l, i) { return renderLessonRow(l, i + 1); }).join('') +
+          '</div></div>'
         : emptyBox('아직 등록된 강의가 없어요. 선생님이 강의를 올리면 여기서 보여요.')) +
-      '<p class="hint center">강의 영상은 일부 공개 YouTube로 올라와요. 공개일이 되면 자동으로 열려요.</p>';
+      '<p class="hint center">강의 영상은 일부 공개 YouTube로 올라와요. 공개일이 되면 자동으로 열려요.<br>시청내역은 <b>실제로 본 구간</b> 기준이에요 — 90% 이상 보면 자동으로 1회 완료!</p>';
+  }
+
+  /* v3.3: 강의 목차 한 줄 — 회차 · 제목 · 시청내역(진행 바 + % + 배지) · 동영상 · 수업자료 */
+  function renderLessonRow(l, no) {
+    var ok = isPublished(l);
+    var dateTxt = fmtDate(l.publishAt);
+    var allRes = ok ? (l.resources || []) : [];
+    var resCount = (l.resources || []).length;
+    var p = ok ? getProgress(l.id) : null;
+    var f = ok ? formatWatchCount(p) : null;
+    var pct = ok ? watchCoveragePct(p) : 0;
+    var resCell = '<span class="lt-dash" aria-hidden="true">–</span>';
+    if (allRes.length) {
+      var linked = allRes.filter(function (r) { return !!r.url; })[0];
+      var cnt = allRes.length > 1 ? '<b>' + allRes.length + '</b>' : '';
+      if (linked) {
+        resCell = '<a class="lt-ico-btn lt-res-btn" href="' + esc(linked.url) + '" target="_blank" rel="noopener" data-action="open-resource" data-id="' + esc(l.id) + '" aria-label="' + esc(l.title + ' 수업자료 열기 · ' + linked.title) + '" title="' + esc(linked.title + ' · 새 창에서 열기') + '">📎' + cnt + '</a>';
+      } else {
+        resCell = '<button type="button" class="lt-ico-btn lt-res-btn" data-action="open-lesson" data-id="' + esc(l.id) + '" aria-label="' + esc(l.title + ' 수업자료 보기') + '" title="' + esc(allRes[0].title + ' · 강의 상세에서 열기') + '">📎' + cnt + '</button>';
+      }
+    }
+    var watchCell = ok
+      ? '<span class="lt-bar-wrap"><span class="lt-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></span><b class="lt-pct">' + pct + '%</b></span>' +
+        (f ? progressBadgeHtml(p) : '')
+      : '<span class="lt-dash">–</span>';
+    return '<div class="lesson-card lesson-row ' + (ok ? '' : 'locked') + '" role="row" data-id="' + esc(l.id) + '" data-action="open-lesson">' +
+      '<span class="lt-c lt-no" role="cell"><b>' + no + '</b><small>회차</small></span>' +
+      '<span class="lt-c lt-title" role="cell">' +
+        '<span class="lt-tags">' + (l.unit ? '<span class="tag unit">' + esc(l.unit) + '</span>' : '') + (ok ? '<span class="tag kind-lecture">강의</span>' : '<span class="tag neutral">공개 예정</span>') + '</span>' +
+        '<strong class="lt-name">' + esc(l.title) + '</strong>' +
+        '<small class="lt-meta">' + (ok ? '공개 ' + dateTxt : dateTxt + ' 공개 예정') + (resCount ? ' · 자료 ' + resCount + '개' : '') + '</small>' +
+      '</span>' +
+      '<span class="lt-c lt-watch" role="cell">' + watchCell + '</span>' +
+      '<span class="lt-c lt-video" role="cell">' +
+        '<button type="button" class="lt-ico-btn lt-vid-btn' + (ok ? '' : ' is-locked') + '" data-action="open-lesson" data-id="' + esc(l.id) + '" aria-label="' + esc(l.title + (ok ? ' 동영상 보기' : ' · 공개 예정')) + '" title="' + (ok ? '동영상 보기' : '공개 예정') + '">' + (ok ? '🎥' : '🔒') + '</button>' +
+      '</span>' +
+      '<span class="lt-c lt-res" role="cell">' + resCell + '</span>' +
+    '</div>';
   }
 
   function renderLessonCard(l) {
@@ -2190,23 +2244,39 @@
     '</section>';
   }
 
-  /* v2.6: 플레이어/배속 바 바로 아래 [✓ 시청 완료] 토글 */
+  /* v3.3: 시청률(%) — 실제로 본 구간(uniqueWatchedSec) ÷ 영상 길이 */
+  function watchCoveragePct(p) {
+    if (!p) return 0;
+    var dur = Number(p.durationSec) || 0;
+    if (!(dur > 0)) return 0;
+    var u = Math.min(dur, Number(p.uniqueWatchedSec) || 0);
+    return Math.max(0, Math.min(100, Math.round(u / dur * 100)));
+  }
+  function watchProgressText(pct, completed) {
+    return (completed ? '자동 기록 완료 · ' : '자동 기록 중 · ') + pct + '% 시청';
+  }
+  function watchHintText(pct, completed) {
+    if (completed) return '실제로 본 구간이 90%를 넘어 자동으로 완료 기록됐어요. 다시 끝까지 보면 시청 횟수가 늘어나요.';
+    if (pct > 0) return '지금까지 실제로 본 구간이 ' + pct + '% 예요. 90% 이상 보면 자동으로 1회 완료로 기록돼요.';
+    return '영상을 재생하면 실제로 본 구간이 자동으로 쌓여요. 90% 이상 보면 1회 완료로 기록돼요.';
+  }
+
+  /* v3.3: 수동 [✓ 시청 완료] 버튼 없음 — 실제 시청 구간(90% 이상)이 쌓이면 자동으로 1회 완료 */
   function renderWatchControl(l, ok, p) {
     if (!ok) return '';
     var f = formatWatchCount(p);
-    var completed = !!(p && p.status === 'completed');
-    var hint = completed
-      ? '시청 완료로 표시돼 있어요. 다시 누르면 시청 중으로 돌아가요.'
-      : (f ? '다 보셨으면 눌러서 완료로 표시해요.' : '영상을 보기 시작하면 시청 중으로 기록돼요.');
+    var pct = watchCoveragePct(p);
+    var completed = !!(p && (Number(p.completedCount) || 0) >= 1);
     return '<section class="watch-ctl card book-' + state.cls.textbook + '" id="watch-ctl" aria-label="시청 상태">' +
       '<div class="watch-ctl-row">' +
         '<div class="watch-ctl-state">' +
-          '<span class="watch-ctl-label">내 시청 상태</span>' +
+          '<span class="watch-ctl-label">내 시청 상태 <em class="watch-auto-chip">자동 기록</em></span>' +
           '<span class="watch-ctl-now" id="watch-ctl-now">' + (f ? esc(f.text) : '아직 안 봤어요') + '</span>' +
         '</div>' +
-        '<button type="button" class="btn watch-toggle ' + (completed ? 'on' : '') + '" id="watch-toggle" data-action="toggle-watch-done" aria-pressed="' + (completed ? 'true' : 'false') + '">✓ 시청 완료</button>' +
+        '<span class="watch-pct" id="watch-progress-text">' + esc(watchProgressText(pct, completed)) + '</span>' +
       '</div>' +
-      '<p class="watch-ctl-hint" id="watch-ctl-hint">' + hint + '</p>' +
+      '<div class="watch-bar" id="watch-progress" role="progressbar" aria-label="실제 시청률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i id="watch-progress-bar" style="width:' + pct + '%"></i></div>' +
+      '<p class="watch-ctl-hint" id="watch-ctl-hint">' + watchHintText(pct, completed) + '</p>' +
     '</section>';
   }
 
@@ -2274,6 +2344,9 @@
     a = Math.max(0, Math.floor(a)); b = Math.max(a, Math.ceil(b));
     if (b <= a) return;
     rt.ranges = mergeRangesApp((rt.ranges || []).concat([[a, b]]));
+    /* v3.3: 이번 재생(세션)에서 실제로 본 구간 — 재시청 시 완료 횟수 판정에 사용 */
+    if (!rt.sessionRanges) rt.sessionRanges = [];
+    rt.sessionRanges = mergeRangesApp(rt.sessionRanges.concat([[a, b]]));
     var u = rangesLenApp(rt.ranges);
     if (rt.duration > 0 && u > rt.duration) u = Math.round(rt.duration);
     rt.unique = u;
@@ -2443,6 +2516,7 @@
       rateWeighted: saved ? (Number(saved.rateWeightedSec) || 0) : 0,
       wallWatched: saved ? (Number(saved.wallWatchedSec) || 0) : 0,
       playing: true, ytState: null, ended: false, destroyed: false, errShown: false,
+      sessionRanges: [], autoCredited: false,
       ytInfo: { currentTime: null, duration: 0, rate: 0, at: 0 },
       ytPlayer: null, ytApiRequested: false, startAt: start,
       msgHandler: null, sampleTimer: null, saveTimer: null
@@ -2475,6 +2549,7 @@
       rateWeighted: saved ? (Number(saved.rateWeightedSec) || 0) : 0,
       wallWatched: saved ? (Number(saved.wallWatchedSec) || 0) : 0,
       demoPlaying: true, ended: false, destroyed: false, errShown: false,
+      sessionRanges: [], autoCredited: false,
       sampleTimer: null, saveTimer: null
     };
     lessonRt = rt;
@@ -2494,6 +2569,74 @@
     if (btn) btn.textContent = r.demoPlaying ? '⏸ 일시정지' : '▶ 이어 보기';
   }
 
+  /* ============================================================
+     v3.3 — 자동 시청 기록 (수동 [✓ 시청 완료] 버튼 제거)
+     · 완료 이력이 없으면: 누적 실제 재생 구간이 영상의 90% 이상에 도달할 때
+     · 이미 1회 이상 완료한 뒤 다시 볼 때: 이번 재생에서 실제로 본 구간이 90% 이상일 때
+     · 한 번의 재생에서 완료 기록은 1회만 (rt.autoCredited)
+     ============================================================ */
+  function watchCoverageOf(rt) {
+    var dur = rt && rt.duration > 0 ? Number(rt.duration) : 0;
+    if (!dur) return 0;
+    return Math.max(0, Math.min(dur, Number(rt.unique) || 0)) / dur * 100;
+  }
+  function sessionCoverageOf(rt) {
+    var dur = rt && rt.duration > 0 ? Number(rt.duration) : 0;
+    if (!dur) return 0;
+    return Math.min(dur, rangesLenApp(rt.sessionRanges || [])) / dur * 100;
+  }
+  function shouldAutoComplete(rt) {
+    if (!rt || rt.ended || rt.destroyed || rt.autoCredited) return false;
+    if (!(rt.duration > 0)) return false;
+    var prev = getProgress(rt.lessonId);
+    var prevCount = prev ? (Number(prev.completedCount) || 0) : 0;
+    if (prevCount >= 1) return sessionCoverageOf(rt) >= FULL_WATCH_PCT;
+    return watchCoverageOf(rt) >= FULL_WATCH_PCT;
+  }
+  function autoCompleteCredit(rt) {
+    if (!rt) return 0;
+    rt.autoCredited = true;
+    var prev = getProgress(rt.lessonId);
+    var prevCount = prev ? (Number(prev.completedCount) || 0) : 0;
+    var nextCount = prevCount + 1;
+    var nowIso = new Date().toISOString();
+    var local = Object.assign({}, prev || { lessonId: rt.lessonId, studentId: state.student.id }, {
+      status: 'completed', completedCount: nextCount,
+      lastPositionSec: rt.position >= MIN_SAVE_POS_SEC ? Math.floor(rt.position) : (prev ? prev.lastPositionSec : 0),
+      durationSec: rt.duration > 0 ? Math.round(rt.duration) : (prev ? prev.durationSec : null),
+      watchedRanges: cloneRanges(rt.ranges), uniqueWatchedSec: Math.round(rt.unique),
+      isFullWatch: !!(rt.duration > 0 && Math.round(rt.unique / rt.duration * 100) >= FULL_WATCH_PCT),
+      lastPlaybackRate: rt.lastRate, maxPlaybackRate: rt.maxRate,
+      rateWeightedSec: rt.rateWeighted, wallWatchedSec: rt.wallWatched,
+      completedAt: nowIso
+    });
+    setLocalProgress(local);
+    refreshProgressDom(rt.lessonId);
+    enqueueProgress(buildProgressPayload(rt, { status: 'completed', downgrade: true, completeDelta: 1 }))
+      .then(function (row) { if (row) { setLocalProgress(row); refreshProgressDom(row.lessonId); } })
+      .catch(function (err) { rt.autoCredited = false; toast(progressErrorText(err)); });
+    if (state.screen === 'student' && state.lessonId === rt.lessonId) {
+      toast('시청 완료! 실제 재생 90%를 넘어 ' + nextCount + '회 완료로 자동 기록했어요');
+    }
+    return nextCount;
+  }
+  /* 재생 중 '자동 기록 중 · N% 시청' 진행 바를 1초마다 갱신 */
+  function updateWatchProgressDom(rt) {
+    if (!rt || state.screen !== 'student' || state.lessonId !== rt.lessonId) return;
+    var bar = document.getElementById('watch-progress-bar');
+    var txt = document.getElementById('watch-progress-text');
+    var wrap = document.getElementById('watch-progress');
+    if (!bar && !txt) return;
+    var pct = rt.duration > 0 ? Math.max(0, Math.min(100, Math.round(Math.min(rt.duration, Number(rt.unique) || 0) / rt.duration * 100))) : 0;
+    var p = getProgress(rt.lessonId);
+    var completed = !!(p && (Number(p.completedCount) || 0) >= 1);
+    if (bar) bar.style.width = pct + '%';
+    if (wrap) wrap.setAttribute('aria-valuenow', String(pct));
+    if (txt) txt.textContent = watchProgressText(pct, completed);
+    var hint = document.getElementById('watch-ctl-hint');
+    if (hint) hint.textContent = watchHintText(pct, completed);
+  }
+
   function lessonTick() {
     var r = lessonRt;
     if (!r || r.destroyed) return;
@@ -2510,7 +2653,9 @@
         r.wallWatched += wdt;
         sampleTimeline(r, Math.floor(r.position));
         updateDemoProgressDom();
-        if (r.position >= r.duration - 0.001) onLessonEnded(r);
+        if (r.position >= r.duration - 0.001) { onLessonEnded(r); return; }
+        if (shouldAutoComplete(r)) autoCompleteCredit(r);
+        updateWatchProgressDom(r);
       } else {
         r.lastTickAt = now;
       }
@@ -2535,6 +2680,8 @@
         r.rateWeighted += r.lastRate * wallDt;
         r.wallWatched += wallDt;
         sampleTimeline(r, Math.floor(cur));
+        if (shouldAutoComplete(r)) autoCompleteCredit(r);
+        updateWatchProgressDom(r);
       } else {
         r.lastTickAt = now;
       }
@@ -2594,7 +2741,7 @@
     if (lessonRt === r) lessonRt = null;
   }
 
-  /* YouTube ENDED 또는 데모 끝 → 시청 1회 완료(+1) · 위치 0 초기화 · 실제 재생 구간은 그대로 보존 */
+  /* YouTube ENDED 또는 데모 끝 → 실제 시청 구간이 90% 이상이고 이번 재생에서 아직 기록 전이면 완료(+1) · 위치 0 초기화 · 실제 재생 구간은 그대로 보존 */
   function onLessonEnded(rt) {
     if (!rt || rt.ended || rt.destroyed) return;
     rt.ended = true;
@@ -2607,23 +2754,27 @@
     }
     var prev = getProgress(rt.lessonId);
     var prevCount = prev ? (Number(prev.completedCount) || 0) : 0;
-    state.completionUndo[rt.lessonId] = {
-      at: Date.now(), prevCount: prevCount, prevPos: 0,
-      prevStatus: prevCount >= 1 ? 'completed' : 'watching',
-      prevCompletedAt: prev ? prev.completedAt : null
-    };
+    var creditedEarlier = !!rt.autoCredited;
+    /* v3.3: 90% 이상 실제 시청할 때만 완료 — 이미 1회 이상 본 강의의 재시청은 이번 재생 구간 기준 */
+    var cov = rt.duration > 0 ? (prevCount >= 1 ? sessionCoverageOf(rt) : watchCoverageOf(rt)) : 0;
+    var credit = !creditedEarlier && rt.duration > 0 && cov >= FULL_WATCH_PCT;
+    var nextCount = prevCount + (credit ? 1 : 0);
+    rt.autoCredited = true;
     var local = Object.assign({}, prev || { lessonId: rt.lessonId, studentId: state.student.id }, {
-      status: 'completed', completedCount: prevCount + 1, lastPositionSec: 0,
+      status: nextCount >= 1 ? 'completed' : 'watching',
+      completedCount: nextCount, lastPositionSec: 0,
       durationSec: rt.duration > 0 ? Math.round(rt.duration) : (prev ? prev.durationSec : null),
       watchedRanges: cloneRanges(rt.ranges), uniqueWatchedSec: rt.unique,
       isFullWatch: !!(rt.duration > 0 && Math.round(rt.unique / rt.duration * 100) >= FULL_WATCH_PCT),
       lastPlaybackRate: rt.lastRate, maxPlaybackRate: rt.maxRate,
       rateWeightedSec: rt.rateWeighted, wallWatchedSec: rt.wallWatched,
-      completedAt: new Date().toISOString()
+      completedAt: nextCount >= 1 ? (credit ? new Date().toISOString() : (prev ? prev.completedAt : null)) : (prev ? prev.completedAt : null)
     });
     setLocalProgress(local);
     refreshProgressDom(rt.lessonId);
-    enqueueProgress(buildProgressPayload(rt, { status: 'completed', downgrade: true, completeDelta: 1, resetPosition: true }))
+    enqueueProgress(buildProgressPayload(rt, {
+      status: local.status, downgrade: true, completeDelta: credit ? 1 : 0, resetPosition: true
+    }))
       .then(function (row) { if (row) { setLocalProgress(row); refreshProgressDom(row.lessonId); } })
       .catch(function (err) { toast(progressErrorText(err)); });
     var lessonId = rt.lessonId;
@@ -2637,7 +2788,9 @@
       state.lessonStartAt = 0;
       state.resumeChoice = null;
       renderStudent();
-      toast('시청 완료! ' + (prevCount + 1) + '회 완료로 기록했어요');
+      if (credit) toast('시청 완료! ' + nextCount + '회 완료로 기록했어요');
+      else if (creditedEarlier) toast('끝까지 봤어요! ' + nextCount + '회 완료로 기록돼 있어요');
+      else toast('시청 완료 기준(실제 재생 90%)에 아직 못 미쳐요. 건너뛴 부분을 이어서 보면 완료로 기록돼요.');
     }
   }
 
@@ -2660,71 +2813,6 @@
         refreshProgressDom(lessonId);
         toast(progressErrorText(err));
       });
-  }
-
-  /* [✓ 시청 완료] 토글 — 낙관적 업데이트 + 실패 시 되돌림 + 한국어 오류 */
-  async function toggleWatchDone() {
-    if (state.screen !== 'student' || !state.lessonId) return;
-    var l = (state.studentData.lessons || []).filter(function (x) { return x.id === state.lessonId; })[0];
-    if (!l || !isPublished(l)) return;
-    var prev = getProgress(l.id);
-    var completed = !!(prev && prev.status === 'completed');
-    var snapshot = prev ? JSON.parse(JSON.stringify(prev)) : null;
-    var next = Object.assign({ lessonId: l.id, studentId: state.student.id }, prev || {
-      status: 'watching', completedCount: 0, lastPositionSec: 0, durationSec: null,
-      watchedRanges: [], uniqueWatchedSec: 0, isFullWatch: false,
-      lastPlaybackRate: 1, maxPlaybackRate: 1, rateWeightedSec: 0, wallWatchedSec: 0
-    });
-    var payload = {};
-    var rt = lessonRt && lessonRt.lessonId === l.id ? lessonRt : null;
-    if (!completed) {
-      var prevCount = Number(prev && prev.completedCount) || 0;
-      var prevPos = Number(prev && prev.lastPositionSec) || 0;
-      state.completionUndo[l.id] = {
-        at: Date.now(), prevCount: prevCount, prevPos: prevPos,
-        prevStatus: (prev && prev.status) || 'watching',
-        prevCompletedAt: prev ? prev.completedAt : null
-      };
-      next.status = 'completed';
-      next.completedCount = prevCount + 1;
-      next.lastPositionSec = 0;
-      next.completedAt = new Date().toISOString();
-      payload = { status: 'completed', downgrade: true, completeDelta: 1, resetPosition: true };
-      if (rt) Object.assign(payload, {
-        watchedRanges: cloneRanges(rt.ranges), durationSec: rt.duration > 0 ? Math.round(rt.duration) : undefined,
-        lastPlaybackRate: rt.lastRate, rateWeightedSec: rt.rateWeighted, wallWatchedSec: rt.wallWatched
-      });
-    } else {
-      var undo = state.completionUndo[l.id];
-      if (undo && Date.now() - undo.at <= UNDO_COMPLETE_MS) {
-        /* 방금 완료한 버튼을 바로 다시 누름 → 깨끗한 되돌리기(완료 횟수 −1, 이전 위치 복원) */
-        next.completedCount = Math.max(0, (Number(prev.completedCount) || 0) - 1);
-        next.status = undo.prevCount >= 1 ? 'completed' : 'watching';
-        next.lastPositionSec = undo.prevPos;
-        next.completedAt = undo.prevCount >= 1 ? undo.prevCompletedAt : null;
-        delete state.completionUndo[l.id];
-        payload = {
-          status: next.status, downgrade: true, completeDelta: -1,
-          resetPosition: undo.prevPos === 0
-        };
-        if (undo.prevPos > 0) payload.positionSec = undo.prevPos;
-      } else {
-        /* 오래된 완료를 "완료 아님"으로 바꿈 — 완료 횟수(이력)는 지우지 않음 */
-        next.status = 'watching';
-        next.completedAt = null;
-        payload = { status: 'watching', downgrade: true, completeDelta: 0 };
-      }
-    }
-    setLocalProgress(next);
-    refreshProgressDom(l.id);
-    try {
-      var saved = await enqueueProgress(Object.assign({ studentId: state.student.id, lessonId: l.id }, payload));
-      if (saved) { setLocalProgress(saved); refreshProgressDom(l.id); }
-    } catch (err) {
-      if (snapshot) setLocalProgress(snapshot); else removeLocalProgress(l.id);
-      refreshProgressDom(l.id);
-      toast(progressErrorText(err));
-    }
   }
 
   /* 강의 재생 시작 (play-lesson · 이어 보기 · 처음부터 공용) */
@@ -2876,6 +2964,212 @@
           '<button class="btn ghost small wide" data-action="open-exam" data-id="' + e.id + '">오답 확인 · 결과 다시 보기 →</button>' +
         '</article>';
       }).join('') + '</div>' : emptyBox('아직 응시한 시험이 없어요.'));
+  }
+
+  /* ============================================================
+     v3.3 — 모두보기 (제출한 숙제 목록 표 · 시험 점수 추이 그래프)
+     ============================================================ */
+  function fmtDateTime(iso) {
+    var d = new Date(iso);
+    if (!iso || isNaN(d.getTime())) return '–';
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function truncateText(s, n) {
+    s = String(s == null ? '' : s);
+    return s.length > n ? s.slice(0, Math.max(1, n - 1)) + '…' : s;
+  }
+  /* 응시한 시험만 시간(응시) 순으로 — 점수는 정답률을 100점 만점으로 환산 */
+  function scorePointsOf(exams) {
+    return (exams || []).map(function (e) {
+      var att = e && e.attempt;
+      if (!att) return null;
+      return {
+        examId: e.id, title: e.title || '시험',
+        score: Math.max(0, Math.min(100, Math.round(Number(att.accuracy) || 0))),
+        correctCount: att.correctCount, totalCount: att.totalCount,
+        submittedAt: att.submittedAt || att.startedAt || e.dueAt || ''
+      };
+    }).filter(Boolean).sort(function (a, b) { return new Date(a.submittedAt).getTime() - new Date(b.submittedAt).getTime(); });
+  }
+  function avgScoreOf(pts) {
+    if (!pts.length) return null;
+    return Math.round(pts.reduce(function (s, p) { return s + p.score; }, 0) / pts.length);
+  }
+
+  /* 순수 SVG 꺾은선 그래프 (외부 CDN 없음) — 파스텔 블루·틸 부드러운 곡선 + 점 + 점수 라벨 + 기울인 x축 제목 */
+  var scoreChartSeq = 0;
+  function renderScoreTrendChart(exams) {
+    var pts = scorePointsOf(exams);
+    if (!pts.length) {
+      return '<div class="card ov-chart-card ov-chart-empty" id="score-trend-empty">' +
+        emptyBox('아직 응시한 시험이 없어요.<br>시험을 보면 점수 추이가 여기에 그래프로 그려져요.') + '</div>';
+    }
+    var n = pts.length;
+    var W = 720, H = 304;
+    var labels = pts.map(function (p) { return truncateText(p.title, 12); });
+    var longest = labels.reduce(function (m, t) { return Math.max(m, t.length); }, 0);
+    var overhang = n > 1 ? Math.min(150, longest * 13.5 * 0.93) : 0;  /* 첫 라벨이 왼쪽으로 기울어도 잘리지 않게 왼쪽 여백 */
+    var padL = 62 + overhang, padR = 24, padT = 34, padB = 96;
+    var plotW = W - padL - padR, plotH = H - padT - padB;
+    var baseY = padT + plotH;
+    function yOf(score) { return padT + (100 - score) / 100 * plotH; }
+    var coords = pts.map(function (p, i) {
+      var x = n === 1 ? (padL + plotW / 2) : (padL + i / (n - 1) * plotW);
+      return { x: x, y: yOf(p.score), p: p, label: labels[i] };
+    });
+    var gid = 'scoreTrendFill' + (++scoreChartSeq);
+    var grid = [0, 20, 40, 60, 80, 100].map(function (v) {
+      var y = yOf(v);
+      return '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="#E1EAE6" stroke-width="1"/>' +
+        '<text x="' + (padL - 10) + '" y="' + (y + 5).toFixed(1) + '" text-anchor="end" font-size="15" font-weight="700" fill="#6E7D77">' + v + '</text>';
+    }).join('');
+    var curve = '';
+    if (n >= 2) {
+      curve = 'M' + coords[0].x.toFixed(1) + ' ' + coords[0].y.toFixed(1);
+      for (var i = 0; i < n - 1; i++) {
+        var p0 = coords[i - 1] || coords[i], p1 = coords[i], p2 = coords[i + 1], p3 = coords[i + 2] || coords[i + 1];
+        var c1x = p1.x + (p2.x - p0.x) / 6, c1y = p1.y + (p2.y - p0.y) / 6;
+        var c2x = p2.x - (p3.x - p1.x) / 6, c2y = p2.y - (p3.y - p1.y) / 6;
+        curve += ' C' + c1x.toFixed(1) + ' ' + c1y.toFixed(1) + ' ' + c2x.toFixed(1) + ' ' + c2y.toFixed(1) + ' ' + p2.x.toFixed(1) + ' ' + p2.y.toFixed(1);
+      }
+    }
+    var area = n >= 2 ? '<path class="trend-area" d="' + curve + ' L' + coords[n - 1].x.toFixed(1) + ' ' + baseY.toFixed(1) + ' L' + coords[0].x.toFixed(1) + ' ' + baseY.toFixed(1) + ' Z" fill="url(#' + gid + ')"/>' : '';
+    var dots = coords.map(function (c, i) {
+      var labelY = Math.max(padT - 10, c.y - 14);
+      var anchor = n === 1 ? 'middle' : (i === 0 ? 'start' : (i === n - 1 ? 'end' : 'middle'));
+      return '<g class="trend-pt" data-score="' + c.p.score + '">' +
+        '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="6.5" fill="#FFFFFF" stroke="#3E8FB8" stroke-width="3.2"><title>' + esc(c.p.title) + ' · ' + c.p.score + '점</title></circle>' +
+        '<text x="' + c.x.toFixed(1) + '" y="' + labelY.toFixed(1) + '" text-anchor="' + anchor + '" font-size="17" font-weight="800" fill="#1F5E7E">' + c.p.score + '점</text>' +
+        '</g>';
+    }).join('');
+    var xLabels = coords.map(function (c, i) {
+      var ly = baseY + 20;
+      var anchor = n === 1 ? 'middle' : (i === 0 ? 'end' : 'end');
+      return '<text class="trend-x-label" x="' + c.x.toFixed(1) + '" y="' + ly + '" text-anchor="' + anchor + '" font-size="14.5" font-weight="700" fill="#4E5D57"' + (n > 1 ? ' transform="rotate(-22 ' + c.x.toFixed(1) + ' ' + ly + ')"' : '') + '>' + esc(c.label) + '</text>';
+    }).join('');
+    return '<div class="card ov-chart-card" id="score-trend" data-points="' + n + '">' +
+      '<div class="ov-chart-legend"><span><i></i> 시험 점수 (100점 만점)</span><span class="ov-chart-sub">응시 ' + n + '회 · 최근 ' + pts[n - 1].score + '점 · 평균 ' + avgScoreOf(pts) + '점</span></div>' +
+      '<svg class="ov-chart-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="시험 점수 추이 꺾은선 그래프 · ' + n + '회 응시">' +
+        '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7CC3E0" stop-opacity="0.32"/><stop offset="100%" stop-color="#7CC3E0" stop-opacity="0.02"/></linearGradient></defs>' +
+        grid +
+        '<text x="14" y="' + (padT + plotH / 2).toFixed(1) + '" text-anchor="middle" font-size="14" font-weight="800" fill="#6E7D77" transform="rotate(-90 14 ' + (padT + plotH / 2).toFixed(1) + ')">점수</text>' +
+        area +
+        (curve ? '<path class="trend-line" d="' + curve + '" fill="none" stroke="#3E8FB8" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>' : '') +
+        dots + xLabels +
+        '<text x="' + (padL + plotW / 2).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="14" font-weight="800" fill="#6E7D77">시험 (응시 순)</text>' +
+      '</svg>' +
+    '</div>';
+  }
+
+  /* 모두보기 · 선생님 리포트 공용 — 제출한 숙제 목록 표 */
+  function renderHomeworkOverviewTable(assignments, opts) {
+    opts = opts || {};
+    var isTeacher = opts.context === 'teacher';
+    if (!assignments.length) return emptyBox('아직 등록된 숙제가 없어요. 선생님이 숙제를 올리면 여기에 보여요.');
+    var rows = assignments.map(function (a) {
+      var sub = a.submission || null;
+      var graded = !!(sub && sub.status === 'graded');
+      var total = graded ? LMS.totalScore(sub) : null;
+      var files = sub ? (sub.files || []) : [];
+      var annFile = files.filter(function (f) { return (f.annotations || []).length > 0; })[0] || null;
+      var rowCls = !sub ? 'ov-missing' : 'ov-submitted';
+      var stateBadge = !sub
+        ? '<span class="ov-state is-missing">미제출</span>'
+        : '<span class="ov-state is-done">제출됨</span>';
+      var dateCell = sub ? '<span class="ov-date">' + esc(fmtDateTime(sub.submittedAt)) + '</span>' : '<span class="ov-dash">–</span>';
+      var ansCell = (sub && files.length)
+        ? '<button type="button" class="ov-eye-btn" data-action="ov-photos" data-id="' + esc(a.id) + '" aria-label="' + esc(a.title + ' 답안 보기') + '" title="답안 보기 · ' + files.length + '장">' + ICON.eye + '</button>'
+        : '<span class="ov-dash">–</span>';
+      var annotCell;
+      if (annFile) {
+        var akey = registerAnnots(annFile.annotations);
+        annotCell = '<button type="button" class="ov-annot-btn" data-action="ov-annot" data-id="' + esc(a.id) + '" data-file="' + esc(annFile.id) + '" aria-label="' + esc(a.title + ' 채점 이미지 보기') + '" title="채점 이미지 보기 (O · / 표시)">' +
+          '<span class="annot-wrap"><img src="' + esc(annFile.src) + '" alt="채점 이미지"><svg class="annot-svg" data-ann-key="' + akey + '" aria-hidden="true"></svg></span><em>✎</em></button>';
+      } else {
+        annotCell = '<span class="ov-dash">–</span>';
+      }
+      var scoreCell = graded ? '<b class="ov-score">' + total + '</b><small>점</small>' : (sub ? '<span class="ov-pending">채점 전</span>' : '<span class="ov-dash">–</span>');
+      var commentCell = (sub && sub.comment) ? '<span class="ov-comment">' + esc(sub.comment) + '</span>' : '<span class="ov-dash">–</span>';
+      var nameCell = isTeacher
+        ? '<span class="ov-name">' + esc(a.title) + '</span>'
+        : '<button type="button" class="ov-name-btn" data-action="open-hw" data-id="' + esc(a.id) + '">' + esc(a.title) + '</button>';
+      return '<tr class="ov-row ' + rowCls + '" data-id="' + esc(a.id) + '">' +
+        '<th scope="row" class="ov-c-name">' + nameCell + '<span class="ov-req inline-tag ' + (a.required ? 'req' : 'opt') + '">' + (a.required ? '필수' : '선택') + '</span></th>' +
+        '<td class="ov-c-state">' + stateBadge + '</td>' +
+        '<td class="ov-c-date">' + dateCell + '</td>' +
+        '<td class="ov-c-ans">' + ansCell + '</td>' +
+        '<td class="ov-c-annot">' + annotCell + '</td>' +
+        '<td class="ov-c-score">' + scoreCell + '</td>' +
+        '<td class="ov-c-comment">' + commentCell + '</td>' +
+      '</tr>';
+    }).join('');
+    return (isTeacher ? '' : '<p class="hint ov-scroll-hint">표를 좌우로 넘기면 답안 보기 · 채점 이미지 · 점수 · 코멘트까지 볼 수 있어요.</p>') +
+      '<div class="ov-table-wrap" tabindex="0" role="region" aria-label="숙제 목록 표 (좌우로 넘겨서 볼 수 있어요)">' +
+      '<table class="ov-table" id="overview-hw-table"><thead><tr>' +
+        '<th scope="col">숙제명</th><th scope="col">제출여부</th><th scope="col">제출일시</th><th scope="col">답안 보기</th><th scope="col">채점 이미지</th><th scope="col">점수</th><th scope="col">선생님 코멘트</th>' +
+      '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+
+  function renderOverview() {
+    var d = state.studentData, cls = state.cls;
+    var assignments = d.assignments || [];
+    var exams = d.exams || [];
+    var subCount = assignments.filter(function (a) { return !!a.submission; }).length;
+    var pts = scorePointsOf(exams);
+    var avg = avgScoreOf(pts);
+    return '' +
+      '<div class="page-head"><h2 class="page-title">모두보기</h2><p class="page-sub">' + esc(cls.name) + ' · 제출한 숙제와 시험 점수를 한눈에 봐요.</p></div>' +
+      '<div class="ov-summary" aria-label="한눈에 요약">' +
+        '<div class="ov-sum-card c-mint"><span>숙제 제출</span><b>' + subCount + '<small> / ' + assignments.length + '</small></b></div>' +
+        '<div class="ov-sum-card c-sky"><span>시험 응시</span><b>' + pts.length + '<small> / ' + exams.length + '</small></b></div>' +
+        '<div class="ov-sum-card c-lav"><span>시험 평균</span><b>' + (avg === null ? '–' : avg + '<small>점</small>') + '</b></div>' +
+      '</div>' +
+      '<section class="ov-sec" id="ov-homework">' +
+        '<div class="sec-head"><h3 class="sec-title">제출한 숙제 목록</h3><span class="sec-count">' + assignments.length + '개</span></div>' +
+        renderHomeworkOverviewTable(assignments, { context: 'student' }) +
+        '<p class="hint"><b>미제출</b> 숙제는 주황빛으로 표시돼요 · <b>답안 보기</b>는 내가 올린 사진 · <b>채점 이미지</b>는 선생님이 찍은 O · / 표시예요.</p>' +
+      '</section>' +
+      '<section class="ov-sec" id="ov-score-trend">' +
+        '<div class="sec-head"><h3 class="sec-title">시험 점수 추이</h3><span class="sec-count">' + pts.length + '회 응시</span></div>' +
+        renderScoreTrendChart(exams) +
+      '</section>';
+  }
+
+  /* 선생님 리포트 · 모두보기 라이트박스 — 지금 화면의 숙제 목록(학생 / 선생님 리포트)을 돌려줍니다 */
+  function reportAssignments(d, studentId) {
+    return (d.assignments || []).slice().sort(function (a, b) { return new Date(a.dueAt) - new Date(b.dueAt); }).map(function (a) {
+      return Object.assign({}, a, {
+        submission: (d.submissions || []).filter(function (s) { return s.assignmentId === a.id && s.studentId === studentId; })[0] || null
+      });
+    });
+  }
+  function reportExams(d, studentId) {
+    return (d.exams || []).filter(isExamPublished).map(function (e) {
+      return Object.assign({}, e, {
+        attempt: (d.attempts || []).filter(function (a) { return a.examId === e.id && a.studentId === studentId; })[0] || null
+      });
+    });
+  }
+  function currentOverviewAssignments() {
+    if (state.screen === 'teacher' && state.report && state.teacherData) {
+      return reportAssignments(state.teacherData, state.report.studentId);
+    }
+    return (state.studentData && state.studentData.assignments) || [];
+  }
+  function openOverviewLightbox(assignmentId, fileId) {
+    var a = currentOverviewAssignments().filter(function (x) { return x.id === assignmentId; })[0];
+    var sub = a && a.submission;
+    if (!sub || !(sub.files || []).length) return;
+    var list = sub.files.map(function (f) {
+      return { src: f.src || '', annKey: registerAnnots(f.annotations || []) };
+    });
+    var idx = 0;
+    if (fileId) {
+      for (var i = 0; i < sub.files.length; i++) if (sub.files[i].id === fileId) { idx = i; break; }
+    }
+    state.lightbox = { list: list, idx: idx, view: 'annot' };
+    navPush();
+    renderModal();
   }
 
   /* ============================================================
@@ -3547,9 +3841,9 @@
            v3.2: 두 번째 학부모님 번호(parent_phone_2)가 있으면 「보호자 2」 배지와 함께 나란히 보여 준다 */
         var p1Txt = stParentPhone(s), p2Txt = stParentPhone2(s), spTxt = stStudentPhone(s);
         var phTxt = (p1Txt || p2Txt || spTxt)
-          ? ' · <span class="ph">학부모 ' + esc(p1Txt || '미입력') + '</span>' +
+          ? ' · <span class="ph">학부모 <span class="ph-num">' + esc(p1Txt || '미입력') + '</span></span>' +
             (p2Txt ? ' <span class="ph ph-p2"><i class="p2-badge">보호자 2</i> <span class="ph-num">' + esc(p2Txt) + '</span></span>' : '') +
-            ' / <span class="ph">학생 ' + esc(spTxt || '미입력') + '</span>'
+            ' / <span class="ph">학생 <span class="ph-num">' + esc(spTxt || '미입력') + '</span></span>'
           : ' · 번호 미입력';
         /* v2.4: 행 왼쪽 체크박스 — 퇴원생(is_active = false)은 전체 선택·단체 문자 대상에서 빠짐(1:1 📱 는 가능) */
         var checkBox = on
@@ -3560,6 +3854,7 @@
           '<span class="mini-avatar">' + esc(s.name.slice(0, 1)) + '</span>' +
           '<div class="roster-main"><button type="button" class="roster-name-btn" data-action="open-student-edit" data-id="' + esc(s.id) + '" aria-label="' + esc(s.name + ' 학생 정보 수정') + '" title="학생 정보 수정 · 학부모 번호는 두 개까지"><b>' + esc(s.name) + '</b><span class="roster-edit-ico" aria-hidden="true">✎</span></button><small><span class="ph">' + esc(stTxt) + '</span>' + phTxt + '</small></div>' +
           rosterSmsButton(d, s) +
+          '<button type="button" class="btn tiny ghost roster-report" data-action="open-report" data-id="' + esc(s.id) + '" aria-label="' + esc(s.name + ' 학생 리포트 보기') + '" title="리포트 · 숙제 목록과 시험 점수 추이">📊</button>' +
           '<button class="switch ' + (on ? 'on' : '') + '" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" data-action="toggle-student" data-id="' + s.id + '" data-active="' + (on ? '1' : '0') + '" title="' + (on ? '눌러서 퇴원 처리' : '눌러서 재원 복귀') + '"><i></i><span>' + (on ? '재원' : '퇴원') + '</span></button>' +
         '</div>';
       }).join('') + '</div>' +
@@ -3656,6 +3951,51 @@
     }
   }
 
+  /* ---------- v3.3: 선생님 학생 리포트 모달 (숙제 목록 + 시험 점수 추이) ---------- */
+  function openReport(studentId) {
+    var d = state.teacherData;
+    if (!d) return;
+    var st = (d.students || []).filter(function (x) { return x.id === studentId; })[0];
+    if (!st) return;
+    state.report = { studentId: studentId };
+    navPush();
+    renderModal();
+  }
+  function closeReport() {
+    state.report = null;
+    renderModal();
+    navBack(1);
+  }
+  function renderReportModal() {
+    var d = state.teacherData, r = state.report;
+    if (!d || !r) return '';
+    var st = (d.students || []).filter(function (x) { return x.id === r.studentId; })[0];
+    if (!st) return '';
+    var assignments = reportAssignments(d, st.id);
+    var exams = reportExams(d, st.id);
+    var subCount = assignments.filter(function (a) { return !!a.submission; }).length;
+    var pts = scorePointsOf(exams);
+    var avg = avgScoreOf(pts);
+    var latest = pts.length ? pts[pts.length - 1].score : null;
+    var cls = d['class'] || {};
+    return '<div class="overlay"><div class="modal-card report-card" role="dialog" aria-modal="true" aria-label="' + esc(st.name) + ' 학생 리포트">' +
+      '<header class="modal-head"><div><p class="kicker">' + esc(cls.name || '') + ' · 학생 리포트</p><h2>' + esc(st.name) + ' 리포트</h2></div>' +
+        '<button class="icon-btn" data-action="close-report" aria-label="닫기">' + ICON.x + '</button></header>' +
+      '<div class="modal-body">' +
+        '<div class="report-chips">' +
+          '<span class="rep-chip c-mint">숙제 제출 <b>' + subCount + ' / ' + assignments.length + '</b></span>' +
+          '<span class="rep-chip c-sky">시험 응시 <b>' + pts.length + ' / ' + exams.length + '</b></span>' +
+          '<span class="rep-chip c-lav">시험 평균 <b>' + (avg === null ? '–' : avg + '점') + '</b></span>' +
+          (latest === null ? '' : '<span class="rep-chip c-mint">최근 점수 <b>' + latest + '점</b></span>') +
+        '</div>' +
+        '<div class="sec-head"><h3 class="sec-title">숙제 목록</h3><span class="sec-count">' + assignments.length + '개</span></div>' +
+        renderHomeworkOverviewTable(assignments, { context: 'teacher' }) +
+        '<div class="sec-head"><h3 class="sec-title">시험 점수 추이</h3><span class="sec-count">' + pts.length + '회 응시</span></div>' +
+        renderScoreTrendChart(exams) +
+      '</div>' +
+    '</div></div>';
+  }
+
   /* ---------- 모달 ---------- */
   /* 확인 모달을 열고 뒤로가기 기록을 하나 쌓습니다 */
   function showConfirm(c) {
@@ -3672,12 +4012,17 @@
     } else if (state.lightbox) {
       var lb = state.lightbox;
       if (typeof lb === 'string') lb = { src: lb, view: 'annot', annKey: '' };
-      var lbKey = lb.annKey || '';
+      /* v3.3: 여러 장 사진 라이트박스 (모두보기 답안 보기 · 채점 이미지) — 한 장이면 기존과 똑같이 동작 */
+      var lbList = (Array.isArray(lb.list) && lb.list.length) ? lb.list : [{ src: lb.src || '', annKey: lb.annKey || '' }];
+      var lbIdx = Math.max(0, Math.min(lbList.length - 1, Number(lb.idx) || 0));
+      var lbCur = lbList[lbIdx] || { src: '', annKey: '' };
+      var lbKey = lbCur.annKey || '';
       var lbHas = !!(lbKey && annRegistry[lbKey]);
       var lbShow = lbHas && lb.view !== 'orig';
       html = '<div class="overlay lightbox-overlay"><button class="lb-close" data-action="close-lightbox" aria-label="닫기">' + ICON.x + '</button>' +
-        '<span class="lb-annot-wrap"><img class="lb-img" src="' + esc(lb.src || '') + '" alt="사진 크게 보기">' +
+        '<span class="lb-annot-wrap"><img class="lb-img" src="' + esc(lbCur.src || '') + '" alt="사진 크게 보기">' +
         (lbShow ? '<svg class="annot-svg" data-ann-key="' + esc(lbKey) + '" aria-hidden="true"></svg>' : '') + '</span>' +
+        (lbList.length > 1 ? '<div class="lb-nav"><button type="button" class="lb-step" data-action="lb-step" data-dir="-1" aria-label="이전 사진"' + (lbIdx <= 0 ? ' disabled' : '') + '>‹</button><span class="lb-count">' + (lbIdx + 1) + ' / ' + lbList.length + '</span><button type="button" class="lb-step" data-action="lb-step" data-dir="1" aria-label="다음 사진"' + (lbIdx >= lbList.length - 1 ? ' disabled' : '') + '>›</button></div>' : '') +
         (lbHas ? '<button type="button" class="lb-toggle" data-action="toggle-lb-view" aria-pressed="' + (lb.view === 'orig' ? 'true' : 'false') + '">' + (lb.view === 'orig' ? '채점 표시 보기 (O · /)' : '원본 사진 보기') + '</button>' : '') +
         '</div>';
     } else if (state.grade) {
@@ -3686,6 +4031,8 @@
       html = renderExamEditModal();
     } else if (state.studentEdit) {
       html = renderStudentEditModal();
+    } else if (state.report) {
+      html = renderReportModal();
     } else if (state.modal === 'newItem' && state.newItem) {
       html = renderNewItemModal();
     } else if (state.modal === 'confirm' && state.confirm) {
@@ -4591,6 +4938,7 @@
     if (e.target && e.target.classList && e.target.classList.contains('overlay')) {
       if (state.annot) return; /* 채점 캔버스는 버튼으로만 닫아요 (실수로 안 닫히게) */
       if (state.lightbox) { state.lightbox = null; renderModal(); navBack(1); return; }
+      if (state.report) { state.report = null; renderModal(); navBack(1); return; }
       if (state.grade) { state.grade = null; renderModal(); navBack(1); return; }
       if (state.examEdit) { state.examEdit = null; renderModal(); navBack(1); return; }
       if (state.studentEdit) { state.studentEdit = null; renderModal(); navBack(1); return; }
@@ -4682,7 +5030,7 @@
         state.teacherData = null;
         state.teacherClassId = null;
         state.selectedStudentIds.clear();
-        state.grade = null; state.modal = null; state.newItem = null; state.examEdit = null; state.confirm = null; state.lightbox = null;
+        state.grade = null; state.modal = null; state.newItem = null; state.examEdit = null; state.confirm = null; state.lightbox = null; state.report = null;
         state.cls = null; state.loginName = ''; state.loginMid4 = ''; state.loginLast4 = ''; state.loginNeedLast4 = false;
         renderModal();
         renderLogin();
@@ -4792,7 +5140,6 @@
         playLessonNow(lesN, 0);
         break;
       }
-      case 'toggle-watch-done': toggleWatchDone(); break;
       case 'demo-toggle-play': {
         var rtD = lessonRt;
         if (!rtD || rtD.mode !== 'demo') break;
@@ -5011,6 +5358,22 @@
         renderModal();
         break;
       }
+      /* v3.3: 모두보기 답안 보기(여러 장) · 채점 이미지 · 선생님 학생 리포트 */
+      case 'ov-photos': openOverviewLightbox(t.dataset.id, ''); break;
+      case 'ov-annot': openOverviewLightbox(t.dataset.id, t.dataset.file || ''); break;
+      case 'lb-step': {
+        if (!state.lightbox || typeof state.lightbox === 'string' || !Array.isArray(state.lightbox.list)) break;
+        var lbDir = t.dataset.dir === '-1' ? -1 : 1;
+        var lbOld = Number(state.lightbox.idx) || 0;
+        var lbNew = Math.max(0, Math.min(state.lightbox.list.length - 1, lbOld + lbDir));
+        if (lbNew === lbOld) break;
+        state.lightbox.idx = lbNew;
+        renderModal();
+        break;
+      }
+      case 'open-report': openReport(t.dataset.id); break;
+      case 'close-report': closeReport(); break;
+      case 'open-resource': break;   /* 수업자료 링크는 <a href> 기본 동작(새 창 열기) 그대로 */
       case 'toggle-lb-view': {
         if (!state.lightbox || typeof state.lightbox === 'string') break;
         state.lightbox.view = state.lightbox.view === 'orig' ? 'annot' : 'orig';

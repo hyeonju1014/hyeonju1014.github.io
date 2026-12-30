@@ -1374,3 +1374,184 @@ body:has(#roster-dock) .site-foot { padding-bottom: 172px; }
 .sms-count-note { font-size: 11.5px; color: var(--ink3); white-space: nowrap; }
 .student-edit-card { max-width: 460px; }
 .student-edit-card .hint { margin: -2px 0 11px; }
+
+/* ============================================================
+   v3.3 — 강의 목차 표 · 모두보기(숙제 표 · 시험 점수 추이) · 자동 시청 기록 · 학생 리포트
+   ============================================================ */
+/* 하단 탭 7개 (모두보기 추가) — 좁은 화면에서도 1줄로 맞게 */
+.bottom-nav { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; padding-left: 3px; padding-right: 3px; }
+.nav-item { font-size: 10.5px; letter-spacing: -0.03em; min-width: 0; }
+.nav-item span { max-width: 100%; }
+@media (max-width: 380px) {
+  .nav-item { font-size: 9.5px; letter-spacing: -0.04em; }
+  .nav-item svg { width: 19px; height: 19px; }
+}
+@media (min-width: 760px) {
+  .nav-item { font-size: 11.5px; letter-spacing: -0.02em; }
+}
+
+/* 자동 시청 기록 진행 바 (수동 완료 버튼 없음) */
+.watch-auto-chip {
+  display: inline-block; font-style: normal; font-size: 9.5px; font-weight: 800; line-height: 1.5;
+  color: #236FA5; background: #E3F1FC; border: 1px solid #B4D8F2; border-radius: 999px;
+  padding: 0 7px; margin-left: 3px; vertical-align: 1px; white-space: nowrap;
+}
+.watch-pct { font-size: 12.5px; font-weight: 800; color: var(--book-ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.watch-bar { position: relative; height: 10px; border-radius: 999px; background: #E9F0ED; overflow: hidden; margin: 9px 0 0; }
+.watch-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #7FD8C2, #3E9BC4); transition: width .4s linear; }
+
+/* 강의 목차 — 모바일(기본): 압축 카드형 행 / PC(≥768px): 표 */
+.lesson-table-wrap { margin: 0 0 8px; }
+.lesson-table { display: flex; flex-direction: column; gap: 8px; }
+.lesson-thead { display: none; }
+.lesson-row.lesson-card {
+  display: grid; align-items: center; width: 100%; margin: 0; text-align: left;
+  grid-template-columns: 30px minmax(0, 1fr) 36px 36px;
+  grid-template-areas: "no title video res" ". watch watch watch";
+  gap: 5px 7px; padding: 11px 12px; border-radius: 16px; background: #fff;
+  border: 1.5px solid var(--line); box-shadow: var(--shadow-sm);
+}
+.lesson-row .lt-c { min-width: 0; }
+.lesson-row .lt-no { grid-area: no; justify-self: start; align-self: start; display: inline-grid; place-items: center; width: 27px; height: 27px; border-radius: 9px; background: var(--book-bg); color: var(--book-ink); }
+.lesson-row .lt-no b { font-family: "Jua", sans-serif; font-weight: 400; font-size: 15px; line-height: 1; }
+.lesson-row .lt-no small { display: none; }
+.lesson-row .lt-title { grid-area: title; display: flex; flex-direction: column; gap: 3px; }
+.lesson-row .lt-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.lesson-row .lt-name { font-size: 14px; font-weight: 800; line-height: 1.35; color: var(--ink); word-break: keep-all; overflow-wrap: anywhere; }
+.lesson-row .lt-meta { font-size: 11px; color: var(--ink3); line-height: 1.4; }
+.lesson-row .lt-watch { grid-area: watch; display: flex; align-items: center; flex-wrap: wrap; gap: 5px 8px; }
+.lesson-row .lt-video { grid-area: video; justify-self: end; }
+.lesson-row .lt-res { grid-area: res; justify-self: end; }
+.lesson-row.locked { background: #FAFBFB; box-shadow: none; opacity: .88; }
+.lt-bar-wrap { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.lt-bar { position: relative; display: inline-block; width: 84px; height: 7px; border-radius: 999px; background: #E7EFEC; overflow: hidden; flex: none; }
+.lt-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #6CC7DB, #3E9BC4); transition: width .3s ease; }
+.lt-pct { font-size: 11.5px; font-weight: 800; color: #236FA5; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lt-dash { color: #B3BFBA; font-weight: 700; }
+.lt-locked-txt { font-size: 11px; white-space: nowrap; }
+.lt-ico-btn {
+  position: relative; width: 34px; height: 34px; padding: 0; display: inline-grid; place-items: center;
+  border-radius: 11px; border: 1.5px solid var(--line); background: #fff; font-size: 15px; line-height: 1;
+  text-decoration: none; color: var(--ink); cursor: pointer; flex: none;
+}
+.lt-ico-btn:hover { border-color: var(--mint-line); background: var(--mint-soft); }
+.lt-ico-btn.lt-vid-btn { background: #EDF6FB; border-color: #CFE5F2; }
+.lt-ico-btn.is-locked { background: #F4F6F5; opacity: .85; }
+.lt-ico-btn b {
+  position: absolute; top: -5px; right: -5px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 999px;
+  background: var(--mint-deep); color: #fff; font-size: 9px; line-height: 15px; text-align: center;
+}
+@media (min-width: 768px) {
+  .lesson-table { gap: 0; background: #fff; border: 1.5px solid var(--line); border-radius: 20px; box-shadow: var(--shadow-sm); overflow: hidden; }
+  .lesson-thead {
+    display: grid; grid-template-columns: 54px minmax(0, 1fr) 172px 68px 82px; align-items: center; gap: 10px;
+    padding: 9px 16px; background: #F6FAF8; border-bottom: 1px solid var(--line);
+    font-size: 11.5px; font-weight: 800; color: var(--ink3);
+  }
+  .lesson-thead .lt-watch, .lesson-thead .lt-video, .lesson-thead .lt-res { justify-self: center; text-align: center; }
+  .lesson-row.lesson-card {
+    grid-template-columns: 54px minmax(0, 1fr) 172px 68px 82px; grid-template-areas: "no title watch video res";
+    gap: 10px; padding: 11px 16px; border: none; border-bottom: 1px solid #F1F4F2; border-radius: 0; box-shadow: none;
+  }
+  .lesson-row.lesson-card:last-child { border-bottom: none; }
+  .lesson-row.lesson-card:hover { background: #F8FCFA; transform: none; }
+  .lesson-row .lt-no { width: 30px; height: 30px; }
+  .lesson-row .lt-video, .lesson-row .lt-res { justify-self: center; }
+  .lt-bar { width: 92px; }
+}
+
+/* 모두보기 — 요약 카드 · 숙제 표 · 점수 추이 그래프 */
+.ov-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 4px; }
+.ov-sum-card { display: flex; flex-direction: column; gap: 1px; padding: 10px 12px; border-radius: 16px; border: 1.5px solid var(--line); background: #fff; min-width: 0; }
+.ov-sum-card span { font-size: 11px; font-weight: 800; color: var(--ink2); white-space: nowrap; }
+.ov-sum-card b { font-family: "Jua", sans-serif; font-weight: 400; font-size: 22px; line-height: 1.15; }
+.ov-sum-card b small { font-family: "Pretendard Variable", Pretendard, sans-serif; font-size: 12px; font-weight: 700; color: var(--ink3); }
+.ov-sum-card.c-mint { background: linear-gradient(150deg, #E6F8F2, #fff 80%); } .ov-sum-card.c-mint b { color: #1E8A72; }
+.ov-sum-card.c-sky { background: linear-gradient(150deg, #E6F3FD, #fff 80%); } .ov-sum-card.c-sky b { color: #236FA5; }
+.ov-sum-card.c-lav { background: linear-gradient(150deg, #F1E9FC, #fff 80%); } .ov-sum-card.c-lav b { color: #6844A6; }
+.ov-sec { margin-bottom: 8px; }
+
+.ov-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1.5px solid var(--line); border-radius: 18px; background: #fff; box-shadow: var(--shadow-sm); }
+.ov-table { width: 100%; min-width: 700px; border-collapse: collapse; font-size: 12.5px; }
+.ov-table thead th { background: #F6FAF8; color: var(--ink3); font-size: 11px; font-weight: 800; padding: 9px 8px; text-align: center; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.ov-table tbody th, .ov-table tbody td { padding: 9px 8px; border-bottom: 1px solid #F1F4F2; text-align: center; vertical-align: middle; }
+.ov-table tbody tr:last-child th, .ov-table tbody tr:last-child td { border-bottom: none; }
+.ov-table .ov-c-name { text-align: left; min-width: 156px; font-weight: 700; }
+.ov-table .ov-c-comment { text-align: left; min-width: 150px; }
+.ov-row.ov-missing th, .ov-row.ov-missing td { background: #FFF3E4; }
+.ov-row.ov-submitted th, .ov-row.ov-submitted td { background: #FFFFFF; }
+.ov-row.ov-submitted:nth-child(even) th, .ov-row.ov-submitted:nth-child(even) td { background: #F8FCFA; }
+.ov-name-btn { background: none; border: 0; padding: 0; font: inherit; font-weight: 800; color: var(--ink); text-align: left; cursor: pointer; }
+.ov-name-btn:hover { color: var(--mint-deep); text-decoration: underline; }
+.ov-name { font-weight: 800; color: var(--ink); }
+.ov-req.inline-tag { display: inline-block; margin-left: 5px; font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 999px; vertical-align: 1px; white-space: nowrap; }
+.ov-req.req { background: var(--mint-soft); color: var(--mint-deep); }
+.ov-req.opt { background: #F1F5F3; color: var(--ink2); }
+.ov-state { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800; white-space: nowrap; border: 1px solid transparent; }
+.ov-state.is-missing { background: #FFE8CF; color: #93500F; border-color: #F2C08E; }
+.ov-state.is-done { background: var(--mint-soft); color: var(--mint-deep); border-color: var(--mint-line); }
+.ov-date { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink2); font-weight: 600; font-size: 11.5px; }
+.ov-dash { color: #B3BFBA; font-weight: 700; }
+.ov-pending { color: var(--ink3); font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.ov-eye-btn { width: 34px; height: 34px; display: inline-grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--line); background: #fff; color: #236FA5; }
+.ov-eye-btn svg { width: 18px; height: 18px; }
+.ov-eye-btn:hover { background: #EAF5FE; border-color: #B4D8F2; }
+.ov-annot-btn { position: relative; width: 44px; height: 44px; padding: 0; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; vertical-align: middle; }
+.ov-annot-btn .annot-wrap { display: block; width: 100%; height: 100%; border-radius: 10px; overflow: hidden; }
+.ov-annot-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ov-annot-btn em { position: absolute; right: -5px; top: -6px; font-style: normal; width: 18px; height: 18px; border-radius: 50%; background: var(--mint-deep); color: #fff; font-size: 10px; line-height: 18px; text-align: center; }
+.ov-score { font-family: "Jua", sans-serif; font-weight: 400; font-size: 19px; color: var(--mint-deep); }
+.ov-c-score small { font-size: 10.5px; color: var(--ink3); margin-left: 1px; }
+.ov-comment { display: block; font-size: 12px; color: var(--ink2); line-height: 1.45; word-break: keep-all; }
+
+.ov-chart-card { padding: 12px 14px 8px; }
+.ov-chart-empty { padding: 4px; }
+.ov-chart-legend { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 11.5px; font-weight: 800; color: var(--ink2); margin-bottom: 2px; }
+.ov-chart-legend > span:first-child { display: inline-flex; align-items: center; gap: 6px; }
+.ov-chart-legend i { display: inline-block; width: 18px; height: 10px; border-radius: 4px; background: linear-gradient(90deg, #7CC3E0, #3E8FB8); }
+.ov-chart-sub { color: var(--ink3); font-weight: 700; }
+.ov-chart-svg { display: block; width: 100%; height: auto; }
+
+/* 모두보기 라이트박스 — 여러 장 넘기기 */
+.lb-nav { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 10px; background: rgba(255, 255, 255, .94); color: #1F2B28; border-radius: 999px; padding: 4px 8px; font-size: 12.5px; font-weight: 800; }
+.lb-step { width: 34px; height: 34px; border-radius: 50%; font-size: 20px; line-height: 1; color: #1F2B28; background: #F1F5F3; }
+.lb-step[disabled] { opacity: .35; }
+
+/* 선생님 학생 리포트 모달 */
+.roster-report { flex: none; padding: 5px 7px; min-width: 30px; font-size: 12px; line-height: 1.2; }
+.report-card { max-width: 880px; }
+.report-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 2px; }
+.rep-chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; font-size: 12px; font-weight: 700; color: var(--ink2); white-space: nowrap; }
+.rep-chip b { font-weight: 800; color: var(--ink); }
+.rep-chip.c-mint { background: #EAF8F3; border-color: var(--mint-line); } .rep-chip.c-mint b { color: #1E8A72; }
+.rep-chip.c-sky { background: #EAF5FE; border-color: #B4D8F2; } .rep-chip.c-sky b { color: #236FA5; }
+.rep-chip.c-lav { background: #F3ECFD; border-color: #D0BDEF; } .rep-chip.c-lav b { color: #6844A6; }
+.report-card .sec-head { margin-top: 14px; }
+.report-card .sec-title { font-size: 16px; }
+@media (max-width: 480px) {
+  .ov-sum-card { padding: 8px 9px; }
+  .ov-sum-card span { font-size: 10px; }
+  .ov-sum-card b { font-size: 19px; }
+  .ov-chart-card { padding: 10px 8px 6px; }
+  .report-card .modal-body { padding: 12px 12px; }
+}
+
+/* v3.3 보정 — 모두보기 PC 넓은 레이아웃 · 모바일 표 첫 열 고정 */
+.student-main.is-wide { max-width: 920px; }
+.ov-table .ov-c-name { position: sticky; left: 0; z-index: 1; }
+.ov-table thead th:first-child { position: sticky; left: 0; z-index: 2; }
+@media (max-width: 767px) {
+  .ov-table .ov-c-name { box-shadow: 1px 0 0 var(--line); }
+  .ov-table thead th:first-child { box-shadow: 1px 0 0 var(--line); }
+  .ov-scroll-hint { margin: 0 2px 6px; }
+}
+.ov-scroll-hint { display: none; }
+@media (max-width: 767px) { .ov-scroll-hint { display: block; } }
+
+/* v3.3 보정 — 320px 명단 행: 📊 리포트 버튼이 들어가도 번호가 칸 밖으로 밀리지 않게 (번호 덩어리만 붙여 두고 '학부모/학생' 라벨 뒤에서 줄바꿈) */
+@media (max-width: 360px) {
+  .roster-row { gap: 5px; }
+  .roster-row .roster-report { padding: 4px 5px; min-width: 28px; }
+  .roster-main small .ph { white-space: normal; }
+  .roster-main small .ph .ph-num { white-space: nowrap; }
+}
