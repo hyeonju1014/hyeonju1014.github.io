@@ -892,6 +892,255 @@
     if (tool === 'triangle') return '△ 도장 — 아쉬운 문제나 보충할 부분 위를 탭하면 그 자리에 찍혀요.';
     return 'O 도장 — 맞은 문제 위를 탭하면 그 자리에 찍혀요.';
   }
+  var ANNOT_PAN_HINT = '이동 모드 — 손가락·마우스로 밀어 사진을 옮겨요. 도장·펜을 누르면 다시 채점할 수 있어요.';
+
+  /* ---------- v3.12: 사진 확대·축소 (핀치 · 더블탭 · 휠 · 드래그 이동) ----------
+     · 라이트박스(.lb-annot-wrap)와 채점 캔버스(#annot-canvas) 모두 사진과 채점 SVG 를 감싼
+       래퍼에만 transform(translate + scale)을 겁니다 → 사진·표시가 언제나 같은 변환을 받아
+       확대·이동 중에도 좌표 어긋남이 0.
+     · 좌표 역변환은 img.getBoundingClientRect() 기준 — 이 사각형은 CSS transform 이 반영된
+       화면 박스라서, 확대한 상태에서 탭한 자리도 그대로 정규화 좌표(0..1)로 정확히 돌아옵니다.
+     · 경계 클램프: 확대된 사진이 화면(라이트박스=뷰포트 / 채점=스테이지) 밖으로 완전히
+       사라지지 않게 이동 범위를 제한합니다. */
+  var ZOOM_MIN = 1, ZOOM_MAX = 4, ZOOM_STEP = 0.5;
+  var lbZoom = { scale: 1, tx: 0, ty: 0 };   /* 라이트박스 확대 상태 (열기·사진 전환·닫기 때 1x 로 초기화) */
+  var lbZoomCleanup = null;                  /* 라이트박스 포인터·휠 리스너 해제 함수 */
+
+  function zoomClampScale(s) { return Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, s)); }
+  function zoomPctText(s) { return Math.round(s * 100) + '%'; }
+
+  /* 확대 상태에서 래퍼가 화면 밖으로 완전히 사라지지 않게 이동을 제한합니다.
+     확대 크기가 화면보다 크면 가장자리까지 꽉 차게(cover), 작으면 가운데 고정. */
+  function zoomClampT(z, el, vw, vh) {
+    if (!z) return z;
+    if (z.scale <= ZOOM_MIN + 0.0001) { z.scale = ZOOM_MIN; z.tx = 0; z.ty = 0; return z; }
+    var w = el.offsetWidth || 1, h = el.offsetHeight || 1;
+    var maxTx = Math.max(0, (w * z.scale - vw) / 2);
+    var maxTy = Math.max(0, (h * z.scale - vh) / 2);
+    z.tx = Math.max(-maxTx, Math.min(maxTx, z.tx));
+    z.ty = Math.max(-maxTy, Math.min(maxTy, z.ty));
+    return z;
+  }
+
+  /* (cx, cy) 화면 좌표 아래의 사진 지점이 그대로 머물도록 nextScale 로 확대/축소 */
+  function zoomAround(z, el, nextScale, cx, cy) {
+    var s0 = z.scale, s1 = zoomClampScale(nextScale);
+    if (Math.abs(s1 - s0) < 0.0005) return false;
+    var r = el.getBoundingClientRect();                 /* transform 반영된 현재 화면 박스 */
+    var ex = r.left + r.width / 2, ey = r.top + r.height / 2;
+    var f = 1 - s1 / s0;
+    z.tx += (cx - ex) * f;
+    z.ty += (cy - ey) * f;
+    z.scale = s1;
+    return true;
+  }
+
+  function zoomWriteTransform(el, z) {
+    if (!z || z.scale <= ZOOM_MIN + 0.0001) { el.style.transform = ''; return; }
+    el.style.transform = 'translate(' + z.tx.toFixed(2) + 'px,' + z.ty.toFixed(2) + 'px) scale(' + z.scale.toFixed(4) + ')';
+  }
+
+  function zoomWheelFactor(dy, ctrl) {
+    if (!dy) return 1;
+    return Math.exp(-dy * (ctrl ? 0.01 : 0.002));
+  }
+  function zoomWheelDelta(e) {
+    var dy = e.deltaY || 0;
+    if (e.deltaMode === 1) dy *= 16;
+    else if (e.deltaMode === 2) dy *= 400;
+    return dy;
+  }
+
+  /* ---------- 라이트박스 확대 ---------- */
+  function lbZoomReset() { lbZoom.scale = 1; lbZoom.tx = 0; lbZoom.ty = 0; }
+  function lbZoomEls() {
+    var ov = document.querySelector('.lightbox-overlay');
+    return { ov: ov, wrap: ov ? ov.querySelector('.lb-annot-wrap') : null };
+  }
+  function lbZoomApply() {
+    var e = lbZoomEls();
+    if (!e.ov || !e.wrap) return;
+    zoomClampT(lbZoom, e.wrap, window.innerWidth, window.innerHeight);
+    zoomWriteTransform(e.wrap, lbZoom);
+    e.ov.classList.toggle('is-zoomed', lbZoom.scale > 1.0001);
+    var pct = e.ov.querySelector('[data-action="lb-zoom-reset"]');
+    if (pct) pct.textContent = zoomPctText(lbZoom.scale);
+    var out = e.ov.querySelector('[data-action="lb-zoom-out"]');
+    var inn = e.ov.querySelector('[data-action="lb-zoom-in"]');
+    if (out) out.disabled = lbZoom.scale <= ZOOM_MIN + 0.0001;
+    if (inn) inn.disabled = lbZoom.scale >= ZOOM_MAX - 0.0001;
+  }
+  function lbZoomStep(delta) {
+    var e = lbZoomEls();
+    if (!e.wrap) return;
+    var next = Math.round(Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, lbZoom.scale + delta)) * 100) / 100;
+    if (Math.abs(next - lbZoom.scale) < 0.0005) return;
+    zoomAround(lbZoom, e.wrap, next, window.innerWidth / 2, window.innerHeight / 2);
+    lbZoomApply();
+  }
+  function lbZoomToggleAt(cx, cy) {
+    var e = lbZoomEls();
+    if (!e.wrap) return;
+    if (lbZoom.scale > 1.0001) lbZoomReset();
+    else zoomAround(lbZoom, e.wrap, 2, cx, cy);
+    lbZoomApply();
+  }
+
+  function bindLightboxZoom() {
+    var e = lbZoomEls();
+    if (!e.ov || !e.wrap) return;
+    if (lbZoomCleanup) { lbZoomCleanup(); lbZoomCleanup = null; }
+    var ov = e.ov, wrap = e.wrap;
+    lbZoomApply();
+
+    var pts = {}, ids = [], pinch = null, pan = null, lastTap = null, tapHandledAt = 0;
+    function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y) || 1; }
+
+    function startPinch() {
+      var a = pts[ids[0]], b = pts[ids[1]];
+      var r = wrap.getBoundingClientRect();
+      pinch = {
+        d0: dist(a, b), mx0: (a.x + b.x) / 2, my0: (a.y + b.y) / 2,
+        s0: lbZoom.scale, ex0: r.left + r.width / 2, ey0: r.top + r.height / 2,
+        bcx: r.left + r.width / 2 - lbZoom.tx, bcy: r.top + r.height / 2 - lbZoom.ty
+      };
+      pan = null;
+    }
+
+    function onDown(ev) {
+      if (!state.lightbox) return;
+      if (ev.target && ev.target.closest && ev.target.closest('button')) return;
+      if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+      pts[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+      if (ids.indexOf(ev.pointerId) < 0) ids.push(ev.pointerId);
+      if (ids.length >= 2) { startPinch(); ev.preventDefault(); return; }
+      pan = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, tx: lbZoom.tx, ty: lbZoom.ty, moved: false, type: ev.pointerType };
+    }
+
+    function onMove(ev) {
+      if (!state.lightbox || !pts[ev.pointerId]) return;
+      pts[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+      if (pinch && ids.length >= 2) {
+        var a = pts[ids[0]], b = pts[ids[1]];
+        var d = dist(a, b);
+        var s = zoomClampScale(pinch.s0 * d / pinch.d0);
+        var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        lbZoom.scale = s;
+        lbZoom.tx = mx - s * (pinch.mx0 - pinch.ex0) / pinch.s0 - pinch.bcx;
+        lbZoom.ty = my - s * (pinch.my0 - pinch.ey0) / pinch.s0 - pinch.bcy;
+        lbZoomApply();
+        ev.preventDefault();
+        return;
+      }
+      if (pan && pan.id === ev.pointerId) {
+        var dx = ev.clientX - pan.x, dy = ev.clientY - pan.y;
+        if (Math.abs(dx) + Math.abs(dy) > 5) pan.moved = true;
+        if (lbZoom.scale > 1.0001) {
+          lbZoom.tx = pan.tx + dx;
+          lbZoom.ty = pan.ty + dy;
+          lbZoomApply();
+        }
+        ev.preventDefault();
+      }
+    }
+
+    function onUp(ev) {
+      if (!pts[ev.pointerId]) return;
+      var wasPan = pan && pan.id === ev.pointerId ? pan : null;
+      delete pts[ev.pointerId];
+      ids = ids.filter(function (id) { return id !== ev.pointerId; });
+      if (ids.length < 2) pinch = null;
+      if (wasPan) {
+        pan = null;
+        /* v3.12: 더블탭(두 번 톡) → 1x ↔ 2x 토글 (그 자리 기준) */
+        if (wasPan.type === 'touch' && !wasPan.moved && ev.type === 'pointerup') {
+          var now = performance.now();
+          if (lastTap && (now - lastTap.t) < 330 && Math.hypot(ev.clientX - lastTap.x, ev.clientY - lastTap.y) < 32) {
+            lastTap = null;
+            tapHandledAt = now;
+            lbZoomToggleAt(ev.clientX, ev.clientY);
+          } else {
+            lastTap = { t: now, x: ev.clientX, y: ev.clientY };
+          }
+        }
+      }
+    }
+
+    function onWheel(ev) {
+      if (!state.lightbox) return;
+      ev.preventDefault();                       /* 마우스 휠 · Ctrl+휠(트랙패드 핀치 포함) → 확대/축소 */
+      var dy = zoomWheelDelta(ev);
+      if (!dy) return;
+      var mult = zoomWheelFactor(dy, ev.ctrlKey);
+      if (zoomAround(lbZoom, wrap, lbZoom.scale * mult, ev.clientX, ev.clientY)) lbZoomApply();
+    }
+
+    /* 마우스 더블클릭도 더블탭과 같은 1x ↔ 2x 토글 (터치 더블탭 뒤에 따라오는 dblclick 은 건너뜀) */
+    function onDbl(ev) {
+      if (!state.lightbox) return;
+      if (performance.now() - tapHandledAt < 700) return;
+      ev.preventDefault();
+      lbZoomToggleAt(ev.clientX, ev.clientY);
+    }
+
+    ov.addEventListener('pointerdown', onDown);
+    ov.addEventListener('wheel', onWheel, { passive: false });
+    wrap.addEventListener('dblclick', onDbl);
+    window.addEventListener('pointermove', onMove, { passive: false });
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+    lbZoomCleanup = function () {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+    };
+  }
+
+  /* ---------- 채점 캔버스 확대 ---------- */
+  function annotZoomApply() {
+    var an = state.annot;
+    if (!an || !an.z) return;
+    var wrap = document.getElementById('annot-canvas');
+    var stage = document.querySelector('.annot-stage');
+    if (!wrap || !stage) return;
+    zoomClampT(an.z, wrap, stage.clientWidth, stage.clientHeight);
+    stage.classList.toggle('is-zoomed', an.z.scale > 1.0001);
+    zoomWriteTransform(wrap, an.z);
+    wrap.classList.toggle('is-pan', !!an.pan);
+    var modal = document.querySelector('.annot-modal');
+    if (!modal) return;
+    var pct = modal.querySelector('[data-action="annot-zoom-reset"]');
+    if (pct) pct.textContent = zoomPctText(an.z.scale);
+    var out = modal.querySelector('[data-action="annot-zoom-out"]');
+    var inn = modal.querySelector('[data-action="annot-zoom-in"]');
+    if (out) out.disabled = an.z.scale <= ZOOM_MIN + 0.0001;
+    if (inn) inn.disabled = an.z.scale >= ZOOM_MAX - 0.0001;
+    var panb = modal.querySelector('[data-action="annot-pan"]');
+    if (panb) { panb.classList.toggle('on', !!an.pan); panb.setAttribute('aria-pressed', panb.classList.contains('on') ? 'true' : 'false'); }
+  }
+  function annotZoomFocusXY() {
+    var stage = document.querySelector('.annot-stage');
+    if (!stage) return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    var r = stage.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }
+  function annotZoomStep(delta) {
+    var an = state.annot;
+    if (!an || !an.z) return;
+    var wrap = document.getElementById('annot-canvas');
+    if (!wrap) return;
+    var next = Math.round(Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, an.z.scale + delta)) * 100) / 100;
+    if (Math.abs(next - an.z.scale) < 0.0005) return;
+    var f = annotZoomFocusXY();
+    zoomAround(an.z, wrap, next, f.x, f.y);
+    annotZoomApply();
+  }
+  function annotZoomReset() {
+    var an = state.annot;
+    if (!an) return;
+    an.z = { scale: 1, tx: 0, ty: 0 };
+    annotZoomApply();
+  }
 
   function renderAnnotModal() {
     var an = state.annot, g = state.grade;
@@ -920,11 +1169,22 @@
           '<button type="button" class="btn tiny ghost" data-action="annot-clear" ' + (hasItems ? '' : 'disabled') + '>지우기</button>' +
         '</div>' +
       '</div>' +
+      '<div class="annot-zoomrow" role="group" aria-label="사진 확대·이동">' +   /* v3.12: 확대·이동 컨트롤 */
+        '<button type="button" class="pan-btn' + (an.pan ? ' on' : '') + '" data-action="annot-pan" aria-pressed="' + (an.pan ? 'true' : 'false') + '" title="손가락·마우스로 밀어 사진을 옮겨요">' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.6 11.6V5.9a1.3 1.3 0 0 1 2.6 0v4.3m0-5.3a1.3 1.3 0 0 1 2.6 0v5.3m0-4.5a1.3 1.3 0 0 1 2.6 0v4.7m0-3.3a1.3 1.3 0 0 1 2.6 0v6.6c0 3.6-2.4 6.3-5.9 6.3-2.6 0-4.2-1.1-5.6-3.4L4.7 12.3a1.4 1.4 0 0 1 2.3-1.6l1.6 1.9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+          '<span>이동</span></button>' +
+        '<span class="zoom-tip">두 손가락으로 확대 · 두 손가락으로 밀면 이동</span>' +
+        '<div class="zoom-group">' +
+          '<button type="button" class="zoom-btn" data-action="annot-zoom-out" aria-label="축소"' + (an.z.scale <= ZOOM_MIN + 0.0001 ? ' disabled' : '') + '>−</button>' +
+          '<button type="button" class="zoom-pct" data-action="annot-zoom-reset" aria-label="100%로 초기화">' + zoomPctText(an.z.scale) + '</button>' +
+          '<button type="button" class="zoom-btn" data-action="annot-zoom-in" aria-label="확대"' + (an.z.scale >= ZOOM_MAX - 0.0001 ? ' disabled' : '') + '>+</button>' +
+        '</div>' +
+      '</div>' +
       '<div class="annot-stage"><div class="annot-canvas" id="annot-canvas">' +
         '<img id="annot-img" class="annot-img" src="' + esc(an.src) + '" alt="제출 사진 ' + an.pageNo + '쪽" draggable="false">' +
         '<svg id="annot-svg" class="annot-svg annot-live" aria-hidden="true"></svg>' +
       '</div></div>' +
-      '<p class="annot-hint" id="annot-hint">' + annotHint(an.tool) + '</p>' +
+      '<p class="annot-hint" id="annot-hint">' + (an.pan ? ANNOT_PAN_HINT : annotHint(an.tool)) + '</p>' +
       '<footer class="annot-foot">' +
         '<span class="annot-count" id="annot-count">' + an.items.length + '개 표시</span>' +
         '<button type="button" class="btn ghost" data-action="close-annot">취소</button>' +
@@ -952,7 +1212,11 @@
       b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     var hint = document.getElementById('annot-hint');
-    if (hint) hint.textContent = annotHint(an.tool);
+    if (hint) hint.textContent = an.pan ? ANNOT_PAN_HINT : annotHint(an.tool);
+    var panb = document.querySelector('.annot-zoomrow [data-action="annot-pan"]');
+    if (panb) { panb.classList.toggle('on', !!an.pan); panb.setAttribute('aria-pressed', an.pan ? 'true' : 'false'); }
+    var cv = document.getElementById('annot-canvas');
+    if (cv) cv.classList.toggle('is-pan', !!an.pan);
     var has = an.items.length > 0;
     var undo = document.querySelector('.annot-tools [data-action="annot-undo"]');
     var clr = document.querySelector('.annot-tools [data-action="annot-clear"]');
@@ -967,7 +1231,9 @@
     var wrap = document.getElementById('annot-canvas');
     var img = document.getElementById('annot-img');
     var svg = document.getElementById('annot-svg');
-    if (!wrap || !img || !svg || !state.annot) return;
+    var stage = document.querySelector('.annot-stage');
+    if (!wrap || !img || !svg || !stage || !state.annot) return;
+    if (!state.annot.z) state.annot.z = { scale: 1, tx: 0, ty: 0 };
     var repaint = function () {
       if (!state.annot) return;
       var list = state.annot.items.slice();
@@ -976,37 +1242,29 @@
     };
     if (img.complete && img.naturalWidth) repaint();
     else img.addEventListener('load', repaint);
-    var posOf = function (e) {
+    /* v3.12: img.getBoundingClientRect() 는 CSS transform 이 반영된 화면 박스라서
+       확대·이동 중에도 탭한 자리가 정확히 정규화 좌표(0..1)로 역변환됩니다. */
+    var posOf = function (clientX, clientY) {
       var r = img.getBoundingClientRect();
-      return [clamp01((e.clientX - r.left) / Math.max(1, r.width)), clamp01((e.clientY - r.top) / Math.max(1, r.height))];
+      return [clamp01((clientX - r.left) / Math.max(1, r.width)), clamp01((clientY - r.top) / Math.max(1, r.height))];
     };
-    wrap.addEventListener('pointerdown', function (e) {
-      if (!state.annot) return;
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
-      e.preventDefault();
-      var p = posOf(e);
-      if (state.annot.tool === 'pen') {
-        annotDraw = { type: 'pen', color: state.annot.color, width: ANNOT_PEN_W, points: [p] };
-        try { wrap.setPointerCapture(e.pointerId); } catch (err) {}
-        repaint();
-        return;
-      }
-      var tool = annotMarkOf(state.annot.tool) || 'o';
-      /* seed: 한 번 찍을 때마다 조금씩 다른 손글씨 모양 — 저장되면 학생 화면에서도 똑같이 그려집니다. */
-      state.annot.items.push({ type: 'stamp', mark: tool, x: p[0], y: p[1], size: ANNOT_STAMP_SIZE, color: state.annot.color, seed: 1 + Math.floor(Math.random() * 999999) });
-      repaint();
-      syncAnnotToolbar();
-    });
-    wrap.addEventListener('pointermove', function (e) {
-      if (!annotDraw || !state.annot) return;
-      e.preventDefault();
-      var p = posOf(e);
-      var last = annotDraw.points[annotDraw.points.length - 1];
-      var dx = p[0] - last[0], dy = p[1] - last[1];
-      if (dx * dx + dy * dy < 0.000006) return;
-      annotDraw.points.push(p);
-      repaint();
-    });
+
+    /* v3.12: 확대 초기 상태 반영 */
+    annotZoomApply();
+
+    var pts = {}, ids = [], pinch = null, pan = null, pendingTap = null;
+    function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y) || 1; }
+    function startPinch() {
+      var a = pts[ids[0]], b = pts[ids[1]];
+      var r = wrap.getBoundingClientRect();
+      var z = state.annot.z;
+      pinch = {
+        d0: dist(a, b), mx0: (a.x + b.x) / 2, my0: (a.y + b.y) / 2,
+        s0: z.scale, ex0: r.left + r.width / 2, ey0: r.top + r.height / 2,
+        bcx: r.left + r.width / 2 - z.tx, bcy: r.top + r.height / 2 - z.ty
+      };
+      pan = null; pendingTap = null;
+    }
     var endDraw = function () {
       if (!annotDraw || !state.annot) return;
       if (annotDraw.points.length === 1) annotDraw.points.push([clamp01(annotDraw.points[0][0] + 0.001), annotDraw.points[0][1]]);
@@ -1015,8 +1273,112 @@
       repaint();
       syncAnnotToolbar();
     };
-    wrap.addEventListener('pointerup', endDraw);
-    wrap.addEventListener('pointercancel', endDraw);
+
+    stage.addEventListener('pointerdown', function (e) {
+      if (!state.annot) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+      if (ids.indexOf(e.pointerId) < 0) ids.push(e.pointerId);
+      if (ids.length >= 2) {          /* 두 손가락 → 핀치 확대 + 두 손가락 이동 */
+        if (annotDraw) endDraw();
+        startPinch();
+        e.preventDefault();
+        return;
+      }
+      if (!wrap.contains(e.target)) return;   /* 사진 바깥(회색 여백)에서는 그리지 않음 */
+      e.preventDefault();
+      if (state.annot.pan) {                  /* 이동 모드 — 한 손가락/마우스로 밀어 옮김 */
+        if (annotDraw) endDraw();
+        pendingTap = null;
+        pan = { id: e.pointerId, x: e.clientX, y: e.clientY, tx: state.annot.z.tx, ty: state.annot.z.ty };
+        try { wrap.setPointerCapture(e.pointerId); } catch (err) {}
+        return;
+      }
+      var p = posOf(e.clientX, e.clientY);
+      if (state.annot.tool === 'pen') {
+        annotDraw = { type: 'pen', color: state.annot.color, width: ANNOT_PEN_W, points: [p] };
+        pendingTap = null;
+        try { wrap.setPointerCapture(e.pointerId); } catch (err) {}
+        repaint();
+        return;
+      }
+      /* 도장은 pointerup 에서 찍음 — 두 손가락 핀치가 시작되면 도장이 찍히지 않게 */
+      pendingTap = { id: e.pointerId, p: p };
+      try { wrap.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+
+    stage.addEventListener('pointermove', function (e) {
+      if (!state.annot || !pts[e.pointerId]) return;
+      pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+      if (pinch && ids.length >= 2) {
+        var a = pts[ids[0]], b = pts[ids[1]];
+        var d = dist(a, b);
+        var s = zoomClampScale(pinch.s0 * d / pinch.d0);
+        var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        var z = state.annot.z;
+        z.scale = s;
+        z.tx = mx - s * (pinch.mx0 - pinch.ex0) / pinch.s0 - pinch.bcx;
+        z.ty = my - s * (pinch.my0 - pinch.ey0) / pinch.s0 - pinch.bcy;
+        annotZoomApply();
+        e.preventDefault();
+        return;
+      }
+      if (pan && pan.id === e.pointerId) {
+        var z2 = state.annot.z;
+        if (z2.scale > 1.0001) {
+          z2.tx = pan.tx + (e.clientX - pan.x);
+          z2.ty = pan.ty + (e.clientY - pan.y);
+          annotZoomApply();
+        }
+        e.preventDefault();
+        return;
+      }
+      if (annotDraw) {
+        e.preventDefault();
+        var p = posOf(e.clientX, e.clientY);
+        var last = annotDraw.points[annotDraw.points.length - 1];
+        var dx = p[0] - last[0], dy = p[1] - last[1];
+        if (dx * dx + dy * dy < 0.000006) return;
+        annotDraw.points.push(p);
+        repaint();
+      }
+    });
+
+    function endPointer(e, cancelled) {
+      if (!state.annot || !pts[e.pointerId]) return;
+      delete pts[e.pointerId];
+      ids = ids.filter(function (id) { return id !== e.pointerId; });
+      if (ids.length < 2) pinch = null;
+      if (pan && pan.id === e.pointerId) pan = null;
+      if (pendingTap && pendingTap.id === e.pointerId) {
+        var pt = pendingTap; pendingTap = null;
+        if (!cancelled && ids.length === 0) {
+          var tool = annotMarkOf(state.annot.tool) || 'o';
+          /* seed: 한 번 찍을 때마다 조금씩 다른 손글씨 모양 — 저장되면 학생 화면에서도 똑같이 그려집니다. */
+          state.annot.items.push({ type: 'stamp', mark: tool, x: pt.p[0], y: pt.p[1], size: ANNOT_STAMP_SIZE, color: state.annot.color, seed: 1 + Math.floor(Math.random() * 999999) });
+          repaint();
+          syncAnnotToolbar();
+        }
+      }
+      if (annotDraw && ids.length === 0) endDraw();
+    }
+    stage.addEventListener('pointerup', function (e) { endPointer(e, false); });
+    stage.addEventListener('pointercancel', function (e) { endPointer(e, true); });
+
+    /* v3.12: Ctrl+휠(트랙패드 핀치 포함) · 스테이지 위 휠 → 확대/축소 */
+    var modal = document.querySelector('.annot-modal');
+    if (modal) {
+      modal.addEventListener('wheel', function (e) {
+        if (!state.annot) return;
+        var inStage = e.target && e.target.closest && e.target.closest('.annot-stage');
+        if (!e.ctrlKey && !inStage) return;
+        e.preventDefault();
+        var dy = zoomWheelDelta(e);
+        if (!dy) return;
+        var mult = zoomWheelFactor(dy, e.ctrlKey);
+        if (zoomAround(state.annot.z, wrap, state.annot.z.scale * mult, e.clientX, e.clientY)) annotZoomApply();
+      }, { passive: false });
+    }
   }
 
   /* ---------- v2.7: 핸드폰 뒤로가기(history) — 상세·뷰어·모달을 차례로 닫기 ---------- */
@@ -1036,7 +1398,7 @@
   function closeTopLayerFromBack() {
     if (state.autoSms) { state.autoSms = null; renderModal(); return; }   /* v3.8: 자동 발송 확인 모달만 닫기 (원래 문자 모달 유지) */
     if (state.annot) { closeAnnotCanvas(true); return; }
-    if (state.lightbox) { state.lightbox = null; renderModal(); return; }
+    if (state.lightbox) { state.lightbox = null; lbZoomReset(); renderModal(); return; }
     if (state.report) { state.report = null; renderModal(); return; }
     if (state.attReason) { state.attReason = null; renderModal(); return; }   /* v3.4 */
     if (state.teacherCombo) { state.teacherCombo = null; renderModal(); return; } /* v3.7 */
@@ -3498,6 +3860,7 @@
       for (var i = 0; i < sub.files.length; i++) if (sub.files[i].id === fileId) { idx = i; break; }
     }
     state.lightbox = { list: list, idx: idx, view: 'annot' };
+    lbZoomReset();   /* v3.12: 사진을 새로 열면 100% 로 초기화 */
     navPush();
     renderModal();
   }
@@ -6654,10 +7017,16 @@
       var lbHas = !!(lbKey && annRegistry[lbKey]);
       var lbShow = lbHas && lb.view !== 'orig';
       html = '<div class="overlay lightbox-overlay"><button class="lb-close" data-action="close-lightbox" aria-label="닫기">' + ICON.x + '</button>' +
-        '<span class="lb-annot-wrap"><img class="lb-img" src="' + esc(lbCur.src || '') + '" alt="사진 크게 보기">' +
+        '<span class="lb-annot-wrap"><img class="lb-img" src="' + esc(lbCur.src || '') + '" alt="사진 크게 보기" draggable="false">' +
         (lbShow ? '<svg class="annot-svg" data-ann-key="' + esc(lbKey) + '" aria-hidden="true"></svg>' : '') + '</span>' +
         (lbList.length > 1 ? '<div class="lb-nav"><button type="button" class="lb-step" data-action="lb-step" data-dir="-1" aria-label="이전 사진"' + (lbIdx <= 0 ? ' disabled' : '') + '>‹</button><span class="lb-count">' + (lbIdx + 1) + ' / ' + lbList.length + '</span><button type="button" class="lb-step" data-action="lb-step" data-dir="1" aria-label="다음 사진"' + (lbIdx >= lbList.length - 1 ? ' disabled' : '') + '>›</button></div>' : '') +
         (lbHas ? '<button type="button" class="lb-toggle" data-action="toggle-lb-view" aria-pressed="' + (lb.view === 'orig' ? 'true' : 'false') + '">' + (lb.view === 'orig' ? '채점 표시 보기 (O · /)' : '원본 사진 보기') + '</button>' : '') +
+        /* v3.12: 사진 확대·축소 컨트롤 (− / 100% / +) */
+        '<div class="lb-zoom zoom-bar" role="group" aria-label="사진 확대·축소">' +
+          '<button type="button" class="zoom-btn" data-action="lb-zoom-out" aria-label="축소">−</button>' +
+          '<button type="button" class="zoom-pct" data-action="lb-zoom-reset" aria-label="100%로 초기화">' + zoomPctText(lbZoom.scale) + '</button>' +
+          '<button type="button" class="zoom-btn" data-action="lb-zoom-in" aria-label="확대">+</button>' +
+        '</div>' +
         '</div>';
     } else if (state.grade) {
       html = renderGradeModal();
@@ -6692,6 +7061,8 @@
     if (state.autoSms) html += renderAutoSmsModal();   /* v3.8: 솔라피 자동 발송 확인/결과 모달 — 원래 문자 모달 위에 겹쳐 표시 */
     modalRoot.innerHTML = html;
     if (state.annot) bindAnnotCanvas();
+    else if (state.lightbox) bindLightboxZoom();
+    else if (lbZoomCleanup) { lbZoomCleanup(); lbZoomCleanup = null; }
     if (state.attReason) {
       var ari = modalRoot.querySelector('#att-reason-input');
       if (ari) { ari.focus(); try { ari.setSelectionRange(ari.value.length, ari.value.length); } catch (e) {} }
@@ -6734,7 +7105,8 @@
     annotDraw = null;
     state.annot = {
       subId: g.submissionId, fileIdx: idx, fileId: f.id, src: f.src, pageNo: idx + 1,
-      items: cloneAnnots(g.annotations[idx] || []), tool: 'o', color: ANNOT_RED
+      items: cloneAnnots(g.annotations[idx] || []), tool: 'o', color: ANNOT_RED,
+      z: { scale: 1, tx: 0, ty: 0 }, pan: false   /* v3.12: 확대 상태(열기·닫기마다 100%) · 이동 모드 */
     };
     navPush();
     renderModal();
@@ -8016,6 +8388,7 @@
         break;
 
       case 'open-lightbox': {
+        lbZoomReset();   /* v3.12: 사진을 새로 열면 100% 로 초기화 */
         state.lightbox = { src: t.dataset.src || '', annKey: t.dataset.ann || '', view: 'annot' };
         navPush();
         renderModal();
@@ -8031,6 +8404,7 @@
         var lbNew = Math.max(0, Math.min(state.lightbox.list.length - 1, lbOld + lbDir));
         if (lbNew === lbOld) break;
         state.lightbox.idx = lbNew;
+        lbZoomReset();      /* v3.12: 사진 전환 시 100% 로 리셋 */
         renderModal();
         break;
       }
@@ -8045,9 +8419,14 @@
       }
       case 'close-lightbox':
         state.lightbox = null;
+        lbZoomReset();
         renderModal();
         navBack(1);
         break;
+      /* v3.12: 라이트박스 확대·축소 버튼 */
+      case 'lb-zoom-in': lbZoomStep(ZOOM_STEP); break;
+      case 'lb-zoom-out': lbZoomStep(-ZOOM_STEP); break;
+      case 'lb-zoom-reset': lbZoomReset(); lbZoomApply(); break;
 
       /* ---------- v2.7: 사진 위 직접 채점 캔버스 ---------- */
       case 'open-annot': openAnnotCanvas(parseInt(t.dataset.idx, 10)); break;
@@ -8057,6 +8436,7 @@
         var tool = t.dataset.tool;
         if (tool !== 'o' && tool !== 'slash' && tool !== 'triangle' && tool !== 'pen') break;
         state.annot.tool = tool;
+        state.annot.pan = false;   /* v3.12: 도장·펜을 고르면 이동 모드 해제 */
         syncAnnotToolbar();
         break;
       }
@@ -8066,6 +8446,17 @@
         syncAnnotToolbar();
         break;
       }
+      /* v3.12: 채점 캔버스 확대·이동·초기화 */
+      case 'annot-pan': {
+        if (!state.annot) break;
+        state.annot.pan = !state.annot.pan;
+        syncAnnotToolbar();
+        annotZoomApply();
+        break;
+      }
+      case 'annot-zoom-in': annotZoomStep(ZOOM_STEP); break;
+      case 'annot-zoom-out': annotZoomStep(-ZOOM_STEP); break;
+      case 'annot-zoom-reset': annotZoomReset(); break;
       case 'annot-undo': addAnnotUndo(); break;
       case 'annot-clear': addAnnotClear(); break;
       case 'annot-done': applyAnnotCanvas(); break;
@@ -8625,9 +9016,16 @@
   });
   window.addEventListener('resize', function () {
     if (state.studyView) fitStudyViewer();
+    /* v3.12: 창 크기가 바뀌면 확대 상태를 새 화면 크기에 맞게 다시 제한 */
+    if (state.annot) annotZoomApply();
+    else if (state.lightbox) lbZoomApply();
   });
   window.addEventListener('orientationchange', function () {
-    setTimeout(function () { if (state.studyView) fitStudyViewer(); }, 120);
+    setTimeout(function () {
+      if (state.studyView) fitStudyViewer();
+      if (state.annot) annotZoomApply();
+      else if (state.lightbox) lbZoomApply();
+    }, 120);
   });
 
   /* ---------- 입력 ---------- */
