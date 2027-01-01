@@ -16,7 +16,7 @@
   var IS_SUPABASE = !!(SUPABASE_URL && SUPABASE_KEY);
 
   var DEMO_KEY = 'hyeonju-lms-demo-v2';
-  var DEMO_VERSION = 17; /* v3.10: homeworkChecks(숙제 체크) · v3.9: classMaterials(강좌 추가자료·시험대비 자료함) · v3.8.1: exams.extraMaterials · v3.4: attendance · v3.2: parentPhone2 · v3.1: isPublished · v3.0: examSessions */
+  var DEMO_VERSION = 18; /* v3.11: smsLogs(문자 발송 내역)·homeworkChecks.wrongStatus(오답 3상태) · v3.10: homeworkChecks(숙제 체크) · v3.9: classMaterials(강좌 추가자료·시험대비 자료함) · v3.8.1: exams.extraMaterials · v3.4: attendance · v3.2: parentPhone2 · v3.1: isPublished · v3.0: examSessions */
   /* 교재별 전체 단원 수 (v2 진도 단원 스위치 · 복습카드 목록) */
   var UNIT_TOTAL = { guide: 8, didim: 14, elite: 15, prime: 12 };
   var DEMO_PASSWORD = 'teacher';
@@ -265,6 +265,14 @@
         if (!Array.isArray(db.homeworkChecks)) db.homeworkChecks = [];
         v = 17;
       }
+      if (v < 18) {
+        /* v3.11: 문자 발송 내역(smsLogs) 배열 추가 + 숙제 체크 오답 3상태(wrongStatus) — 기존 행은 isWrongDone 에서 이어 받음 */
+        if (!Array.isArray(db.smsLogs)) db.smsLogs = [];
+        (db.homeworkChecks || []).forEach(function (h) {
+          if (h && h.wrongStatus == null && h.isWrongDone) h.wrongStatus = 'done';
+        });
+        v = 18;
+      }
       if (v !== db.version) {
         db.version = v;
         this.persist();
@@ -296,6 +304,7 @@
       if (!Array.isArray(seed.attendance)) seed.attendance = []; /* v3.4: 출석부 */
       if (!Array.isArray(seed.classMaterials)) seed.classMaterials = []; /* v3.9: 강좌 추가자료·시험대비 자료함 */
       if (!Array.isArray(seed.homeworkChecks)) seed.homeworkChecks = []; /* v3.10: 숙제 체크 */
+      if (!Array.isArray(seed.smsLogs)) seed.smsLogs = []; /* v3.11: 문자 발송 내역 */
       seed.version = DEMO_VERSION;
       return seed;
     },
@@ -686,8 +695,34 @@
           .map(function (m) { return Object.assign({}, m); }),
         attendance: (db.attendance || []).filter(function (a) { return a.classId === classId; }).map(function (a) { return Object.assign({}, a); }),   /* v3.4: 선생님 출석부 */
         homeworkChecks: (db.homeworkChecks || []).filter(function (h) { return h.classId === classId; }).map(function (h) { return Object.assign({}, h); }),   /* v3.10: 숙제 체크 */
-        hwChecksSupported: true   /* v3.10: 데모(localStorage)는 항상 저장 가능 */
+        hwChecksSupported: true,   /* v3.10: 데모(localStorage)는 항상 저장 가능 */
+        smsLogs: (db.smsLogs || []).filter(function (l) { return l.classId === classId; })   /* v3.11: 문자 발송 내역 */
+          .sort(function (a, b) { return new Date(b.createdAt || 0) - new Date(a.createdAt || 0); })
+          .map(function (l) { return Object.assign({}, l); }),
+        smsLogsSupported: true   /* v3.11: 데모(localStorage)는 항상 저장 가능 */
       });
+    },
+
+    /* v3.11: 문자 발송 내역 저장 — 한 번에 여러 건(받는 번호 1건 = 1행) append */
+    saveSmsLogs: function (classId, rows) {
+      var db = this.load();
+      if (!Array.isArray(db.smsLogs)) db.smsLogs = [];
+      var out = [];
+      (rows || []).forEach(function (r, i) {
+        if (!r) return;
+        var row = {
+          id: 'sml-' + Date.now().toString(36) + '-' + i + Math.random().toString(36).slice(2, 4),
+          classId: classId || r.classId || null, studentId: r.studentId || null,
+          studentName: r.studentName || '', recipientPhone: r.recipientPhone || '',
+          category: r.category || 'other', msgType: r.msgType || 'SMS', costWon: Number(r.costWon) || 0,
+          message: r.message || '', status: r.status || 'sent', providerMsgId: r.providerMsgId || '',
+          sentBy: r.sentBy || 'teacher', createdAt: r.createdAt || new Date().toISOString()
+        };
+        db.smsLogs.push(row);
+        out.push(Object.assign({}, row));
+      });
+      if (out.length) this.persist();
+      return Promise.resolve(out);
     },
 
     /* v3.10: 숙제 체크 저장 — 행 목록 upsert (homework_id+student_id 기준) */
@@ -704,7 +739,10 @@
         if (cur) {
           cur.classId = classId;
           cur.status = r.status; cur.source = r.source || null;
-          cur.isGraded = !!r.isGraded; cur.isWrongDone = !!r.isWrongDone; cur.hasSolution = !!r.hasSolution;
+          cur.isGraded = !!r.isGraded; cur.hasSolution = !!r.hasSolution;
+          /* v3.11: 오답 3상태 — wrongStatus 가 있으면 그것, 없으면 예전 isWrongDone 으로 */
+          cur.wrongStatus = (r.wrongStatus === 'done' || r.wrongStatus === 'not_done' || r.wrongStatus === 'none') ? r.wrongStatus : (r.isWrongDone ? 'done' : null);
+          cur.isWrongDone = cur.wrongStatus === 'done';
           cur.completionAmount = r.completionAmount || null;
           cur.memo = r.memo || ''; cur.checkedBy = r.checkedBy || ''; cur.updatedAt = now;
           out.push(Object.assign({}, cur));
@@ -713,7 +751,10 @@
             id: 'hwc-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
             classId: classId, homeworkId: r.homeworkId, studentId: r.studentId,
             status: r.status, source: r.source || null,
-            isGraded: !!r.isGraded, isWrongDone: !!r.isWrongDone, hasSolution: !!r.hasSolution,
+            isGraded: !!r.isGraded,
+            wrongStatus: (r.wrongStatus === 'done' || r.wrongStatus === 'not_done' || r.wrongStatus === 'none') ? r.wrongStatus : (r.isWrongDone ? 'done' : null),
+            isWrongDone: r.wrongStatus ? (r.wrongStatus === 'done') : !!r.isWrongDone,
+            hasSolution: !!r.hasSolution,
             completionAmount: r.completionAmount || null,
             memo: r.memo || '', checkedBy: r.checkedBy || '', updatedAt: now
           };
@@ -1128,12 +1169,23 @@
   }
   /* v3.10: 선생님 숙제 체크 — DB(snake_case) ↔ 앱(camelCase) */
   function mapHomeworkCheck(r) {
+    var ws = (r.wrong_status === 'done' || r.wrong_status === 'not_done' || r.wrong_status === 'none') ? r.wrong_status : (r.is_wrong_done ? 'done' : null);
     return {
       id: r.id, classId: r.class_id, homeworkId: r.homework_id, studentId: r.student_id,
       status: r.status, source: r.source || null,
-      isGraded: !!r.is_graded, isWrongDone: !!r.is_wrong_done, hasSolution: !!r.has_solution,
+      isGraded: !!r.is_graded, wrongStatus: ws, isWrongDone: ws === 'done', hasSolution: !!r.has_solution,
       completionAmount: r.completion_amount || null,
       memo: r.memo || '', checkedBy: r.checked_by || '', updatedAt: r.updated_at || null
+    };
+  }
+  /* v3.11: 문자 발송 내역 — DB(snake_case) ↔ 앱(camelCase) */
+  function mapSmsLog(r) {
+    return {
+      id: r.id, classId: r.class_id || null, studentId: r.student_id || null,
+      studentName: r.student_name || '', recipientPhone: r.recipient_phone || '',
+      category: r.category || 'other', msgType: r.msg_type || 'SMS', costWon: Number(r.cost_won) || 0,
+      message: r.message || '', status: r.status || 'sent', providerMsgId: r.provider_msg_id || '',
+      sentBy: r.sent_by || 'teacher', createdAt: r.created_at || null
     };
   }
   /* v2.6: 강의 시청 진도 — DB(snake_case) · 데모(camelCase) 모두 같은 모양으로 변환 */
@@ -1765,7 +1817,10 @@
         /* v3.10: 숙제 체크 — homework_checks 테이블이 아직 없는 DB에서도 화면이 깨지지 않도록 [] 로 대체하고 supported=false 를 남김 */
         var hwcSupported = true;
         var hwcP = sb.rest('homework_checks?class_id=eq.' + classId + '&select=*').catch(function () { hwcSupported = false; return []; });
-        return Promise.all([qP, sP, attP, lesP, progP, attdayP, cmP, hwcP]).then(function (more) {
+        /* v3.11: 문자 발송 내역 — sms_logs 테이블이 아직 없는 DB에서도 화면이 깨지지 않도록 [] + supported=false */
+        var smsLogsSupported = true;
+        var smsLogsP = sb.rest('sms_logs?class_id=eq.' + classId + '&select=*&order=created_at.desc&limit=200').catch(function () { smsLogsSupported = false; return []; });
+        return Promise.all([qP, sP, attP, lesP, progP, attdayP, cmP, hwcP, smsLogsP]).then(function (more) {
           return Promise.all((more[1] || []).map(hydrateSubmission)).then(function (subs) {
             var tExams = eRows.map(mapExam);
             var cmsT = (more[6] || []).map(mapClassMaterial);
@@ -1784,7 +1839,9 @@
                   classMaterials: signedMats,
                   attendance: (more[5] || []).map(mapAttendance),
                   homeworkChecks: (more[7] || []).map(mapHomeworkCheck),   /* v3.10: 숙제 체크 */
-                  hwChecksSupported: hwcSupported   /* v3.10: homework_checks 테이블 조회 성공 여부 */
+                  hwChecksSupported: hwcSupported,   /* v3.10: homework_checks 테이블 조회 성공 여부 */
+                  smsLogs: (more[8] || []).map(mapSmsLog),   /* v3.11: 문자 발송 내역 */
+                  smsLogsSupported: smsLogsSupported   /* v3.11: sms_logs 테이블 조회 성공 여부 */
                 };
               });
             });
@@ -1831,10 +1888,11 @@
     saveHomeworkChecks: function (classId, rows) {
       var now = new Date().toISOString();
       var list = (rows || []).filter(function (r) { return r && r.homeworkId && r.studentId && r.status; }).map(function (r) {
+        var ws = (r.wrongStatus === 'done' || r.wrongStatus === 'not_done' || r.wrongStatus === 'none') ? r.wrongStatus : (r.isWrongDone ? 'done' : null);
         return {
           class_id: classId, homework_id: r.homeworkId, student_id: r.studentId,
           status: r.status, source: r.source || null,
-          is_graded: !!r.isGraded, is_wrong_done: !!r.isWrongDone, has_solution: !!r.hasSolution,
+          is_graded: !!r.isGraded, is_wrong_done: ws === 'done', wrong_status: ws, has_solution: !!r.hasSolution,
           completion_amount: r.completionAmount || null,
           memo: r.memo || '', checked_by: r.checkedBy || '', updated_at: now
         };
@@ -1853,6 +1911,24 @@
         '&homework_id=eq.' + encodeURIComponent(homeworkId) +
         '&student_id=eq.' + encodeURIComponent(studentId), { method: 'DELETE' })
         .then(function () { return { ok: true }; })
+        .catch(function (e) { throw friendlyNetError(e); });
+    },
+
+    /* v3.11: 문자 발송 내역 저장 — INSERT (선생님 authenticated · sms_logs_teacher_insert) */
+    saveSmsLogs: function (classId, rows) {
+      var list = (rows || []).filter(function (r) { return !!r; }).map(function (r) {
+        return {
+          class_id: r.classId || classId || null, student_id: r.studentId || null,
+          student_name: r.studentName || '', recipient_phone: r.recipientPhone || '',
+          category: r.category || 'other', msg_type: r.msgType || 'SMS', cost_won: Math.max(0, Math.round(Number(r.costWon) || 0)),
+          message: r.message || '', status: r.status || 'sent', provider_msg_id: r.providerMsgId || '',
+          sent_by: r.sentBy || 'teacher', created_at: r.createdAt || new Date().toISOString()
+        };
+      });
+      if (!list.length) return Promise.resolve([]);
+      return sb.rest('sms_logs', {
+        method: 'POST', headers: { Prefer: 'return=representation' }, body: list
+      }).then(function (out) { return (out || []).map(mapSmsLog); })
         .catch(function (e) { throw friendlyNetError(e); });
     },
 
@@ -2199,6 +2275,7 @@
     clearAttendanceDay: pick(supa.clearAttendanceDay, demo.clearAttendanceDay),
     saveHomeworkChecks: pick(supa.saveHomeworkChecks, demo.saveHomeworkChecks),   /* v3.10: 숙제 체크 저장 */
     deleteHomeworkCheck: pick(supa.deleteHomeworkCheck, demo.deleteHomeworkCheck),   /* v3.10: 숙제 체크 삭제 */
+    saveSmsLogs: pick(supa.saveSmsLogs, demo.saveSmsLogs),   /* v3.11: 문자 발송 내역 저장 */
     addStudent: pick(supa.addStudent, demo.addStudent),
     updateStudent: pick(supa.updateStudent, demo.updateStudent),
     setUnlockedUnit: pick(supa.setUnlockedUnit, demo.setUnlockedUnit),

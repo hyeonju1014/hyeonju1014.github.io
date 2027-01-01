@@ -384,6 +384,27 @@ window.LMS_DEMO = (function () {
       { id: 'cm-g-prep-1', classId: 'cls-guide', kind: 'prep', unit: '1단원', name: '물리길라잡이 1단원 성취도평가 시험대비자료.pdf', path: 'demo/cls-guide/prep/u1-prep.pdf', size: 446503, sortOrder: 1, uploadedAt: ago(21), url: './materials/guide-u1-sample-note.pdf' }
     ];
 
+    /* ---------- v3.11: 문자 발송 내역 (sms_logs) — 데모 샘플 4건 (가짜 번호 · 실제 발송 0건) ---------- */
+    var mdow = function (dt) { return (dt.getMonth() + 1) + '/' + dt.getDate() + '(' + ['일', '월', '화', '수', '목', '금', '토'][dt.getDay()] + ')'; };
+    var smsLogs = [
+      { id: 'sml-g-1', classId: 'cls-guide', studentId: 'stu-g-1', studentName: '김민준', recipientPhone: '010-****-0001',
+        category: 'attendance', msgType: 'SMS', costWon: 18,
+        message: '[노현주 선생님의 물리길라잡이] 안녕하세요, ' + mdow(new Date(t.getTime() - 2 * 3600 * 1000)) + ' 수업에 김민준 학생이 정상 등원했습니다.',
+        status: 'sent', providerMsgId: 'demo-grp-1001', sentBy: 'teacher', createdAt: ago(2) },
+      { id: 'sml-g-2', classId: 'cls-guide', studentId: 'stu-g-3', studentName: '박도윤', recipientPhone: '010-****-0003',
+        category: 'homework', msgType: 'LMS', costWon: 45,
+        message: "[노현주 선생님의 물리길라잡이] 안녕하세요, 어머님~^^\n도윤이 '1단원 개념 정리 1~8쪽'를 온라인으로 잘 제출했습니다. ^^\n• 채점: O / 오답: 오답 없음 / 풀이과정: O\n• 문제량: 80% 미만\n꼼꼼하게 챙겨 주셔서 감사합니다 :)",
+        status: 'sent', providerMsgId: 'demo-grp-1002', sentBy: 'teacher', createdAt: ago(6) },
+      { id: 'sml-g-3', classId: 'cls-guide', studentId: 'stu-g-2', studentName: '이서연', recipientPhone: '010-****-0002',
+        category: 'exam', msgType: 'LMS', costWon: 45,
+        message: "[노현주 선생님의 물리길라잡이] 안녕하세요, 이서연 학생의 '물리길라잡이 1단원 온라인 시험' 응시가 완료됐습니다. 오답 확인 부탁드리며, 추가 자료가 필요하시면 사이트 [시험] 탭에 첨부해 두었으니 편하게 받아 가시면 됩니다. 궁금한 점은 언제든 이 번호로 질문해 주세요!",
+        status: 'sent', providerMsgId: 'demo-grp-1003', sentBy: 'teacher', createdAt: ago(12) },
+      { id: 'sml-g-4', classId: 'cls-guide', studentId: 'stu-g-4', studentName: '최지우', recipientPhone: '010-****-0004',
+        category: 'report', msgType: 'LMS', costWon: 0,
+        message: "[노현주 선생님의 물리길라잡이] 안녕하세요, 최지우 어머님. 이번 주 숙제·시험 현황을 알려드립니다.\n· 숙제: 1단원 개념 정리 1~8쪽 제출 완료 (O)\n· 시험: 물리길라잡이 1단원 온라인 시험 응시 완료 (O)\n궁금한 점은 언제든 이 번호로 질문해 주세요!",
+        status: 'failed', providerMsgId: 'demo-grp-1004', sentBy: 'teacher', createdAt: ago(20) }
+    ];
+
     return {
       version: 10,
       seededAt: new Date(t.getTime()).toISOString(),
@@ -396,6 +417,7 @@ window.LMS_DEMO = (function () {
       attempts: attempts,
       lessons: lessons,
       classMaterials: classMaterials,  /* v3.9: 강좌 추가자료(kind='extra') · 시험대비 자료함(kind='prep') */
+      smsLogs: smsLogs,  /* v3.11: 문자 발송 내역 */
       lessonProgress: [],  /* v2.6: 강의 시청 진도 (학생이 재생·완료하면 여기에 쌓임) */
       examSessions: []     /* v3.0: 진행 중인 시험 응시 세션 — 시작 시각·답안 초안 (제출하면 지워짐) */
     };

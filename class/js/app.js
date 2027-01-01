@@ -540,7 +540,7 @@
   /* ============================================================
      v2.7 — 사진 위 O·/·펜 채점 (벡터 오버레이)
      · 저장 모양(파일별 annotations 배열):
-       {type:'stamp', mark:'o'|'slash', x, y, size, color, seed?}   — 좌표·크기 모두 사진 너비 기준 0..1
+       {type:'stamp', mark:'o'|'slash'|'triangle', x, y, size, color, seed?}   — 좌표·크기 모두 사진 너비 기준 0..1
        {type:'pen', color, width, points:[[x,y],...]}               — 좌표 0..1
      · 원본 사진은 건드리지 않고, 화면 위에 SVG 로만 그립니다.
      · v2.8: O·/ 도장은 손글씨 빨간펜 모양(같은 x,y·seed → 언제나 같은 모양). seed 가 없는 예전 데이터는 x,y 로 결정.
@@ -558,6 +558,13 @@
   }
   function anNum(v, d) { var n = Number(v); return isFinite(n) ? n : d; }
   function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+  /* v3.11: 도장 종류 정리 — 'o' · 'slash' · 'triangle' (예전 저장값 / · O / tri / △ 도 함께) */
+  function annotMarkOf(m) {
+    if (m === 'slash' || m === '/') return 'slash';
+    if (m === 'triangle' || m === 'tri' || m === '△') return 'triangle';
+    if (m === 'o' || m === 'O') return 'o';
+    return '';
+  }
 
   /* 저장된 오버레이 정리 — 알 수 없는 항목은 버리고 좌표·크기는 [0..1] 로 자릅니다. */
   function sanitizeAnnotations(list) {
@@ -565,7 +572,7 @@
     (Array.isArray(list) ? list : []).forEach(function (it) {
       if (!it || typeof it !== 'object') return;
       if (it.type === 'stamp') {
-        var mark = (it.mark === 'slash' || it.mark === '/') ? 'slash' : ((it.mark === 'o' || it.mark === 'O') ? 'o' : '');
+        var mark = annotMarkOf(it.mark);
         if (!mark) return;
         var st = {
           type: 'stamp', mark: mark,
@@ -748,10 +755,65 @@
     }
     return annotRibbon(pts);
   }
+  /* △ (v3.11) — 위 꼭짓점에서 왼쪽 아래 → 오른쪽 아래를 지나 다시 위로 올라오며 거의 닫히는 세모.
+     O·/ 와 같은 가는 사인펜 한 붓(채워진 리본) — 꼭짓점은 살짝 둥글고, 끝은 조금 못 미치거나 살짝 지나칩니다. */
+  function annotTrianglePath(cx, cy, S, seed) {
+    var rnd = annotRand(seed);
+    var tilt = (rnd() * 2 - 1) * 6 * Math.PI / 180;
+    var w = S * (0.43 + rnd() * 0.05);
+    var h = S * (0.78 + rnd() * 0.08);
+    var jit = function (a) { return (rnd() * 2 - 1) * a; };
+    var A = [jit(S * 0.030), -h * 0.52];
+    var B = [-w * (0.92 + rnd() * 0.10), h * 0.47 + jit(S * 0.030)];
+    var C = [ w * (0.91 + rnd() * 0.10), h * 0.45 + jit(S * 0.035)];
+    var closeF = rnd() < 0.45 ? (0.84 + rnd() * 0.09) : (1.03 + rnd() * 0.08);   /* 살짝 못 미쳐 열리거나 조금 지나쳐 겹침 */
+    var D = [C[0] + (A[0] - C[0]) * closeF, C[1] + (A[1] - C[1]) * closeF];
+    var V = [A, B, C, D];
+    var seg = [], total = 0, k;
+    for (k = 0; k < 3; k++) {
+      var dx = V[k + 1][0] - V[k][0], dy = V[k + 1][1] - V[k][1];
+      var len = Math.sqrt(dx * dx + dy * dy) || 1;
+      seg.push({ x: V[k][0], y: V[k][1], dx: dx / len, dy: dy / len, len: len });
+      total += len;
+    }
+    var N = 66, raw = [], i;
+    for (i = 0; i <= N; i++) {
+      var s = total * (i / N), e = 0;
+      while (e < 2 && s > seg[e].len) { s -= seg[e].len; e++; }
+      raw.push([seg[e].x + seg[e].dx * s, seg[e].y + seg[e].dy * s]);
+    }
+    /* 꼭짓점을 살짝 둥글게 — 이웃 점 평균 두 번 (양 끝점은 그대로) */
+    for (var pass = 0; pass < 2; pass++) {
+      var sm = [raw[0]];
+      for (i = 1; i < raw.length - 1; i++) {
+        sm.push([(raw[i - 1][0] + raw[i][0] * 2 + raw[i + 1][0]) / 4,
+                 (raw[i - 1][1] + raw[i][1] * 2 + raw[i + 1][1]) / 4]);
+      }
+      sm.push(raw[raw.length - 1]);
+      raw = sm;
+    }
+    var ct = Math.cos(tilt), st = Math.sin(tilt);
+    var wBase = S * (0.050 + rnd() * 0.010);
+    var wPh = rnd() * Math.PI * 2;
+    var pts = [];
+    for (i = 0; i <= N; i++) {
+      var t = i / N;
+      var lx = raw[i][0], ly = raw[i][1];
+      var x = cx + lx * ct - ly * st, y = cy + lx * st + ly * ct;
+      var firm = 0.94 + 0.06 * Math.min(1, t / 0.05);                        /* 위 꼭짓점 시작은 또렷하게 눌러 딛고 */
+      var swell = 1 + 0.09 * Math.exp(-Math.pow((t - 0.50) / 0.30, 2));      /* 내려오는 동안 살짝 힘 */
+      var taper = 1 - 0.62 * Math.pow(Math.max(0, (t - 0.76) / 0.24), 1.4);  /* 끝 꼬리는 가늘게 */
+      var env = firm * swell * taper * (1 + 0.04 * Math.sin(t * 7 + wPh));
+      pts.push([x, y, wBase * env]);
+    }
+    return annotRibbon(pts);
+  }
   /* 도장 한 개의 path d — mark·자리·seed 만으로 결정 (모든 화면 공용) */
   function annotStampD(mark, cx, cy, S, x, y, seed) {
     var h = annotSeedHash(x, y, seed);
-    return mark === 'slash' ? annotSlashPath(cx, cy, S, h) : annotRingPath(cx, cy, S, h);
+    if (mark === 'slash') return annotSlashPath(cx, cy, S, h);
+    if (mark === 'triangle') return annotTrianglePath(cx, cy, S, h);
+    return annotRingPath(cx, cy, S, h);
   }
 
   /* 정규화 좌표(0..1) → SVG viewBox(세로는 사진 비율에 맞춘 단위) 로 그립니다.
@@ -768,7 +830,7 @@
     (items || []).forEach(function (it) {
       if (!it) return;
       if (it.type === 'stamp') {
-        var mark = it.mark === 'slash' ? 'slash' : 'o';
+        var mark = annotMarkOf(it.mark) || 'o';
         var cx = clamp01(anNum(it.x, 0.5)) * vbW;
         var cy = clamp01(anNum(it.y, 0.5)) * vbH;
         var S = Math.max(0.04, Math.min(0.5, anNum(it.size, ANNOT_STAMP_SIZE))) * vbW;
@@ -821,12 +883,13 @@
   /* ---------- v2.7: 사진에 직접 채점 캔버스 (O · / 도장 + 펜) ---------- */
   /* 도구 버튼 아이콘 — 캔버스에 찍히는 것과 같은 손글씨 빨간펜 모양을 작게 그립니다. */
   function annotToolIcon(mark) {
-    var d = annotStampD(mark, 12, 12, 19, 0.5, 0.5, mark === 'slash' ? 7 : 3);
+    var d = annotStampD(mark, 12, 12, 19, 0.5, 0.5, mark === 'slash' ? 7 : (mark === 'triangle' ? 11 : 3));
     return '<svg class="stamp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '" fill="currentColor"/></svg>';
   }
   function annotHint(tool) {
     if (tool === 'pen') return '펜 — 사진 위에 손가락·마우스로 그대로 그려요.';
     if (tool === 'slash') return '/ 도장 — 틀린 문제나 부분을 탭하면 그 자리에 찍혀요.';
+    if (tool === 'triangle') return '△ 도장 — 아쉬운 문제나 보충할 부분 위를 탭하면 그 자리에 찍혀요.';
     return 'O 도장 — 맞은 문제 위를 탭하면 그 자리에 찍혀요.';
   }
 
@@ -836,7 +899,7 @@
     var d = state.teacherData;
     var sub = d ? d.submissions.filter(function (s) { return s.id === an.subId; })[0] : null;
     var st = sub ? (d.students.filter(function (s) { return s.id === sub.studentId; })[0] || { name: '학생' }) : { name: '학생' };
-    var tools = [['o', annotToolIcon('o'), 'O 도장'], ['slash', annotToolIcon('slash'), '/ 도장'], ['pen', '✎', '펜']];
+    var tools = [['o', annotToolIcon('o'), 'O 도장'], ['slash', annotToolIcon('slash'), '/ 도장'], ['triangle', annotToolIcon('triangle'), '△ 도장'], ['pen', '✎', '펜']];
     var hasItems = an.items.length > 0;
     return '<div class="overlay annot-overlay"><div class="annot-modal" role="dialog" aria-modal="true" aria-label="사진에 직접 채점">' +
       '<header class="annot-head">' +
@@ -928,7 +991,7 @@
         repaint();
         return;
       }
-      var tool = state.annot.tool === 'slash' ? 'slash' : 'o';
+      var tool = annotMarkOf(state.annot.tool) || 'o';
       /* seed: 한 번 찍을 때마다 조금씩 다른 손글씨 모양 — 저장되면 학생 화면에서도 똑같이 그려집니다. */
       state.annot.items.push({ type: 'stamp', mark: tool, x: p[0], y: p[1], size: ANNOT_STAMP_SIZE, color: state.annot.color, seed: 1 + Math.floor(Math.random() * 999999) });
       repaint();
@@ -4280,11 +4343,23 @@
   ];
   var HWC_TG_FIELDS = [
     { key: 'isGraded', label: '채점' },
-    { key: 'isWrongDone', label: '오답' },
     { key: 'hasSolution', label: '풀이과정' }
   ];
-  var HWC_TPL_DONE = '[노현주 선생님의 {수업명}] {이름} 학생 {숙제명} 확인 안내\n• 제출: {제출}\n• 채점: {채점} / 오답: {오답} / 풀이과정: {풀이과정}\n• 문제량: {문제량}\n꼼꼼하게 챙겨 주셔서 감사합니다 :)';
+  /* v3.11: 오답 3상태 — done(O) · not_done(X) · none(오답 없음) · null(미체크) */
+  var HWC_WRONG_STATES = [
+    { key: 'done', label: 'O' },
+    { key: 'not_done', label: 'X' },
+    { key: 'none', label: '오답 없음' }
+  ];
+  var HWC_TPL_DONE = '[노현주 선생님의 {수업명}] 안녕하세요, 어머님~^^\n{성뺀이름_이가} \'{숙제명}\'를 {제출방식}으로 잘 제출했습니다. ^^\n• 채점: {채점} / 오답: {오답} / 풀이과정: {풀이과정}\n• 문제량: {문제량}\n꼼꼼하게 챙겨 주셔서 감사합니다 :)';
   var HWC_TPL_MISSING = '[노현주 선생님의 {수업명}] {이름} 학생 {숙제명} 미제출 안내\n아직 숙제가 확인되지 않았어요. 확인 후 제출 부탁드립니다 :)';
+  function hwcIsWrongState(v) { return v === 'done' || v === 'not_done' || v === 'none'; }
+  /* 문자용 오답 표기 — done → O · not_done → X · none → 오답 없음 (미체크 null 도 X) */
+  function hwcWrongText(v) {
+    if (v === 'done') return 'O';
+    if (v === 'none') return '오답 없음';
+    return 'X';
+  }
   function hwcStatusLabel(k) {
     for (var i = 0; i < HWC_STATUS.length; i++) if (HWC_STATUS[i].key === k) return HWC_STATUS[i].label;
     return '';
@@ -4326,15 +4401,16 @@
   function hwcEff(d, a, st) {
     var row = hwcRowOf(d, a.id, st.id);
     if (row) {
-      return { status: row.status, source: row.source || null, isGraded: !!row.isGraded, isWrongDone: !!row.isWrongDone,
+      var ws = hwcIsWrongState(row.wrongStatus) ? row.wrongStatus : (row.isWrongDone ? 'done' : null);
+      return { status: row.status, source: row.source || null, isGraded: !!row.isGraded, wrongStatus: ws, isWrongDone: ws === 'done',
         hasSolution: !!row.hasSolution, completionAmount: row.completionAmount || null, auto: false, row: row };
     }
     var sub = hwcSubOf(d, a.id, st.id);
     if (sub) {
-      return { status: 'online', source: 'github', isGraded: sub.status === 'graded', isWrongDone: false,
+      return { status: 'online', source: 'github', isGraded: sub.status === 'graded', wrongStatus: null, isWrongDone: false,
         hasSolution: false, completionAmount: null, auto: true, sub: sub };
     }
-    return { status: '', source: null, isGraded: false, isWrongDone: false, hasSolution: false, completionAmount: null, auto: false };
+    return { status: '', source: null, isGraded: false, wrongStatus: null, isWrongDone: false, hasSolution: false, completionAmount: null, auto: false };
   }
   function hwcCounts(d, a) {
     var c = { total: 0, online: 0, offline: 0, missing: 0, unset: 0 };
@@ -4357,7 +4433,7 @@
       cur = {
         id: 'hwc-local-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
         classId: d['class'].id, homeworkId: a.id, studentId: studentId,
-        status: '', source: null, isGraded: false, isWrongDone: false, hasSolution: false,
+        status: '', source: null, isGraded: false, wrongStatus: null, isWrongDone: false, hasSolution: false,
         completionAmount: null, memo: '', checkedBy: 'teacher', updatedAt: now
       };
       d.homeworkChecks.push(cur);
@@ -4412,7 +4488,7 @@
       patch = { status: status, source: status === 'offline' ? 'offline' : (status === 'online' ? ((row.source === 'lms' || row.source === 'github') ? row.source : null) : null) };
     } else if (eff.auto) {
       patch = { status: status, source: status === 'online' ? 'github' : (status === 'offline' ? 'offline' : null),
-        isGraded: eff.isGraded, isWrongDone: false, hasSolution: false, completionAmount: null };
+        isGraded: eff.isGraded, wrongStatus: null, isWrongDone: false, hasSolution: false, completionAmount: null };
     } else {
       patch = { status: status, source: status === 'offline' ? 'offline' : null };
     }
@@ -4420,7 +4496,7 @@
     rerenderHomeworkCheck();
     hwcPersist(d, [next]);
   }
-  /* 숙제 완성도 ①채점 ②오답 ③풀이과정 — 토글 */
+  /* 숙제 완성도 ①채점 ③풀이과정 — 토글 (②오답 3상태는 hwcSetWrong) */
   function hwcToggleField(studentId, field) {
     if (!hwcIsField(field)) return;
     var d = state.teacherData;
@@ -4433,9 +4509,31 @@
     var row = hwcRowOf(d, a.id, studentId);
     var patch = {};
     if (!row) {
-      patch = { status: eff.status, source: eff.source, isGraded: eff.isGraded, isWrongDone: false, hasSolution: false, completionAmount: null };
+      patch = { status: eff.status, source: eff.source, isGraded: eff.isGraded, wrongStatus: eff.wrongStatus, hasSolution: eff.hasSolution, completionAmount: null };
     }
     patch[field] = !eff[field];
+    var next = hwcSetLocal(d, a, studentId, patch);
+    rerenderHomeworkCheck();
+    hwcPersist(d, [next]);
+  }
+  /* v3.11: 숙제 완성도 ②오답 3상태 — O(done) · X(not_done) · 오답 없음(none). 같은 걸 다시 누르면 해제(null) */
+  function hwcSetWrong(studentId, status) {
+    if (!hwcIsWrongState(status)) return;
+    var d = state.teacherData;
+    var a = hwcCurHomework(d);
+    if (!d || !a) return;
+    var st = (d.students || []).filter(function (s) { return s.id === studentId; })[0];
+    if (!st) return;
+    var eff = hwcEff(d, a, st);
+    if (eff.status !== 'online' && eff.status !== 'offline') return;
+    var row = hwcRowOf(d, a.id, studentId);
+    var nextVal = (eff.wrongStatus === status) ? null : status;
+    var patch = {};
+    if (!row) {
+      patch = { status: eff.status, source: eff.source, isGraded: eff.isGraded, wrongStatus: eff.wrongStatus, hasSolution: eff.hasSolution, completionAmount: null };
+    }
+    patch.wrongStatus = nextVal;
+    patch.isWrongDone = nextVal === 'done';
     var next = hwcSetLocal(d, a, studentId, patch);
     rerenderHomeworkCheck();
     hwcPersist(d, [next]);
@@ -4454,7 +4552,7 @@
     var nextVal = (eff.completionAmount === key) ? null : key;
     var patch = {};
     if (!row) {
-      patch = { status: eff.status, source: eff.source, isGraded: eff.isGraded, isWrongDone: false, hasSolution: false, completionAmount: null };
+      patch = { status: eff.status, source: eff.source, isGraded: eff.isGraded, wrongStatus: eff.wrongStatus, hasSolution: eff.hasSolution, completionAmount: null };
     }
     patch.completionAmount = nextVal || null;
     var next = hwcSetLocal(d, a, studentId, patch);
@@ -4476,7 +4574,7 @@
       var needOnline = !row || row.status !== 'online' || (graded && !row.isGraded);
       if (!needOnline) return;
       var patch;
-      if (!row) patch = { status: 'online', source: 'github', isGraded: graded, isWrongDone: false, hasSolution: false, completionAmount: null };
+      if (!row) patch = { status: 'online', source: 'github', isGraded: graded, wrongStatus: null, isWrongDone: false, hasSolution: false, completionAmount: null };
       else patch = { status: 'online', source: row.source === 'lms' ? 'lms' : 'github', isGraded: !!row.isGraded || graded };
       changed.push(hwcSetLocal(d, a, st.id, patch));
     });
@@ -4502,29 +4600,55 @@
       .catch(function (err) { hwcHandleSaveErr(d, err); });
   }
   /* ---------- v3.10: 숙제 문자 (반별 말머리 · 확인 안내 / 미제출 안내) ---------- */
+  /* v3.11: 한글 이름에 받침에 맞는 조사를 붙입니다 — givenNameWithParticle('김민준', '이/가') → '민준이'
+     · 3글자 이상이면 첫 글자(성)를 떼고 이름만 · 두 글자(성+외자 이름)도 성을 떼어 한 글자 이름으로
+     · 복성(남궁·황보·제갈·선우 …)은 두 글자를 성으로 보고 나머지를 이름으로 · 한 글자(외자)는 그대로
+     · 받침이 있으면 '이' / 없으면 '가' (을/를 · 은/는 · 과/와 · (으)로 도 같은 규칙) */
+  var KOREAN_COMPOUND_SURNAMES = ['남궁', '황보', '제갈', '선우', '독고', '사공', '서문', '동방', '어금', '망절'];
+  function givenNameWithParticle(fullName, particle) {
+    var name = String(fullName || '').trim().replace(/\s+/g, '');
+    if (!name) return '';
+    var given = name;
+    if (name.length >= 3 && KOREAN_COMPOUND_SURNAMES.indexOf(name.slice(0, 2)) !== -1) given = name.slice(2);
+    else if (name.length >= 2) given = name.slice(1);
+    var last = given.charAt(given.length - 1);
+    var code = last.charCodeAt(0);
+    var isHangul = code >= 0xAC00 && code <= 0xD7A3;
+    var hasFinal = isHangul ? ((code - 0xAC00) % 28 !== 0) : false;
+    var sets = {
+      '이/가': hasFinal ? '이' : '가',
+      '을/를': hasFinal ? '을' : '를',
+      '은/는': hasFinal ? '은' : '는',
+      '과/와': hasFinal ? '과' : '와',
+      '으로/로': (hasFinal && (code - 0xAC00) % 28 !== 8) ? '으로' : '로'
+    };
+    return given + (sets[particle || '이/가'] || sets['이/가']);
+  }
   function hwcStatusText(eff) {
     if (eff.status === 'online') return '온라인 제출';
     if (eff.status === 'offline') return '오프라인 제출';
     return '제출 안함';
   }
-  function hwcSmsVars(a, eff) {
+  function hwcSmsVars(a, eff, st) {
     return {
       '숙제명': a.title,
+      '성뺀이름_이가': givenNameWithParticle(st ? st.name : '', '이/가'),
       '제출': hwcStatusText(eff),
+      '제출방식': eff.status === 'offline' ? '오프라인' : '온라인',
       '채점': eff.isGraded ? 'O' : 'X',
-      '오답': eff.isWrongDone ? 'O' : 'X',
+      '오답': hwcWrongText(eff.wrongStatus),
       '풀이과정': eff.hasSolution ? 'O' : 'X',
       '문제량': eff.completionAmount ? hwcAmountMsg(eff.completionAmount) : '미입력'
     };
   }
   function hwcSmsPersonal(a, cls, st, eff) {
-    var head = smsPrefixForClass(cls) + ' ' + st.name + ' 학생 ' + a.title + ' ';
     if (!eff.status || eff.status === 'missing') {
-      return head + '미제출 안내\n아직 숙제가 확인되지 않았어요. 확인 후 제출 부탁드립니다 :)';
+      return smsPrefixForClass(cls) + ' ' + st.name + ' 학생 ' + a.title + ' 미제출 안내\n아직 숙제가 확인되지 않았어요. 확인 후 제출 부탁드립니다 :)';
     }
-    var lines = [head + '확인 안내'];
-    lines.push('• 제출: ' + hwcStatusText(eff));
-    lines.push('• 채점: ' + (eff.isGraded ? 'O' : 'X') + ' / 오답: ' + (eff.isWrongDone ? 'O' : 'X') + ' / 풀이과정: ' + (eff.hasSolution ? 'O' : 'X'));
+    var how = eff.status === 'offline' ? '오프라인' : '온라인';
+    var lines = [smsPrefixForClass(cls) + ' 안녕하세요, 어머님~^^'];
+    lines.push(givenNameWithParticle(st.name, '이/가') + " '" + a.title + "'를 " + how + '으로 잘 제출했습니다. ^^');
+    lines.push('• 채점: ' + (eff.isGraded ? 'O' : 'X') + ' / 오답: ' + hwcWrongText(eff.wrongStatus) + ' / 풀이과정: ' + (eff.hasSolution ? 'O' : 'X'));
     lines.push('• 문제량: ' + (eff.completionAmount ? hwcAmountMsg(eff.completionAmount) : '미입력'));
     lines.push('꼼꼼하게 챙겨 주셔서 감사합니다 :)');
     return lines.join('\n');
@@ -4572,7 +4696,7 @@
       stParentPhones(t.st).forEach(function (n) { if (n && !seen[n]) { seen[n] = true; ps.push(n); } });
       var pmsg = hwcSmsPersonal(a, cls, t.st, t.eff);
       var labels = ps.map(function (n) { return normPhoneInput(n) || n; });
-      return { id: t.st.id, name: t.st.name, phones: ps, labels: labels, msg: pmsg, href: ps.length ? smsHref(ps, pmsg) : '', vars: hwcSmsVars(a, t.eff) };
+      return { id: t.st.id, name: t.st.name, phones: ps, labels: labels, msg: pmsg, href: ps.length ? smsHref(ps, pmsg) : '', vars: hwcSmsVars(a, t.eff, t.st) };
     });
     var msg = students.length === 1 ? students[0].msg : hwcSmsCommon(tkind, a, cls);
     var statusTxt = tkind === 'missing' ? '미제출' : '제출 확인';
@@ -4648,20 +4772,28 @@
         var on = !!eff[f.key];
         return '<button type="button" class="hwc-tg' + (on ? ' on' : '') + '" data-action="hwc-toggle" data-id="' + esc(st.id) + '" data-field="' + f.key + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(st.name + ' ' + f.label + (on ? ' O (다시 누르면 해제)' : ' 미완료 (누르면 O)')) + '"><span>' + f.label + '</span><i class="hwc-tg-mark">' + (on ? 'O' : '–') + '</i></button>';
       }).join('');
+      var wrongBtns = HWC_WRONG_STATES.map(function (w) {
+        var on = eff.wrongStatus === w.key;
+        return '<button type="button" class="hwc-wrong-btn w-' + w.key + (on ? ' on' : '') + '" data-action="hwc-wrong" data-id="' + esc(st.id) + '" data-wrong="' + w.key + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(st.name + ' 오답 ' + w.label + (on ? ' (선택됨 · 다시 누르면 해제)' : '')) + '">' + w.label + '</button>';
+      }).join('');
       var amts = HWC_AMOUNTS.map(function (m) {
         var on = eff.completionAmount === m.key;
         return '<button type="button" class="hwc-amt-btn' + (on ? ' on' : '') + '" data-action="hwc-amount" data-id="' + esc(st.id) + '" data-amount="' + m.key + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(st.name + ' 풀어온 문제량 ' + m.label + (on ? ' (선택됨 · 다시 누르면 해제)' : '')) + '">' + m.label + '</button>';
       }).join('');
       comp = '<div class="hwc-comp" id="hwc-comp-' + esc(st.id) + '" data-id="' + esc(st.id) + '">' +
         '<div class="hwc-comp-head"><span class="hwc-comp-title">숙제 완성도</span>' + (eff.auto ? '<span class="hwc-auto-note">제출 사진에서 자동 확인</span>' : '') + '</div>' +
-        '<div class="hwc-tgs" role="group" aria-label="' + esc(st.name + ' 숙제 완성도') + '">' + tgs + '</div>' +
+        '<div class="hwc-tgs hwc-tgs-2" role="group" aria-label="' + esc(st.name + ' 숙제 완성도') + '">' + tgs + '</div>' +
+        '<div class="hwc-wrong" id="hwc-wrong-' + esc(st.id) + '" role="group" aria-label="' + esc(st.name + ' 오답') + '">' +
+          '<span class="hwc-wrong-label">오답</span>' +
+          '<div class="hwc-wrong-btns">' + wrongBtns + '</div>' +
+        '</div>' +
         '<div class="hwc-amt" role="group" aria-label="' + esc(st.name + ' 풀어온 문제량') + '">' +
           '<span class="hwc-amt-label">풀어온 문제량</span>' +
           '<div class="hwc-amt-btns">' + amts + '</div>' +
         '</div>' +
       '</div>';
     }
-    return '<div class="hwc-row' + (eff.status ? ' is-set st-' + eff.status : '') + '" data-id="' + esc(st.id) + '" data-status="' + esc(eff.status) + '" data-source="' + esc(eff.source || '') + '" data-auto="' + (eff.auto ? '1' : '0') + '">' +
+    return '<div class="hwc-row' + (eff.status ? ' is-set st-' + eff.status : '') + '" data-id="' + esc(st.id) + '" data-status="' + esc(eff.status) + '" data-source="' + esc(eff.source || '') + '" data-auto="' + (eff.auto ? '1' : '0') + '" data-wrong="' + esc(eff.wrongStatus || '') + '">' +
       '<div class="hwc-row-top">' +
         '<div class="hwc-who"><b>' + esc(st.name) + '</b>' + sfx + badge + '</div>' +
         smsBtn +
@@ -4742,6 +4874,108 @@
         head + dbNote + body +
       '</section>' + dock +
     '</div>';
+  }
+  /* ============================================================
+     v3.11: 선생님 「문자 내역」 탭 — public.sms_logs 발송 기록
+     — 발송 시각 · 받는 학생 · 유형 배지(출결/숙제/시험/보고서/안내/기타) · SMS/LMS 배지 ·
+       비용(18원/45원) · 상태(발송완료/실패) · 본문 전문(펼치기/복사)
+     — 번호는 가운데 마스킹(010-****-1234) · 이번 달 총 N건 · 약 X원 · 솔라피 콘솔 열기
+     ============================================================ */
+  var SML_CATS = [
+    { key: 'attendance', label: '출결' },
+    { key: 'homework', label: '숙제' },
+    { key: 'exam', label: '시험' },
+    { key: 'report', label: '보고서' },
+    { key: 'notice', label: '안내' },
+    { key: 'other', label: '기타' }
+  ];
+  function smlCatLabel(k) {
+    for (var i = 0; i < SML_CATS.length; i++) if (SML_CATS[i].key === k) return SML_CATS[i].label;
+    return '기타';
+  }
+  function smlRowsOf(d) {
+    var list = (d && Array.isArray(d.smsLogs)) ? d.smsLogs.slice() : [];
+    return list.sort(function (a, b) { return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime(); });
+  }
+  function smlMaskDisplay(raw) {
+    var s = String(raw || '');
+    if (s.indexOf('****') !== -1) return s;
+    var dg = digitsOnly(s);
+    if (dg.length < 7) return s || '***';
+    return dg.slice(0, 3) + '-****-' + dg.slice(-4);
+  }
+  function smlTimeFmt(iso) {
+    var dt = new Date(iso);
+    if (!iso || isNaN(dt.getTime())) return '-';
+    var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+    return (dt.getMonth() + 1) + '/' + dt.getDate() + ' ' + p2(dt.getHours()) + ':' + p2(dt.getMinutes());
+  }
+  function smlMonthSummary(rows) {
+    var now = new Date();
+    var ym = now.getFullYear() + '-' + now.getMonth();
+    var count = 0, cost = 0;
+    (rows || []).forEach(function (r) {
+      var dt = new Date(r.createdAt || 0);
+      if (!r.createdAt || isNaN(dt.getTime())) return;
+      if ((dt.getFullYear() + '-' + dt.getMonth()) !== ym) return;
+      count++;
+      cost += Number(r.costWon) || 0;
+    });
+    return { count: count, cost: cost };
+  }
+  function smlRowHtml(l) {
+    var cat = l.category || 'other';
+    var typ = (l.msgType === 'LMS' || l.msgType === 'MMS') ? l.msgType : 'SMS';
+    var statusCls = l.status === 'failed' ? 'failed' : (l.status === 'dry_run' ? 'dry' : 'sent');
+    var statusTxt = l.status === 'failed' ? '실패' : (l.status === 'dry_run' ? '미리보기' : '발송완료');
+    var cost = wonFmt(l.costWon || 0) + '원';
+    return '<article class="sml-row st-' + statusCls + '" data-id="' + esc(l.id || '') + '" data-cat="' + esc(cat) + '" data-status="' + esc(l.status || 'sent') + '">' +
+      '<div class="sml-row-top">' +
+        '<div class="sml-who"><b>' + esc(l.studentName || '학생') + '</b><small class="sml-phone">' + esc(smlMaskDisplay(l.recipientPhone)) + '</small></div>' +
+        '<time class="sml-time">' + esc(smlTimeFmt(l.createdAt)) + '</time>' +
+      '</div>' +
+      '<div class="sml-badges">' +
+        '<span class="sml-badge cat cat-' + esc(cat) + '">' + esc(smlCatLabel(cat)) + '</span>' +
+        '<span class="sml-badge type ' + (typ === 'SMS' ? 'is-sms' : 'is-lms') + '">' + esc(typ) + '</span>' +
+        '<span class="sml-badge cost">' + esc(cost) + '</span>' +
+        '<span class="sml-badge status ' + statusCls + '">' + statusTxt + '</span>' +
+      '</div>' +
+      '<details class="sml-details"><summary>본문 보기</summary><p class="sml-msg">' + esc(l.message || '') + '</p></details>' +
+      '<div class="sml-actions"><button type="button" class="btn tiny ghost sml-copy" data-action="sml-copy" data-id="' + esc(l.id || '') + '">본문 복사</button></div>' +
+    '</article>';
+  }
+  function renderSmsLogs(d) {
+    var cls = d['class'] || {};
+    var rows = smlRowsOf(d);
+    var ms = smlMonthSummary(rows);
+    var html = '';
+    if (d.smsLogsSupported === false) {
+      html += '<p class="sml-db-note" id="sml-db-note">⚠️ 문자 발송 내역 저장소(sms_logs)가 아직 연결되지 않았어요 — SQL 마이그레이션을 적용하면 자동으로 기록됩니다.</p>';
+    }
+    if (!rows.length) {
+      html += '<div class="att-empty" id="sml-empty"><span>📭</span><p>아직 문자 발송 내역이 없어요. 숙제·출결·시험 문자를 ⚡ 자동 발송하면 여기에 자동으로 쌓여요.</p></div>';
+    } else {
+      html += '<div class="sml-list" id="sml-list">' + rows.map(smlRowHtml).join('') + '</div>';
+    }
+    return '<div class="sml-wrap" id="sml-panel">' +
+      '<section class="sml-card card" aria-label="문자 내역">' +
+        '<div class="sml-head">' +
+          '<div class="sml-title-row"><h2 class="sml-title">문자 내역</h2>' +
+            '<a class="sml-console-link" id="sml-console-link" href="https://console.solapi.com" target="_blank" rel="noopener noreferrer">솔라피 콘솔 열기 ↗</a></div>' +
+          '<p class="sml-class-name"><b>' + esc(cls.name || '') + '</b> · 선생님 화면 자동 발송 기록</p>' +
+          '<div class="sml-chips" role="group" aria-label="이번 달 문자 발송 요약">' +
+            '<span class="sml-chip c-month" id="sml-month-chip">이번 달 총 <b id="sml-month-count">' + ms.count + '</b>건 · 약 <b id="sml-month-cost">' + wonFmt(ms.cost) + '</b>원</span>' +
+            '<span class="sml-chip c-total">전체 <b id="sml-total-count">' + rows.length + '</b>건</span>' +
+          '</div>' +
+        '</div>' +
+        html +
+      '</section>' +
+    '</div>';
+  }
+  function smlCopy(id) {
+    var l = smlRowsOf(state.teacherData).filter(function (x) { return x.id === id; })[0];
+    if (!l) return;
+    copyText(l.message || '').then(function (ok) { toast(ok ? '문자 본문을 복사했어요' : '복사에 실패했어요. 다시 눌러 주세요.'); });
   }
 
 
@@ -5394,9 +5628,47 @@
           if (tpl.indexOf('{' + k + '}') !== -1) vars[k] = solapiVarValue(extra[k]);
         });
       }
-      recipients.push({ phone: ph, vars: vars });
+      recipients.push({ phone: ph, vars: vars, studentIds: e.list.map(function (s) { return s.id; }), studentNames: e.names.slice() });
     });
     return { template: tpl, rawTemplate: String(template || ''), recipients: recipients, notes: notes };
+  }
+  /* v3.11: 서버로 보내는 recipients — phone · vars 두 키만 (studentIds 같은 앱 내부 정보는 빼고 보냄) */
+  function solapiSendRecipients(g) {
+    return (g.recipients || []).map(function (r) { return { phone: r.phone, vars: r.vars }; });
+  }
+  /* v3.11: 문자 내역 유형 — 출결(attendance) · 숙제(homework) · 시험(exam) · 합본(notice) · 기타 */
+  function autoSmsCategoryOf(source) {
+    if (source === 'combo') return 'notice';
+    var sm = state.attSms;
+    var k = (sm && sm.kind) ? String(sm.kind) : '';
+    if (k === 'arrive' || k === 'check' || k.indexOf('att-') === 0) return 'attendance';
+    if (k.indexOf('hwc-') === 0 || k.indexOf('hw-') === 0) return 'homework';
+    if (k.indexOf('exam-') === 0) return 'exam';
+    return 'other';
+  }
+  /* v3.11: 문자 발송 내역 저장 — 화면 상태에 바로 반영 + sms_logs INSERT (실패해도 문자 발송·모달은 그대로) */
+  function logSmsRowsSafe(rows) {
+    try {
+      if (!rows || !rows.length) return;
+      var d = state.teacherData;
+      if (d) {
+        if (!Array.isArray(d.smsLogs)) d.smsLogs = [];
+        var locals = rows.map(function (r, i) {
+          return {
+            id: 'sms-local-' + Date.now().toString(36) + '-' + i,
+            classId: r.classId, studentId: r.studentId, studentName: r.studentName,
+            recipientPhone: r.recipientPhone, category: r.category, msgType: r.msgType,
+            costWon: r.costWon, message: r.message, status: r.status,
+            providerMsgId: r.providerMsgId, sentBy: r.sentBy, createdAt: r.createdAt
+          };
+        });
+        d.smsLogs = locals.concat(d.smsLogs);
+      }
+      if (LMS && typeof LMS.saveSmsLogs === 'function') {
+        Promise.resolve().then(function () { return LMS.saveSmsLogs(rows[0].classId, rows); })
+          .catch(function () { /* sms_logs 저장 실패해도 문자 발송·결과 모달엔 영향 없음 */ });
+      }
+    } catch (e) { /* 절대 문자 발송을 깨지 않음 */ }
   }
   function autoSmsContextFromSource(source) {
     if (source === 'combo') {
@@ -5484,6 +5756,8 @@
     ctx.groups.forEach(function (g) { (g.notes || []).forEach(function (n) { notes.push(n); }); });
     state.autoSms = {
       source: source, title: ctx.title, kicker: ctx.kicker,
+      classId: (state.teacherData && state.teacherData['class']) ? state.teacherData['class'].id : null,   /* v3.11: sms_logs 기록용 */
+      category: autoSmsCategoryOf(source),   /* v3.11: 출결 · 숙제 · 시험 · 안내 */
       phase: 'loading', demo: LMS.mode === 'demo', sending: false,
       groups: ctx.groups.map(function (g) { return { key: g.key || '', label: g.label || '', template: g.template, recipients: g.recipients }; }),
       recipientCount: totalRecipients, studentCount: ctx.studentCount || 0,
@@ -5522,7 +5796,7 @@
       var sum = { count: 0, smsCount: 0, lmsCount: 0, estimatedCostWon: 0, previews: [] };
       for (var i = 0; i < a.groups.length; i++) {
         var g = a.groups[i];
-        var res = await solapiRequest(token, { template: g.template, recipients: g.recipients, dryRun: true });
+        var res = await solapiRequest(token, { template: g.template, recipients: solapiSendRecipients(g), dryRun: true });
         sum.count += Number(res.count) || 0;
         sum.smsCount += Number(res.smsCount) || 0;
         sum.lmsCount += Number(res.lmsCount) || 0;
@@ -5557,18 +5831,50 @@
     }
     var agg = { sentCount: 0, failCount: 0, estimatedCostWon: 0, groupIds: [], results: [] };
     var sentGroups = 0, firstError = null;
+    var logRows = [];   /* v3.11: sms_logs 에 남길 발송 내역 (받는 번호 1건 = 1행 · dryRun 제외) */
     for (var i = 0; i < a.groups.length; i++) {
       var g = a.groups[i];
       try {
-        var res = await solapiRequest(token, { template: g.template, recipients: g.recipients, dryRun: false });
+        var res = await solapiRequest(token, { template: g.template, recipients: solapiSendRecipients(g), dryRun: false });
         agg.sentCount += Number(res.sentCount) || 0;
         agg.failCount += Number(res.failCount) || 0;
         agg.estimatedCostWon += Number(res.estimatedCostWon) || 0;
         if (res.groupId) agg.groupIds.push(String(res.groupId));
-        (res.results || []).forEach(function (r) { agg.results.push(r); });
+        (res.results || []).forEach(function (r, idx) {
+          agg.results.push(r);
+          /* v3.11: 문자 발송 내역 — 실제 발송 결과(성공/실패)만 기록 */
+          var rec = g.recipients[idx] || {};
+          var isSent = r.status === 'sent';
+          var typ = (r.type === 'LMS' || r.type === 'MMS') ? r.type : 'SMS';
+          logRows.push({
+            classId: a.classId || null,
+            studentId: (rec.studentIds && rec.studentIds.length === 1) ? rec.studentIds[0] : null,
+            studentName: (rec.vars && rec.vars['이름']) || rec.studentName || '',
+            recipientPhone: solapiMaskPhone(rec.phone || ''),
+            category: a.category || 'other',
+            msgType: typ,
+            costWon: isSent ? (typ === 'SMS' ? SOLAPI_COST_SMS : SOLAPI_COST_LMS) : 0,
+            message: solapiRenderTemplate(g.template, rec.vars || {}),
+            status: isSent ? 'sent' : 'failed',
+            providerMsgId: res.groupId ? String(res.groupId) : '',
+            sentBy: 'teacher',
+            createdAt: new Date().toISOString()
+          });
+        });
         sentGroups++;
       } catch (err) {
         firstError = { auto: (err && err.auto) ? err.auto : solapiMapError(0, { message: (err && err.message) || '' }, null) };
+        /* v3.11: 묶음 단위 실패도 내역에 남김 — 이 묶음은 발송되지 않았어요 */
+        if (g.recipients && g.recipients.length) {
+          logRows.push({
+            classId: a.classId || null, studentId: null,
+            studentName: '일괄 발송 실패 (' + g.recipients.length + '건)',
+            recipientPhone: '', category: a.category || 'other',
+            msgType: 'LMS', costWon: 0,
+            message: (firstError.auto && (firstError.auto.message || firstError.auto.title)) || '발송에 실패했어요.',
+            status: 'failed', providerMsgId: '', sentBy: 'teacher', createdAt: new Date().toISOString()
+          });
+        }
         break;
       }
       if (state.autoSms !== a) return;
@@ -5582,6 +5888,7 @@
       } else {
         a.error = firstError.auto;
       }
+      logSmsRowsSafe(logRows);
       renderModal(); return;
     }
     if (firstError) {
@@ -5591,6 +5898,7 @@
     agg.sentGroups = sentGroups;
     a.result = agg;
     a.phase = 'result';
+    logSmsRowsSafe(logRows);   /* v3.11: 실제 발송된 문자만 내역에 기록 */
     renderModal();
   }
 
@@ -5722,7 +6030,8 @@
     var d = state.teacherData, stats = computeStats(d);
     var attOn = state.teacherTab === 'attendance'; /* v3.4: 선생님 반 상세 탭 — 수업 현황 | 출석부 */
     var hwOn = state.teacherTab === 'homework';   /* v3.10: 숙제 체크 탭 */
-    var focusTab = attOn || hwOn;                 /* 출석부·숙제 체크는 수업 현황 대신 전체 화면 패널 */
+    var logsOn = state.teacherTab === 'smslogs';  /* v3.11: 문자 내역 탭 */
+    var focusTab = attOn || hwOn || logsOn;       /* 출석부·숙제 체크·문자 내역은 수업 현황 대신 전체 화면 패널 */
     app.innerHTML =
       '<header class="app-header teacher">' +
         '<div class="header-inner wide">' +
@@ -5751,8 +6060,9 @@
           '<button type="button" role="tab" class="tv-tab ' + (focusTab ? '' : 'on') + '" data-action="teacher-tab" data-tab="manage" aria-selected="' + (focusTab ? 'false' : 'true') + '">수업 현황</button>' +
           '<button type="button" role="tab" class="tv-tab ' + (attOn ? 'on' : '') + '" data-action="teacher-tab" data-tab="attendance" aria-selected="' + (attOn ? 'true' : 'false') + '">출석부</button>' +
           '<button type="button" role="tab" class="tv-tab ' + (hwOn ? 'on' : '') + '" data-action="teacher-tab" data-tab="homework" aria-selected="' + (hwOn ? 'true' : 'false') + '">숙제 체크</button>' +
+          '<button type="button" role="tab" class="tv-tab ' + (logsOn ? 'on' : '') + '" data-action="teacher-tab" data-tab="smslogs" aria-selected="' + (logsOn ? 'true' : 'false') + '">문자 내역</button>' +
         '</div>' +
-        (attOn ? renderAttendance(d) : (hwOn ? renderHomeworkCheck(d) : (
+        (attOn ? renderAttendance(d) : (hwOn ? renderHomeworkCheck(d) : (logsOn ? renderSmsLogs(d) : (
         comboSmsEntry(d, stats) +
         smsTargetRow(d) +
         '<div class="sms-banner-row">' +
@@ -5768,7 +6078,7 @@
           '<div class="teacher-main-col">' + renderHwPanels(d) + renderExamPanels(d) + renderLecturesPanel(d) + '</div>' +
           '<aside class="teacher-aside">' + renderFocusPanel(stats, d) + renderMissingPanel(stats, d) + renderRosterPanel(d) + '</aside>' +
         '</div>'
-        ))) +
+        )))) +
       '</main>' +
       '<footer class="site-foot">노현주 선생님 · 물리·화학</footer>';
     if (!focusTab) syncRosterCheckAll();
@@ -7745,7 +8055,7 @@
       case 'annot-tool': {
         if (!state.annot) break;
         var tool = t.dataset.tool;
-        if (tool !== 'o' && tool !== 'slash' && tool !== 'pen') break;
+        if (tool !== 'o' && tool !== 'slash' && tool !== 'triangle' && tool !== 'pen') break;
         state.annot.tool = tool;
         syncAnnotToolbar();
         break;
@@ -7762,7 +8072,7 @@
 
       /* ---------- v3.4: 선생님 반 상세 탭 · 출석부 ---------- */
       case 'teacher-tab': {
-        var ttab = t.dataset.tab === 'attendance' ? 'attendance' : (t.dataset.tab === 'homework' ? 'homework' : 'manage');
+        var ttab = t.dataset.tab === 'attendance' ? 'attendance' : (t.dataset.tab === 'homework' ? 'homework' : (t.dataset.tab === 'smslogs' ? 'smslogs' : 'manage'));
         if (ttab === state.teacherTab) break;
         state.teacherTab = ttab;
         if (ttab === 'attendance') { attCurDate(); renderTeacher(); window.scrollTo(0, 0); }
@@ -7781,6 +8091,8 @@
       case 'hwc-set': hwcSetStatus(t.dataset.id, t.dataset.status); break;
       case 'hwc-toggle': hwcToggleField(t.dataset.id, t.dataset.field); break;
       case 'hwc-amount': hwcSetAmount(t.dataset.id, t.dataset.amount); break;
+      case 'hwc-wrong': hwcSetWrong(t.dataset.id, t.dataset.wrong); break;   /* v3.11: 오답 3상태 */
+      case 'sml-copy': smlCopy(t.dataset.id); break;   /* v3.11: 문자 내역 본문 복사 */
       case 'hwc-sync': hwcSyncFromSubmissions({ silent: false }); break;
       case 'hwc-save': hwcSaveAll(); break;
       case 'hwc-sms-all': hwcOpenSmsMenu(); break;

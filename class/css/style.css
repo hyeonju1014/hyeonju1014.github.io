@@ -1260,10 +1260,10 @@ body:has(#roster-dock) .site-foot { padding-bottom: 172px; }
 .tool-btn .tool-ico { font-style: normal; font-family: "Jua", sans-serif; font-size: 17px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
 .tool-btn .tool-ico svg { width: 19px; height: 19px; display: block; }
 /* v2.8: O · / 도구 버튼은 손글씨 빨간펜 느낌 (빨간 잉크 아이콘 · 살짝 기울임 · 선택 시 붉은 종이빛) */
-.tool-btn[data-tool="o"] .tool-ico, .tool-btn[data-tool="slash"] .tool-ico { color: #E03E3E; transform: rotate(-5deg); }
+.tool-btn[data-tool="o"] .tool-ico, .tool-btn[data-tool="slash"] .tool-ico, .tool-btn[data-tool="triangle"] .tool-ico { color: #E03E3E; transform: rotate(-5deg); }
 .tool-btn.on { border-color: var(--mint-deep); background: var(--mint-soft); color: var(--mint-deep); }
-.tool-btn[data-tool="o"].on, .tool-btn[data-tool="slash"].on { border-color: #EFB6BC; background: var(--rose-soft); color: var(--rose-deep); }
-.tool-btn[data-tool="o"].on .tool-ico, .tool-btn[data-tool="slash"].on .tool-ico { color: #D83232; }
+.tool-btn[data-tool="o"].on, .tool-btn[data-tool="slash"].on, .tool-btn[data-tool="triangle"].on { border-color: #EFB6BC; background: var(--rose-soft); color: var(--rose-deep); }
+.tool-btn[data-tool="o"].on .tool-ico, .tool-btn[data-tool="slash"].on .tool-ico, .tool-btn[data-tool="triangle"].on .tool-ico { color: #D83232; }
 .color-dot { width: 32px; height: 32px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1.5px var(--line); flex: none; }
 .color-dot.red { background: #E03E3E; }
 .color-dot.mint { background: #1E7F66; }
@@ -1292,7 +1292,7 @@ body:has(#roster-dock) .site-foot { padding-bottom: 172px; }
 @media (hover: none) {
   .tool-btn:hover { border-color: var(--line); }
   .tool-btn.on:hover { border-color: var(--mint-deep); background: var(--mint-soft); }
-  .tool-btn[data-tool="o"].on:hover, .tool-btn[data-tool="slash"].on:hover { border-color: #EFB6BC; background: var(--rose-soft); }
+  .tool-btn[data-tool="o"].on:hover, .tool-btn[data-tool="slash"].on:hover, .tool-btn[data-tool="triangle"].on:hover { border-color: #EFB6BC; background: var(--rose-soft); }
 }
 
 /* v2.7 — 시험 안내: 첨부 시험지 이미지 썸네일을 줄여 「시험 시작하기」가 첫 화면에 보이게 */
@@ -2128,6 +2128,15 @@ body:has(#roster-dock) .site-foot { padding-bottom: 172px; }
 .hwc-tg .hwc-tg-mark { font-style: normal; display: inline-grid; place-items: center; min-width: 19px; height: 19px; padding: 0 3px; border-radius: 999px; background: #F1F5F3; color: #97A5A0; font-size: 11px; font-weight: 800; line-height: 1; }
 .hwc-tg.on { background: #FFF4E0; border-color: #F0C97A; color: #7A5207; }
 .hwc-tg.on .hwc-tg-mark { background: #E39515; color: #fff; }
+/* v3.11: 숙제 완성도 — 오답 3상태 (O · X · 오답 없음) · 채점/풀이과정 2단 토글 */
+.hwc-tgs.hwc-tgs-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.hwc-wrong { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.hwc-wrong-label { flex: none; font-size: 11.5px; font-weight: 800; color: var(--ink2); }
+.hwc-wrong-btns { flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.9fr); gap: 5px; }
+.hwc-wrong-btn { min-height: 38px; padding: 6px 4px; border-radius: 10px; border: 1.5px solid #DFE7E3; background: #fff; color: var(--ink2); font-size: 12.5px; font-weight: 800; white-space: nowrap; cursor: pointer; }
+.hwc-wrong-btn.w-done.on { background: #DDF6E6; border-color: #7ED3A4; color: #0F5C3D; }
+.hwc-wrong-btn.w-not_done.on { background: #FDE8EA; border-color: #F1A3AC; color: #8E2435; }
+.hwc-wrong-btn.w-none.on { background: #EEE9FB; border-color: #BFA7EE; color: #4E2C8C; }
 .hwc-amt { margin-top: 8px; }
 .hwc-amt-label { display: block; font-size: 11.5px; font-weight: 800; color: var(--ink2); margin-bottom: 4px; }
 .hwc-amt-btns { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
@@ -2148,6 +2157,7 @@ body:has(#roster-dock) .site-foot { padding-bottom: 172px; }
   .hwc-who b { font-size: 14px; }
   .hwc-btn { font-size: 12.5px; min-height: 40px; }
   .hwc-tg { font-size: 12px; }
+  .hwc-wrong-btn { font-size: 12px; }
   .hwc-amt-btn { font-size: 11.5px; }
   .hwc-tools .btn { padding: 8px 10px; font-size: 12px; }
   .hwc-chip { font-size: 11.5px; }
@@ -2161,8 +2171,70 @@ body:has(#roster-dock) .site-foot { padding-bottom: 172px; }
   .hwc-chip { font-size: 10.5px; padding: 5px 2px; letter-spacing: -0.03em; }
   .hwc-btn { font-size: 11.5px; padding: 6px 2px; letter-spacing: -0.03em; border-radius: 9px; }
   .hwc-tg { font-size: 11px; gap: 2px; padding: 5px 2px; }
+  .hwc-wrong-btn { font-size: 11px; padding: 5px 2px; letter-spacing: -0.03em; border-radius: 9px; }
+  .hwc-wrong-label { font-size: 10.5px; }
   .hwc-amt-btn { font-size: 10.5px; padding: 5px 0; }
   .hwc-who b { font-size: 13.5px; }
   .hwc-tools .btn { font-size: 11.5px; padding: 7px 8px; }
   .hwc-sms-btn { padding: 5px 7px; font-size: 11px; }
+}
+
+/* ============================================================
+   v3.11: 선생님 「문자 내역」 탭 (sms_logs)
+   ============================================================ */
+.sml-wrap { max-width: 760px; margin: 0 auto; }
+.sml-card { padding: 0; overflow: hidden; }
+.sml-head { padding: 14px 14px 11px; background: linear-gradient(180deg, #FBFEFC, #FFFFFF); border-bottom: 1px solid var(--line); }
+.sml-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.sml-title { font-family: "Jua", "Pretendard Variable", Pretendard, sans-serif; font-weight: 400; font-size: 20px; color: var(--ink); line-height: 1.2; }
+.sml-console-link { font-size: 11.5px; font-weight: 800; color: var(--mint-deep); text-decoration: none; background: var(--mint-soft); border: 1px solid var(--mint-line); border-radius: 999px; padding: 4px 9px; white-space: nowrap; }
+.sml-console-link:hover { text-decoration: underline; }
+.sml-class-name { margin-top: 5px; font-size: 12.5px; font-weight: 600; color: var(--ink2); }
+.sml-class-name b { font-weight: 800; color: var(--ink); }
+.sml-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.sml-chip { display: inline-block; padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.sml-chip b { font-weight: 800; }
+.sml-chip.c-month { background: #EEF9F5; color: #146C49; border: 1px solid #C4EEDD; }
+.sml-chip.c-total { background: #F4F6FB; color: #4A5A8A; border: 1px solid #D9E0F2; }
+.sml-db-note { margin: 0; padding: 9px 12px; font-size: 12px; font-weight: 700; color: #7A5207; background: #FFF9EA; border-bottom: 1px solid #F5E0AE; line-height: 1.5; }
+.sml-list { display: flex; flex-direction: column; }
+.sml-row { padding: 11px 12px 10px; border-top: 1px solid #EEF2F0; }
+.sml-list .sml-row:first-child { border-top: none; }
+.sml-row.st-failed { background: #FFF9F9; }
+.sml-row-top { display: flex; align-items: center; gap: 6px; }
+.sml-who { flex: 1 1 auto; min-width: 0; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.sml-who b { font-size: 14.5px; font-weight: 800; color: var(--ink); }
+.sml-phone { font-size: 11.5px; font-weight: 700; color: var(--ink3); font-variant-numeric: tabular-nums; }
+.sml-time { flex: none; font-size: 11.5px; font-weight: 700; color: var(--ink3); font-variant-numeric: tabular-nums; }
+.sml-badges { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 7px; }
+.sml-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap; border: 1px solid transparent; }
+.sml-badge.cat-attendance { background: #EEF9F5; color: #146C49; border-color: #C4EEDD; }
+.sml-badge.cat-homework { background: #FFF4E0; color: #7A5207; border-color: #F0D9A4; }
+.sml-badge.cat-exam { background: #EAF4FD; color: #1E5E8E; border-color: #C2DDF5; }
+.sml-badge.cat-report { background: #EEE9FB; color: #4E2C8C; border-color: #D6C6F2; }
+.sml-badge.cat-notice { background: #FDF1F6; color: #9B3B67; border-color: #F2C9DD; }
+.sml-badge.cat-other { background: #F2F4F3; color: #5B6763; border-color: #DDE4E1; }
+.sml-badge.type.is-sms { background: #F4F7F6; color: #46534F; border-color: #DCE4E1; }
+.sml-badge.type.is-lms { background: #EAF3FF; color: #23548C; border-color: #C4D9F2; }
+.sml-badge.cost { background: #FFFDF2; color: #7A6507; border-color: #EFE2A8; font-variant-numeric: tabular-nums; }
+.sml-badge.status.sent { background: #E9F9F1; color: #0F6B47; border-color: #B5E5CC; }
+.sml-badge.status.failed { background: #FDECEE; color: #9E2A3B; border-color: #F3B7BF; }
+.sml-badge.status.dry { background: #F2F4F3; color: #5B6763; border-color: #DDE4E1; }
+.sml-details { margin-top: 7px; }
+.sml-details > summary { cursor: pointer; font-size: 12px; font-weight: 800; color: var(--mint-deep); list-style: none; display: inline-flex; align-items: center; gap: 3px; }
+.sml-details > summary::-webkit-details-marker { display: none; }
+.sml-details > summary::before { content: '▸'; font-size: 10px; }
+.sml-details[open] > summary::before { content: '▾'; }
+.sml-msg { margin-top: 6px; padding: 9px 10px; border-radius: 12px; background: #F8FBFA; border: 1.5px solid #E6F1EC; font-size: 12.5px; font-weight: 600; line-height: 1.6; color: var(--ink); white-space: pre-line; word-break: break-word; }
+.sml-actions { margin-top: 6px; display: flex; justify-content: flex-end; }
+.sml-copy { padding: 5px 9px; font-size: 11.5px; border-radius: 9px; min-height: 30px; }
+@media (max-width: 480px) {
+  .sml-head { padding: 12px 10px 9px; }
+  .sml-title { font-size: 18px; }
+  .sml-row { padding: 10px 9px 9px; }
+  .sml-who b { font-size: 14px; }
+  .sml-badge { font-size: 10.5px; padding: 2px 7px; }
+  /* v3.11: 반 상세 탭 4개(수업 현황 · 출석부 · 숙제 체크 · 문자 내역)가 390px 안에 들어오게 */
+  .teacher-view-tabs { display: flex; width: 100%; gap: 3px; padding: 3px; }
+  .tv-tab { flex: 1 1 0; padding: 8px 4px; font-size: 12px; min-width: 0; }
 }
