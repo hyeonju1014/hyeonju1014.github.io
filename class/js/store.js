@@ -16,7 +16,7 @@
   var IS_SUPABASE = !!(SUPABASE_URL && SUPABASE_KEY);
 
   var DEMO_KEY = 'hyeonju-lms-demo-v2';
-  var DEMO_VERSION = 16; /* v3.9: classMaterials(강좌 추가자료·시험대비 자료함) · v3.8.1: exams.extraMaterials · v3.4: attendance · v3.2: parentPhone2 · v3.1: isPublished · v3.0: examSessions */
+  var DEMO_VERSION = 17; /* v3.10: homeworkChecks(숙제 체크) · v3.9: classMaterials(강좌 추가자료·시험대비 자료함) · v3.8.1: exams.extraMaterials · v3.4: attendance · v3.2: parentPhone2 · v3.1: isPublished · v3.0: examSessions */
   /* 교재별 전체 단원 수 (v2 진도 단원 스위치 · 복습카드 목록) */
   var UNIT_TOTAL = { guide: 8, didim: 14, elite: 15, prime: 12 };
   var DEMO_PASSWORD = 'teacher';
@@ -259,6 +259,12 @@
         }
         v = 16;
       }
+      if (v < 17) {
+        /* v3.10: 숙제 체크(homeworkChecks) 배열 추가 — 기존 데모 데이터는 그대로.
+           사이트에 사진으로 제출된 제출(submissions)은 앱이 온라인 제출로 자동으로 보여 줍니다. */
+        if (!Array.isArray(db.homeworkChecks)) db.homeworkChecks = [];
+        v = 17;
+      }
       if (v !== db.version) {
         db.version = v;
         this.persist();
@@ -289,6 +295,7 @@
       });
       if (!Array.isArray(seed.attendance)) seed.attendance = []; /* v3.4: 출석부 */
       if (!Array.isArray(seed.classMaterials)) seed.classMaterials = []; /* v3.9: 강좌 추가자료·시험대비 자료함 */
+      if (!Array.isArray(seed.homeworkChecks)) seed.homeworkChecks = []; /* v3.10: 숙제 체크 */
       seed.version = DEMO_VERSION;
       return seed;
     },
@@ -677,8 +684,57 @@
         classMaterials: (db.classMaterials || []).filter(function (m) { return m.classId === classId; })   /* v3.9: 강좌 추가자료·시험대비 자료함 */
           .sort(function (a, b) { return (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0); })
           .map(function (m) { return Object.assign({}, m); }),
-        attendance: (db.attendance || []).filter(function (a) { return a.classId === classId; }).map(function (a) { return Object.assign({}, a); })   /* v3.4: 선생님 출석부 */
+        attendance: (db.attendance || []).filter(function (a) { return a.classId === classId; }).map(function (a) { return Object.assign({}, a); }),   /* v3.4: 선생님 출석부 */
+        homeworkChecks: (db.homeworkChecks || []).filter(function (h) { return h.classId === classId; }).map(function (h) { return Object.assign({}, h); }),   /* v3.10: 숙제 체크 */
+        hwChecksSupported: true   /* v3.10: 데모(localStorage)는 항상 저장 가능 */
       });
+    },
+
+    /* v3.10: 숙제 체크 저장 — 행 목록 upsert (homework_id+student_id 기준) */
+    saveHomeworkChecks: function (classId, rows) {
+      var db = this.load();
+      if (!Array.isArray(db.homeworkChecks)) db.homeworkChecks = [];
+      var now = new Date().toISOString();
+      var out = [];
+      (rows || []).forEach(function (r) {
+        if (!r || !r.homeworkId || !r.studentId || !r.status) return;
+        var cur = db.homeworkChecks.filter(function (h) {
+          return h.homeworkId === r.homeworkId && h.studentId === r.studentId;
+        })[0];
+        if (cur) {
+          cur.classId = classId;
+          cur.status = r.status; cur.source = r.source || null;
+          cur.isGraded = !!r.isGraded; cur.isWrongDone = !!r.isWrongDone; cur.hasSolution = !!r.hasSolution;
+          cur.completionAmount = r.completionAmount || null;
+          cur.memo = r.memo || ''; cur.checkedBy = r.checkedBy || ''; cur.updatedAt = now;
+          out.push(Object.assign({}, cur));
+        } else {
+          var row = {
+            id: 'hwc-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+            classId: classId, homeworkId: r.homeworkId, studentId: r.studentId,
+            status: r.status, source: r.source || null,
+            isGraded: !!r.isGraded, isWrongDone: !!r.isWrongDone, hasSolution: !!r.hasSolution,
+            completionAmount: r.completionAmount || null,
+            memo: r.memo || '', checkedBy: r.checkedBy || '', updatedAt: now
+          };
+          db.homeworkChecks.push(row);
+          out.push(Object.assign({}, row));
+        }
+      });
+      this.persist();
+      return Promise.resolve(out);
+    },
+
+    /* v3.10: 숙제 체크 한 줄 삭제 (선택 해제) */
+    deleteHomeworkCheck: function (classId, homeworkId, studentId) {
+      var db = this.load();
+      if (!Array.isArray(db.homeworkChecks)) db.homeworkChecks = [];
+      var before = db.homeworkChecks.length;
+      db.homeworkChecks = db.homeworkChecks.filter(function (h) {
+        return !(h.homeworkId === homeworkId && h.studentId === studentId);
+      });
+      if (db.homeworkChecks.length !== before) this.persist();
+      return Promise.resolve({ ok: true, deleted: before - db.homeworkChecks.length });
     },
 
     /* v3.4: 출석부 저장 — 행 목록 upsert (class_id+student_id+session_date 기준) */
@@ -1068,6 +1124,16 @@
       id: r.id, classId: r.class_id, studentId: r.student_id,
       sessionDate: typeof r.session_date === 'string' ? r.session_date.slice(0, 10) : r.session_date,
       status: r.status, memo: r.memo || '', updatedAt: r.updated_at || null
+    };
+  }
+  /* v3.10: 선생님 숙제 체크 — DB(snake_case) ↔ 앱(camelCase) */
+  function mapHomeworkCheck(r) {
+    return {
+      id: r.id, classId: r.class_id, homeworkId: r.homework_id, studentId: r.student_id,
+      status: r.status, source: r.source || null,
+      isGraded: !!r.is_graded, isWrongDone: !!r.is_wrong_done, hasSolution: !!r.has_solution,
+      completionAmount: r.completion_amount || null,
+      memo: r.memo || '', checkedBy: r.checked_by || '', updatedAt: r.updated_at || null
     };
   }
   /* v2.6: 강의 시청 진도 — DB(snake_case) · 데모(camelCase) 모두 같은 모양으로 변환 */
@@ -1696,7 +1762,10 @@
           : Promise.resolve([]);
         var attdayP = sb.rest('attendance?class_id=eq.' + classId + '&select=*');   /* v3.4: 선생님 출석부 */
         var cmP = sb.rest('class_materials?class_id=eq.' + classId + '&select=*&order=sort_order.asc,created_at.asc').catch(function () { return []; });   /* v3.9: 강좌 추가자료·시험대비 자료함 */
-        return Promise.all([qP, sP, attP, lesP, progP, attdayP, cmP]).then(function (more) {
+        /* v3.10: 숙제 체크 — homework_checks 테이블이 아직 없는 DB에서도 화면이 깨지지 않도록 [] 로 대체하고 supported=false 를 남김 */
+        var hwcSupported = true;
+        var hwcP = sb.rest('homework_checks?class_id=eq.' + classId + '&select=*').catch(function () { hwcSupported = false; return []; });
+        return Promise.all([qP, sP, attP, lesP, progP, attdayP, cmP, hwcP]).then(function (more) {
           return Promise.all((more[1] || []).map(hydrateSubmission)).then(function (subs) {
             var tExams = eRows.map(mapExam);
             var cmsT = (more[6] || []).map(mapClassMaterial);
@@ -1713,7 +1782,9 @@
                   lessons: (more[3] || []).map(mapLesson),
                   lessonProgress: (more[4] || []).map(mapProgress),
                   classMaterials: signedMats,
-                  attendance: (more[5] || []).map(mapAttendance)
+                  attendance: (more[5] || []).map(mapAttendance),
+                  homeworkChecks: (more[7] || []).map(mapHomeworkCheck),   /* v3.10: 숙제 체크 */
+                  hwChecksSupported: hwcSupported   /* v3.10: homework_checks 테이블 조회 성공 여부 */
                 };
               });
             });
@@ -1752,6 +1823,35 @@
     clearAttendanceDay: function (classId, sessionDate) {
       return sb.rest('attendance?class_id=eq.' + encodeURIComponent(classId) +
         '&session_date=eq.' + encodeURIComponent(sessionDate), { method: 'DELETE' })
+        .then(function () { return { ok: true }; })
+        .catch(function (e) { throw friendlyNetError(e); });
+    },
+
+    /* v3.10: 숙제 체크 저장 — upsert (unique: homework_id, student_id) · 선생님(authenticated · homework_checks_teacher_all) */
+    saveHomeworkChecks: function (classId, rows) {
+      var now = new Date().toISOString();
+      var list = (rows || []).filter(function (r) { return r && r.homeworkId && r.studentId && r.status; }).map(function (r) {
+        return {
+          class_id: classId, homework_id: r.homeworkId, student_id: r.studentId,
+          status: r.status, source: r.source || null,
+          is_graded: !!r.isGraded, is_wrong_done: !!r.isWrongDone, has_solution: !!r.hasSolution,
+          completion_amount: r.completionAmount || null,
+          memo: r.memo || '', checked_by: r.checkedBy || '', updated_at: now
+        };
+      });
+      if (!list.length) return Promise.resolve([]);
+      return sb.rest('homework_checks?on_conflict=homework_id,student_id', {
+        method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
+        body: list
+      }).then(function (out) { return (out || []).map(mapHomeworkCheck); })
+        .catch(function (e) { throw friendlyNetError(e); });
+    },
+
+    /* v3.10: 숙제 체크 한 줄 삭제 (선택 해제) */
+    deleteHomeworkCheck: function (classId, homeworkId, studentId) {
+      return sb.rest('homework_checks?class_id=eq.' + encodeURIComponent(classId) +
+        '&homework_id=eq.' + encodeURIComponent(homeworkId) +
+        '&student_id=eq.' + encodeURIComponent(studentId), { method: 'DELETE' })
         .then(function () { return { ok: true }; })
         .catch(function (e) { throw friendlyNetError(e); });
     },
@@ -2097,6 +2197,8 @@
     saveAttendance: pick(supa.saveAttendance, demo.saveAttendance),
     deleteAttendance: pick(supa.deleteAttendance, demo.deleteAttendance),
     clearAttendanceDay: pick(supa.clearAttendanceDay, demo.clearAttendanceDay),
+    saveHomeworkChecks: pick(supa.saveHomeworkChecks, demo.saveHomeworkChecks),   /* v3.10: 숙제 체크 저장 */
+    deleteHomeworkCheck: pick(supa.deleteHomeworkCheck, demo.deleteHomeworkCheck),   /* v3.10: 숙제 체크 삭제 */
     addStudent: pick(supa.addStudent, demo.addStudent),
     updateStudent: pick(supa.updateStudent, demo.updateStudent),
     setUnlockedUnit: pick(supa.setUnlockedUnit, demo.setUnlockedUnit),

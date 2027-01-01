@@ -977,6 +977,7 @@
     if (state.report) { state.report = null; renderModal(); return; }
     if (state.attReason) { state.attReason = null; renderModal(); return; }   /* v3.4 */
     if (state.teacherCombo) { state.teacherCombo = null; renderModal(); return; } /* v3.7 */
+    if (state.hwcSmsMenu) { state.hwcSmsMenu = null; renderModal(); return; } /* v3.10 */
     if (state.teacherSmsMenu) { state.teacherSmsMenu = null; renderModal(); return; } /* v3.6 */
     if (state.attSmsMenu) { state.attSmsMenu = null; renderModal(); return; } /* v3.5 */
     if (state.attSms) { state.attSms = null; renderModal(); return; }         /* v3.4 */
@@ -1073,9 +1074,12 @@
     examEdit: null,      /* v3.1: 선생님 시험 문항 미리보기·수정 { examId, title, dueAt, durationMin, isPublished, mode:'view'|'edit', questions, error, saving } */
     studentEdit: null,   /* v3.2: 선생님 학생 추가·수정 폼 { mode:'new'|'edit', id, name, parentPhone, parentPhone2, studentPhone, error, saving } */
     report: null,        /* v3.3: 선생님 학생 리포트 모달 { studentId } — 숙제 목록 + 시험 점수 추이 */
-    teacherTab: 'manage',   /* v3.4: 선생님 반 상세 탭 — 'manage'(수업 현황) | 'attendance'(출석부) */
+    teacherTab: 'manage',   /* v3.4: 선생님 반 상세 탭 — 'manage'(수업 현황) | 'attendance'(출석부) | v3.10: 'homework'(숙제 체크) */
     attDate: null,          /* v3.4: 출석부에서 고른 날짜 'YYYY-MM-DD' (없으면 오늘) */
     attView: 'day',         /* v3.4: 출석부 보기 — 'day'(오늘 체크) | 'table'(전체 표) */
+    hwCheckHwId: null,      /* v3.10: 숙제 체크에서 고른 숙제 id (없으면 가장 최근 숙제) */
+    hwCheckFilter: 'all',   /* v3.10: 숙제 체크 필터 — 'all' | 'online' | 'offline' | 'missing' */
+    hwcSmsMenu: null,       /* v3.10: 숙제 문자 종류 선택 모달 { homeworkId } */
     attReason: null,        /* v3.4: 출석 사유 입력 모달 { studentId, date, text } */
     attSmsMenu: null,       /* v3.5: 출결문자 종류 선택 모달 { date } — 등원 안내 | 등원 확인 */
     attSms: null,           /* v3.4/3.5: 출결문자 확인 모달 / v3.6: 숙제·시험 단체 문자 확인 모달도 이 상태를 함께 씀 { date, kind, title, className, kicker, leadHtml, students:[{id,name,phones,msg,href}], phones, count, href, msg } */
@@ -4245,13 +4249,501 @@
   }
 
   function closeAttSms() {
-    if (!state.attSms && !state.attSmsMenu) return;
+    if (!state.attSms && !state.attSmsMenu && !state.hwcSmsMenu) return;
     state.attSms = null;
     state.attSmsMenu = null;
+    state.hwcSmsMenu = null;
     state.autoSms = null;
     renderModal();
     navBack(1);
   }
+
+  /* ============================================================
+     v3.10: 선생님 「숙제 체크」 탭 — 출석부형 제출·완성도 체크 + 숙제 문자
+     — 제출 상태 3종: 온라인(online) · 오프라인(offline) · 제출 안함(missing)
+     — 완성도: 채점(isGraded) · 오답(isWrongDone) · 풀이과정(hasSolution) 토글 +
+       풀어온 문제량 5단계(0 / 30미만 / 50미만 / 80미만 / 100)
+     — 사이트에 사진으로 제출된 submissions 는 자동으로 온라인 제출(GitHub 배지)로 보여 주고,
+       「GitHub 제출 불러오기」로 public.homework_checks 에 저장합니다.
+     ============================================================ */
+  var HWC_STATUS = [
+    { key: 'online', label: '온라인 제출', short: '온라인' },
+    { key: 'offline', label: '오프라인 제출', short: '오프라인' },
+    { key: 'missing', label: '제출 안함', short: '미제출' }
+  ];
+  var HWC_AMOUNTS = [
+    { key: '0', label: '0', msg: '0%' },
+    { key: 'under30', label: '30미만', msg: '30% 미만' },
+    { key: 'under50', label: '50미만', msg: '50% 미만' },
+    { key: 'under80', label: '80미만', msg: '80% 미만' },
+    { key: '100', label: '100', msg: '100%' }
+  ];
+  var HWC_TG_FIELDS = [
+    { key: 'isGraded', label: '채점' },
+    { key: 'isWrongDone', label: '오답' },
+    { key: 'hasSolution', label: '풀이과정' }
+  ];
+  var HWC_TPL_DONE = '[노현주 선생님의 {수업명}] {이름} 학생 {숙제명} 확인 안내\n• 제출: {제출}\n• 채점: {채점} / 오답: {오답} / 풀이과정: {풀이과정}\n• 문제량: {문제량}\n꼼꼼하게 챙겨 주셔서 감사합니다 :)';
+  var HWC_TPL_MISSING = '[노현주 선생님의 {수업명}] {이름} 학생 {숙제명} 미제출 안내\n아직 숙제가 확인되지 않았어요. 확인 후 제출 부탁드립니다 :)';
+  function hwcStatusLabel(k) {
+    for (var i = 0; i < HWC_STATUS.length; i++) if (HWC_STATUS[i].key === k) return HWC_STATUS[i].label;
+    return '';
+  }
+  function hwcAmountItem(k) {
+    for (var i = 0; i < HWC_AMOUNTS.length; i++) if (HWC_AMOUNTS[i].key === k) return HWC_AMOUNTS[i];
+    return null;
+  }
+  function hwcAmountMsg(k) { var it = hwcAmountItem(k); return it ? it.msg : '미입력'; }
+  function hwcIsAmount(k) { return !!hwcAmountItem(k); }
+  function hwcIsField(f) {
+    for (var i = 0; i < HWC_TG_FIELDS.length; i++) if (HWC_TG_FIELDS[i].key === f) return true;
+    return false;
+  }
+  function hwcFilterOf(v) { return (v === 'online' || v === 'offline' || v === 'missing') ? v : 'all'; }
+  function hwcRowsOf(d) { return (d && Array.isArray(d.homeworkChecks)) ? d.homeworkChecks : []; }
+  function hwcRowOf(d, hwId, studentId) {
+    return hwcRowsOf(d).filter(function (h) { return h.homeworkId === hwId && h.studentId === studentId; })[0] || null;
+  }
+  function hwcSubOf(d, hwId, studentId) {
+    return (d.submissions || []).filter(function (s) { return s.assignmentId === hwId && s.studentId === studentId; })[0] || null;
+  }
+  /* 지금 체크 중인 숙제 — state.hwCheckHwId 가 없거나 다른 반 숙제면 가장 최근에 등록한 숙제로 */
+  function hwcCurHomework(d) {
+    if (!d) return null;
+    var list = d.assignments || [];
+    if (!list.length) return null;
+    var found = list.filter(function (a) { return a.id === state.hwCheckHwId; })[0];
+    if (!found) {
+      found = list.slice().sort(function (x, y) {
+        var cx = new Date(x.createdAt || 0).getTime() || 0, cy = new Date(y.createdAt || 0).getTime() || 0;
+        return cy - cx;
+      })[0] || list[list.length - 1];
+      state.hwCheckHwId = found.id;
+    }
+    return found;
+  }
+  /* 유효 상태 — 저장된 체크 행이 있으면 그것, 없으면 사이트 제출 사진(submissions)을 온라인 제출(GitHub)로 자동 인식 */
+  function hwcEff(d, a, st) {
+    var row = hwcRowOf(d, a.id, st.id);
+    if (row) {
+      return { status: row.status, source: row.source || null, isGraded: !!row.isGraded, isWrongDone: !!row.isWrongDone,
+        hasSolution: !!row.hasSolution, completionAmount: row.completionAmount || null, auto: false, row: row };
+    }
+    var sub = hwcSubOf(d, a.id, st.id);
+    if (sub) {
+      return { status: 'online', source: 'github', isGraded: sub.status === 'graded', isWrongDone: false,
+        hasSolution: false, completionAmount: null, auto: true, sub: sub };
+    }
+    return { status: '', source: null, isGraded: false, isWrongDone: false, hasSolution: false, completionAmount: null, auto: false };
+  }
+  function hwcCounts(d, a) {
+    var c = { total: 0, online: 0, offline: 0, missing: 0, unset: 0 };
+    activeStudents(d).forEach(function (st) {
+      c.total++;
+      var e = hwcEff(d, a, st);
+      if (e.status === 'online') c.online++;
+      else if (e.status === 'offline') c.offline++;
+      else if (e.status === 'missing') c.missing++;
+      else c.unset++;
+    });
+    return c;
+  }
+  /* 로컬 상태(state.teacherData.homeworkChecks) 갱신 — 없으면 새 행을 만든다 */
+  function hwcSetLocal(d, a, studentId, patch) {
+    if (!Array.isArray(d.homeworkChecks)) d.homeworkChecks = [];
+    var cur = hwcRowOf(d, a.id, studentId);
+    var now = new Date().toISOString();
+    if (!cur) {
+      cur = {
+        id: 'hwc-local-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+        classId: d['class'].id, homeworkId: a.id, studentId: studentId,
+        status: '', source: null, isGraded: false, isWrongDone: false, hasSolution: false,
+        completionAmount: null, memo: '', checkedBy: 'teacher', updatedAt: now
+      };
+      d.homeworkChecks.push(cur);
+    }
+    Object.keys(patch || {}).forEach(function (k) { cur[k] = patch[k]; });
+    cur.updatedAt = now;
+    return cur;
+  }
+  function hwcIsMissingTableErr(err) {
+    var s = String(((err && (err.message || err.detail || '')) || '') + ' ' + ((err && err.detail) || ''));
+    return !!(err && (err.status === 404 || /PGRST205|PGRST202|does not exist|Could not find the table|schema cache/i.test(s)));
+  }
+  function hwcHandleSaveErr(d, err) {
+    if (hwcIsMissingTableErr(err)) {
+      if (d) d.hwChecksSupported = false;
+      rerenderHomeworkCheck();
+      toast('숙제 체크 저장소가 아직 준비되지 않았어요 — 지금은 이 화면에만 임시 저장됩니다.');
+    } else {
+      toast((err && err.message) || '숙제 체크 저장에 실패했어요.');
+    }
+  }
+  function hwcPersist(d, rows) {
+    if (!d || !rows || !rows.length) return Promise.resolve();
+    if (d.hwChecksSupported === false) return Promise.resolve();
+    return LMS.saveHomeworkChecks(d['class'].id, rows).catch(function (err) { hwcHandleSaveErr(d, err); });
+  }
+  function rerenderHomeworkCheck() {
+    if (state.screen !== 'teacher') return;
+    var y = window.scrollY;
+    renderTeacher();
+    window.scrollTo(0, y);
+  }
+  /* 제출 상태 버튼 — 같은 상태를 다시 누르면 해제(체크 행 삭제) */
+  function hwcSetStatus(studentId, status) {
+    var d = state.teacherData;
+    var a = hwcCurHomework(d);
+    if (!d || !a || !hwcStatusLabel(status)) return;
+    var st = (d.students || []).filter(function (s) { return s.id === studentId; })[0];
+    if (!st) return;
+    var row = hwcRowOf(d, a.id, studentId);
+    var eff = hwcEff(d, a, st);
+    if (row && row.status === status) {
+      d.homeworkChecks = hwcRowsOf(d).filter(function (r) { return !(r.homeworkId === a.id && r.studentId === studentId); });
+      rerenderHomeworkCheck();
+      if (d.hwChecksSupported !== false) {
+        LMS.deleteHomeworkCheck(d['class'].id, a.id, studentId).catch(function (err) { hwcHandleSaveErr(d, err); });
+      }
+      return;
+    }
+    var patch;
+    if (row) {
+      patch = { status: status, source: status === 'offline' ? 'offline' : (status === 'online' ? ((row.source === 'lms' || row.source === 'github') ? row.source : null) : null) };
+    } else if (eff.auto) {
+      patch = { status: status, source: status === 'online' ? 'github' : (status === 'offline' ? 'offline' : null),
+        isGraded: eff.isGraded, isWrongDone: false, hasSolution: false, completionAmount: null };
+    } else {
+      patch = { status: status, source: status === 'offline' ? 'offline' : null };
+    }
+    var next = hwcSetLocal(d, a, studentId, patch);
+    rerenderHomeworkCheck();
+    hwcPersist(d, [next]);
+  }
+  /* 숙제 완성도 ①채점 ②오답 ③풀이과정 — 토글 */
+  function hwcToggleField(studentId, field) {
+    if (!hwcIsField(field)) return;
+    var d = state.teacherData;
+    var a = hwcCurHomework(d);
+    if (!d || !a) return;
+    var st = (d.students || []).filter(function (s) { return s.id === studentId; })[0];
+    if (!st) return;
+    var eff = hwcEff(d, a, st);
+    if (eff.status !== 'online' && eff.status !== 'offline') return;
+    var row = hwcRowOf(d, a.id, studentId);
+    var patch = {};
+    if (!row) {
+      patch = { status: eff.status, source: eff.source, isGraded: eff.isGraded, isWrongDone: false, hasSolution: false, completionAmount: null };
+    }
+    patch[field] = !eff[field];
+    var next = hwcSetLocal(d, a, studentId, patch);
+    rerenderHomeworkCheck();
+    hwcPersist(d, [next]);
+  }
+  /* 숙제 완성도 ④풀어온 문제량 — 5단계 (선택된 걸 다시 누르면 해제) */
+  function hwcSetAmount(studentId, key) {
+    if (key !== '' && key != null && !hwcIsAmount(key)) return;
+    var d = state.teacherData;
+    var a = hwcCurHomework(d);
+    if (!d || !a) return;
+    var st = (d.students || []).filter(function (s) { return s.id === studentId; })[0];
+    if (!st) return;
+    var eff = hwcEff(d, a, st);
+    if (eff.status !== 'online' && eff.status !== 'offline') return;
+    var row = hwcRowOf(d, a.id, studentId);
+    var nextVal = (eff.completionAmount === key) ? null : key;
+    var patch = {};
+    if (!row) {
+      patch = { status: eff.status, source: eff.source, isGraded: eff.isGraded, isWrongDone: false, hasSolution: false, completionAmount: null };
+    }
+    patch.completionAmount = nextVal || null;
+    var next = hwcSetLocal(d, a, studentId, patch);
+    rerenderHomeworkCheck();
+    hwcPersist(d, [next]);
+  }
+  /* 「GitHub 제출 불러오기」 — 사이트에 사진으로 제출된 학생을 online + source 'github' 로 반영 (채점 끝난 제출은 채점 O) */
+  function hwcSyncFromSubmissions(opts) {
+    opts = opts || {};
+    var d = state.teacherData;
+    var a = hwcCurHomework(d);
+    if (!d || !a) return;
+    var changed = [];
+    activeStudents(d).forEach(function (st) {
+      var sub = hwcSubOf(d, a.id, st.id);
+      if (!sub) return;
+      var row = hwcRowOf(d, a.id, st.id);
+      var graded = sub.status === 'graded';
+      var needOnline = !row || row.status !== 'online' || (graded && !row.isGraded);
+      if (!needOnline) return;
+      var patch;
+      if (!row) patch = { status: 'online', source: 'github', isGraded: graded, isWrongDone: false, hasSolution: false, completionAmount: null };
+      else patch = { status: 'online', source: row.source === 'lms' ? 'lms' : 'github', isGraded: !!row.isGraded || graded };
+      changed.push(hwcSetLocal(d, a, st.id, patch));
+    });
+    if (!changed.length) {
+      if (!opts.silent) toast('GitHub 제출로 새로 반영할 학생이 없어요');
+      return;
+    }
+    rerenderHomeworkCheck();
+    hwcPersist(d, changed);
+    if (!opts.silent) toast('GitHub 온라인 제출 ' + changed.length + '명을 반영했어요');
+  }
+  /* 저장 버튼 — 이 숙제의 체크 행을 한 번에 다시 저장 */
+  function hwcSaveAll() {
+    var d = state.teacherData;
+    var a = hwcCurHomework(d);
+    if (!d || !a) return;
+    var idSet = activeIdSet(d);
+    var rows = hwcRowsOf(d).filter(function (r) { return r.homeworkId === a.id && idSet[r.studentId]; });
+    if (!rows.length) { toast('먼저 학생의 제출 상태를 체크해 주세요'); return; }
+    if (d.hwChecksSupported === false) { toast('지금은 이 화면에만 임시로 저장돼 있어요. 새로고침하면 사라져요.'); return; }
+    LMS.saveHomeworkChecks(d['class'].id, rows)
+      .then(function () { toast('숙제 체크가 저장됐어요'); })
+      .catch(function (err) { hwcHandleSaveErr(d, err); });
+  }
+  /* ---------- v3.10: 숙제 문자 (반별 말머리 · 확인 안내 / 미제출 안내) ---------- */
+  function hwcStatusText(eff) {
+    if (eff.status === 'online') return '온라인 제출';
+    if (eff.status === 'offline') return '오프라인 제출';
+    return '제출 안함';
+  }
+  function hwcSmsVars(a, eff) {
+    return {
+      '숙제명': a.title,
+      '제출': hwcStatusText(eff),
+      '채점': eff.isGraded ? 'O' : 'X',
+      '오답': eff.isWrongDone ? 'O' : 'X',
+      '풀이과정': eff.hasSolution ? 'O' : 'X',
+      '문제량': eff.completionAmount ? hwcAmountMsg(eff.completionAmount) : '미입력'
+    };
+  }
+  function hwcSmsPersonal(a, cls, st, eff) {
+    var head = smsPrefixForClass(cls) + ' ' + st.name + ' 학생 ' + a.title + ' ';
+    if (!eff.status || eff.status === 'missing') {
+      return head + '미제출 안내\n아직 숙제가 확인되지 않았어요. 확인 후 제출 부탁드립니다 :)';
+    }
+    var lines = [head + '확인 안내'];
+    lines.push('• 제출: ' + hwcStatusText(eff));
+    lines.push('• 채점: ' + (eff.isGraded ? 'O' : 'X') + ' / 오답: ' + (eff.isWrongDone ? 'O' : 'X') + ' / 풀이과정: ' + (eff.hasSolution ? 'O' : 'X'));
+    lines.push('• 문제량: ' + (eff.completionAmount ? hwcAmountMsg(eff.completionAmount) : '미입력'));
+    lines.push('꼼꼼하게 챙겨 주셔서 감사합니다 :)');
+    return lines.join('\n');
+  }
+  /* 여러 학생 「한 번에 문자 앱 열기」 공통 문구 (이름 없는 공통 안내) */
+  function hwcSmsCommon(kind, a, cls) {
+    if (kind === 'missing') return smsPrefixForClass(cls) + " 안녕하세요, '" + a.title + "' 숙제가 아직 확인되지 않았어요. 확인 후 제출 부탁드립니다 :)";
+    return smsPrefixForClass(cls) + " 안녕하세요, '" + a.title + "' 숙제 제출 확인했습니다. 꼼꼼하게 챙겨 주셔서 감사합니다 :)";
+  }
+  function hwcOpenSmsMenu() {
+    var d = state.teacherData;
+    var a = hwcCurHomework(d);
+    if (!d || !a) return;
+    state.attSms = null;
+    state.hwcSmsMenu = { homeworkId: a.id };
+    navPush();
+    renderModal();
+  }
+  /* kind: 'done'(온라인·오프라인 제출 확인) | 'missing'(제출 안함) | 'one'(학생 1명) */
+  function hwcSmsOpen(kind, studentId) {
+    var d = state.teacherData;
+    var a = hwcCurHomework(d);
+    if (!d || !a) return;
+    var cls = d['class'] || {};
+    var studs = activeStudents(d);
+    var targets = [];
+    if (kind === 'one') {
+      var st = studs.filter(function (s) { return s.id === studentId; })[0];
+      if (!st) return;
+      targets.push({ st: st, eff: hwcEff(d, a, st) });
+    } else {
+      studs.forEach(function (s) {
+        var e = hwcEff(d, a, s);
+        if (kind === 'missing' ? e.status === 'missing' : (e.status === 'online' || e.status === 'offline')) targets.push({ st: s, eff: e });
+      });
+    }
+    if (!targets.length) {
+      toast(kind === 'missing' ? '제출 안함으로 체크된 학생이 없어요' : '온라인·오프라인 제출로 체크된 학생이 없어요');
+      return;
+    }
+    var tkind = kind === 'done' ? 'done' : (kind === 'missing' ? 'missing' : ((targets[0].eff.status === 'online' || targets[0].eff.status === 'offline') ? 'done' : 'missing'));
+    var phones = attSmsPhones(targets.map(function (t) { return t.st; }));
+    var students = targets.map(function (t) {
+      var seen = {}, ps = [];
+      stParentPhones(t.st).forEach(function (n) { if (n && !seen[n]) { seen[n] = true; ps.push(n); } });
+      var pmsg = hwcSmsPersonal(a, cls, t.st, t.eff);
+      var labels = ps.map(function (n) { return normPhoneInput(n) || n; });
+      return { id: t.st.id, name: t.st.name, phones: ps, labels: labels, msg: pmsg, href: ps.length ? smsHref(ps, pmsg) : '', vars: hwcSmsVars(a, t.eff) };
+    });
+    var msg = students.length === 1 ? students[0].msg : hwcSmsCommon(tkind, a, cls);
+    var statusTxt = tkind === 'missing' ? '미제출' : '제출 확인';
+    state.hwcSmsMenu = null;
+    state.attSms = {
+      kind: 'hwc-' + tkind,
+      kicker: (cls.name || '') + ' · 숙제 체크 · ' + statusTxt,
+      title: tkind === 'missing' ? '숙제 미제출 안내 문자' : '숙제 제출 확인 문자',
+      className: cls.name || '',
+      classLabel: smsClassLabel(cls),
+      leadHtml: statusTxt + ' <b>' + students.length + '명</b> · 학부모님 번호 <b>' + phones.length + '건</b>(보호자 2 포함 · 중복 제거)',
+      date: attCurDate(),
+      autoTemplate: tkind === 'missing' ? HWC_TPL_MISSING : HWC_TPL_DONE,
+      extraOf: function (list) { return (list && list[0] && list[0].vars) || {}; },
+      students: students,
+      phones: phones, count: phones.length, href: smsHref(phones, msg), msg: msg
+    };
+    renderModal();
+  }
+  function closeHwcSms() {
+    if (!state.hwcSmsMenu && !state.attSms) return;
+    state.hwcSmsMenu = null;
+    state.attSms = null;
+    state.autoSms = null;
+    renderModal();
+    navBack(1);
+  }
+  function renderHwcSmsMenuModal() {
+    var mn = state.hwcSmsMenu;
+    var d = state.teacherData || { students: [], assignments: [] };
+    var cls = d['class'] || {};
+    var a = (d.assignments || []).filter(function (x) { return x.id === mn.homeworkId; })[0];
+    if (!a) return '';
+    var c = hwcCounts(d, a);
+    var doneN = c.online + c.offline;
+    return '<div class="overlay att-sms-overlay"><div class="modal-card att-sms-menu-card" id="hwc-sms-menu" role="dialog" aria-modal="true" aria-labelledby="hwc-sms-menu-title">' +
+      '<header class="modal-head"><div><p class="kicker">' + esc(cls.name || '') + ' · 숙제 체크</p><h2 id="hwc-sms-menu-title">숙제 문자 보내기</h2></div>' +
+        '<button class="icon-btn" data-action="hwc-sms-cancel" aria-label="닫기">' + ICON.x + '</button></header>' +
+      '<div class="modal-body">' +
+        '<p class="att-sms-lead"><b>' + esc(a.title) + '</b> — 보낼 문자를 골라 주세요. 학부모님 번호(<b>보호자 2 포함</b> · 중복 제거)로 문자 앱을 열어요.</p>' +
+        '<div class="att-sms-opts">' +
+          '<button type="button" class="att-sms-opt opt-arrive" id="hwc-sms-opt-done" data-action="hwc-sms-pick" data-group="done">' +
+            '<span class="att-sms-opt-ico" aria-hidden="true">🟢</span>' +
+            '<span class="att-sms-opt-main"><b>제출 확인 문자</b><small>온라인·오프라인 제출 <b>' + doneN + '명</b>에게 · 제출·채점·오답·풀이과정·문제량 요약</small></span>' +
+            '<span class="att-sms-opt-go" aria-hidden="true">→</span>' +
+          '</button>' +
+          '<button type="button" class="att-sms-opt opt-check" id="hwc-sms-opt-missing" data-action="hwc-sms-pick" data-group="missing">' +
+            '<span class="att-sms-opt-ico" aria-hidden="true">🟠</span>' +
+            '<span class="att-sms-opt-main"><b>미제출 안내 문자</b><small>제출 안함 <b>' + c.missing + '명</b>에게 · 아직 확인되지 않았다는 안내</small></span>' +
+            '<span class="att-sms-opt-go" aria-hidden="true">→</span>' +
+          '</button>' +
+        '</div>' +
+        '<p class="att-sms-menu-note">문자 앱에서 <b>개별 발송</b>(상대방 번호 비공개)인지 꼭 확인하세요.</p>' +
+      '</div>' +
+      '<div class="modal-foot"><button type="button" class="btn ghost" data-action="hwc-sms-cancel">닫기</button></div>' +
+    '</div></div>';
+  }
+  function hwcRowHtml(d, a, st, eff, dups) {
+    var sfx = dups[st.id] ? '<small class="att-dup">' + esc(dups[st.id]) + '</small>' : '';
+    var badge = '';
+    if (eff.status === 'online') {
+      if (eff.source === 'github') badge = '<span class="hwc-badge src-github" title="사이트에 온라인으로 제출된 사진">GitHub 제출</span>';
+      else if (eff.source === 'lms') badge = '<span class="hwc-badge src-lms" title="LMS에 온라인으로 제출됨">LMS 제출</span>';
+    }
+    var btns = HWC_STATUS.map(function (s) {
+      var on = eff.status === s.key;
+      return '<button type="button" class="hwc-btn st-' + s.key + (on ? ' on' : '') + '" data-action="hwc-set" data-id="' + esc(st.id) + '" data-status="' + s.key + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(st.name + ' ' + s.label + (on ? ' (선택됨 · 다시 누르면 해제)' : '')) + '">' + s.label + '</button>';
+    }).join('');
+    var smsBtn = '<button type="button" class="btn tiny sms hwc-sms-btn" data-action="hwc-sms-one" data-id="' + esc(st.id) + '" aria-label="' + esc(st.name + ' 학부모님께 숙제 문자 보내기') + '" title="학부모님 번호로 숙제 문자 보내기">📱 문자</button>';
+    var comp = '';
+    if (eff.status === 'online' || eff.status === 'offline') {
+      var tgs = HWC_TG_FIELDS.map(function (f) {
+        var on = !!eff[f.key];
+        return '<button type="button" class="hwc-tg' + (on ? ' on' : '') + '" data-action="hwc-toggle" data-id="' + esc(st.id) + '" data-field="' + f.key + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(st.name + ' ' + f.label + (on ? ' O (다시 누르면 해제)' : ' 미완료 (누르면 O)')) + '"><span>' + f.label + '</span><i class="hwc-tg-mark">' + (on ? 'O' : '–') + '</i></button>';
+      }).join('');
+      var amts = HWC_AMOUNTS.map(function (m) {
+        var on = eff.completionAmount === m.key;
+        return '<button type="button" class="hwc-amt-btn' + (on ? ' on' : '') + '" data-action="hwc-amount" data-id="' + esc(st.id) + '" data-amount="' + m.key + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(st.name + ' 풀어온 문제량 ' + m.label + (on ? ' (선택됨 · 다시 누르면 해제)' : '')) + '">' + m.label + '</button>';
+      }).join('');
+      comp = '<div class="hwc-comp" id="hwc-comp-' + esc(st.id) + '" data-id="' + esc(st.id) + '">' +
+        '<div class="hwc-comp-head"><span class="hwc-comp-title">숙제 완성도</span>' + (eff.auto ? '<span class="hwc-auto-note">제출 사진에서 자동 확인</span>' : '') + '</div>' +
+        '<div class="hwc-tgs" role="group" aria-label="' + esc(st.name + ' 숙제 완성도') + '">' + tgs + '</div>' +
+        '<div class="hwc-amt" role="group" aria-label="' + esc(st.name + ' 풀어온 문제량') + '">' +
+          '<span class="hwc-amt-label">풀어온 문제량</span>' +
+          '<div class="hwc-amt-btns">' + amts + '</div>' +
+        '</div>' +
+      '</div>';
+    }
+    return '<div class="hwc-row' + (eff.status ? ' is-set st-' + eff.status : '') + '" data-id="' + esc(st.id) + '" data-status="' + esc(eff.status) + '" data-source="' + esc(eff.source || '') + '" data-auto="' + (eff.auto ? '1' : '0') + '">' +
+      '<div class="hwc-row-top">' +
+        '<div class="hwc-who"><b>' + esc(st.name) + '</b>' + sfx + badge + '</div>' +
+        smsBtn +
+      '</div>' +
+      '<div class="hwc-btns" role="group" aria-label="' + esc(st.name + ' 제출 상태') + '">' + btns + '</div>' +
+      comp +
+    '</div>';
+  }
+  function renderHomeworkCheck(d) {
+    var cls = d['class'] || {};
+    var studs = activeStudents(d);
+    var a = hwcCurHomework(d);
+    var dups = attDupMap(studs);
+    var filter = hwcFilterOf(state.hwCheckFilter);
+    var newBtn = '<button type="button" class="btn hwc-new-btn" id="hwc-new-hw" data-action="hwc-new-hw" title="이 반에 새 숙제를 등록해요">＋ 새 숙제</button>';
+    if (!a) {
+      return '<div class="hwc-wrap" id="hwc-panel">' +
+        '<section class="hwc-card card" aria-label="숙제 체크">' +
+          '<div class="hwc-head"><div class="hwc-hw-row"><span class="hwc-hw-label">숙제</span><span class="hwc-empty-title">등록된 숙제가 없어요</span>' + newBtn + '</div></div>' +
+          emptyBox('이 반에 아직 숙제가 없어요. [＋ 새 숙제]로 첫 숙제를 만들면 여기서 제출·완성도를 체크할 수 있어요.') +
+        '</section></div>';
+    }
+    var c = hwcCounts(d, a);
+    var opts = (d.assignments || []).map(function (x) {
+      return '<option value="' + esc(x.id) + '"' + (x.id === a.id ? ' selected' : '') + '>' + esc(x.title) + (x.dueAt ? ' · 마감 ' + esc(dueDateShort(x.dueAt)) : '') + '</option>';
+    }).join('');
+    var due = dueDateShort(a.dueAt);
+    var countsHtml = '<div class="hwc-counts" role="group" aria-label="숙제 제출 집계">' +
+        '<div class="hwc-count c-total" data-status="total"><span>전체</span><b class="hwc-count-num" id="hwc-count-total">' + c.total + '</b></div>' +
+        '<div class="hwc-count c-online" data-status="online"><span>온라인</span><b class="hwc-count-num" id="hwc-count-online">' + c.online + '</b></div>' +
+        '<div class="hwc-count c-offline" data-status="offline"><span>오프라인</span><b class="hwc-count-num" id="hwc-count-offline">' + c.offline + '</b></div>' +
+        '<div class="hwc-count c-missing" data-status="missing"><span>미제출</span><b class="hwc-count-num" id="hwc-count-missing">' + c.missing + '</b></div>' +
+      '</div>' + (c.unset ? '<p class="hwc-unset-note" id="hwc-unset-note">아직 체크 안 함 <b>' + c.unset + '</b>명</p>' : '');
+    var chips = '<div class="hwc-chips" role="tablist" aria-label="제출 상태 필터">' + [['all', '전체', c.total], ['online', '온라인', c.online], ['offline', '오프라인', c.offline], ['missing', '미제출', c.missing]].map(function (f) {
+      var on = filter === f[0];
+      return '<button type="button" role="tab" class="hwc-chip' + (on ? ' on' : '') + '" id="hwc-filter-' + f[0] + '" data-action="hwc-filter" data-filter="' + f[0] + '" aria-selected="' + (on ? 'true' : 'false') + '">' + f[1] + ' <small>' + f[2] + '</small></button>';
+    }).join('') + '</div>';
+    var tools = '<div class="hwc-tools">' +
+        '<button type="button" class="btn hwc-sync-btn" id="hwc-sync" data-action="hwc-sync" title="사이트에 사진으로 제출된 학생을 온라인 제출(GitHub)로 자동 반영">🔄 GitHub 제출 불러오기</button>' +
+        '<button type="button" class="btn primary hwc-save-btn" id="hwc-save" data-action="hwc-save">저장</button>' +
+      '</div>';
+    var head = '<div class="hwc-head">' +
+        '<div class="hwc-hw-row">' +
+          '<label class="hwc-hw-label" for="hwc-hw-select">숙제</label>' +
+          '<select id="hwc-hw-select" class="input hwc-hw-select" aria-label="숙제 선택">' + opts + '</select>' +
+          newBtn +
+        '</div>' +
+        '<p class="hwc-hw-meta"><b class="hwc-class-name" id="hwc-class-name">' + esc(cls.name || '') + '</b>' + (due ? ' · 마감 ' + esc(due) : '') + (a.required ? ' · [필수]' : ' · [선택]') + '</p>' +
+        countsHtml +
+        '<p class="hwc-summary" id="hwc-summary">전체 <b>' + c.total + '</b> · 온라인 <b>' + c.online + '</b> · 오프라인 <b>' + c.offline + '</b> · 미제출 <b>' + c.missing + '</b></p>' +
+        chips + tools +
+      '</div>';
+    var body;
+    if (!studs.length) {
+      body = emptyBox('이 반에 재원 학생이 없어요. 학생을 먼저 등록해 주세요.');
+    } else {
+      var entries = studs.map(function (st) { return { st: st, eff: hwcEff(d, a, st) }; });
+      var shown = entries.filter(function (en) { return filter === 'all' || en.eff.status === filter; });
+      if (!shown.length) {
+        var emptyMsg = filter === 'online' ? '온라인 제출로 체크된 학생이 없어요.'
+          : filter === 'offline' ? '오프라인 제출로 체크된 학생이 없어요.'
+          : filter === 'missing' ? '제출 안함으로 체크된 학생이 없어요.'
+          : '이 반에 재원 학생이 없어요.';
+        body = '<div class="att-empty" id="hwc-empty"><span>📭</span><p>' + emptyMsg + '</p></div>';
+      } else {
+        body = '<div class="hwc-list" id="hwc-list">' + shown.map(function (en) { return hwcRowHtml(d, a, en.st, en.eff, dups); }).join('') + '</div>';
+      }
+    }
+    var dock = '<div class="att-dock hwc-dock" id="hwc-dock" role="region" aria-label="숙제 체크 하단 바"><div class="att-dock-inner">' +
+        '<span class="att-total" id="hwc-total">총원 <b>' + studs.length + '</b>명 · 체크 <b id="hwc-checked-count">' + (c.online + c.offline + c.missing) + '</b>명</span>' +
+        '<button type="button" class="btn att-sms-btn" id="hwc-sms-all" data-action="hwc-sms-all">숙제 문자 발송</button>' +
+      '</div></div>';
+    var dbNote = d.hwChecksSupported === false
+      ? '<p class="hwc-db-note" id="hwc-db-note">⚠️ 숙제 체크 저장소(homework_checks)가 아직 준비되지 않아 지금은 이 화면에만 임시로 저장돼요. 새로고침하면 사라져요.</p>'
+      : '';
+    return '<div class="hwc-wrap" id="hwc-panel">' +
+      '<section class="hwc-card card" aria-label="숙제 체크">' +
+        head + dbNote + body +
+      '</section>' + dock +
+    '</div>';
+  }
+
 
   /* ---------- v3.6: 숙제·시험 제출/응시 상태 필터 + 단체 문자 ---------- */
   /* 숙제 패널 필터 — 'all'(전체) | 'sub'(제출) | 'not'(미제출) */
@@ -4945,8 +5437,8 @@
     if (!sm) return null;
     var tpl2 = sm.autoTemplate != null ? sm.autoTemplate : sm.msg;
     var classLabel2 = sm.classLabel || smsClassLabel({ name: sm.className || '' });
-    var studs2 = (sm.students || []).map(function (s) { return { id: s.id, name: s.name, phones: (s.phones || []).map(digitsOnly).filter(Boolean) }; });
-    var g2 = solapiGroupFromStudents(tpl2, studs2, classLabel2, null);
+    var studs2 = (sm.students || []).map(function (s) { return { id: s.id, name: s.name, phones: (s.phones || []).map(digitsOnly).filter(Boolean), vars: s.vars || null }; });   /* v3.10: 학생별 치환 변수(숙제명·제출·채점… ) */
+    var g2 = solapiGroupFromStudents(tpl2, studs2, classLabel2, (typeof sm.extraOf === 'function') ? sm.extraOf : null);   /* v3.10: extraOf — 숙제 체크 문자 학생별 변수 */
     var withPhone = 0;
     studs2.forEach(function (s) { if (s.phones.length) withPhone++; });
     return {
@@ -5108,6 +5600,7 @@
     var closedSource = false;
     if (state.teacherCombo) { state.teacherCombo = null; closedSource = true; }
     if (state.attSms || state.attSmsMenu) { state.attSms = null; state.attSmsMenu = null; closedSource = true; }
+    if (state.hwcSmsMenu) { state.hwcSmsMenu = null; closedSource = true; }   /* v3.10 */
     if (state.teacherSmsMenu) { state.teacherSmsMenu = null; closedSource = true; }
     renderModal();
     if (closedSource) navBack(1);
@@ -5115,7 +5608,7 @@
   }
 
   function autoSmsRelogin() {
-    state.autoSms = null; state.attSms = null; state.attSmsMenu = null; state.teacherSmsMenu = null; state.teacherCombo = null;
+    state.autoSms = null; state.attSms = null; state.attSmsMenu = null; state.teacherSmsMenu = null; state.teacherCombo = null; state.hwcSmsMenu = null;
     renderModal();
     LMS.teacherLogout();
     navBack(navDepth);
@@ -5228,6 +5721,8 @@
     }
     var d = state.teacherData, stats = computeStats(d);
     var attOn = state.teacherTab === 'attendance'; /* v3.4: 선생님 반 상세 탭 — 수업 현황 | 출석부 */
+    var hwOn = state.teacherTab === 'homework';   /* v3.10: 숙제 체크 탭 */
+    var focusTab = attOn || hwOn;                 /* 출석부·숙제 체크는 수업 현황 대신 전체 화면 패널 */
     app.innerHTML =
       '<header class="app-header teacher">' +
         '<div class="header-inner wide">' +
@@ -5235,8 +5730,8 @@
           '<div class="who">' + modePillHtml() + '<span class="who-name">선생님</span><button class="btn ghost small" data-action="teacher-logout">나가기</button></div>' +
         '</div>' +
       '</header>' +
-      '<main class="teacher-main' + (attOn ? ' att-mode' : '') + '">' +
-        (attOn ? '' : renderUnitControl(d)) +
+      '<main class="teacher-main' + (focusTab ? ' att-mode' : '') + '">' +
+        (focusTab ? '' : renderUnitControl(d)) +
         '<div class="academy-tabs" role="tablist" aria-label="학원 선택">' + ['A', 'B'].map(function (ac) {
           var list = teacherClassesInAcademy(ac);
           var on = state.teacherAcademy === ac;
@@ -5246,17 +5741,18 @@
           '<div class="class-tabs" role="tablist">' + teacherClassesInAcademy(state.teacherAcademy).map(function (c) {
             return '<button class="class-tab book-' + c.textbook + ' ' + (c.id === state.teacherClassId ? 'on' : '') + '" data-action="teacher-class" data-id="' + c.id + '"><i></i><span>' + esc(c.name) + '</span></button>';
           }).join('') + '</div>' +
-          (attOn ? '' : '<div class="teacher-actions">' +
+          (focusTab ? '' : '<div class="teacher-actions">' +
             '<button class="btn primary" data-action="open-new">＋ 숙제·시험·강의 등록</button>' +
             '<button class="btn ghost" data-action="export-csv">⬇ CSV 내보내기</button>' +
           '</div>') +
         '</div>' +
-        /* v3.4: 반 상세 탭 — 수업 현황 | 출석부 */
+        /* v3.4: 반 상세 탭 — 수업 현황 | 출석부 · v3.10: 숙제 체크 */
         '<div class="teacher-view-tabs" role="tablist" aria-label="반 상세 탭">' +
-          '<button type="button" role="tab" class="tv-tab ' + (attOn ? '' : 'on') + '" data-action="teacher-tab" data-tab="manage" aria-selected="' + (attOn ? 'false' : 'true') + '">수업 현황</button>' +
+          '<button type="button" role="tab" class="tv-tab ' + (focusTab ? '' : 'on') + '" data-action="teacher-tab" data-tab="manage" aria-selected="' + (focusTab ? 'false' : 'true') + '">수업 현황</button>' +
           '<button type="button" role="tab" class="tv-tab ' + (attOn ? 'on' : '') + '" data-action="teacher-tab" data-tab="attendance" aria-selected="' + (attOn ? 'true' : 'false') + '">출석부</button>' +
+          '<button type="button" role="tab" class="tv-tab ' + (hwOn ? 'on' : '') + '" data-action="teacher-tab" data-tab="homework" aria-selected="' + (hwOn ? 'true' : 'false') + '">숙제 체크</button>' +
         '</div>' +
-        (attOn ? renderAttendance(d) : (
+        (attOn ? renderAttendance(d) : (hwOn ? renderHomeworkCheck(d) : (
         comboSmsEntry(d, stats) +
         smsTargetRow(d) +
         '<div class="sms-banner-row">' +
@@ -5272,10 +5768,10 @@
           '<div class="teacher-main-col">' + renderHwPanels(d) + renderExamPanels(d) + renderLecturesPanel(d) + '</div>' +
           '<aside class="teacher-aside">' + renderFocusPanel(stats, d) + renderMissingPanel(stats, d) + renderRosterPanel(d) + '</aside>' +
         '</div>'
-        )) +
+        ))) +
       '</main>' +
       '<footer class="site-foot">노현주 선생님 · 물리·화학</footer>';
-    if (!attOn) syncRosterCheckAll();
+    if (!focusTab) syncRosterCheckAll();
   }
 
   /* v2: 반 탭 상단 「현재 진도 단원: [N단원 ▾] [−] [+]」 컨트롤 */
@@ -5865,6 +6361,8 @@
       html = renderAttReasonModal();   /* v3.4: 출석 사유 입력 모달 */
     } else if (state.teacherCombo) {
       html = renderComboSmsModal();    /* v3.7: 합본 문자 (숙제 + 시험) */
+    } else if (state.hwcSmsMenu) {
+      html = renderHwcSmsMenuModal();   /* v3.10: 숙제 문자 종류 선택 모달 */
     } else if (state.teacherSmsMenu) {
       html = renderTeacherSmsMenuModal(); /* v3.6: 숙제·시험 단체 문자 종류 선택 모달 */
     } else if (state.attSmsMenu) {
@@ -6722,6 +7220,7 @@
       var targetClass = n.classId;
       var doneKind = n.kind;
       var savedDraft = doneKind === 'exam' && n.isPublished === false;
+      if (doneKind === 'homework') state.hwCheckHwId = null;   /* v3.10: 새로 만든 숙제가 숙제 체크 탭에서 바로 선택되게 */
       state.modal = null;
       state.newItem = null;
       renderModal();
@@ -6881,6 +7380,7 @@
         state.selectedStudentIds.clear();
         state.grade = null; state.modal = null; state.newItem = null; state.examEdit = null; state.confirm = null; state.lightbox = null; state.report = null;
         state.teacherTab = 'manage'; state.attDate = null; state.attView = 'day'; state.attReason = null; state.attSmsMenu = null; state.attSms = null; state.teacherSmsMenu = null; state.teacherCombo = null; state.autoSms = null;   /* v3.4/3.5/3.6/3.7/3.8 */
+        state.hwCheckHwId = null; state.hwCheckFilter = 'all'; state.hwcSmsMenu = null;   /* v3.10 */
         state.cls = null; state.loginName = ''; state.loginMid4 = ''; state.loginLast4 = ''; state.loginNeedLast4 = false;
         renderModal();
         renderLogin();
@@ -7262,13 +7762,31 @@
 
       /* ---------- v3.4: 선생님 반 상세 탭 · 출석부 ---------- */
       case 'teacher-tab': {
-        var ttab = t.dataset.tab === 'attendance' ? 'attendance' : 'manage';
+        var ttab = t.dataset.tab === 'attendance' ? 'attendance' : (t.dataset.tab === 'homework' ? 'homework' : 'manage');
         if (ttab === state.teacherTab) break;
         state.teacherTab = ttab;
         if (ttab === 'attendance') { attCurDate(); renderTeacher(); window.scrollTo(0, 0); }
+        else if (ttab === 'homework') { hwcCurHomework(state.teacherData); renderTeacher(); window.scrollTo(0, 0); }
         else { renderTeacher(); window.scrollTo(0, 0); }
         break;
       }
+      /* ---------- v3.10: 숙제 체크 탭 ---------- */
+      case 'hwc-new-hw': openNewItem('homework'); break;
+      case 'hwc-filter': {
+        if (!state.teacherData) break;
+        state.hwCheckFilter = hwcFilterOf(t.dataset.filter);
+        rerenderHomeworkCheck();
+        break;
+      }
+      case 'hwc-set': hwcSetStatus(t.dataset.id, t.dataset.status); break;
+      case 'hwc-toggle': hwcToggleField(t.dataset.id, t.dataset.field); break;
+      case 'hwc-amount': hwcSetAmount(t.dataset.id, t.dataset.amount); break;
+      case 'hwc-sync': hwcSyncFromSubmissions({ silent: false }); break;
+      case 'hwc-save': hwcSaveAll(); break;
+      case 'hwc-sms-all': hwcOpenSmsMenu(); break;
+      case 'hwc-sms-one': hwcSmsOpen('one', t.dataset.id); break;
+      case 'hwc-sms-pick': hwcSmsOpen(t.dataset.group === 'missing' ? 'missing' : 'done'); break;
+      case 'hwc-sms-cancel': closeHwcSms(); break;
       case 'att-prev-day':
         state.attDate = attShiftYmd(attCurDate(), -1);
         rerenderAttendance();
@@ -7461,6 +7979,7 @@
         state.teacherAcademy = ac;
         state.selectedStudentIds.clear(); /* v2.4: 반이 바뀌면 선택 초기화 */
         state.teacherHwFilter = {}; state.teacherExamFilter = {}; /* v3.6: 반이 바뀌면 필터 초기화 */
+        state.hwCheckHwId = null; state.hwCheckFilter = 'all';   /* v3.10: 숙제 체크 선택·필터 초기화 */
         var acList = teacherClassesInAcademy(ac);
         if (!acList.length) { renderTeacher(); break; }
         state.teacherClassId = acList[0].id;
@@ -7477,6 +7996,7 @@
         state.teacherClassId = t.dataset.id;
         state.selectedStudentIds.clear(); /* v2.4: 반을 바꾸면 선택 상태 초기화 */
         state.teacherHwFilter = {}; state.teacherExamFilter = {}; /* v3.6: 반을 바꾸면 필터 초기화 */
+        state.hwCheckHwId = null; state.hwCheckFilter = 'all';   /* v3.10: 숙제 체크 선택·필터 초기화 */
         LMS.getTeacherClass(state.teacherClassId).then(function (data) {
           state.teacherData = data;
           renderTeacher();
@@ -7927,6 +8447,14 @@
       if (!attIsYmd(attV)) return;
       state.attDate = attV;
       rerenderAttendance();
+      return;
+    }
+    if (t.id === 'hwc-hw-select') {   /* v3.10: 숙제 선택 */
+      var hwcV = String(t.value || '');
+      if (!hwcV) return;
+      state.hwCheckHwId = hwcV;
+      state.hwCheckFilter = 'all';
+      rerenderHomeworkCheck();
       return;
     }
     if (t.id === 'hw-file') { addPhotos(t.files); return; }
