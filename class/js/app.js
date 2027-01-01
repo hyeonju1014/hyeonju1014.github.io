@@ -1210,7 +1210,7 @@
       ? '<div class="mid-verify" id="login-last4-wrap">' +
           '<p class="mid-lead" id="login-last4-msg">' + LOGIN_AMBIGUOUS_MSG + '</p>' +
           '<label class="field-label" for="login-last4">학부모님 휴대폰 뒷 4자리</label>' +
-          '<input id="login-last4" class="input phone4-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4" placeholder="숫자 4자리" aria-describedby="login-error" value="' + esc(state.loginLast4) + '">' +
+          '<input id="login-last4" class="input phone4-input" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="4" placeholder="숫자 4자리" aria-describedby="login-error" value="' + esc(state.loginLast4) + '">' +
           '<p class="hint">예: 010-1234-<b>5678</b> 이면 뒷자리 <b>5678</b> 을 입력해 주세요.</p>' +
         '</div>'
       : '';
@@ -1220,7 +1220,7 @@
       '<div class="field"><label class="field-label" for="login-name">이름</label>' +
         '<input id="login-name" class="input" type="text" autocomplete="name" placeholder="예: 김민준" aria-describedby="login-error" value="' + esc(state.loginName) + '"></div>' +
       '<div class="field"><label class="field-label" for="login-mid4">학부모님 휴대폰 가운데 4자리</label>' +
-        '<input id="login-mid4" class="input phone4-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4" placeholder="숫자 4자리" aria-describedby="login-error" value="' + esc(state.loginMid4) + '"></div>' +
+        '<input id="login-mid4" class="input phone4-input" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="4" placeholder="숫자 4자리" aria-describedby="login-error" value="' + esc(state.loginMid4) + '"></div>' +
       '<p class="hint">예: 010-<b>1234</b>-5678 이면 가운데 <b>1234</b> 를 입력해 주세요.</p>' +
       '<p class="hint">친구·본인 번호 대신 학부모님 번호로 안전하게 확인해요.</p>' +
       '<p class="hint">이름과 학부모님 번호는 본인 확인 용도로만 사용해요.</p>' +
