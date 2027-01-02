@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>학생용 사용 가이드 · 노현주 선생님 자료실</title>
+<meta name="description" content="노현주 선생님 자료실 학생용 사용 가이드 PDF 2종 — 시리우스 LMS 사용 가이드와 /class/ 사이트 사용 가이드. 휴대폰에서 바로 열어 보세요.">
+<meta name="theme-color" content="#EFF7F3">
+<link rel="canonical" href="https://hyeonju1014.github.io/guides/">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="노현주 선생님 자료실">
+<meta property="og:title" content="학생용 사용 가이드 · 노현주 선생님 자료실">
+<meta property="og:description" content="시리우스 LMS 사용 가이드 · /class/ 사이트 사용 가이드 — 두 가이드를 PDF로 바로 열어 보세요!">
+<meta property="og:url" content="https://hyeonju1014.github.io/guides/">
+<meta property="og:image" content="https://hyeonju1014.github.io/og/home.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="학생용 사용 가이드 · 노현주 선생님 자료실">
+<meta name="twitter:description" content="시리우스 LMS 사용 가이드 · /class/ 사이트 사용 가이드 — 두 가이드를 PDF로 바로 열어 보세요!">
+<meta name="twitter:image" content="https://hyeonju1014.github.io/og/home.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<style>
+:root{
+  --bg:#EFF7F3; --panel:#FFFFFF; --ink:#15302A; --soft:#44635A; --dim:#5E7C72;
+  --line:#C9E0D5; --accent:#0E8366; --shadow:0 10px 26px rgba(18,80,62,.10); --r:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  margin:0; min-height:100vh; color:var(--ink); line-height:1.55;
+  font-family:"Pretendard","Pretendard Variable","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(900px 420px at 85% -10%, #D9F1E8 0%, rgba(217,241,232,0) 70%),
+    radial-gradient(700px 380px at 0% 20%, #E2EEFB 0%, rgba(226,238,251,0) 70%),
+    linear-gradient(180deg,#F2F9F6 0%,#ECF5F1 100%);
+  background-attachment:fixed;
+}
+.wrap{max-width:860px;margin:0 auto;padding:26px 16px 48px}
+.hero{text-align:center;padding:14px 8px 6px}
+.badge{
+  display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);
+  color:var(--soft);font-weight:700;font-size:14px;padding:7px 14px;border-radius:999px;
+  box-shadow:0 4px 12px rgba(18,80,62,.06)
+}
+.badge i{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block}
+h1{margin:14px 0 10px;font-family:"Jua","Pretendard",sans-serif;font-weight:400;line-height:1.2}
+h1 .who{display:block;font-size:clamp(19px,4.4vw,24px);color:var(--soft);margin-bottom:4px}
+h1 .what{display:block;font-size:clamp(30px,7.4vw,48px);color:#0D6B54;letter-spacing:-.5px}
+.lead{margin:0 auto;max-width:560px;color:var(--soft);font-size:clamp(14.5px,3.5vw,17px)}
+.lead b{color:#0D6B54}
+.grid{display:grid;grid-template-columns:1fr;gap:16px;margin-top:26px}
+@media(min-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{
+  --c:#0E8366; --cbg:#DDF4EA; --cl:#9FD8C2; --cd:#0D6B54;
+  position:relative;display:flex;flex-direction:column;text-decoration:none;color:inherit;
+  background:var(--panel);border:1.5px solid var(--line);border-bottom:6px solid var(--c);
+  border-radius:var(--r);padding:18px 18px 16px;box-shadow:var(--shadow);
+  transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+.card:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(18,80,62,.14);border-color:var(--cl)}
+.card:active{transform:scale(.985)}
+.card:focus-visible{outline:3px solid var(--c);outline-offset:3px}
+.card.lms{--c:#1B74B8;--cbg:#DCEEFB;--cl:#9CC9EC;--cd:#14639B}
+.card.cls{--c:#0E8366;--cbg:#DDF4EA;--cl:#9FD8C2;--cd:#0D6B54}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.chip{background:var(--cbg);border:1px dashed var(--cl);color:var(--cd);font-weight:700;font-size:12.5px;padding:4px 10px;border-radius:999px}
+.pages{font-size:12.5px;color:var(--dim);font-weight:600}
+.card h2{font-family:"Jua",sans-serif;font-weight:400;font-size:clamp(22px,5vw,26px);margin:12px 0 4px;color:var(--cd);line-height:1.25}
+.desc{margin:0 0 12px;color:var(--soft);font-size:14.5px}
+.addr{
+  display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin:0 0 12px;
+  background:#F6FAF8;border:1px solid var(--line);color:var(--soft);
+  font-size:13px;font-weight:600;padding:4px 10px;border-radius:10px;word-break:break-all
+}
+.card ul{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:7px}
+.card li{position:relative;padding-left:20px;font-size:14px;color:#2C4A41}
+.card li::before{content:"";position:absolute;left:4px;top:.55em;width:8px;height:8px;border-radius:50%;background:var(--c);opacity:.85}
+.go{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--c);color:#fff;font-weight:700;font-size:16px;padding:13px 16px;border-radius:14px}
+.go span{font-size:18px;line-height:1}
+.note{
+  margin:22px 0 0;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px;
+  color:var(--soft);font-size:13.5px;box-shadow:0 4px 12px rgba(18,80,62,.05)
+}
+.note b{color:var(--ink)}
+.note ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.note li{position:relative;padding-left:18px}
+.note li::before{content:"";position:absolute;left:3px;top:.55em;width:7px;height:7px;border-radius:50%;background:#0E8366;opacity:.7}
+footer{margin-top:24px;text-align:center;color:var(--dim);font-size:12.5px}
+footer a{color:#0D6B54;font-weight:700;text-decoration:none}
+footer .dot{margin:0 6px;opacity:.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="badge"><i aria-hidden="true"></i>노현주 선생님 자료실</div>
+    <h1><span class="who">노현주 선생님 자료실</span><span class="what">학생용 사용 가이드</span></h1>
+    <p class="lead">시리우스 LMS와 <b>/class/</b> 사이트,<br>두 곳 모두 <b>8쪽 PDF</b>로 한눈에 확인하세요!</p>
+  </header>
+
+  <main class="grid">
+    <a class="card lms" href="lms.pdf" target="_blank" rel="noopener" type="application/pdf">
+      <div class="top"><span class="chip">시리우스 LMS</span><span class="pages">8쪽 · 약 10.3 MB</span></div>
+      <h2>시리우스 LMS<br>학생용 사용 가이드</h2>
+      <p class="desc">영상 보기부터 숙제·시험까지, 실제 학생 화면 그대로 5가지 핵심 기능을 따라 해 봐요.</p>
+      <span class="addr">🌐 www.siriuslms.net</span>
+      <ul>
+        <li>① 영상 보는 법 — 배속·시청내역·이어보기</li>
+        <li>② 추가자료 받는 법 — 저장 후 파일 이름 바꾸기</li>
+        <li>③ 숙제 확인 · ④ 숙제 올리기</li>
+        <li>⑤ 시험 보는 법 + 한 장 체크리스트</li>
+      </ul>
+      <span class="go">시리우스 LMS 가이드 PDF 열기 <span aria-hidden="true">→</span></span>
+    </a>
+
+    <a class="card cls" href="class.pdf" target="_blank" rel="noopener" type="application/pdf">
+      <div class="top"><span class="chip">/class/ 사이트</span><span class="pages">8쪽 · 약 12.4 MB</span></div>
+      <h2>/class/ 사이트<br>학생용 사용 가이드</h2>
+      <p class="desc">이름 + 학부모님 번호 4자리로 로그인하고, 숙제 사진 제출과 온라인 시험까지 차근차근 따라 해요.</p>
+      <span class="addr">🌐 hyeonju1014.github.io/class</span>
+      <ul>
+        <li>① 로그인 · ② 오늘 · 모두보기</li>
+        <li>③ 숙제 사진으로 제출하기</li>
+        <li>④ 채점 결과·코멘트 · 사진 크게 보기</li>
+        <li>⑤ 온라인 시험 · ⑥ 강의·자료 복습 · ⑦ 자주 묻는 질문</li>
+      </ul>
+      <span class="go">/class/ 가이드 PDF 열기 <span aria-hidden="true">→</span></span>
+    </a>
+  </main>
+
+  <div class="note">
+    <b>PDF 여는 팁</b>
+    <ul>
+      <li>버튼을 누르면 휴대폰에서 PDF가 바로 열려요. (데이터가 걱정되면 Wi‑Fi에서 여는 걸 추천!)</li>
+      <li>버튼이 안 열리면 <b>길게 눌러 ‘새 탭에서 열기’</b>를 눌러 주세요.</li>
+      <li>파일은 저장해 두어도 좋아요 — 언제든 다시 열어 볼 수 있어요.</li>
+    </ul>
+  </div>
+
+  <footer>
+    <a href="/">노현주 선생님 자료실</a><span class="dot">·</span>헷갈리면 선생님께 편하게 물어보세요!
+  </footer>
+</div>
+</body>
+</html>
