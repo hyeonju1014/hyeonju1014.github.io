@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>학생용 사용 가이드 · 노현주 선생님 자료실</title>
-<meta name="description" content="노현주 선생님 자료실 학생용 사용 가이드 PDF 2종 — 시리우스 LMS 사용 가이드와 /class/ 사이트 사용 가이드. 휴대폰에서 바로 열어 보세요.">
+<meta name="description" content="노현주 선생님 자료실 학생용 사용 가이드 2종 — 시리우스 LMS 사용 가이드와 /class/ 사이트 사용 가이드. 다운로드 없이 휴대폰에서 바로 열어 보세요.">
 <meta name="theme-color" content="#EFF7F3">
 <link rel="canonical" href="https://hyeonju1014.github.io/guides/">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="노현주 선생님 자료실">
 <meta property="og:title" content="학생용 사용 가이드 · 노현주 선생님 자료실">
-<meta property="og:description" content="시리우스 LMS 사용 가이드 · /class/ 사이트 사용 가이드 — 두 가이드를 PDF로 바로 열어 보세요!">
+<meta property="og:description" content="시리우스 LMS 사용 가이드 · /class/ 사이트 사용 가이드 — 두 가이드를 다운로드 없이 웹에서 바로 열어 보세요!">
 <meta property="og:url" content="https://hyeonju1014.github.io/guides/">
 <meta property="og:image" content="https://hyeonju1014.github.io/og/home.png">
 <meta property="og:image:type" content="image/png">
@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="학생용 사용 가이드 · 노현주 선생님 자료실">
-<meta name="twitter:description" content="시리우스 LMS 사용 가이드 · /class/ 사이트 사용 가이드 — 두 가이드를 PDF로 바로 열어 보세요!">
+<meta name="twitter:description" content="시리우스 LMS 사용 가이드 · /class/ 사이트 사용 가이드 — 두 가이드를 다운로드 없이 웹에서 바로 열어 보세요!">
 <meta name="twitter:image" content="https://hyeonju1014.github.io/og/home.png">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -34,7 +34,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
 body{
-  margin:0; min-height:100vh; color:var(--ink); line-height:1.55;
+  margin:0; min-height:100vh; color:var(--ink); line-height:1.55; word-break:keep-all;
   font-family:"Pretendard","Pretendard Variable","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
   background-color:var(--bg);
   background-image:
@@ -66,8 +66,7 @@ h1 .what{display:block;font-size:clamp(30px,7.4vw,48px);color:#0D6B54;letter-spa
   transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;
 }
 .card:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(18,80,62,.14);border-color:var(--cl)}
-.card:active{transform:scale(.985)}
-.card:focus-visible{outline:3px solid var(--c);outline-offset:3px}
+.card:focus-within{border-color:var(--cl)}
 .card.lms{--c:#1B74B8;--cbg:#DCEEFB;--cl:#9CC9EC;--cd:#14639B}
 .card.cls{--c:#0E8366;--cbg:#DDF4EA;--cl:#9FD8C2;--cd:#0D6B54}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -83,8 +82,19 @@ h1 .what{display:block;font-size:clamp(30px,7.4vw,48px);color:#0D6B54;letter-spa
 .card ul{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:7px}
 .card li{position:relative;padding-left:20px;font-size:14px;color:#2C4A41}
 .card li::before{content:"";position:absolute;left:4px;top:.55em;width:8px;height:8px;border-radius:50%;background:var(--c);opacity:.85}
-.go{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--c);color:#fff;font-weight:700;font-size:16px;padding:13px 16px;border-radius:14px}
+.go{
+  margin-top:auto;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--c);color:#fff;
+  font-weight:700;font-size:16px;padding:13px 16px;border-radius:14px;text-decoration:none;
+  transition:transform .12s ease, filter .15s ease
+}
+.go:hover{filter:brightness(1.06)}
+.go:active{transform:scale(.985)}
+.go:focus-visible{outline:3px solid var(--c);outline-offset:3px}
 .go span{font-size:18px;line-height:1}
+.pdflink{
+  display:block;margin:9px auto 0;text-align:center;color:var(--dim);font-size:12px;font-weight:600;
+  text-decoration:underline;text-underline-offset:2px
+}
 .note{
   margin:22px 0 0;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px;
   color:var(--soft);font-size:13.5px;box-shadow:0 4px 12px rgba(18,80,62,.05)
@@ -103,12 +113,12 @@ footer .dot{margin:0 6px;opacity:.5}
   <header class="hero">
     <div class="badge"><i aria-hidden="true"></i>노현주 선생님 자료실</div>
     <h1><span class="who">노현주 선생님 자료실</span><span class="what">학생용 사용 가이드</span></h1>
-    <p class="lead">시리우스 LMS와 <b>/class/</b> 사이트,<br>두 곳 모두 <b>8쪽 PDF</b>로 한눈에 확인하세요!</p>
+    <p class="lead">시리우스 LMS와 <b>/class/</b> 사이트,<br>두 곳 모두 <b>다운로드 없이 웹에서 바로</b> 넘겨 보며 확인하세요!</p>
   </header>
 
   <main class="grid">
-    <a class="card lms" href="lms.pdf" target="_blank" rel="noopener" type="application/pdf">
-      <div class="top"><span class="chip">시리우스 LMS</span><span class="pages">8쪽 · 약 10.3 MB</span></div>
+    <div class="card lms">
+      <div class="top"><span class="chip">시리우스 LMS</span><span class="pages">8쪽 · 바로 보기</span></div>
       <h2>시리우스 LMS<br>학생용 사용 가이드</h2>
       <p class="desc">영상 보기부터 숙제·시험까지, 실제 학생 화면 그대로 5가지 핵심 기능을 따라 해 봐요.</p>
       <span class="addr">🌐 www.siriuslms.net</span>
@@ -118,11 +128,12 @@ footer .dot{margin:0 6px;opacity:.5}
         <li>③ 숙제 확인 · ④ 숙제 올리기</li>
         <li>⑤ 시험 보는 법 + 한 장 체크리스트</li>
       </ul>
-      <span class="go">시리우스 LMS 가이드 PDF 열기 <span aria-hidden="true">→</span></span>
-    </a>
+      <a class="go" href="lms/">시리우스 LMS 가이드 바로 보기 <span aria-hidden="true">→</span></a>
+      <a class="pdflink" href="lms.pdf" target="_blank" rel="noopener" type="application/pdf">필요하시면 PDF로 저장하기 (약 9.8 MB)</a>
+    </div>
 
-    <a class="card cls" href="class.pdf" target="_blank" rel="noopener" type="application/pdf">
-      <div class="top"><span class="chip">/class/ 사이트</span><span class="pages">8쪽 · 약 12.4 MB</span></div>
+    <div class="card cls">
+      <div class="top"><span class="chip">/class/ 사이트</span><span class="pages">8쪽 · 바로 보기</span></div>
       <h2>/class/ 사이트<br>학생용 사용 가이드</h2>
       <p class="desc">이름 + 학부모님 번호 4자리로 로그인하고, 숙제 사진 제출과 온라인 시험까지 차근차근 따라 해요.</p>
       <span class="addr">🌐 hyeonju1014.github.io/class</span>
@@ -132,16 +143,18 @@ footer .dot{margin:0 6px;opacity:.5}
         <li>④ 채점 결과·코멘트 · 사진 크게 보기</li>
         <li>⑤ 온라인 시험 · ⑥ 강의·자료 복습 · ⑦ 자주 묻는 질문</li>
       </ul>
-      <span class="go">/class/ 가이드 PDF 열기 <span aria-hidden="true">→</span></span>
-    </a>
+      <a class="go" href="class/">/class/ 가이드 바로 보기 <span aria-hidden="true">→</span></a>
+      <a class="pdflink" href="class.pdf" target="_blank" rel="noopener" type="application/pdf">필요하시면 PDF로 저장하기 (약 11.8 MB)</a>
+    </div>
   </main>
 
   <div class="note">
-    <b>PDF 여는 팁</b>
+    <b>이용 팁</b>
     <ul>
-      <li>버튼을 누르면 휴대폰에서 PDF가 바로 열려요. (데이터가 걱정되면 Wi‑Fi에서 여는 걸 추천!)</li>
-      <li>버튼이 안 열리면 <b>길게 눌러 ‘새 탭에서 열기’</b>를 눌러 주세요.</li>
-      <li>파일은 저장해 두어도 좋아요 — 언제든 다시 열어 볼 수 있어요.</li>
+      <li>버튼을 누르면 <b>앱 설치나 다운로드 없이</b> 웹에서 바로 열려요. 데이터도 아주 가벼워요(가이드 한 권 약 0.7 MB).</li>
+      <li>위쪽 <b>01~08 번호 칩</b>을 누르면 보고 싶은 쪽으로 바로 이동해요.</li>
+      <li>사진을 <b>톡 누르면 크게</b> 볼 수 있고, <b>더 크게 보기</b>로 작은 글씨까지 확대해서 볼 수 있어요.</li>
+      <li>PDF 파일이 꼭 필요한 경우에만 각 카드 아래 <b>PDF로 저장하기</b>를 눌러 주세요.</li>
     </ul>
   </div>
 

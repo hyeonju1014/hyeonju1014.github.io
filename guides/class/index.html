@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>/class/ 사이트 학생용 사용 가이드 · 노현주 선생님 자료실</title>
+<meta name="description" content="/class/ 사이트 학생용 사용 가이드 8쪽 — 이름과 학부모님 번호 4자리 로그인, 숙제 사진 제출, 채점 결과·코멘트, 온라인 시험, 강의·자료 복습을 실제 학생 화면 그대로 담았습니다. 다운로드 없이 휴대폰에서 바로 열어 보세요.">
+<meta name="theme-color" content="#EFF7F3">
+<link rel="canonical" href="https://hyeonju1014.github.io/guides/class/">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="노현주 선생님 자료실">
+<meta property="og:title" content="/class/ 사이트 학생용 사용 가이드 · 노현주 선생님 자료실">
+<meta property="og:description" content="로그인부터 숙제 사진 제출·온라인 시험까지, 실제 학생 화면 그대로 8쪽. 다운로드 없이 바로 열어 보세요!">
+<meta property="og:url" content="https://hyeonju1014.github.io/guides/class/">
+<meta property="og:image" content="https://hyeonju1014.github.io/og/home.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="/class/ 사이트 학생용 사용 가이드 · 노현주 선생님 자료실">
+<meta name="twitter:description" content="로그인부터 숙제 사진 제출·온라인 시험까지, 실제 학생 화면 그대로 8쪽. 다운로드 없이 바로 열어 보세요!">
+<meta name="twitter:image" content="https://hyeonju1014.github.io/og/home.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<style>
+:root{
+  --bg:#EFF7F3; --panel:#FFFFFF; --ink:#15302A; --soft:#44635A; --dim:#5E7C72;
+  --line:#C9E0D5; --accent:#0E8366; --accent-d:#0D6B54; --accent-soft:#DDF4EA; --accent-line:#9FD8C2;
+  --shadow:0 10px 26px rgba(18,80,62,.10); --r:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  margin:0; min-height:100vh; color:var(--ink); line-height:1.55; word-break:keep-all;
+  font-family:"Pretendard","Pretendard Variable","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(900px 420px at 86% -10%, #D9F1E8 0%, rgba(217,241,232,0) 70%),
+    radial-gradient(700px 380px at 0% 18%, #E2EEFB 0%, rgba(226,238,251,0) 70%),
+    linear-gradient(180deg,#F2F9F6 0%,#ECF5F1 100%);
+  background-attachment:fixed;
+}
+.wrap{max-width:600px;margin:0 auto;padding:22px 14px 44px}
+.hero{text-align:center;padding:8px 4px 2px}
+.badge{
+  display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);
+  color:var(--soft);font-weight:700;font-size:13.5px;padding:6px 13px;border-radius:999px;
+  box-shadow:0 4px 12px rgba(18,80,62,.06)
+}
+.badge i{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block}
+h1{margin:12px 0 8px;font-family:"Jua","Pretendard",sans-serif;font-weight:400;line-height:1.2}
+h1 .who{display:block;font-size:clamp(18px,4.4vw,23px);color:var(--soft);margin-bottom:3px}
+h1 .what{display:block;font-size:clamp(29px,7.6vw,44px);color:var(--accent-d);letter-spacing:-.5px}
+.lead{margin:0 auto;max-width:520px;color:var(--soft);font-size:clamp(14px,3.6vw,16px);line-height:1.6}
+.lead b{color:var(--accent-d)}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:18px 0 0}
+.chip{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  min-height:50px;padding:6px 2px;background:#fff;border:1.5px solid var(--line);border-radius:14px;
+  text-decoration:none;color:var(--soft);box-shadow:0 3px 10px rgba(18,80,62,.06);
+  transition:background .15s,color .15s,transform .1s,border-color .15s
+}
+.chip b{font-family:"Jua",sans-serif;font-weight:400;font-size:17px;line-height:1.05;color:var(--accent-d)}
+.chip span{font-size:11px;font-weight:700;letter-spacing:-.3px;white-space:nowrap}
+.chip:active{transform:scale(.96)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 14px rgba(14,131,102,.28)}
+.chip.on b{color:#fff}
+.chip:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.pages{display:grid;gap:15px;margin-top:18px}
+.page{
+  background:var(--panel);border:1.5px solid var(--line);border-bottom:5px solid var(--accent-soft);
+  border-radius:var(--r);padding:11px 11px 12px;box-shadow:var(--shadow);scroll-margin-top:12px
+}
+.phead{display:flex;align-items:center;gap:9px;padding:2px 4px 10px}
+.num{
+  flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:24px;padding:0 8px;
+  border-radius:999px;background:var(--accent-soft);border:1px dashed var(--accent-line);
+  color:var(--accent-d);font-family:"Jua",sans-serif;font-size:14px;line-height:1
+}
+.phead h2{margin:0;font-family:"Jua",sans-serif;font-weight:400;font-size:clamp(17px,4.6vw,20px);color:var(--accent-d);line-height:1.25}
+.shot{
+  display:block;position:relative;width:100%;margin:0;padding:0;border:1px solid var(--line);
+  border-radius:14px;overflow:hidden;background:#F3FAF7;cursor:zoom-in;
+  font:inherit;color:inherit;text-align:left
+}
+.shot img{display:block;width:100%;height:auto;aspect-ratio:4/5}
+.shot:active img{opacity:.94}
+.zoomhint{
+  position:absolute;right:8px;bottom:8px;display:inline-flex;align-items:center;gap:4px;
+  background:rgba(255,255,255,.93);border:1px solid var(--line);color:var(--accent-d);
+  font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.12);
+  pointer-events:none
+}
+
+.more{margin-top:22px;display:grid;gap:10px}
+.other{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 16px;border-radius:16px;
+  text-decoration:none;font-weight:800;font-size:15px;line-height:1.3;
+  background:#EAF4FC;border:1.5px solid #C8DFF3;border-bottom:5px solid #1B74B8;color:#145E96;
+  box-shadow:0 6px 16px rgba(20,70,110,.08)
+}
+.other:active{transform:scale(.985)}
+.other .arr{font-size:18px;line-height:1}
+.pdfnote{margin:4px 0 0;text-align:center;font-size:12px;color:var(--dim)}
+.pdfnote a{color:var(--dim);text-decoration:underline;text-underline-offset:2px;font-weight:600}
+footer{margin-top:22px;text-align:center;color:var(--dim);font-size:12.5px}
+footer a{color:var(--accent-d);font-weight:700;text-decoration:none}
+footer .dot{margin:0 6px;opacity:.5}
+
+/* 라이트박스 확대 보기 */
+.lb{position:fixed;inset:0;z-index:50;display:none;background:rgba(8,24,20,.95)}
+.lb.open{display:block}
+.lb-scroll{
+  position:absolute;inset:0;overflow:auto;display:flex;align-items:flex-start;justify-content:center;
+  padding:56px 0 66px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain
+}
+.lb-scroll img{display:block;width:100%;max-width:560px;height:auto;border-radius:10px;cursor:zoom-in}
+.lb-scroll.zoomed{justify-content:flex-start;padding:56px 0 66px}
+.lb-scroll.zoomed img{width:190vw;max-width:none;border-radius:0;cursor:zoom-out}
+.lb-top{
+  position:absolute;top:0;left:0;right:0;height:54px;padding:0 10px;z-index:2;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;color:#fff;
+  background:linear-gradient(180deg,rgba(4,18,14,.9) 30%,rgba(4,18,14,0))
+}
+.lb-title{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.lb-btn{
+  flex:none;appearance:none;-webkit-appearance:none;border:1px solid rgba(255,255,255,.38);
+  background:rgba(255,255,255,.14);color:#fff;font-family:inherit;font-size:13px;font-weight:700;
+  padding:8px 12px;border-radius:999px;cursor:pointer;line-height:1.1
+}
+.lb-btn:active{transform:scale(.96)}
+.lb-btn:disabled{opacity:.35}
+.lb-nav{
+  position:absolute;left:0;right:0;bottom:0;height:62px;padding:0 12px 10px;z-index:2;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:linear-gradient(0deg,rgba(4,18,14,.9) 30%,rgba(4,18,14,0))
+}
+.lb-pos{font-size:13px;font-weight:700;color:#fff;letter-spacing:.5px;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="badge"><i aria-hidden="true"></i>노현주 선생님 자료실</div>
+    <h1><span class="who">/class/ 사이트</span><span class="what">학생용 사용 가이드</span></h1>
+    <p class="lead">로그인부터 숙제 사진 제출·온라인 시험·강의 복습까지, <b>실제 학생 화면 그대로</b> 8쪽으로 따라 해요. <b>다운로드 없이</b> 바로 볼 수 있어요!</p>
+    <nav class="chips" aria-label="쪽 바로가기">
+      <a class="chip" href="#p1"><b>01</b><span>표지</span></a>
+      <a class="chip" href="#p2"><b>02</b><span>로그인</span></a>
+      <a class="chip" href="#p3"><b>03</b><span>오늘·기록</span></a>
+      <a class="chip" href="#p4"><b>04</b><span>숙제 제출</span></a>
+      <a class="chip" href="#p5"><b>05</b><span>채점 결과</span></a>
+      <a class="chip" href="#p6"><b>06</b><span>온라인 시험</span></a>
+      <a class="chip" href="#p7"><b>07</b><span>강의·자료</span></a>
+      <a class="chip" href="#p8"><b>08</b><span>자주묻는질문</span></a>
+    </nav>
+  </header>
+
+  <main class="pages">
+    <article class="page" id="p1">
+      <div class="phead"><span class="num">01</span><h2>/class/ 사이트 학생용 사용 가이드</h2></div>
+      <button class="shot" type="button" aria-label="1쪽 크게 보기 — /class/ 사이트 학생용 사용 가이드 표지">
+        <img src="01.webp" width="1080" height="1350" decoding="async" fetchpriority="high" alt="/class/ 사이트 학생용 사용 가이드 표지 — 실제 학생 화면 그대로 7가지 핵심 기능 안내 (hyeonju1014.github.io/class)">
+        <span class="zoomhint" aria-hidden="true">⤢ 크게 보기</span>
+      </button>
+    </article>
+
+    <article class="page" id="p2">
+      <div class="phead"><span class="num">02</span><h2>이름과 학부모님 번호 4자리로 로그인</h2></div>
+      <button class="shot" type="button" aria-label="2쪽 크게 보기 — 이름과 학부모님 번호 4자리로 로그인">
+        <img src="02.webp" width="1080" height="1350" decoding="async" alt="2쪽 — 이름과 학부모님 번호 4자리로 로그인: 주소 열기, 이름 입력, 번호 뒷자리 4개 입력, 입장하기">
+        <span class="zoomhint" aria-hidden="true">⤢ 크게 보기</span>
+      </button>
+    </article>
+
+    <article class="page" id="p3">
+      <div class="phead"><span class="num">03</span><h2>오늘 할 일과 내 기록 한눈에</h2></div>
+      <button class="shot" type="button" aria-label="3쪽 크게 보기 — 오늘 할 일과 내 기록 한눈에">
+        <img src="03.webp" width="1080" height="1350" decoding="async" loading="lazy" alt="3쪽 — 오늘 할 일과 내 기록 한눈에: 오늘 탭과 모두보기에서 숙제·시험·강의 보기">
+        <span class="zoomhint" aria-hidden="true">⤢ 크게 보기</span>
+      </button>
+    </article>
+
+    <article class="page" id="p4">
+      <div class="phead"><span class="num">04</span><h2>숙제는 공책 사진으로 올려요</h2></div>
+      <button class="shot" type="button" aria-label="4쪽 크게 보기 — 숙제는 공책 사진으로 올려요">
+        <img src="04.webp" width="1080" height="1350" decoding="async" loading="lazy" alt="4쪽 — 숙제는 공책 사진으로 올려요: 사진으로 찍기, 사진 고르기, 일부만 제출하기">
+        <span class="zoomhint" aria-hidden="true">⤢ 크게 보기</span>
+      </button>
+    </article>
+
+    <article class="page" id="p5">
+      <div class="phead"><span class="num">05</span><h2>채점 결과·코멘트 보고, 사진은 크게!</h2></div>
+      <button class="shot" type="button" aria-label="5쪽 크게 보기 — 채점 결과·코멘트 보고, 사진은 크게!">
+        <img src="05.webp" width="1080" height="1350" decoding="async" loading="lazy" alt="5쪽 — 채점 결과·코멘트 보고, 사진은 크게!: 채점 결과·코멘트 확인과 사진 크게 보기·확대하는 법">
+        <span class="zoomhint" aria-hidden="true">⤢ 크게 보기</span>
+      </button>
+    </article>
+
+    <article class="page" id="p6">
+      <div class="phead"><span class="num">06</span><h2>온라인 시험 보는 법</h2></div>
+      <button class="shot" type="button" aria-label="6쪽 크게 보기 — 온라인 시험 보는 법">
+        <img src="06.webp" width="1080" height="1350" decoding="async" loading="lazy" alt="6쪽 — 온라인 시험 보는 법: 시험 시작하기, 답안 저장·제출하기, 재접속 안내">
+        <span class="zoomhint" aria-hidden="true">⤢ 크게 보기</span>
+      </button>
+    </article>
+
+    <article class="page" id="p7">
+      <div class="phead"><span class="num">07</span><h2>강의·자료 탭에서 복습해요</h2></div>
+      <button class="shot" type="button" aria-label="7쪽 크게 보기 — 강의·자료 탭에서 복습해요">
+        <img src="07.webp" width="1080" height="1350" decoding="async" loading="lazy" alt="7쪽 — 강의·자료 탭에서 복습해요: 복습 영상과 강의 추가자료 받기">
+        <span class="zoomhint" aria-hidden="true">⤢ 크게 보기</span>
+      </button>
+    </article>
+
+    <article class="page" id="p8">
+      <div class="phead"><span class="num">08</span><h2>자주 묻는 질문</h2></div>
+      <button class="shot" type="button" aria-label="8쪽 크게 보기 — 자주 묻는 질문">
+        <img src="08.webp" width="1080" height="1350" decoding="async" loading="lazy" alt="8쪽 — 자주 묻는 질문: 로그인·숙제·시험·강의·자료에 대한 질문과 답변">
+        <span class="zoomhint" aria-hidden="true">⤢ 크게 보기</span>
+      </button>
+    </article>
+  </main>
+
+  <div class="more">
+    <a class="other" href="../lms/"><span>시리우스 LMS 학생용 사용 가이드도 보기</span><span class="arr" aria-hidden="true">→</span></a>
+    <p class="pdfnote">종이로 인쇄하거나 파일로 간직하고 싶다면 <a href="../class.pdf" type="application/pdf">PDF로 저장하기</a></p>
+  </div>
+
+  <footer>
+    <a href="/">노현주 선생님 자료실</a><span class="dot">·</span>헷갈리면 선생님께 편하게 물어보세요!
+  </footer>
+</div>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="가이드 크게 보기" aria-hidden="true">
+  <div class="lb-top">
+    <button class="lb-btn" type="button" data-act="close" aria-label="닫기">✕ 닫기</button>
+    <div class="lb-title"></div>
+    <button class="lb-btn" type="button" data-act="zoom">더 크게 보기</button>
+  </div>
+  <div class="lb-scroll"><img src="01.webp" alt=""></div>
+  <div class="lb-nav">
+    <button class="lb-btn" type="button" data-act="prev" aria-label="이전 쪽">← 이전</button>
+    <div class="lb-pos">1 / 8</div>
+    <button class="lb-btn" type="button" data-act="next" aria-label="다음 쪽">다음 →</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var cards=[].slice.call(document.querySelectorAll('.page'));
+  var lb=document.getElementById('lb');
+  var sc=lb.querySelector('.lb-scroll');
+  var im=sc.querySelector('img');
+  var titleEl=lb.querySelector('.lb-title');
+  var posEl=lb.querySelector('.lb-pos');
+  var zbtn=lb.querySelector('[data-act="zoom"]');
+  var cur=0, zoomed=false;
+  var data=cards.map(function(c){
+    var img=c.querySelector('img');
+    return {
+      src:img.getAttribute('src'),
+      title:c.querySelector('.num').textContent+' · '+c.querySelector('h2').textContent,
+      alt:img.getAttribute('alt')||''
+    };
+  });
+  function setZoom(z, ev){
+    zoomed=z;
+    sc.classList.toggle('zoomed',z);
+    zbtn.textContent=z?'화면에 맞추기':'더 크게 보기';
+    if(z){
+      var r=im.getBoundingClientRect();
+      var rx=ev?Math.min(1,Math.max(0,(ev.clientX-r.left)/r.width)):.5;
+      var ry=ev?Math.min(1,Math.max(0,(ev.clientY-r.top)/r.height)):0;
+      requestAnimationFrame(function(){
+        sc.scrollLeft=Math.max(0,rx*im.offsetWidth-sc.clientWidth/2);
+        sc.scrollTop=Math.max(0,ry*im.offsetHeight-sc.clientHeight/2);
+      });
+    }else{
+      sc.scrollTop=0; sc.scrollLeft=0;
+    }
+  }
+  function render(){
+    var d=data[cur];
+    im.src=d.src; im.alt=d.alt;
+    titleEl.textContent=d.title;
+    posEl.textContent=(cur+1)+' / '+data.length;
+    setZoom(false);
+  }
+  function open(i){
+    cur=i; render();
+    lb.classList.add('open'); lb.setAttribute('aria-hidden','false');
+    document.documentElement.style.overflow='hidden';
+  }
+  function close(){
+    lb.classList.remove('open'); lb.setAttribute('aria-hidden','true');
+    document.documentElement.style.overflow='';
+  }
+  function go(step){
+    cur=(cur+step+data.length)%data.length;
+    render();
+  }
+  cards.forEach(function(c,i){
+    c.querySelector('.shot').addEventListener('click',function(){open(i);});
+  });
+  zbtn.addEventListener('click',function(){setZoom(!zoomed);});
+  im.addEventListener('click',function(e){setZoom(!zoomed,e);});
+  lb.querySelector('[data-act="close"]').addEventListener('click',close);
+  lb.querySelector('[data-act="prev"]').addEventListener('click',function(){go(-1);});
+  lb.querySelector('[data-act="next"]').addEventListener('click',function(){go(1);});
+  document.addEventListener('keydown',function(e){
+    if(!lb.classList.contains('open')) return;
+    if(e.key==='Escape') close();
+    else if(e.key==='ArrowLeft') go(-1);
+    else if(e.key==='ArrowRight') go(1);
+  });
+  var sx=0, sy=0, tracking=false;
+  sc.addEventListener('touchstart',function(e){
+    if(e.touches.length!==1||zoomed){tracking=false;return;}
+    tracking=true; sx=e.touches[0].clientX; sy=e.touches[0].clientY;
+  },{passive:true});
+  sc.addEventListener('touchend',function(e){
+    if(!tracking) return; tracking=false;
+    var t=e.changedTouches[0], dx=t.clientX-sx, dy=t.clientY-sy;
+    if(Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*1.5) go(dx<0?1:-1);
+  },{passive:true});
+  if('IntersectionObserver' in window){
+    var chips=[].slice.call(document.querySelectorAll('.chip'));
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(en){
+        if(en.isIntersecting){
+          var id=en.target.id;
+          chips.forEach(function(ch){ch.classList.toggle('on',ch.getAttribute('href')==='#'+id);});
+        }
+      });
+    },{rootMargin:'-45% 0px -50% 0px'});
+    cards.forEach(function(c){io.observe(c);});
+  }
+})();
+</script>
+</body>
+</html>
